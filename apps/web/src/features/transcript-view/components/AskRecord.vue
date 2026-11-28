@@ -6,20 +6,38 @@
     </header>
 
     <dl class="lines">
-      <div v-for="(line, index) in row.lines" :key="index" class="line">
-        <dt class="question">{{ line.question }}</dt>
+      <Collapsible v-for="(line, index) in row.lines" :key="index" class="line">
+        <dt v-if="line.others.length">
+          <CollapsibleTrigger>
+            <template #render="{ props: part }">
+              <button v-bind="part" type="button" class="question toggle">
+                <span>{{ line.question }}</span>
+                <ChevronRightIcon class="chevron size-icon" aria-hidden="true" />
+              </button>
+            </template>
+          </CollapsibleTrigger>
+        </dt>
+
+        <dt v-else class="question">{{ line.question }}</dt>
+
         <dd class="answer">
           <span class="chosen">{{ line.chosen }}</span>
-          <span v-if="line.others.length" class="others">{{ line.others.join(" · ") }}</span>
+
+          <CollapsibleContent v-if="line.others.length">
+            <ul class="others">
+              <li v-for="other in line.others" :key="other">{{ other }}</li>
+            </ul>
+          </CollapsibleContent>
         </dd>
-      </div>
+      </Collapsible>
     </dl>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue"
-import { MessageCircleQuestionIcon } from "@components/icons/index.js"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
+import { ChevronRightIcon, MessageCircleQuestionIcon } from "@components/icons/index.js"
 import { useI18n } from "@i18n/index.js"
 import type { AskRecordRow } from "@features/transcript-view/type.js"
 
@@ -70,6 +88,34 @@ const title = computed(() => t("transcript.askAnswered", { count: props.row.line
   color: var(--fg-muted);
 }
 
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.toggle:hover,
+.toggle[aria-expanded="true"] {
+  color: var(--fg-secondary);
+}
+
+.chevron {
+  flex: none;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.toggle[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
 .answer {
   display: flex;
   flex-direction: column;
@@ -84,8 +130,18 @@ const title = computed(() => t("transcript.askAnswered", { count: props.row.line
 }
 
 .others {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: var(--space-2xs) 0 0;
+  list-style: none;
   color: var(--fg-muted);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
 }
 </style>
