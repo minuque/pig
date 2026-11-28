@@ -149,9 +149,10 @@ useResizeObserver(body, measure)
   max-width: 85%;
   margin: 0;
   padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--border);
   border-radius: var(--radius-card);
   background: var(--bg-surface);
-  box-shadow: inset 0 0 0 var(--border-width) var(--border);
+  background-clip: padding-box;
   color: var(--fg);
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
