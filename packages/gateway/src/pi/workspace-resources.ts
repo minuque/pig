@@ -5,7 +5,7 @@ import { createResourceLoader } from "./resource-loader.js"
 
 export type ResourceSlot = { loader: DefaultResourceLoader; taken: boolean }
 
-const MAX_RESOURCE_SLOTS = 4
+const MAX_RESOURCE_SLOTS = 2
 
 export interface WorkspaceResourcesOptions {
   agentDir?: string
@@ -44,8 +44,6 @@ export class WorkspaceResources {
     slot.taken = true
 
     if (this.slots.get(key) === pending) this.slots.delete(key)
-
-    if (!this.disposed) void this.slot(key).catch(() => undefined)
     return slot.loader
   }
 

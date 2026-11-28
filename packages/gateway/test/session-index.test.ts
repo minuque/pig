@@ -1,8 +1,14 @@
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { SessionManager } from "@earendil-works/pi-coding-agent"
 import { afterEach, describe, expect, it } from "vitest"
+import {
+  conversationMessageCount,
+  modelFromBranch,
+  outcomeFromBranch,
+  SessionCardCache,
+} from "../src/pi/session-card.js"
 import { SessionIndex } from "../src/pi/session-index.js"
 
 let root: string | undefined
@@ -82,5 +88,99 @@ describe("会话索引：侧栏元数据与 pi 自己的列表一致", () => {
     const listed = await new SessionIndex(dir).list()
     expect(listed.find((info) => info.id === "child")?.subagent).toBe(true)
     expect(listed.find((info) => info.id === "parent")?.subagent).toBeUndefined()
+  })
+
+  it("分支切换、模型与工具统计与 SessionManager 分支一致，并持久化缓存到磁盘", async () => {
+    root = await mkdtemp(join(tmpdir(), "pig-index-"))
+    const dir = join(root, "sessions")
+    const cacheFile = join(root, "cache", "session-index.json")
+    const manager = SessionManager.create(join(root, "w"), dir, { id: "branched" })
+
+    manager.appendModelChange("openai", "gpt-4")
+    const u1 = manager.appendMessage({ role: "user", content: "第一问", timestamp: 1_000_000 })
+    manager.appendMessage({
+      role: "assistant",
+      content: [{ type: "text", text: "旧分支" }],
+      api: "test",
+      provider: "openai",
+      model: "gpt-4",
+      usage: {
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 0,
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+      },
+      stopReason: "stop",
+      timestamp: 1_000_100,
+    } as never)
+    manager.branch(u1)
+    manager.appendModelChange("anthropic", "claude-sonnet")
+    manager.appendMessage({
+      role: "assistant",
+      content: [{ type: "toolCall", id: "c1", name: "read", arguments: { path: "a.ts" } }],
+      api: "test",
+      provider: "anthropic",
+      model: "claude-sonnet",
+      usage: {
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 0,
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+      },
+      stopReason: "toolUse",
+      timestamp: 1_000_200,
+    } as never)
+    manager.appendMessage({
+      role: "toolResult",
+      toolCallId: "c1",
+      toolName: "read",
+      content: [{ type: "text", text: "ok" }],
+      isError: false,
+      timestamp: 1_000_300,
+    } as never)
+    manager.appendMessage({
+      role: "assistant",
+      content: [{ type: "text", text: "" }],
+      api: "test",
+      provider: "anthropic",
+      model: "claude-sonnet",
+      usage: {
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 0,
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+      },
+      stopReason: "error",
+      timestamp: 1_000_400,
+    } as never)
+
+    const firstIndex = new SessionIndex(dir, { cacheFile })
+    const infos = await firstIndex.list()
+    await firstIndex.flush()
+
+    const path = manager.getSessionFile() as string
+    const branch = SessionManager.open(path).getBranch()
+    const [card] = new SessionCardCache().list(infos)
+
+    expect(card).toEqual({
+      id: "branched",
+      model: modelFromBranch(branch),
+      outcome: outcomeFromBranch(branch),
+      messageCount: conversationMessageCount(branch),
+    })
+
+    const rawCache = await readFile(cacheFile, "utf8")
+    expect(rawCache).toContain('"branched"')
+
+    await writeFile(path, `${await readFile(path, "utf8")}`)
+    const secondIndex = new SessionIndex(dir, { cacheFile })
+    const restored = await secondIndex.list()
+    expect(restored[0]?.card).toEqual(card)
   })
 })

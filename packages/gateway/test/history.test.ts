@@ -83,4 +83,37 @@ describe("打开长会话：历史一次给全，大块工具输出按需取", (
     const fullText = full.item.content.find((part) => part.type === "text")
     expect(fullText && "text" in fullText ? fullText.text : "").toBe(BIG_OUTPUT)
   })
+
+  it("大图经 /api/v1/platform/transcript/image 按需返回原始二进制与缓存头", async () => {
+    root = await mkdtemp(join(tmpdir(), "pig-history-img-"))
+    const sessionDir = join(root, "sessions")
+    const work = join(root, "work")
+    const manager = SessionManager.create(work, sessionDir, { id: "shot" })
+    const raw = Buffer.alloc(2_400, 0x42)
+
+    manager.appendMessage({
+      role: "user",
+      content: [{ type: "image", data: raw.toString("base64"), mimeType: "image/png" }],
+      timestamp: 1,
+    })
+
+    gateway = new Gateway({ sessionDir, cwd: work })
+    const base = `http://127.0.0.1:${await gateway.start()}`
+    const headers = { authorization: gateway.authorizationHeader() }
+    const page = (await (
+      await fetch(`${base}/api/v1/platform/transcript?sessionId=shot`, { headers })
+    ).json()) as { items: TranscriptItem[] }
+    const part = page.items[0]?.role === "user" ? page.items[0].content[0] : undefined
+    const imageUrl = part?.type === "image" ? part.data : ""
+
+    expect(imageUrl).toContain("/api/v1/platform/transcript/image?")
+    const res = await fetch(`${base}${imageUrl}`, { headers })
+    expect(res.status).toBe(200)
+    expect(res.headers.get("content-type")).toBe("image/png")
+    expect(res.headers.get("cache-control")).toContain("immutable")
+    expect(Buffer.from(await res.arrayBuffer())).toEqual(raw)
+    expect(
+      (await fetch(`${base}${imageUrl}&extra=1`.replace("index=0", "index=9"), { headers })).status,
+    ).toBe(404)
+  })
 })

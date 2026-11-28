@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 import type { TranscriptItem } from "@/types/common-type.js"
-import { isVisibleTranscriptItem } from "@features/transcript-view/lib/transcript-format.js"
+import {
+  isVisibleTranscriptItem,
+  transcriptImageSrc,
+} from "@features/transcript-view/lib/transcript-format.js"
 
 function item(partial: Partial<TranscriptItem> & { role: TranscriptItem["role"] }): TranscriptItem {
   return {
@@ -35,5 +38,23 @@ describe("isVisibleTranscriptItem", () => {
         }),
       ),
     ).toBe(true)
+  })
+})
+
+describe("transcriptImageSrc", () => {
+  it("直通外链 URL 与 data URL，仅给原始 base64 补齐前缀", () => {
+    expect(
+      transcriptImageSrc(
+        "/api/v1/platform/transcript/image?sessionId=s&itemId=i&index=0",
+        "image/png",
+      ),
+    ).toBe("/api/v1/platform/transcript/image?sessionId=s&itemId=i&index=0")
+    expect(transcriptImageSrc("https://example.com/a.png", "image/png")).toBe(
+      "https://example.com/a.png",
+    )
+    expect(transcriptImageSrc("data:image/webp;base64,AAA", "image/png")).toBe(
+      "data:image/webp;base64,AAA",
+    )
+    expect(transcriptImageSrc("AAA", "image/png")).toBe("data:image/png;base64,AAA")
   })
 })

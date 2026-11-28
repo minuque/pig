@@ -2,7 +2,7 @@
   <Card size="s" variant="surface" class="thumb">
     <template #render="{ props: part }">
       <button v-bind="part" type="button" @click="open = true">
-        <img :src="src" :alt="altText" class="thumb-img" />
+        <img :src="src" :alt="altText" class="thumb-img" loading="lazy" decoding="async" />
       </button>
     </template>
   </Card>

@@ -1,148 +1,174 @@
 import { readdir, readFile, stat } from "node:fs/promises"
 import { join } from "node:path"
 import { getAgentDir } from "@earendil-works/pi-coding-agent"
+import { writeJsonAtomic } from "../system/pig-file.js"
+import { indexSessionStream, indexSessionText, type IndexedSession } from "./session-scan.js"
 
-export interface IndexedSession {
-  path: string
-  id: string
-  cwd: string
-  name?: string
-  firstMessage?: string
-  parentSessionPath?: string
-  created: Date
-  modified: Date
-  subagent?: true
-  version: string
+export { indexSessionText, type IndexedSession }
+
+const INDEX_CONCURRENCY = 6
+const INDEX_CACHE_VERSION = 1
+
+export interface SessionIndexOptions {
+  cacheFile?: string
 }
 
 type Cached = { mtimeMs: number; size: number; session: IndexedSession | undefined }
 
-const parse = (line: string): Record<string, unknown> | undefined => {
-  try {
-    const value: unknown = JSON.parse(line)
-    return value && typeof value === "object" ? (value as Record<string, unknown>) : undefined
-  } catch {
-    return undefined
-  }
+type StoredSession = Omit<IndexedSession, "created" | "modified"> & {
+  createdAt: number
+  modifiedAt: number
 }
 
-function messageText(message: Record<string, unknown>): string {
-  const content = message.content
-
-  if (typeof content === "string") return content
-
-  if (!Array.isArray(content)) return ""
-  return content
-    .filter((block): block is { type: "text"; text: string } => block?.type === "text")
-    .map((block) => block.text)
-    .join(" ")
+type StoredCache = {
+  version: number
+  entries: Record<string, { mtimeMs: number; size: number; session?: StoredSession }>
 }
 
-function activityTime(entry: Record<string, unknown>): number | undefined {
-  const message = entry.message as Record<string, unknown> | undefined
-
-  if (!message || (message.role !== "user" && message.role !== "assistant")) return undefined
-
-  if (typeof message.timestamp === "number") return message.timestamp
-  const at = new Date(String(entry.timestamp)).getTime()
-  return Number.isNaN(at) ? undefined : at
-}
-
-export function indexSessionText(
-  path: string,
-  text: string,
-  mtime: Date,
-  version = "",
-): IndexedSession | undefined {
-  const lines = text.split("\n")
-  const header = parse(lines[0] ?? "")
-
-  if (!header || header.type !== "session" || typeof header.id !== "string") return undefined
-  let name: string | undefined
-  let firstMessage: string | undefined
-  let modified: number | undefined
-  let subagent = false
-
-  for (let index = 1; index < lines.length; index += 1) {
-    const line = lines[index] ?? ""
-
-    if (!subagent && line.includes('"customType":"pig.subagent"')) subagent = true
-
-    if (line.includes('"type":"session_info"')) {
-      const entry = parse(line)
-
-      if (entry?.type === "session_info")
-        name = typeof entry.name === "string" ? entry.name.trim() || undefined : undefined
-    } else if (!firstMessage && line.includes('"role":"user"')) {
-      const entry = parse(line)
-      const message = entry?.message as Record<string, unknown> | undefined
-
-      if (entry?.type === "message" && message?.role === "user")
-        firstMessage = messageText(message) || undefined
+async function mapWithLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length)
+  let next = 0
+  const worker = async () => {
+    while (next < items.length) {
+      const current = next
+      next += 1
+      results[current] = await fn(items[current]!)
     }
   }
 
-  for (let index = lines.length - 1; index > 0 && modified === undefined; index -= 1) {
-    const line = lines[index] ?? ""
+  await Promise.all(
+    Array.from({ length: Math.min(Math.max(1, limit), items.length) }, () => worker()),
+  )
+  return results
+}
 
-    if (!line.includes('"type":"message"')) continue
-    const entry = parse(line)
-
-    if (entry?.type === "message") modified = activityTime(entry)
-  }
-
-  const created = new Date(String(header.timestamp))
+function hydrateSession(stored: StoredSession | undefined): IndexedSession | undefined {
+  if (!stored) return undefined
   return {
-    path,
-    id: header.id,
-    cwd: typeof header.cwd === "string" ? header.cwd : "",
-    ...(name ? { name } : {}),
-    ...(firstMessage ? { firstMessage } : {}),
-    ...(typeof header.parentSession === "string"
-      ? { parentSessionPath: header.parentSession }
-      : {}),
-    created,
-    version,
-    ...(subagent ? { subagent: true as const } : {}),
-    modified: new Date(modified ?? (Number.isNaN(created.getTime()) ? mtime : created).getTime()),
+    ...stored,
+    created: new Date(stored.createdAt),
+    modified: new Date(stored.modifiedAt),
   }
+}
+
+function serializeSession(session: IndexedSession | undefined): StoredSession | undefined {
+  if (!session) return undefined
+  const { created, modified, ...rest } = session
+  return { ...rest, createdAt: created.getTime(), modifiedAt: modified.getTime() }
 }
 
 export class SessionIndex {
   private readonly cache = new Map<string, Cached>()
+  private readonly cacheFile: string | undefined
+  private cacheLoaded = false
+  private persistChain: Promise<void> = Promise.resolve()
 
-  constructor(private readonly sessionDir?: string) {}
+  constructor(
+    private readonly sessionDir?: string,
+    options?: SessionIndexOptions,
+  ) {
+    this.cacheFile = options?.cacheFile
+  }
 
   async list(): Promise<IndexedSession[]> {
+    await this.loadDiskCache()
     const files = await this.files()
     const live = new Set(files)
+    let dirty = false
 
-    for (const path of this.cache.keys()) if (!live.has(path)) this.cache.delete(path)
-    const sessions = await Promise.all(files.map((path) => this.read(path)))
+    for (const path of this.cache.keys()) {
+      if (!live.has(path)) {
+        this.cache.delete(path)
+        dirty = true
+      }
+    }
+
+    const sessions = await mapWithLimit(files, INDEX_CONCURRENCY, async (path) => {
+      const result = await this.read(path)
+
+      if (result.updated) dirty = true
+      return result.session
+    })
+
+    if (dirty) this.schedulePersist()
     return sessions
       .filter((session): session is IndexedSession => session !== undefined)
       .sort((a, b) => b.modified.getTime() - a.modified.getTime())
   }
 
-  private async read(path: string): Promise<IndexedSession | undefined> {
+  flush(): Promise<void> {
+    return this.persistChain
+  }
+
+  private async loadDiskCache(): Promise<void> {
+    if (this.cacheLoaded) return
+    this.cacheLoaded = true
+
+    if (!this.cacheFile) return
+
+    try {
+      const parsed = JSON.parse(await readFile(this.cacheFile, "utf8")) as Partial<StoredCache>
+
+      if (parsed.version !== INDEX_CACHE_VERSION || !parsed.entries) return
+
+      for (const [path, entry] of Object.entries(parsed.entries)) {
+        if (
+          !entry ||
+          typeof entry.mtimeMs !== "number" ||
+          typeof entry.size !== "number" ||
+          (entry.session && typeof entry.session.id !== "string")
+        )
+          continue
+        this.cache.set(path, {
+          mtimeMs: entry.mtimeMs,
+          size: entry.size,
+          session: hydrateSession(entry.session),
+        })
+      }
+    } catch {}
+  }
+
+  private schedulePersist(): void {
+    const file = this.cacheFile
+
+    if (!file) return
+    const entries: StoredCache["entries"] = {}
+
+    for (const [path, cached] of this.cache) {
+      const session = serializeSession(cached.session)
+      entries[path] = {
+        mtimeMs: cached.mtimeMs,
+        size: cached.size,
+        ...(session ? { session } : {}),
+      }
+    }
+
+    const payload: StoredCache = { version: INDEX_CACHE_VERSION, entries }
+    this.persistChain = this.persistChain.then(
+      () => writeJsonAtomic(file, payload).catch(() => undefined),
+      () => writeJsonAtomic(file, payload).catch(() => undefined),
+    )
+  }
+
+  private async read(
+    path: string,
+  ): Promise<{ session: IndexedSession | undefined; updated: boolean }> {
     try {
       const info = await stat(path)
       const cached = this.cache.get(path)
 
       if (cached && cached.mtimeMs === info.mtimeMs && cached.size === info.size)
-        return cached.session
+        return { session: cached.session, updated: false }
 
-      const session = indexSessionText(
-        path,
-        await readFile(path, "utf8"),
-        info.mtime,
-        `${info.mtimeMs}:${info.size}`,
-      )
-
+      const session = await indexSessionStream(path, info.mtime, `${info.mtimeMs}:${info.size}`)
       this.cache.set(path, { mtimeMs: info.mtimeMs, size: info.size, session })
-      return session
+      return { session, updated: true }
     } catch {
-      return undefined
+      return { session: undefined, updated: false }
     }
   }
 

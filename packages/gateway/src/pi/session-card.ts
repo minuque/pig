@@ -64,13 +64,25 @@ export function outcomeFromBranch(
 }
 
 function cardOf(info: IndexedSession): SessionCard {
+  if (info.card) return info.card
+
   try {
     const branch = SessionManager.open(info.path).getBranch()
     const model = modelFromBranch(branch)
-    const outcome = outcomeFromBranch(branch)
+    const items = new TranscriptProjection().transcript(branch)
+    let outcome: "complete" | "error" | undefined
+
+    for (let index = items.length - 1; index >= 0; index -= 1) {
+      const item = items[index]
+
+      if (item?.role !== "assistant") continue
+      outcome = item.status === "error" ? "error" : "complete"
+      break
+    }
+
     return {
       id: info.id,
-      messageCount: conversationMessageCount(branch),
+      messageCount: conversationItemCount(items),
       ...(model ? { model } : {}),
       ...(outcome ? { outcome } : {}),
     }

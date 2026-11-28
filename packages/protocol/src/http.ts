@@ -62,6 +62,10 @@ export interface PlatformHttpRoutes {
     query: { sessionId: string; id: string }
     response: { item: TranscriptItem }
   }
+  "GET /api/v1/platform/transcript/image": {
+    query: { sessionId: string; itemId: string; index: string }
+    stream: true
+  }
   "GET /api/v1/platform/transcript": {
     query: { sessionId: string; known?: string; after?: string }
     response: SessionTranscriptPage

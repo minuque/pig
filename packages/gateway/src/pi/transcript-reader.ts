@@ -1,7 +1,11 @@
 import type { SessionTranscriptPage, TranscriptItem } from "@pig/protocol"
 import { SessionNotFoundError } from "./runtime-types.js"
 import { DiskTranscripts } from "./disk-transcripts.js"
-import { lightTranscript } from "./transcript-page.js"
+import {
+  collectDescribedToolCalls,
+  lightTranscript,
+  lightTranscriptImages,
+} from "./transcript-page.js"
 import type { PiHostSession } from "./session-runtime.js"
 
 interface TranscriptSource {
@@ -23,7 +27,7 @@ export class TranscriptReader {
 
     if (live && !(live.getPhase() === "idle" && (await live.releaseIfAppended()))) {
       const full = live.historyTranscript()
-      return withItems(full.items, cursor.after, {
+      return withItems(full.items, cursor.after, sessionId, {
         timings: full.timings,
         hasMore: false,
         externalTurn: false,
@@ -33,7 +37,7 @@ export class TranscriptReader {
     const read = await this.disk.read(await this.path(sessionId), cursor.known)
 
     if ("unchanged" in read) return read
-    return withItems(read.items, cursor.after, {
+    return withItems(read.items, cursor.after, sessionId, {
       timings: read.timings,
       hasMore: false,
       version: read.version,
@@ -42,6 +46,36 @@ export class TranscriptReader {
   }
 
   async item(sessionId: string, itemId: string): Promise<TranscriptItem | undefined> {
+    const found = await this.rawItem(sessionId, itemId)
+    return found ? lightTranscriptImages(found, sessionId) : undefined
+  }
+
+  async image(
+    sessionId: string,
+    itemId: string,
+    index: number,
+  ): Promise<{ buffer: Buffer; mimeType: string } | undefined> {
+    if (!Number.isInteger(index) || index < 0) return undefined
+    const found = await this.rawItem(sessionId, itemId)
+
+    if (!found) return undefined
+    const content =
+      found.role === "user" || found.role === "tool"
+        ? found.content
+        : found.role === "system" && found.event.kind === "extension_message"
+          ? found.event.content
+          : undefined
+    const part = content?.[index]
+
+    if (!part || part.type !== "image" || !/^image\/[\w.+-]+$/i.test(part.mimeType))
+      return undefined
+    const payload = part.data.startsWith("data:")
+      ? part.data.slice(part.data.indexOf(",") + 1)
+      : part.data
+    return { buffer: Buffer.from(payload, "base64"), mimeType: part.mimeType }
+  }
+
+  private async rawItem(sessionId: string, itemId: string): Promise<TranscriptItem | undefined> {
     const live = this.source.live(sessionId)
     const full = live ? live.historyTranscript() : await this.disk.read(await this.path(sessionId))
     return full.items.find((item) => item.id === itemId)
@@ -60,12 +94,19 @@ type PageMeta = Omit<Extract<SessionTranscriptPage, { items: unknown }>, "items"
 function withItems(
   items: readonly TranscriptItem[],
   after: string | undefined,
+  sessionId: string,
   meta: PageMeta,
 ): SessionTranscriptPage {
   const count = after ? prefixLength(items, after) : undefined
   return count === undefined
-    ? { items: lightTranscript(items), ...meta }
-    : { append: lightTranscript(items.slice(count)), ...meta }
+    ? { items: lightTranscript(items, { sessionId }), ...meta }
+    : {
+        append: lightTranscript(items.slice(count), {
+          sessionId,
+          describedToolCalls: collectDescribedToolCalls(items),
+        }),
+        ...meta,
+      }
 }
 
 function prefixLength(items: readonly TranscriptItem[], after: string): number | undefined {

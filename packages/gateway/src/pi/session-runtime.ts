@@ -16,12 +16,13 @@ import type {
   TranscriptProgress,
 } from "@pig/protocol"
 import { ASK_ANSWERS_ENTRY, ASK_TOOL } from "@pig/protocol"
-import { GatewayError, SessionBusyError } from "./runtime-types.js"
-import type {
-  SessionRuntime,
-  SessionRuntimeEvent,
-  PromptInput,
-  SteerInput,
+import {
+  GatewayError,
+  SessionBusyError,
+  type PromptInput,
+  type SessionRuntime,
+  type SessionRuntimeEvent,
+  type SteerInput,
 } from "./runtime-types.js"
 import { ExtensionUiBridge } from "./extension-ui.js"
 import { canonicalizePath } from "../system/directory.js"
@@ -30,6 +31,7 @@ import { composePrompt, type AttachmentSink } from "./attachments.js"
 import { estimateContextUsage } from "./context-usage.js"
 import { firstUserMessageText, sessionListName } from "./session-label.js"
 import { TranscriptProjection } from "./transcript.js"
+import { lightLiveProgress } from "./transcript-page.js"
 import { readTurnTimings } from "./turn-timing.js"
 import { parseAskAnswers } from "./ask-answers.js"
 
@@ -430,15 +432,17 @@ export class PiHostSession implements SessionRuntime {
   }
 
   private forwardProgress(progress: TranscriptProgress): void {
-    if (progress.type === "item_updated" || progress.type === "assistant_delta") {
+    const next = lightLiveProgress(progress, this.session.sessionId)
+
+    if (next.type === "item_updated" || next.type === "assistant_delta") {
       const last = this.pendingProgress.at(-1)
 
-      if (last && sameStream(last, progress)) {
+      if (last && sameStream(last, next)) {
         this.pendingProgress[this.pendingProgress.length - 1] =
-          last.type === "assistant_delta" && progress.type === "assistant_delta"
-            ? { ...last, delta: last.delta + progress.delta }
-            : progress
-      } else this.pendingProgress.push(progress)
+          last.type === "assistant_delta" && next.type === "assistant_delta"
+            ? { ...last, delta: last.delta + next.delta }
+            : next
+      } else this.pendingProgress.push(next)
 
       this.pendingUpdateTimer ??= setTimeout(() => {
         this.pendingUpdateTimer = undefined
@@ -449,7 +453,7 @@ export class PiHostSession implements SessionRuntime {
 
     this.emitPendingUpdate()
     this.revision += 1
-    this.emit({ type: "progress", progress })
+    this.emit({ type: "progress", progress: next })
   }
 
   private emitPendingUpdate(): void {

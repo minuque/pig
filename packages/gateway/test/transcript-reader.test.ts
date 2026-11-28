@@ -64,4 +64,76 @@ describe("历史接口：after 对得上只回尾巴", () => {
     expect(next.append).toHaveLength(1)
     expect(next.version).not.toBe(first.version)
   })
+
+  it("历史分页去重工具入参并将大图替换为按需 HTTP 地址，取单图返回原始字节", async () => {
+    root = await mkdtemp(join(tmpdir(), "pig-reader-img-"))
+    const manager = SessionManager.create(join(root, "work"), join(root, "sessions"), {
+      id: "img",
+    })
+    const bigBytes = Buffer.alloc(2_400, 0xab)
+    const bigBase64 = bigBytes.toString("base64")
+
+    manager.appendMessage({
+      role: "user",
+      content: [
+        { type: "text", text: "看图" },
+        { type: "image", data: bigBase64, mimeType: "image/png" },
+      ],
+      timestamp: 1,
+    })
+    manager.appendMessage({
+      role: "assistant",
+      content: [{ type: "toolCall", id: "call-1", name: "edit", arguments: { path: "a.ts" } }],
+      api: "test",
+      provider: "test",
+      model: "m",
+      usage: {
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 0,
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+      },
+      stopReason: "toolUse",
+      timestamp: 2,
+    } as never)
+    manager.appendMessage({
+      role: "toolResult",
+      toolCallId: "call-1",
+      toolName: "edit",
+      content: [{ type: "image", data: bigBase64, mimeType: "image/webp" }],
+      isError: false,
+      timestamp: 3,
+    } as never)
+
+    const path = manager.getSessionFile() as string
+    const reader = new TranscriptReader({ live: () => undefined, findPath: async () => path })
+    const page = await reader.page("img")
+
+    if (!("items" in page)) throw new Error("expected a full page")
+    const userItem = page.items[0]
+    const toolItem = page.items[2]
+    const imgUrl =
+      userItem?.role === "user" && userItem.content[1]?.type === "image"
+        ? userItem.content[1].data
+        : ""
+
+    expect(imgUrl).toBe(
+      `/api/v1/platform/transcript/image?sessionId=img&itemId=${encodeURIComponent(userItem!.id)}&index=1`,
+    )
+    expect(toolItem?.role === "tool" ? toolItem.input : undefined).toEqual({})
+
+    const fullTool = await reader.item("img", "call-1")
+    expect(fullTool?.role === "tool" ? fullTool.input : undefined).toEqual({ path: "a.ts" })
+    expect(
+      fullTool?.role === "tool" && fullTool.content[0]?.type === "image"
+        ? fullTool.content[0].data
+        : "",
+    ).toContain("/api/v1/platform/transcript/image?")
+
+    const decoded = await reader.image("img", userItem!.id, 1)
+    expect(decoded?.mimeType).toBe("image/png")
+    expect(decoded?.buffer).toEqual(bigBytes)
+  })
 })

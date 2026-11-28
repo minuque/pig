@@ -29,7 +29,13 @@ export function transcriptImages(item: TranscriptItem): TranscriptImage[] {
 }
 
 export function transcriptImageSrc(data: string, mimeType: string): string {
-  if (data.startsWith("data:")) return data
+  if (
+    data.startsWith("data:") ||
+    data.startsWith("/") ||
+    data.startsWith("http://") ||
+    data.startsWith("https://")
+  )
+    return data
   return `data:${mimeType};base64,${data}`
 }
 

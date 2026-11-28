@@ -109,6 +109,28 @@ const platformRoutes = {
     return { item }
   },
 
+  "GET /api/v1/platform/transcript/image": async ({ url, res, deps }) => {
+    const sessionId = url.searchParams.get("sessionId") ?? ""
+    const itemId = url.searchParams.get("itemId") ?? ""
+    const rawIndex = url.searchParams.get("index") ?? ""
+    const index = Number(rawIndex)
+
+    if (!sessionId || !itemId || rawIndex === "" || !Number.isInteger(index) || index < 0)
+      throw new HttpError(400, "INVALID_REQUEST")
+    const image = await deps.hostService.transcriptImage(sessionId, itemId, index)
+
+    if (!image) throw new HttpError(404, "NOT_FOUND")
+    res.writeHead(200, {
+      "Content-Type": image.mimeType,
+      "Content-Length": String(image.buffer.length),
+      "Cache-Control": "private, max-age=3600, immutable",
+      "Content-Security-Policy": "sandbox",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+    })
+    res.end(image.buffer)
+  },
+
   "GET /api/v1/platform/transcript": async ({ url, deps }) => {
     const sessionId = url.searchParams.get("sessionId") ?? ""
 

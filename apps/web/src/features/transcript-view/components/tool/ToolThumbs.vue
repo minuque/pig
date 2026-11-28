@@ -13,7 +13,7 @@
             <Card size="s" variant="surface" class="tool-thumb-card">
               <template #render="{ props: card }">
                 <span v-bind="card">
-                  <img :src="image.src" alt="" />
+                  <img :src="image.src" alt="" loading="lazy" decoding="async" />
                 </span>
               </template>
             </Card>
@@ -25,7 +25,7 @@
         <Card size="s" variant="surface" class="tool-thumb-tip-card">
           <template #render="{ props: card }">
             <span v-bind="card">
-              <img :src="image.src" alt="" />
+              <img :src="image.src" alt="" loading="lazy" decoding="async" />
             </span>
           </template>
         </Card>

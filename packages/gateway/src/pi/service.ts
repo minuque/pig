@@ -24,6 +24,7 @@ import type {
 import { GatewayError, SessionBusyError, SessionNotFoundError } from "./runtime-types.js"
 import type { CreateSessionOptions, SessionService, SessionRuntime } from "./runtime-types.js"
 import { canonicalizePath } from "../system/directory.js"
+import { pigHomeFile } from "../system/pig-file.js"
 import { loadAuthorizedWorkspaces, saveAuthorizedWorkspaces } from "./authorized-workspaces.js"
 import { AttachmentStore } from "./attachments.js"
 import { selectComposerPrompts } from "./composer-commands.js"
@@ -83,7 +84,9 @@ export class PiHostService implements SessionService {
   })
 
   constructor(private readonly options: PiHostServiceOptions = {}) {
-    this.sessionIndex = new SessionIndex(options.sessionDir)
+    this.sessionIndex = new SessionIndex(options.sessionDir, {
+      cacheFile: pigHomeFile("session-index-cache.json", options.sessionDir, options.pigHome),
+    })
     this.workspaceGit = new WorkspaceGitStore(workspaceGitFile(options.sessionDir, options.pigHome))
     this.events = options.events ?? createEventBus()
     this.agentDir = options.agentDir ?? getAgentDir()
@@ -338,6 +341,7 @@ export class PiHostService implements SessionService {
       this.attachments.dispose(),
       this.resources.dispose(),
       this.workspaceGit.close(),
+      this.sessionIndex.flush(),
     ])
   }
 
@@ -385,6 +389,14 @@ export class PiHostService implements SessionService {
 
   transcriptItem(sessionId: string, itemId: string): Promise<TranscriptItem | undefined> {
     return this.transcripts.item(sessionId, itemId)
+  }
+
+  transcriptImage(
+    sessionId: string,
+    itemId: string,
+    index: number,
+  ): Promise<{ buffer: Buffer; mimeType: string } | undefined> {
+    return this.transcripts.image(sessionId, itemId, index)
   }
 
   private async refreshSessionPaths(): Promise<IndexedSession[]> {
