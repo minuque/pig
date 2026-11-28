@@ -32,6 +32,7 @@ const title = computed(() => t("transcript.askAnswered", { count: props.row.line
 .ask-record {
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-card);
+  background-color: var(--bg-surface);
   background-clip: padding-box;
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
@@ -50,7 +51,7 @@ const title = computed(() => t("transcript.askAnswered", { count: props.row.line
 .title-icon {
   width: var(--icon-md);
   height: var(--icon-md);
-  color: var(--fg-muted);
+  color: var(--info-text);
 }
 
 .lines {
@@ -58,9 +59,9 @@ const title = computed(() => t("transcript.askAnswered", { count: props.row.line
 }
 
 .line {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
   padding: var(--space-xs) var(--space-sm);
   box-shadow: var(--separator-top);
 }
