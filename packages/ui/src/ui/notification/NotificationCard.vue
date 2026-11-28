@@ -39,7 +39,7 @@
           v-for="action in orderedActions"
           :key="action.label"
           type="button"
-          size="m"
+          size="s"
           :variant="action.primary ? 'solid' : 'secondary'"
           :color="action.primary ? 'accent' : 'neutral'"
           class="notif-action-btn"
@@ -140,20 +140,21 @@ const timeLabel = computed(() => {
   box-sizing: border-box;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   padding: var(--space-sm);
-  border-radius: var(--radius-dialog);
+  border-radius: var(--radius-card);
   background-color: var(--bg-raised);
   background-clip: padding-box;
   border: var(--border-width) solid var(--border);
   box-shadow: var(--float-elevation);
   color: var(--fg);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
   outline: none;
   user-select: none;
 }
 
 .notif-card.is-flat {
-  border-radius: var(--radius-card);
   background-color: var(--bg-surface);
   box-shadow: none;
 }
@@ -170,12 +171,12 @@ const timeLabel = computed(() => {
 .notif-close {
   position: absolute;
   inset-block-start: calc(-1 * var(--space-xs));
-  inset-inline-start: calc(-1 * var(--space-xs));
+  inset-inline-end: calc(-1 * var(--space-xs));
   z-index: var(--z-raise);
   inline-size: var(--control-xs);
   block-size: var(--control-xs);
   border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background-color: var(--bg-raised);
   background-clip: padding-box;
   box-shadow: var(--float-elevation);
@@ -188,7 +189,6 @@ const timeLabel = computed(() => {
 
 .notif-card.is-flat .notif-close {
   inset-block-start: var(--space-xs);
-  inset-inline-start: auto;
   inset-inline-end: var(--space-xs);
   border-color: transparent;
   background-color: transparent;
@@ -210,31 +210,26 @@ const timeLabel = computed(() => {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  inline-size: var(--icon-xl);
-  block-size: var(--icon-xl);
-  overflow: hidden;
-  border-radius: var(--radius-control);
-  background-color: var(--tone-subtle);
+  inline-size: var(--icon-lg);
+  block-size: 1lh;
   color: var(--tone-text);
 }
 
-.notif-avatar > svg {
+.notif-avatar > * {
   inline-size: var(--icon-lg);
   block-size: var(--icon-lg);
 }
 
 .notif-avatar > [data-slot="badge"] {
-  inline-size: 100%;
-  block-size: 100%;
   justify-content: center;
-  border-radius: inherit;
+  padding: 0;
 }
 
 .notif-content {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: calc(var(--space-2xs) / 2);
   min-inline-size: 0;
 }
 
@@ -255,9 +250,7 @@ const timeLabel = computed(() => {
   min-inline-size: 0;
   overflow: hidden;
   color: var(--fg);
-  font-size: var(--text-ui);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--text-ui--line-height);
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -277,9 +270,7 @@ const timeLabel = computed(() => {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  color: var(--fg-secondary);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
+  color: var(--fg-muted);
   overflow-wrap: anywhere;
   user-select: text;
 }
@@ -288,7 +279,7 @@ const timeLabel = computed(() => {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-xs);
+  gap: calc(var(--space-2xs) * 1.5);
   margin-block-start: var(--space-xs);
 }
 

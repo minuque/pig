@@ -366,7 +366,7 @@ onBeforeUnmount(() => {
 :where([data-slot="notification-region"]:not([data-expanded])) .notif-slot:not(.is-front) {
   block-size: var(--notif-front-height, auto);
   overflow: hidden;
-  border-radius: var(--radius-dialog);
+  border-radius: var(--radius-card);
 }
 
 :where([data-slot="notification-region"]:not([data-expanded]))
