@@ -19,7 +19,10 @@
             <component
               :is="MODES[mode].icon"
               class="size-icon"
-              :class="{ 'is-spinning': mode === 'stopping' }"
+              :class="{
+                'is-spinning': mode === 'stopping',
+                'send-arrow': MODES[mode].icon === ArrowUpIcon,
+              }"
               :fill="mode === 'stop' ? 'currentColor' : 'none'"
               aria-hidden="true"
             />
@@ -140,6 +143,13 @@ function onPrimary() {
 .send {
   inline-size: var(--control-md);
   height: var(--control-md);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.send:not(:disabled):hover {
+  transform: scale(1.05);
 }
 
 .send > svg {
@@ -147,10 +157,22 @@ function onPrimary() {
   block-size: var(--icon-lg);
 }
 
+.send > .send-arrow {
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+  stroke-width: 3;
+}
+
 .send:disabled {
   opacity: 1;
   background: var(--bg-emphasis);
-  color: var(--fg-secondary);
+  color: var(--fg-muted);
   box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send:not(:disabled):hover {
+    transform: none;
+  }
 }
 </style>
