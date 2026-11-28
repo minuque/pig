@@ -4,7 +4,7 @@
       <h2 class="detail-title">
         {{ server.name }}
 
-        <Badge v-if="server.override" size="s" variant="soft" color="info">
+        <Badge v-if="server.override" variant="soft" color="info">
           {{ t("settings.mcp.override") }}
         </Badge>
 
@@ -149,7 +149,6 @@
 
                   <Badge
                     v-if="exposureOf(tool.name) !== server.exposure"
-                    size="s"
                     variant="soft"
                     color="neutral"
                   >

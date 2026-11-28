@@ -29,11 +29,11 @@
                 <span>{{ t("settings.archive.statusRunning") }}</span>
               </span>
 
-              <Badge v-else-if="row.errored" color="danger" variant="soft" size="s">
+              <Badge v-else-if="row.errored" color="danger" variant="soft">
                 {{ t("settings.archive.statusError") }}
               </Badge>
 
-              <Badge v-else-if="row.settled" color="success" variant="soft" size="s">
+              <Badge v-else-if="row.settled" color="success" variant="soft">
                 {{ t("settings.archive.statusSettled") }}
               </Badge>
             </div>

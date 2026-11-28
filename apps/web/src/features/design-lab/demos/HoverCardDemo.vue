@@ -33,34 +33,6 @@
         </HoverCardContent>
       </HoverCard>
     </Variant>
-
-    <Variant title="Sizes">
-      <div style="display: flex; flex-wrap: wrap; gap: 16px">
-        <HoverCard>
-          <HoverCardTrigger>
-            <template #render="{ props: part }">
-              <Button v-bind="part" variant="secondary" size="s">Small</Button>
-            </template>
-          </HoverCardTrigger>
-
-          <HoverCardContent size="s">
-            <span>Small padding</span>
-          </HoverCardContent>
-        </HoverCard>
-
-        <HoverCard>
-          <HoverCardTrigger>
-            <template #render="{ props: part }">
-              <Button v-bind="part" variant="secondary" size="m">Medium</Button>
-            </template>
-          </HoverCardTrigger>
-
-          <HoverCardContent size="m">
-            <span>Medium padding</span>
-          </HoverCardContent>
-        </HoverCard>
-      </div>
-    </Variant>
   </Story>
 </template>
 

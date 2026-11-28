@@ -104,7 +104,7 @@
       </template>
     </ContextMenuTrigger>
 
-    <ContextMenuContent size="s">
+    <ContextMenuContent>
       <ContextMenuLabel>{{ t("rail.show") }}</ContextMenuLabel>
 
       <ContextMenuCheckboxItem

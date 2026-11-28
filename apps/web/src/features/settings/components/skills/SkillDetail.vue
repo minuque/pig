@@ -5,11 +5,11 @@
         <h2 class="detail-title">
           {{ title }}
 
-          <Badge v-if="broken" size="s" variant="soft" color="warning">
+          <Badge v-if="broken" variant="soft" color="warning">
             {{ t("settings.skills.broken") }}
           </Badge>
 
-          <Badge v-if="skill?.disableModelInvocation" size="s" variant="soft" color="neutral">
+          <Badge v-if="skill?.disableModelInvocation" variant="soft" color="neutral">
             {{ t("settings.skills.manualOnly") }}
           </Badge>
         </h2>

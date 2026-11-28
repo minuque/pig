@@ -61,7 +61,7 @@
           <span class="tuner-value">{{ value.radius }}px</span>
         </span>
 
-        <Slider v-model="radius" :min="4" :max="16" :step="1" size="s" />
+        <Slider v-model="radius" :min="4" :max="16" :step="1" />
       </div>
 
       <div class="tuner-field">

@@ -18,8 +18,8 @@ defineOptions({ inheritAttrs: false })
   block-size: var(--control-md);
   padding-inline: var(--space-sm);
   color: var(--fg-muted);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
   user-select: none;
   cursor: default;
 }

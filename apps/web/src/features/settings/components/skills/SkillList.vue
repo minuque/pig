@@ -34,7 +34,6 @@
 
                 <Badge
                   v-if="collisions.get(skill.name)"
-                  size="s"
                   variant="soft"
                   color="warning"
                   :title="collisions.get(skill.name)"
@@ -73,7 +72,7 @@
               <span class="row-name">
                 {{ issue.name || issue.path }}
 
-                <Badge size="s" variant="soft" color="warning">
+                <Badge variant="soft" color="warning">
                   {{ t(`settings.skills.${issue.kind}`) }}
                 </Badge>
               </span>

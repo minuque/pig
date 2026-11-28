@@ -44,7 +44,6 @@
               <Badge
                 v-else
                 variant="soft"
-                size="s"
                 :color="data.group.project.tone"
                 class="project-monogram"
               >

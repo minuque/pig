@@ -11,7 +11,7 @@
         <div class="detail-sub">
           <span class="detail-id">{{ draft.id || t("settings.models.newProvider") }}</span>
 
-          <Badge size="s" variant="soft" color="neutral">
+          <Badge variant="soft" color="neutral">
             {{ t("settings.models.group.custom") }}
           </Badge>
         </div>

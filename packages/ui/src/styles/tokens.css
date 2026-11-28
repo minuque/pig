@@ -150,6 +150,8 @@
   --font-mono: var(--font-mono-default);
   --text-meta: 12px;
   --text-meta--line-height: 1.4;
+  --text-ui: 13px;
+  --text-ui--line-height: 1.5;
   --text-body: 14px;
   --text-body--line-height: 1.5;
   --text-title: 16px;

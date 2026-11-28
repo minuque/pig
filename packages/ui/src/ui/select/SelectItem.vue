@@ -23,8 +23,8 @@ defineProps<{ value: string }>()
   padding-inline: var(--space-xs);
   border-radius: var(--radius-control);
   outline: none;
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
   white-space: nowrap;
   user-select: none;
   cursor: pointer;

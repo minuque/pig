@@ -36,7 +36,7 @@
               <span class="row-name">
                 {{ server.name }}
 
-                <Badge v-if="server.override" size="s" variant="soft" color="info">
+                <Badge v-if="server.override" variant="soft" color="info">
                   {{ t("settings.mcp.override") }}
                 </Badge>
 
@@ -65,7 +65,7 @@
           <span class="row-main row-static">
             <span class="row-name">
               {{ entry.name }}
-              <Badge size="s" variant="soft" color="warning">{{ t("settings.mcp.invalid") }}</Badge>
+              <Badge variant="soft" color="warning">{{ t("settings.mcp.invalid") }}</Badge>
             </span>
 
             <span class="row-sub">{{ entry.message }}</span>

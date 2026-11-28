@@ -66,7 +66,7 @@
         </template>
       </HoverCardTrigger>
 
-      <HoverCardContent side="top" align="start" size="s" max-width="420px">
+      <HoverCardContent side="top" align="start" max-width="420px">
         <div class="reply-hover-quote">{{ reference.text }}</div>
         <div v-if="reference.comment" class="reply-hover-comment">{{ reference.comment }}</div>
       </HoverCardContent>

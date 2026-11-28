@@ -235,8 +235,8 @@ watch(
   background-clip: padding-box;
   box-shadow: var(--toast-shadow);
   color: var(--fg);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
   pointer-events: auto;
   user-select: none;
   overflow: hidden;

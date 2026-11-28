@@ -5,7 +5,6 @@
     :collision-padding="collisionPadding"
     :data-tone="color"
     data-menu-content
-    :data-size="size"
     :class="['reveal-menu', props.class]"
   >
     <div v-if="!bare" data-menu-viewport>
@@ -19,7 +18,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
 import { MenuContent } from "@ui-sdk/vue/menu"
-import type { MenuSize, ToneColor } from "../../core/types.js"
+import type { ToneColor } from "../../core/types.js"
 
 const props = withDefaults(
   defineProps<{
@@ -28,7 +27,6 @@ const props = withDefaults(
     sideOffset?: number
     collisionPadding?: number
     bare?: boolean
-    size?: MenuSize
     color?: ToneColor
   }>(),
   {
@@ -37,7 +35,6 @@ const props = withDefaults(
     sideOffset: 4,
     collisionPadding: 10,
     bare: false,
-    size: "m",
   },
 )
 </script>

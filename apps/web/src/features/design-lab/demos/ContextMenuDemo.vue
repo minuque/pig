@@ -32,38 +32,6 @@
         </ContextMenuContent>
       </ContextMenu>
     </Variant>
-
-    <Variant title="Sizes">
-      <div style="display: flex; flex-wrap: wrap; gap: 16px">
-        <ContextMenu>
-          <ContextMenuTrigger>
-            <template #render="{ props: part }">
-              <div v-bind="part" style="padding: 24px; border: 1px dashed var(--border-input)">
-                Small menu
-              </div>
-            </template>
-          </ContextMenuTrigger>
-
-          <ContextMenuContent size="s">
-            <ContextMenuItem>Item</ContextMenuItem>
-          </ContextMenuContent>
-        </ContextMenu>
-
-        <ContextMenu>
-          <ContextMenuTrigger>
-            <template #render="{ props: part }">
-              <div v-bind="part" style="padding: 24px; border: 1px dashed var(--border-input)">
-                Medium menu
-              </div>
-            </template>
-          </ContextMenuTrigger>
-
-          <ContextMenuContent size="m">
-            <ContextMenuItem>Item</ContextMenuItem>
-          </ContextMenuContent>
-        </ContextMenu>
-      </div>
-    </Variant>
   </Story>
 </template>
 

@@ -11,7 +11,7 @@
         <div class="detail-sub">
           <span class="detail-id">{{ provider.id }}</span>
 
-          <Badge size="s" variant="soft" :color="badgeColor" class="provider-badge">
+          <Badge variant="soft" :color="badgeColor" class="provider-badge">
             {{ t(`settings.models.status.${badge}`) }}
           </Badge>
         </div>

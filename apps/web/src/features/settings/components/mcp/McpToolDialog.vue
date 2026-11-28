@@ -14,9 +14,9 @@
         </p>
 
         <div class="tool-badges">
-          <Badge size="s" variant="soft" color="neutral">{{ exposure }}</Badge>
+          <Badge variant="soft" color="neutral">{{ exposure }}</Badge>
 
-          <Badge v-for="hint in hints" :key="hint.key" size="s" variant="soft" :color="hint.color">
+          <Badge v-for="hint in hints" :key="hint.key" variant="soft" :color="hint.color">
             {{ t(hint.label) }}
           </Badge>
         </div>
@@ -38,7 +38,7 @@
             <div class="param-head">
               <span class="param-name">{{ param.name }}</span>
 
-              <Badge v-if="param.required" size="s" variant="soft" color="info">
+              <Badge v-if="param.required" variant="soft" color="info">
                 {{ t("settings.mcp.tool.required") }}
               </Badge>
 

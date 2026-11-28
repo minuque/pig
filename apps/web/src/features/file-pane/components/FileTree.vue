@@ -75,7 +75,7 @@
       </template>
     </ContextMenuTrigger>
 
-    <ContextMenuContent v-if="menuPath" size="s">
+    <ContextMenuContent v-if="menuPath">
       <ContextMenuItem @select="pane.mentionInChat(menuPath)">
         <AtSignIcon />
         {{ t("files.mentionInChat") }}

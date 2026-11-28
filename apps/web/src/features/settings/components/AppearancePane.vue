@@ -162,7 +162,6 @@
               :min="CONTRAST_RANGE.min"
               :max="CONTRAST_RANGE.max"
               :step="CONTRAST_RANGE.step"
-              size="s"
               :show-value-badge="false"
               :show-bounds="false"
               :aria-label="t('settings.contrast')"

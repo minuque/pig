@@ -165,7 +165,7 @@ function onAction(id: string, action: NotificationAction) {
 
 .notif-popover-title {
   color: var(--fg);
-  font-size: var(--text-body);
+  font-size: var(--text-ui);
   font-weight: var(--font-weight-semibold);
 }
 

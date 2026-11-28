@@ -58,12 +58,7 @@
                 <span class="provider-name">
                   {{ provider.name }}
 
-                  <Badge
-                    v-if="sourceKind(provider) !== 'none'"
-                    size="s"
-                    variant="soft"
-                    color="neutral"
-                  >
+                  <Badge v-if="sourceKind(provider) !== 'none'" variant="soft" color="neutral">
                     {{ t(`settings.models.source.${sourceKind(provider)}`) }}
                   </Badge>
                 </span>

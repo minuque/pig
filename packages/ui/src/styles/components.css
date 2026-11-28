@@ -106,10 +106,6 @@
   color: var(--fg);
 }
 
-:where([data-menu-content][data-size="s"]) {
-  border-radius: var(--radius-control);
-}
-
 :where([data-menu-content][popover], [data-slot="select-content"][popover]) {
   margin: 0;
   padding: 0;
@@ -150,17 +146,10 @@
   padding-inline: var(--space-xs);
   border-radius: var(--radius-control);
   outline: none;
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
   user-select: none;
   cursor: pointer;
-}
-
-:where([data-menu-content][data-size="s"]) :where([data-menu-item]) {
-  block-size: var(--space-lg);
-  border-radius: var(--radius-min);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
 }
 
 :where([data-menu-item][data-disabled]) {
@@ -195,16 +184,10 @@
   block-size: var(--control-md);
   padding-inline: var(--space-xs);
   color: var(--fg-muted);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
   user-select: none;
   cursor: default;
-}
-
-:where([data-menu-content][data-size="s"]) :where([data-menu-label]) {
-  block-size: var(--space-lg);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
 }
 
 :where([data-menu-item]) + :where([data-menu-label]) {

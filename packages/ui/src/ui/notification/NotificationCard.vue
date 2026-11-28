@@ -255,9 +255,9 @@ const timeLabel = computed(() => {
   min-inline-size: 0;
   overflow: hidden;
   color: var(--fg);
-  font-size: var(--text-body);
+  font-size: var(--text-ui);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--text-body--line-height);
+  line-height: var(--text-ui--line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

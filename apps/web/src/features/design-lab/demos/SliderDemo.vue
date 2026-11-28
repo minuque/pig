@@ -1,12 +1,5 @@
 <template>
   <Story title="Slider">
-    <Variant title="Sizes">
-      <div style="display: flex; flex-direction: column; gap: 32px; max-width: 320px">
-        <Slider v-model="value" size="s" aria-label="Small slider" />
-        <Slider v-model="value" size="m" aria-label="Medium slider" />
-      </div>
-    </Variant>
-
     <Variant title="Steps & Format">
       <div style="display: flex; flex-direction: column; gap: 32px; max-width: 320px">
         <Slider

@@ -43,36 +43,6 @@
         </DropdownMenuContent>
       </DropdownMenu>
     </Variant>
-
-    <Variant title="Sizes">
-      <div style="display: flex; flex-wrap: wrap; gap: 12px">
-        <DropdownMenu :modal="false">
-          <DropdownMenuTrigger>
-            <template #render="{ props: part }">
-              <Button v-bind="part" variant="secondary" size="s">Small</Button>
-            </template>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent size="s">
-            <DropdownMenuItem>Item</DropdownMenuItem>
-            <DropdownMenuItem>Item</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <DropdownMenu :modal="false">
-          <DropdownMenuTrigger>
-            <template #render="{ props: part }">
-              <Button v-bind="part" variant="secondary" size="m">Medium</Button>
-            </template>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent size="m">
-            <DropdownMenuItem>Item</DropdownMenuItem>
-            <DropdownMenuItem>Item</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </Variant>
   </Story>
 </template>
 

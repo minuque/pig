@@ -29,7 +29,7 @@
       </template>
     </HoverCardTrigger>
 
-    <HoverCardContent side="top" align="end" size="s">
+    <HoverCardContent side="top" align="end">
       <div class="usage-card" @click.stop @pointerdown.stop @keydown.stop>
         <div class="card-head">
           <span class="card-total">{{ contextUsageSummary(usage) }}</span>

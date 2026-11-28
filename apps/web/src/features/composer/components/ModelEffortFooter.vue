@@ -2,7 +2,6 @@
   <Slider
     v-if="steps > 0"
     class="effort-slider"
-    size="s"
     :model-value="[activeIndex]"
     :min="0"
     :max="steps"

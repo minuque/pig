@@ -2,7 +2,6 @@
   <div
     v-bind="passAttrs"
     data-slot="slider-field"
-    :data-size="size"
     :data-tone="color"
     :data-disabled="disabled ? '' : undefined"
     :class="props.class"
@@ -60,7 +59,7 @@ import {
   SliderThumb,
   SliderTrack,
 } from "@ui-sdk/vue/slider"
-import type { Size, ToneColor } from "../../core/types.js"
+import type { ToneColor } from "../../core/types.js"
 
 defineOptions({ inheritAttrs: false })
 
@@ -72,7 +71,6 @@ interface SliderProps {
   orientation?: "horizontal" | "vertical"
   disabled?: boolean
   class?: HTMLAttributes["class"]
-  size?: Size
   color?: ToneColor
   label?: string
   formatValue?: (value: number) => string
@@ -90,7 +88,6 @@ const props = withDefaults(defineProps<SliderProps>(), {
   orientation: "horizontal",
   disabled: false,
   class: undefined,
-  size: "m",
   showValueBadge: true,
   showBounds: true,
 })
@@ -142,10 +139,6 @@ function thumbAriaLabel(index: number, total: number) {
   flex-direction: column;
   gap: var(--space-xs);
   inline-size: 100%;
-  font-size: var(--text-body);
-}
-
-:where([data-slot="slider-field"][data-size="s"]) {
   font-size: var(--text-meta);
 }
 
@@ -160,14 +153,9 @@ function thumbAriaLabel(index: number, total: number) {
 
 :where([data-slot="slider-shell"]) {
   padding: var(--space-2xs);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   background: var(--slider-track-bg);
   box-shadow: var(--slider-track-ring);
-  block-size: var(--control-md);
-}
-
-:where([data-slot="slider-field"][data-size="s"]) :where([data-slot="slider-shell"]) {
-  border-radius: var(--radius-control);
   block-size: var(--control-sm);
 }
 
@@ -213,11 +201,6 @@ function thumbAriaLabel(index: number, total: number) {
 
 :where([data-slot="slider-indicator"]),
 :where([data-slot="slider-thumb"]) {
-  border-radius: var(--radius-control);
-}
-
-:where([data-slot="slider-field"][data-size="s"]) :where([data-slot="slider-indicator"]),
-:where([data-slot="slider-field"][data-size="s"]) :where([data-slot="slider-thumb"]) {
   border-radius: var(--radius-min);
 }
 

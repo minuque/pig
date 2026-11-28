@@ -1,6 +1,6 @@
 <script lang="ts">
 import { defineComponent, type HTMLAttributes, type PropType, type SlotsType } from "vue"
-import type { Size, ToneColor } from "../../core/types.js"
+import type { ToneColor } from "../../core/types.js"
 import { renderPart, type PartSlots } from "../part/index.js"
 
 const WEIGHT_CLASS = { regular: "font-normal", medium: "font-medium", bold: "font-bold" } as const
@@ -12,7 +12,6 @@ export default defineComponent({
       type: [String, Array, Object] as PropType<HTMLAttributes["class"]>,
       default: undefined,
     },
-    size: { type: String as PropType<Size>, default: undefined },
     weight: { type: String as PropType<keyof typeof WEIGHT_CLASS>, default: undefined },
     underline: {
       type: String as PropType<"auto" | "always" | "hover" | "none">,
@@ -28,7 +27,6 @@ export default defineComponent({
       renderPart(slots, "a", {
         ...attrs,
         "data-slot": "link",
-        "data-size": props.size,
         "data-underline": props.underline,
         "data-underline-style": props.underlineStyle,
         "data-tone": props.color,
@@ -59,16 +57,6 @@ export default defineComponent({
   text-decoration-thickness: min(2px, max(1px, 0.05em));
   text-underline-offset: calc(0.025em + 2px);
   text-decoration-color: currentColor;
-}
-
-:where([data-slot="link"][data-size="s"]) {
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
-}
-
-:where([data-slot="link"][data-size="m"]) {
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }
 
 :where([data-slot="link"]:is(:any-link, button)) {

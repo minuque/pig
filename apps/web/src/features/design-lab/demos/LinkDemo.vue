@@ -1,12 +1,5 @@
 <template>
   <Story title="Link">
-    <Variant title="Sizes">
-      <div style="display: flex; flex-direction: column; gap: 8px">
-        <Link href="#" size="s" @click.prevent>Small link</Link>
-        <Link href="#" size="m" @click.prevent>Medium link</Link>
-      </div>
-    </Variant>
-
     <Variant title="Weights">
       <div style="display: flex; flex-direction: column; gap: 8px">
         <Link href="#" weight="regular" @click.prevent>Regular</Link>

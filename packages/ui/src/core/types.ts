@@ -1,7 +1,5 @@
 export type Size = "s" | "m"
 
-export type MenuSize = "s" | "m"
-
 export type Radius = "none" | "small" | "medium" | "large" | "full"
 
 export type Tone = "accent" | "neutral" | "info" | "success" | "warning" | "danger"
