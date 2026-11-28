@@ -22,6 +22,7 @@
         </div>
 
         <StreamDiff
+          v-if="themeReady"
           class="edit-diff"
           :original="hunk.original"
           :modified="hunk.modified"
@@ -67,6 +68,7 @@ import {
 } from "@features/transcript-view/lib/tool-summary.js"
 import { toolCallDetail } from "@features/transcript-view/lib/transcript-format.js"
 import { toolCallTarget, toolCallVariant } from "@features/transcript-view/lib/tool-run.js"
+import { ensureCustomCodeThemes } from "@features/theme/code-themes.js"
 import { useColorScheme } from "@features/theme/index.js"
 import type { EditDiffPreview, ToolCallView } from "@features/transcript-view/type.js"
 
@@ -97,6 +99,27 @@ const diffOptions = computed(() => ({
   unsafeCSS: `[data-diffs-header] { display: none; }`,
 }))
 const tokens = shallowRef<CodeTokens>([])
+const themeReady = shallowRef(codeBlockProps.value.theme !== "tokyo-night-light")
+
+watch(
+  () => codeBlockProps.value.theme,
+  async (theme, _, onCleanup) => {
+    if (theme !== "tokyo-night-light") {
+      themeReady.value = true
+      return
+    }
+
+    let active = true
+    onCleanup(() => {
+      active = false
+    })
+    themeReady.value = false
+    await ensureCustomCodeThemes().catch(() => undefined)
+
+    if (active) themeReady.value = true
+  },
+  { immediate: true },
+)
 
 watch(
   [() => read.value?.code, () => read.value?.language, () => codeBlockProps.value.theme],

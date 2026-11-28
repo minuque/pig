@@ -20,7 +20,6 @@ export interface UseTranscriptJumpOptions {
   sessionId: () => string
   historyReady: () => boolean
   turns: Readonly<Ref<readonly TimelineTurn[]>>
-  shownTurns: Readonly<Ref<Set<string>>>
   column: Readonly<Ref<HTMLElement | null>>
   jumpTarget: () => ReplyJumpTarget | null | undefined
   scrollToElement(el: HTMLElement, block?: ScrollLogicalPosition): void
@@ -57,7 +56,7 @@ export function useTranscriptJump(options: UseTranscriptJumpOptions) {
     clearHighlight()
   }
 
-  function highlightRange(source: HTMLElement, entryId: string, range: Range) {
+  function highlightRange(source: HTMLElement, entryId: string, range: Range, turnId: string) {
     clearHighlight()
     CSS.highlights.set(HIGHLIGHT_NAME, new Highlight(range))
     highlightedEntry.value = { entryId, mode: "range" }
@@ -86,7 +85,10 @@ export function useTranscriptJump(options: UseTranscriptJumpOptions) {
       })
       void pulseAnimation.finished.then(
         () => {
-          if (highlightedEntry.value?.entryId === entryId) clearHighlight()
+          if (highlightedEntry.value?.entryId === entryId) {
+            clearHighlight()
+            if (forcedTurnId.value === turnId) forcedTurnId.value = undefined
+          }
         },
         () => {},
       )
@@ -94,7 +96,10 @@ export function useTranscriptJump(options: UseTranscriptJumpOptions) {
     }
 
     highlightTimer = window.setTimeout(() => {
-      if (highlightedEntry.value?.entryId === entryId) clearHighlight()
+      if (highlightedEntry.value?.entryId === entryId) {
+        clearHighlight()
+        if (forcedTurnId.value === turnId) forcedTurnId.value = undefined
+      }
     }, HIGHLIGHT_TOTAL_MS)
   }
 
@@ -120,7 +125,6 @@ export function useTranscriptJump(options: UseTranscriptJumpOptions) {
 
     jumpingSeq = target.seq
     forcedTurnId.value = match.id
-    options.shownTurns.value.add(match.id)
     await nextTick()
     await nextTick()
 
@@ -139,13 +143,16 @@ export function useTranscriptJump(options: UseTranscriptJumpOptions) {
 
       if (range) {
         options.scrollToRange(range)
-        highlightRange(source, target.entryId, range)
+        highlightRange(source, target.entryId, range, match.id)
       } else {
         options.scrollToElement(el, "center")
         clearHighlight()
         highlightedEntry.value = { entryId: target.entryId, mode: "block" }
         highlightTimer = window.setTimeout(() => {
-          if (highlightedEntry.value?.entryId === target.entryId) highlightedEntry.value = null
+          if (highlightedEntry.value?.entryId === target.entryId) {
+            highlightedEntry.value = null
+            if (forcedTurnId.value === match.id) forcedTurnId.value = undefined
+          }
         }, 1800)
       }
     }

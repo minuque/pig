@@ -1,4 +1,3 @@
-import { registerCustomTheme } from "stream-diffs/pierre"
 import type { UserCodeTheme } from "@/types/common-type.js"
 import tokyoNightLightUrl from "./tokyo-night-light.json?url"
 import tokyoNightLightZedUrl from "./tokyo-night-light.zed.json?url"
@@ -7,8 +6,20 @@ function loadJson(url: string) {
   return () => fetch(url).then((response) => response.json())
 }
 
-registerCustomTheme("tokyo-night-light", loadJson(tokyoNightLightUrl))
-registerCustomTheme("tokyo-night-light", loadJson(tokyoNightLightZedUrl), "zed")
+let customThemesLoad: Promise<void> | undefined
+
+export function ensureCustomCodeThemes(): Promise<void> {
+  customThemesLoad ??= import("stream-diffs/pierre")
+    .then(({ registerCustomTheme }) => {
+      registerCustomTheme("tokyo-night-light", loadJson(tokyoNightLightUrl))
+      registerCustomTheme("tokyo-night-light", loadJson(tokyoNightLightZedUrl), "zed")
+    })
+    .catch((error) => {
+      customThemesLoad = undefined
+      throw error
+    })
+  return customThemesLoad
+}
 
 export const CODE_THEME_OPTIONS = {
   github: { label: "GitHub", light: "github-light", dark: "github-dark" },

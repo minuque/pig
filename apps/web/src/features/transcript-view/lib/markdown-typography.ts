@@ -1,7 +1,13 @@
-import { Parser, zhHansModel } from "budoux"
 import type { ElementNode, Node } from "comark"
 
-const zhParser = new Parser(zhHansModel)
+type ZhParser = { parse(sentence: string): string[] }
+
+let zhParserPromise: Promise<ZhParser> | undefined
+
+async function loadZhParser(): Promise<ZhParser> {
+  zhParserPromise ??= import("budoux").then(({ Parser, zhHansModel }) => new Parser(zhHansModel))
+  return zhParserPromise
+}
 const SKIP_TAGS = new Set(["pre", "code", "kbd", "samp"])
 const CONTAINER_TAGS = new Set([
   "ul",
@@ -83,9 +89,9 @@ function startsWithWhitespace(node: Node | undefined): boolean {
   return text.length > 0 && /^\s/.test(text)
 }
 
-function splitChineseText(text: string): { nodes: Node[]; inserted: boolean } {
+function splitChineseText(text: string, parser: ZhParser): { nodes: Node[]; inserted: boolean } {
   if (!HAN_RE.test(text)) return { nodes: [text], inserted: false }
-  const chunks = zhParser.parse(text)
+  const chunks = parser.parse(text)
 
   if (chunks.length <= 1) return { nodes: [text], inserted: false }
   const out: Node[] = []
@@ -106,13 +112,16 @@ function splitChineseText(text: string): { nodes: Node[]; inserted: boolean } {
   return { nodes: out, inserted }
 }
 
-function insertHeadingBreaks(children: Node[]): { children: Node[]; inserted: boolean } {
+function insertHeadingBreaks(
+  children: Node[],
+  parser: ZhParser,
+): { children: Node[]; inserted: boolean } {
   const out: Node[] = []
   let inserted = false
 
   for (const child of children) {
     if (typeof child === "string") {
-      const split = splitChineseText(child)
+      const split = splitChineseText(child, parser)
 
       if (split.inserted) inserted = true
       out.push(...split.nodes)
@@ -126,7 +135,7 @@ function insertHeadingBreaks(children: Node[]): { children: Node[]; inserted: bo
       continue
     }
 
-    const inner = insertHeadingBreaks(child.slice(2) as Node[])
+    const inner = insertHeadingBreaks(child.slice(2) as Node[], parser)
 
     if (inner.inserted) inserted = true
     out.push([tag, child[1], ...inner.children])
@@ -156,7 +165,26 @@ function insertHeadingBreaks(children: Node[]): { children: Node[]; inserted: bo
   return { children: withEdges, inserted }
 }
 
-function enhanceElement(node: ElementNode): ElementNode {
+function needsChineseHeadingParser(nodes: readonly Node[]): boolean {
+  for (const node of nodes) {
+    if (!isElementNode(node)) continue
+    const tag = node[0]
+
+    if (tag === null || SKIP_TAGS.has(tag)) continue
+
+    if (PHRASE_HEADING_TAGS.has(tag) && HAN_RE.test(collectProseText(node))) return true
+
+    if (
+      (CONTAINER_TAGS.has(tag) || tag === "li") &&
+      needsChineseHeadingParser(node.slice(2) as Node[])
+    )
+      return true
+  }
+
+  return false
+}
+
+function enhanceElement(node: ElementNode, parser: ZhParser | undefined): ElementNode {
   const tag = node[0]
 
   if (tag === null || SKIP_TAGS.has(tag)) return node
@@ -174,11 +202,13 @@ function enhanceElement(node: ElementNode): ElementNode {
   let children = node.slice(2) as Node[]
 
   if (CONTAINER_TAGS.has(tag) || tag === "li") {
-    children = children.map((child) => (isElementNode(child) ? enhanceElement(child) : child))
+    children = children.map((child) =>
+      isElementNode(child) ? enhanceElement(child, parser) : child,
+    )
   }
 
-  if (PHRASE_HEADING_TAGS.has(tag) && HAN_RE.test(collectProseText(node))) {
-    const broken = insertHeadingBreaks(children)
+  if (parser && PHRASE_HEADING_TAGS.has(tag) && HAN_RE.test(collectProseText(node))) {
+    const broken = insertHeadingBreaks(children, parser)
     children = broken.children
 
     if (broken.inserted || /\s/.test(collectProseText(node))) attrs["data-phrase-break"] = ""
@@ -189,6 +219,7 @@ function enhanceElement(node: ElementNode): ElementNode {
   return result
 }
 
-export function enhanceMarkdownTypography(nodes: Node[]): Node[] {
-  return nodes.map((node) => (isElementNode(node) ? enhanceElement(node) : node))
+export async function enhanceMarkdownTypography(nodes: Node[]): Promise<Node[]> {
+  const parser = needsChineseHeadingParser(nodes) ? await loadZhParser() : undefined
+  return nodes.map((node) => (isElementNode(node) ? enhanceElement(node, parser) : node))
 }

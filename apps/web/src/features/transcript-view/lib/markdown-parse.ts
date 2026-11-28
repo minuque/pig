@@ -59,7 +59,7 @@ export function createStreamParser(): ComarkParseFn {
   })
   return async (source, options) => {
     const result = await parse(source, options)
-    return { ...result, nodes: enhanceMarkdownTypography(result.nodes) }
+    return { ...result, nodes: await enhanceMarkdownTypography(result.nodes) }
   }
 }
 

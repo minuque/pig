@@ -1,6 +1,6 @@
 import type { Directive } from "vue"
 import { useColorScheme } from "@features/theme/index.js"
-import type { CodeBlockTheme } from "@features/theme/code-themes.js"
+import { ensureCustomCodeThemes, type CodeBlockTheme } from "@features/theme/code-themes.js"
 
 const preferredHighlighter = "highlights" as const
 
@@ -67,7 +67,10 @@ export async function highlightCodeTokens(
     return hit.tokens
   }
 
-  const { getSharedHighlighter } = await import("stream-diffs/pierre")
+  const [{ getSharedHighlighter }] = await Promise.all([
+    import("stream-diffs/pierre"),
+    ensureCustomCodeThemes(),
+  ])
   const highlighter = await getSharedHighlighter({
     themes: [theme],
     langs: [lang],
@@ -126,8 +129,8 @@ let highlighterWork: Promise<void> | undefined
 export function prefetchHighlighter(): void {
   if (highlighterWork) return
   const theme = useColorScheme().codeBlockProps.value.theme
-  highlighterWork = import("stream-diffs/pierre")
-    .then(({ getSharedHighlighter }) => {
+  highlighterWork = Promise.all([import("stream-diffs/pierre"), ensureCustomCodeThemes()])
+    .then(([{ getSharedHighlighter }]) => {
       return getSharedHighlighter({
         themes: [theme],
         langs: ["typescript", "bash"],

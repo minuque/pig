@@ -11,7 +11,7 @@ export type MetricRow = {
   p90?: number | null
   previous?: number | null
   frame?: boolean
-  unit?: "ms" | "cls"
+  unit?: "ms" | "cls" | "mb"
 }
 
 function paint(text: string, color: "green" | "red" | null) {
@@ -53,10 +53,12 @@ function pad(text: string, width: number, align: "left" | "right") {
   return align === "right" ? space + text : text + space
 }
 
-function formatMetric(value: number | null | undefined, unit: "ms" | "cls" = "ms") {
+function formatMetric(value: number | null | undefined, unit: "ms" | "cls" | "mb" = "ms") {
   if (value == null || !Number.isFinite(value)) return "—"
 
   if (unit === "cls") return Number(value.toFixed(3)).toString()
+
+  if (unit === "mb") return `${Number(value.toFixed(1))} MB`
   return `${Number(value.toFixed(1))} ms`
 }
 
@@ -65,7 +67,11 @@ function formatFps(value: number | null | undefined) {
   return `约 ${Math.round(1000 / value)} fps`
 }
 
-function changeText(value: number | null, previous: number | null, unit: "ms" | "cls" = "ms") {
+function changeText(
+  value: number | null,
+  previous: number | null,
+  unit: "ms" | "cls" | "mb" = "ms",
+) {
   if (value == null || previous == null || !Number.isFinite(value) || !Number.isFinite(previous))
     return "—"
   const diff = value - previous

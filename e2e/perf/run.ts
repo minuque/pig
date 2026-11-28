@@ -30,6 +30,9 @@ const METRICS = [
   { key: "composerKeyToFrame", label: "输入跟手", group: "输入与流式" },
   { key: "firstTokenMs", label: "发送后首条助手", group: "输入与流式" },
   { key: "streamKeepUpMs", label: "流式跟上", group: "输入与流式" },
+  { key: "memTotalMb", label: "进程总内存", group: "内存", unit: "mb" },
+  { key: "memRendererMb", label: "渲染进程内存", group: "内存", unit: "mb" },
+  { key: "memGatewayMb", label: "网关进程内存", group: "内存", unit: "mb" },
 ] as const
 const BENCH_MODELS = {
   providers: {
@@ -123,6 +126,13 @@ async function measureRound(harness: BenchHarness, samples: Samples) {
     samples.switchLong.push(await openSession(page, LONG_SESSION_NAME))
     samples.longScrollWorstMs.push(await scrollTranscript(page, LONG_SESSION_NAME))
     samples.switchShortRevisit.push(await openSession(page, SHORT_SESSION_NAME))
+    const memory = await session.sampleMemory?.()
+
+    if (memory) {
+      samples.memTotalMb.push(memory.totalMb)
+      samples.memRendererMb.push(memory.rendererMb)
+      samples.memGatewayMb.push(memory.gatewayMb)
+    }
   } catch (error) {
     await captureBenchFailure(session.page, failShot)
     throw error
@@ -202,15 +212,19 @@ async function main() {
     }
 
     const config = {
-      version: 20,
+      version: 21,
       runs: args.runs,
       runtime: harness.runtime,
       browser: harness.runtimeLabel,
       platform: process.platform,
       arch: process.arch,
     }
-    const metrics = Object.fromEntries(METRICS.map(({ key }) => [key, median(samples[key])]))
-    const p90s = Object.fromEntries(METRICS.map(({ key }) => [key, p90(samples[key])]))
+    const metrics = Object.fromEntries(
+      METRICS.map(({ key }) => [key, samples[key].length ? median(samples[key]) : null]),
+    ) as Record<MetricKey, number | null>
+    const p90s = Object.fromEntries(
+      METRICS.map(({ key }) => [key, samples[key].length ? p90(samples[key]) : null]),
+    ) as Record<MetricKey, number | null>
     const previous = await loadPrevious(config)
 
     await mkdir(join(root, "test-results"), { recursive: true })
@@ -224,6 +238,7 @@ async function main() {
         p90: p90s[metric.key] ?? null,
         previous: previous[metric.key] ?? null,
         frame: "frame" in metric,
+        ...("unit" in metric ? { unit: metric.unit } : {}),
       })),
     )
     console.log(`结果已写入 ${resultPath}`)

@@ -1,71 +1,71 @@
 <template>
   <div
-    v-if="!shown"
-    ref="placeholder"
-    class="turn is-deferred"
+    ref="root"
+    class="turn"
+    :class="{ 'is-deferred': !shown }"
+    :style="deferredStyle"
     :data-turn-id="turn.id"
-    :data-row-id="turn.rows[0]?.id"
+    :data-row-id="shown ? undefined : turn.rows[0]?.id"
     :data-minimap-row="turn.rows[0]?.role === 'user' ? turn.rows[0].id : undefined"
-  />
+  >
+    <template v-if="shown">
+      <div
+        v-for="row in turn.rows"
+        :key="row.id"
+        class="row"
+        :class="`row-${row.role}`"
+        :data-row-id="row.id"
+      >
+        <UserMessage v-if="row.role === 'user'" :item="row" />
 
-  <div v-else class="turn" :data-turn-id="turn.id">
-    <div
-      v-for="row in turn.rows"
-      :key="row.id"
-      class="row"
-      :class="`row-${row.role}`"
-      :data-row-id="row.id"
-      :data-minimap-row="row.role === 'user' ? row.id : undefined"
-    >
-      <UserMessage v-if="row.role === 'user'" :item="row" />
+        <AssistantMessage
+          v-else-if="row.role === 'assistant'"
+          :item="row"
+          :session-id="sessionId"
+          :streaming="running && row.streaming"
+          :highlight-mode="highlightedEntry?.entryId === row.entryId ? highlightedEntry.mode : null"
+        />
 
-      <AssistantMessage
-        v-else-if="row.role === 'assistant'"
-        :item="row"
-        :session-id="sessionId"
-        :streaming="running && row.streaming"
-        :highlight-mode="highlightedEntry?.entryId === row.entryId ? highlightedEntry.mode : null"
-      />
+        <ToolRun
+          v-else-if="isToolRow(row)"
+          :row="row"
+          :expanded="isExpand(row.id)"
+          :expanded-tools="expandedTools"
+          @toggle-expand="emit('toggleExpand', row.id, $event)"
+          @toggle-tool="(id, open) => emit('toggleTool', row.id, id, open)"
+        />
 
-      <ToolRun
-        v-else-if="isToolRow(row)"
-        :row="row"
-        :expanded="isExpand(row.id)"
-        :expanded-tools="expandedTools"
-        @toggle-expand="emit('toggleExpand', row.id, $event)"
-        @toggle-tool="(id, open) => emit('toggleTool', row.id, id, open)"
-      />
+        <TaskNotice v-else-if="row.role === 'task'" :task="row.task" />
 
-      <TaskNotice v-else-if="row.role === 'task'" :task="row.task" />
+        <AskRecord v-else-if="row.role === 'ask'" :row="row" />
 
-      <AskRecord v-else-if="row.role === 'ask'" :row="row" />
+        <TimelineEvent
+          v-else-if="row.role === 'event'"
+          :row="row"
+          :open="isExpand(row.id) ?? false"
+          @toggle="emit('toggleExpand', row.id, $event)"
+        />
 
-      <TimelineEvent
-        v-else-if="row.role === 'event'"
-        :row="row"
-        :open="isExpand(row.id) ?? false"
-        @toggle="emit('toggleExpand', row.id, $event)"
-      />
+        <TimelineAlert
+          v-else-if="row.role === 'alert'"
+          :row="row"
+          :open="isExpand(row.id) ?? false"
+          @toggle="emit('toggleExpand', row.id, $event)"
+        />
 
-      <TimelineAlert
-        v-else-if="row.role === 'alert'"
-        :row="row"
-        :open="isExpand(row.id) ?? false"
-        @toggle="emit('toggleExpand', row.id, $event)"
-      />
-
-      <ExtensionMessage
-        v-else-if="row.role === 'extension'"
-        :row="row"
-        :open="isExpand(row.id) ?? false"
-        @toggle="emit('toggleExpand', row.id, $event)"
-      />
-    </div>
+        <ExtensionMessage
+          v-else-if="row.role === 'extension'"
+          :row="row"
+          :open="isExpand(row.id) ?? false"
+          @toggle="emit('toggleExpand', row.id, $event)"
+        />
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, useTemplateRef, watch } from "vue"
+import { computed, onBeforeUnmount, ref, shallowRef, toRef, useTemplateRef, watch } from "vue"
 import { useIntersectionObserver } from "@vueuse/core"
 import AssistantMessage from "@features/transcript-view/components/AssistantMessage.vue"
 import TaskNotice from "@features/transcript-view/components/TaskNotice.vue"
@@ -79,43 +79,100 @@ import { isToolRow } from "@features/transcript-view/lib/transcript-rows.js"
 import type { HighlightedEntry } from "@features/transcript-view/hooks/use-transcript-jump.js"
 import type { TimelineTurn } from "@features/transcript-view/type.js"
 
+const HIDE_DELAY_MS = 300
+const DEFAULT_DEFERRED_HEIGHT = 480
+
 const props = defineProps<{
   turn: TimelineTurn
   sessionId: string
   running: boolean
   isExpand: (id: string) => boolean | undefined
   expandedTools: Map<string, boolean>
-  eager: boolean
+  viewport: HTMLElement | null
+  heights: Map<string, number>
+  pinned: boolean
   highlightedEntry?: HighlightedEntry | null
 }>()
 const emit = defineEmits<{
   toggleExpand: [id: string, open: boolean]
   toggleTool: [rowId: string, id: string, open: boolean]
-  shown: [id: string]
 }>()
-const shown = ref(props.eager)
-const placeholder = useTemplateRef("placeholder")
-const { stop } = useIntersectionObserver(
-  placeholder,
-  ([entry]) => {
-    if (!entry?.isIntersecting) return
-    shown.value = true
-    emit("shown", props.turn.id)
-    stop()
-  },
-  { rootMargin: "200% 0px" },
-)
+const shown = ref(props.pinned)
+const measuredHeight = shallowRef<number | undefined>(props.heights.get(props.turn.id))
+const root = useTemplateRef("root")
+let hideTimer: ReturnType<typeof setTimeout> | undefined
+let intersecting = false
 
-if (shown.value) stop()
+const deferredStyle = computed(() => {
+  if (shown.value) return undefined
+  const height = measuredHeight.value ?? props.heights.get(props.turn.id) ?? DEFAULT_DEFERRED_HEIGHT
+  return { minBlockSize: `${height}px` }
+})
+
+function cancelHide() {
+  if (!hideTimer) return
+  clearTimeout(hideTimer)
+  hideTimer = undefined
+}
+
+function scheduleHide() {
+  if (hideTimer || !shown.value || props.pinned) return
+  hideTimer = setTimeout(() => {
+    hideTimer = undefined
+    const el = root.value
+
+    if (!el || intersecting || props.pinned || !shown.value) return
+    const selection = typeof window !== "undefined" ? window.getSelection() : null
+
+    if (
+      selection &&
+      selection.rangeCount > 0 &&
+      !selection.isCollapsed &&
+      selection.containsNode(el, true)
+    )
+      return
+    const height = el.offsetHeight
+
+    if (height > 0) {
+      measuredHeight.value = height
+      props.heights.set(props.turn.id, height)
+    }
+
+    shown.value = false
+  }, HIDE_DELAY_MS)
+}
+
+useIntersectionObserver(
+  root,
+  ([entry]) => {
+    if (!entry) return
+    intersecting = entry.isIntersecting
+
+    if (intersecting) {
+      cancelHide()
+      shown.value = true
+      return
+    }
+
+    scheduleHide()
+  },
+  { root: toRef(props, "viewport"), rootMargin: "120% 0px" },
+)
 
 watch(
-  () => props.eager,
-  (eager) => {
-    if (!eager || shown.value) return
+  () => props.pinned,
+  (pinned) => {
+    if (!pinned) {
+      if (!intersecting) scheduleHide()
+      return
+    }
+
+    cancelHide()
     shown.value = true
-    stop()
   },
 )
+
+onBeforeUnmount(cancelHide)
 </script>
 
 <style scoped>

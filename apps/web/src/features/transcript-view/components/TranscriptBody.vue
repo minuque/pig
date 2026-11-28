@@ -31,15 +31,12 @@
                   :running="running"
                   :is-expand="isExpand"
                   :expanded-tools="expandedTools"
-                  :eager="
-                    turnIndex >= turns.length - EAGER_TURNS ||
-                    shownTurns.has(turn.id) ||
-                    forcedTurnId === turn.id
-                  "
+                  :viewport="viewport"
+                  :heights="turnHeights"
+                  :pinned="isTurnPinned(turn, turnIndex)"
                   :highlighted-entry="highlightedEntry"
                   @toggle-expand="onToggleExpand"
                   @toggle-tool="onToggleTool"
-                  @shown="shownTurns.add($event)"
                 />
               </template>
             </div>
@@ -87,7 +84,7 @@ import type { TurnTiming } from "@/types/common-type.js"
 import { MINIMAP_MIN_ITEMS } from "@features/transcript-view/lib/transcript-minimap.js"
 import type { TimelineTurn, TranscriptMinimapItem } from "@features/transcript-view/type.js"
 import { createTimelineRowsBuilder } from "@features/transcript-view/lib/transcript-rows.js"
-import { EAGER_TURNS, shownTurnsOf } from "@features/transcript-view/lib/shown-turns.js"
+import { EAGER_TURNS, turnHeightsOf } from "@features/transcript-view/lib/shown-turns.js"
 import { turnOutputTokens } from "@features/transcript-view/lib/transcript-activity.js"
 import {
   groupTimelineTurns,
@@ -126,7 +123,7 @@ const emit = defineEmits<{
 provide(TRANSCRIPT_SESSION_ID, toRef(props, "sessionId"))
 
 const turns = shallowRef<TimelineTurn[]>([])
-const shownTurns = computed(() => shownTurnsOf(props.sessionId))
+const turnHeights = computed(() => turnHeightsOf(props.sessionId))
 const rows = computed(() => turns.value.flatMap((turn) => turn.rows))
 const rowsBuilder = createTimelineRowsBuilder()
 const activeStartedAt = computed(() => {
@@ -295,7 +292,6 @@ const { forcedTurnId, highlightedEntry, resetJump } = useTranscriptJump({
   sessionId: () => props.sessionId,
   historyReady: () => props.historyReady,
   turns,
-  shownTurns,
   column,
   jumpTarget: () => props.jumpTarget,
   scrollToElement,
@@ -303,6 +299,16 @@ const { forcedTurnId, highlightedEntry, resetJump } = useTranscriptJump({
   pinLatest,
   onSettled: (seq) => emit("jumpSettled", seq),
 })
+
+function isTurnPinned(turn: TimelineTurn, turnIndex: number): boolean {
+  if (turnIndex >= turns.value.length - EAGER_TURNS || forcedTurnId.value === turn.id) return true
+
+  if (props.running && turnIndex === turns.value.length - 1) return true
+  const entryId = highlightedEntry.value?.entryId
+  return Boolean(
+    entryId && turn.rows.some((row) => row.role === "assistant" && row.entryId === entryId),
+  )
+}
 
 useTranscriptPosition({
   sessionId: () => props.sessionId,

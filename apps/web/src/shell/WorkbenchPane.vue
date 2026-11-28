@@ -13,10 +13,9 @@
 </template>
 
 <script setup lang="ts">
-import { shallowRef, useTemplateRef, watch } from "vue"
+import { defineAsyncComponent, shallowRef, useTemplateRef, watch } from "vue"
 import { useEventListener, useResizeObserver } from "@vueuse/core"
 import { provideComposerPreset, type ComposerPresetContext } from "@features/composer/index.js"
-import FilePanel from "@features/file-pane/components/FilePanel.vue"
 import { provideFilePane } from "@features/file-pane/index.js"
 import { provideQuestionBoard } from "@features/extension-ui/hooks/use-question-board.js"
 import PaneBody from "@features/panel-host/components/PaneBody.vue"
@@ -25,6 +24,8 @@ import { provideSession, type SessionContext } from "@features/session/index.js"
 import { provideSessionRail } from "@features/session-rail/index.js"
 import SessionWorkbench from "@features/session-workbench/index.vue"
 import WorkbenchHeader from "@features/session-workbench/components/WorkbenchHeader.vue"
+
+const FilePanel = defineAsyncComponent(() => import("@features/file-pane/components/FilePanel.vue"))
 
 const props = defineProps<{
   session: SessionContext

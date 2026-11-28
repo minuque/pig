@@ -18,6 +18,7 @@
     </AppLayout>
 
     <SettingsDialog
+      v-if="settingsMounted || settingsOpen"
       :open="settingsOpen"
       :initial-pane="settingsPane"
       :refresh-models="pi.refreshModels"
@@ -48,7 +49,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, shallowRef, watch, watchEffect } from "vue"
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  provide,
+  shallowRef,
+  watch,
+  watchEffect,
+} from "vue"
 import { useEventListener } from "@vueuse/core"
 import { useRoute, useRouter } from "vue-router"
 import AppLayout from "@components/layout/AppLayout.vue"
@@ -74,7 +83,6 @@ import { PANE_VIEWS, providePanelHost } from "@features/panel-host/index.js"
 import { viewShortcut } from "@features/panel-host/lib/view-shortcut.js"
 import SessionNav from "@features/session-nav/index.vue"
 import { ProjectIcon, provideNav } from "@features/session-nav/index.js"
-import SettingsDialog from "@features/settings/components/SettingsDialog.vue"
 import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
 import { notifySystem, type ArchiveController } from "@features/settings/index.js"
 import Startup from "@features/startup/index.vue"
@@ -84,12 +92,16 @@ import {
   untitledSession,
   useSessionLifecycle,
 } from "@features/session/index.js"
-import { prefetchHighlighter, transcriptModelsKey } from "@features/transcript-view/index.js"
+import { transcriptModelsKey } from "@features/transcript-view/index.js"
 import { createBackgroundPump } from "@/shell/hooks/use-background-pump.js"
 import { bindDocumentTitle, setDocumentBaseTitle } from "@/shell/hooks/use-document-title.js"
 import { useTaskNotices } from "@/shell/hooks/use-task-notices.js"
 import WorkbenchPane from "@/shell/WorkbenchPane.vue"
 import { useWaitingNotices, waitingSessions } from "@/shell/hooks/use-waiting-sessions.js"
+
+const SettingsDialog = defineAsyncComponent(
+  () => import("@features/settings/components/SettingsDialog.vue"),
+)
 
 const { t } = useI18n()
 const pi = useGatewayClient()
@@ -178,6 +190,15 @@ const session = useSessionLifecycle(pi, cwd, {
 })
 const preset = bindComposerPreset(session, pi.models, pi.defaultModel)
 const { settingsOpen, settingsPane, openSettings, closeSettings } = useSettingsDialog()
+const settingsMounted = shallowRef(false)
+
+watch(
+  settingsOpen,
+  (open) => {
+    if (open) settingsMounted.value = true
+  },
+  { immediate: true },
+)
 const host = providePanelHost(session.sessionId)
 const extensionUi = provideExtensionUi(pi, session, host, {
   setTitle: setDocumentBaseTitle,
@@ -267,10 +288,6 @@ useEventListener(window, "keydown", (event: KeyboardEvent) => {
 function initialize() {
   return Promise.all([session.initialize(), hydratePreferences(), hydrateSessionArchives()])
 }
-
-onMounted(() => {
-  prefetchHighlighter()
-})
 
 onBeforeUnmount(() => {
   if (typeof document !== "undefined")

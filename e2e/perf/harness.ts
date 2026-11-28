@@ -30,11 +30,20 @@ function electronPackageVersion(): string {
 
 export type BenchRuntime = "desktop" | "web"
 
+export type ProcessMemorySample = {
+  totalMb: number
+  rendererMb: number
+  gatewayMb: number
+  gpuMb: number
+  mainMb: number
+}
+
 export type BenchSession = {
   page: Page
   origin: string
   size(): Promise<{ width: number; height: number }>
   setSize(width: number, height: number): Promise<void>
+  sampleMemory?(): Promise<ProcessMemorySample | null>
   close(): Promise<void>
 }
 
@@ -173,6 +182,28 @@ export async function createDesktopHarness(options: {
               { width, height },
             )
           },
+          sampleMemory: async () =>
+            app.evaluate(({ app }) => {
+              let totalMb = 0
+              let rendererMb = 0
+              let gatewayMb = 0
+              let gpuMb = 0
+              let mainMb = 0
+
+              for (const metric of app.getAppMetrics()) {
+                const kb = metric.memory.privateBytes ?? metric.memory.workingSetSize
+                const mb = Number.isFinite(kb) ? kb / 1024 : 0
+
+                totalMb += mb
+
+                if (metric.type === "Browser") mainMb += mb
+                else if (metric.type === "Tab") rendererMb += mb
+                else if (metric.type === "GPU") gpuMb += mb
+                else if (metric.type === "Utility") gatewayMb += mb
+              }
+
+              return { totalMb, rendererMb, gatewayMb, gpuMb, mainMb }
+            }),
           close: dispose,
         }
       } catch (error) {
