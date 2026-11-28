@@ -207,15 +207,16 @@ const tokensLabel = computed(() => {
   line-height: var(--text-meta--line-height);
   margin-block-end: calc(-1 * var(--composer-radius));
   padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + var(--composer-radius));
+  border: var(--border-width) solid var(--border);
   border-radius: var(--composer-radius) var(--composer-radius) 0 0;
-  background-color: var(--bg-raised);
-  box-shadow: inset 0 0 0 var(--border-width) var(--border);
+  background-color: var(--bg-surface);
+  background-clip: padding-box;
   animation: plate-in var(--duration-normal) var(--ease-out);
 }
 
 .turn-status[data-tone] {
+  border-color: var(--tone-border);
   background-image: linear-gradient(var(--tone-subtle), var(--tone-subtle));
-  box-shadow: inset 0 0 0 var(--border-width) var(--tone-border);
 }
 
 .turn-status-icon {

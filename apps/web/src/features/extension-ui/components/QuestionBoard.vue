@@ -198,11 +198,11 @@ useEventListener(
   gap: var(--space-2xs);
   margin-block-end: var(--space-xs);
   padding: var(--space-xs);
+  border: var(--border-width) solid var(--border);
   border-radius: var(--radius-card);
   corner-shape: round;
-  background-color: var(--float-bg);
-  box-shadow: var(--float-shadow);
-  backdrop-filter: var(--glass-filter);
+  background-color: var(--bg-surface);
+  background-clip: padding-box;
 }
 
 .board-head {
