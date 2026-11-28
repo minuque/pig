@@ -19,6 +19,7 @@ import {
 } from "@features/session-nav/lib/session-list.js"
 import { sessionTitle } from "@features/session/index.js"
 import type {
+  SessionCardLive,
   SidebarPlacement,
   SidebarRowFoot,
   SidebarSessionState,
@@ -90,42 +91,83 @@ function createNav(
   const highlightedSessionId = computed(
     () => baseHighlightedSessionId.value ?? nav.draftSessionId.value,
   )
-  const cardFootById = computed(() => {
-    const liveId = session.sessionId.value
-    const liveOutcome = sessionOutcome(session.transcript.value)
-    const live =
-      liveId && session.projection.value
-        ? {
-            sessionId: liveId,
-            messageCount: conversationItemCount(session.transcript.value),
-            model: session.projection.value.model,
-            ...(liveOutcome ? { outcome: liveOutcome } : {}),
-          }
-        : undefined
-    const extras = cards.sessionCards.value
-    const feet = new Map<string, SidebarRowFoot>()
-    const byId = new Map(nav.allSessions.value.map((item) => [item.id, item]))
+  const bySessionId = computed(() => new Map(nav.allSessions.value.map((item) => [item.id, item])))
+  const childrenByParent = computed(() => {
+    const map = new Map<string, string[]>()
 
     for (const item of nav.allSessions.value) {
-      const foot = sessionCardFoot(item.id, extras, live)
-      const isRunning =
-        (liveId === item.id && activeSessionRunning.value) ||
-        session.backgroundRunningIds.value.has(item.id)
-      const state: SidebarSessionState | undefined = waitingIds.value.has(item.id)
-        ? "waiting"
-        : isRunning
-          ? "running"
-          : foot.outcome === "error"
-            ? "error"
-            : markers.isUnread(item)
-              ? "unread"
-              : undefined
+      if (!item.parentSessionId) continue
+      const list = map.get(item.parentSessionId)
+
+      if (list) list.push(item.id)
+      else map.set(item.parentSessionId, [item.id])
+    }
+
+    return map
+  })
+  const liveCard = shallowRef<SessionCardLive>()
+
+  watch(
+    () => {
+      const liveId = session.sessionId.value
+      const projection = session.projection.value
+
+      if (!liveId || !projection) return undefined
+      const items = session.transcript.value
+      const outcome = sessionOutcome(items)
+      return {
+        sessionId: liveId,
+        messageCount: conversationItemCount(items),
+        model: projection.model,
+        ...(outcome ? { outcome } : {}),
+      } satisfies SessionCardLive
+    },
+    (next) => {
+      const prev = liveCard.value
+
+      if (
+        prev?.sessionId === next?.sessionId &&
+        prev?.messageCount === next?.messageCount &&
+        prev?.outcome === next?.outcome &&
+        prev?.model?.provider === next?.model?.provider &&
+        prev?.model?.id === next?.model?.id
+      )
+        return
+      liveCard.value = next
+    },
+    { flush: "sync", immediate: true },
+  )
+
+  function rowState(
+    itemId: string,
+    outcome: "complete" | "error" | undefined,
+  ): SidebarSessionState | undefined {
+    const item = bySessionId.value.get(itemId)
+    const isRunning =
+      (session.sessionId.value === itemId && activeSessionRunning.value) ||
+      session.backgroundRunningIds.value.has(itemId)
+
+    if (waitingIds.value.has(itemId)) return "waiting"
+
+    if (isRunning) return "running"
+
+    if (outcome === "error") return "error"
+    return item && markers.isUnread(item) ? "unread" : undefined
+  }
+
+  const baseCardFootById = computed(() => {
+    const extras = cards.sessionCards.value
+    const feet = new Map<string, SidebarRowFoot>()
+    const byId = bySessionId.value
+
+    for (const item of nav.allSessions.value) {
+      const foot = sessionCardFoot(item.id, extras, undefined)
       const parent = item.parentSessionId ? byId.get(item.parentSessionId) : undefined
       const git = item.cwd ? cards.workspaceGit.value.get(item.cwd) : undefined
 
       feet.set(item.id, {
         ...foot,
-        state,
+        state: rowState(item.id, foot.outcome),
         ...(git ? { git } : {}),
         ...(parent
           ? {
@@ -134,11 +176,46 @@ function createNav(
                 title: sessionTitle(parent),
                 cwd: parent.cwd,
                 updatedAt: sessionRecency(parent),
-                model: sessionCardFoot(parent.id, extras, live).model,
+                model: sessionCardFoot(parent.id, extras, undefined).model,
               },
             }
           : {}),
       })
+    }
+
+    return feet
+  })
+  const cardFootById = computed(() => {
+    const base = baseCardFootById.value
+    const live = liveCard.value
+
+    if (!live) return base
+    const extras = cards.sessionCards.value
+    const foot = sessionCardFoot(live.sessionId, extras, live)
+    const prev = base.get(live.sessionId)
+    const children = childrenByParent.value.get(live.sessionId)
+
+    if (!prev && !children?.length) return base
+    const feet = new Map(base)
+
+    if (prev) {
+      feet.set(live.sessionId, {
+        ...prev,
+        ...foot,
+        state: rowState(live.sessionId, foot.outcome),
+      })
+    }
+
+    if (children) {
+      for (const childId of children) {
+        const childFoot = feet.get(childId)
+
+        if (!childFoot?.parent) continue
+        feet.set(childId, {
+          ...childFoot,
+          parent: { ...childFoot.parent, model: foot.model },
+        })
+      }
     }
 
     return feet

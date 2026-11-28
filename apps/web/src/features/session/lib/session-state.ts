@@ -21,11 +21,14 @@ export function emptyClientState(): SessionClientState {
 export function sessionState(states: Map<string, SessionClientState>, sessionId: string) {
   let state = states.get(sessionId)
 
-  if (!state) {
-    state = emptyClientState()
+  if (state) {
+    states.delete(sessionId)
     states.set(sessionId, state)
+    return state
   }
 
+  state = emptyClientState()
+  states.set(sessionId, state)
   return state
 }
 

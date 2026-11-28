@@ -23,7 +23,7 @@ export function createTranscriptState(
   replacedIds: ReadonlyMap<string, string> = new Map(),
 ): TranscriptState {
   return {
-    snapshot: structuredClone(snapshot),
+    snapshot,
     progressItems: new Map(),
     progressOrder: [],
     toolCallBuffers: new Map(),
@@ -68,7 +68,7 @@ function setProgressItem(
     progressOrder = [...progressOrder, item.id]
   }
 
-  progressItems.set(item.id, structuredClone(item))
+  progressItems.set(item.id, item)
   return { ...state, progressItems, progressOrder, replacedIds }
 }
 
@@ -95,27 +95,29 @@ export function applyTranscriptProgress(
     state.snapshot.transcript.find(({ id }) => id === progress.messageId)
 
   if (!item || item.role !== "assistant") return state
+  const prevPart = item.content[progress.contentIndex]
+
+  if (!prevPart) return state
   let toolCallBuffers = state.toolCallBuffers
-  const content = item.content.map((part, index) => {
-    if (index !== progress.contentIndex) return part
+  let nextPart = prevPart
 
-    if (progress.kind === "text" && part.type === "text")
-      return { ...part, text: part.text + progress.delta }
+  if (progress.kind === "text" && prevPart.type === "text") {
+    nextPart = { ...prevPart, text: prevPart.text + progress.delta }
+  } else if (progress.kind === "thinking" && prevPart.type === "thinking") {
+    nextPart = { ...prevPart, thinking: prevPart.thinking + progress.delta }
+  } else if (progress.kind === "toolCall" && prevPart.type === "toolCall") {
+    const key = `${progress.messageId}:${progress.contentIndex}`
+    const existing =
+      state.toolCallBuffers.get(key) ?? (typeof prevPart.input === "string" ? prevPart.input : "")
+    const buffer = existing + progress.delta
+    toolCallBuffers = new Map(state.toolCallBuffers).set(key, buffer)
+    nextPart = { ...prevPart, input: parsePartialInput(buffer) }
+  } else {
+    return state
+  }
 
-    if (progress.kind === "thinking" && part.type === "thinking")
-      return { ...part, thinking: part.thinking + progress.delta }
-
-    if (progress.kind === "toolCall" && part.type === "toolCall") {
-      const key = `${progress.messageId}:${progress.contentIndex}`
-      const existing =
-        state.toolCallBuffers.get(key) ?? (typeof part.input === "string" ? part.input : "")
-      const buffer = existing + progress.delta
-      toolCallBuffers = new Map(state.toolCallBuffers).set(key, buffer)
-      return { ...part, input: parsePartialInput(buffer) }
-    }
-
-    return part
-  })
+  const content = item.content.slice()
+  content[progress.contentIndex] = nextPart
   return setProgressItem({ ...state, toolCallBuffers }, { ...item, content })
 }
 

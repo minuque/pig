@@ -9,21 +9,32 @@ export const TRANSCRIPT_SESSION_ID: InjectionKey<Ref<string>> = Symbol("transcri
 export function useFullToolOutput(call: () => ToolCallView, open: () => boolean) {
   const sessionId = inject(TRANSCRIPT_SESSION_ID, undefined)
   const full = shallowRef<ToolCallView>()
+  let requestSeq = 0
 
   watch(
-    () => open() && call().truncated === true && !full.value,
-    async (needed) => {
+    [open, () => call().id, () => call().truncated === true],
+    async ([isOpen, callId, truncated]) => {
+      if (!isOpen) {
+        requestSeq += 1
+        full.value = undefined
+        return
+      }
+
       const id = sessionId?.value
 
-      if (!needed || !id) return
-      const current = call()
-      const item = await transcriptItem(id, current.id).catch(() => undefined)
+      if (!truncated || !id || full.value?.id === callId) return
+      const seq = ++requestSeq
+      const item = await transcriptItem(id, callId).catch(() => undefined)
 
-      if (!item || item.role !== "tool") return
+      if (seq !== requestSeq || !open() || call().id !== callId || !item || item.role !== "tool")
+        return
+      const current = call()
       full.value = {
         ...current,
+        input: item.input,
         outputText: transcriptText(item),
         outputImages: transcriptImages(item),
+        ...(item.details === undefined ? {} : { details: item.details }),
         truncated: false,
       }
     },

@@ -4,9 +4,12 @@ import type {
   ToolTranscriptItem,
   TranscriptItem,
   TurnTiming,
+  UserTranscriptItem,
 } from "@/types/common-type.js"
 import type { OptimisticUserMessage } from "@features/session/type.js"
 import { userMessageText } from "@features/session/lib/transcript-text.js"
+
+type SystemEvent = SystemTranscriptItem["event"]
 
 export type TimedToolItem = ToolTranscriptItem & { startedAt: number }
 
@@ -38,16 +41,94 @@ export function recordToolStartedAt(times: Map<string, number>, item: Transcript
   if (seen === undefined || item.timestamp < seen) times.set(item.id, item.timestamp)
 }
 
-function mergeLiveTranscript(
+function isUrlImageData(value: string): boolean {
+  return value.startsWith("/") || value.startsWith("http://") || value.startsWith("https://")
+}
+
+function sameImageData(a: string, b: string): boolean {
+  if (a === b) return true
+  return isUrlImageData(a) !== isUrlImageData(b)
+}
+
+function sameBlock(
+  a: AssistantTranscriptItem["content"][number] | UserTranscriptItem["content"][number],
+  b: AssistantTranscriptItem["content"][number] | UserTranscriptItem["content"][number],
+): boolean {
+  if (a.type !== b.type) return false
+
+  if (a.type === "text" && b.type === "text") return a.text === b.text
+
+  if (a.type === "thinking" && b.type === "thinking")
+    return a.thinking === b.thinking && a.redacted === b.redacted
+
+  if (a.type === "toolCall" && b.type === "toolCall")
+    return a.toolCallId === b.toolCallId && a.toolName === b.toolName
+
+  if (a.type === "image" && b.type === "image")
+    return a.mimeType === b.mimeType && sameImageData(a.data, b.data)
+
+  return false
+}
+
+function sameContent(
+  a: readonly (
+    AssistantTranscriptItem["content"][number] | UserTranscriptItem["content"][number]
+  )[],
+  b: readonly (
+    AssistantTranscriptItem["content"][number] | UserTranscriptItem["content"][number]
+  )[],
+): boolean {
+  return a.length === b.length && a.every((part, index) => sameBlock(part, b[index]!))
+}
+
+function sameSystemEvent(a: SystemEvent, b: SystemEvent): boolean {
+  if (a.kind !== b.kind) return false
+
+  switch (a.kind) {
+    case "model_change": {
+      const other = b as typeof a
+      return (
+        a.model.provider === other.model.provider &&
+        a.model.id === other.model.id &&
+        a.previous.provider === other.previous.provider &&
+        a.previous.id === other.previous.id
+      )
+    }
+    case "thinking_level_change": {
+      const other = b as typeof a
+      return (
+        a.thinkingLevel === other.thinkingLevel &&
+        a.previous === other.previous &&
+        a.model?.provider === other.model?.provider &&
+        a.model?.id === other.model?.id
+      )
+    }
+    case "compaction":
+      return (
+        a.tokensBefore === (b as typeof a).tokensBefore && a.summary === (b as typeof a).summary
+      )
+    case "branch_summary":
+      return a.summary === (b as typeof a).summary
+    case "extension_message":
+      return (
+        a.customType === (b as typeof a).customType &&
+        sameContent(a.content, (b as typeof a).content)
+      )
+    case "compaction_failed":
+      return a.errorMessage === (b as typeof a).errorMessage
+    case "extension_notice":
+      return a.level === (b as typeof a).level && a.message === (b as typeof a).message
+    default:
+      return false
+  }
+}
+
+export function liveCoveredCount(
   persisted: readonly TranscriptItem[],
   live: readonly TranscriptItem[],
-): TranscriptItem[] {
-  if (live.length === 0) return [...persisted]
-
-  if (persisted.length === 0) return [...live]
-
+): number {
+  if (persisted.length === 0 || live.length === 0) return 0
   const overlay = new Map(live.map((item) => [item.id, item]))
-  const persistedIds = new Set(persisted.map((item) => item.id))
   const merged = persisted.map((item) => overlay.get(item.id) ?? item)
   const tail = merged.filter((item) => item.role !== "system")
   const head = live.filter((item) => item.role !== "system")
@@ -62,7 +143,21 @@ function mergeLiveTranscript(
   }
 
   const lastCovered = head[covered - 1]
-  const start = lastCovered ? live.indexOf(lastCovered) + 1 : 0
+  return lastCovered ? live.indexOf(lastCovered) + 1 : 0
+}
+
+function mergeLiveTranscript(
+  persisted: readonly TranscriptItem[],
+  live: readonly TranscriptItem[],
+): TranscriptItem[] {
+  if (live.length === 0) return [...persisted]
+
+  if (persisted.length === 0) return [...live]
+
+  const overlay = new Map(live.map((item) => [item.id, item]))
+  const persistedIds = new Set(persisted.map((item) => item.id))
+  const merged = persisted.map((item) => overlay.get(item.id) ?? item)
+  const start = liveCoveredCount(persisted, live)
   const lastNonSystem = merged.findLastIndex((item) => item.role !== "system")
   const trailingSystem = merged.slice(lastNonSystem + 1).filter((item) => item.role === "system")
   const additions: TranscriptItem[] = []
@@ -94,12 +189,12 @@ function sameTranscriptItem(a: TranscriptItem, b: TranscriptItem): boolean {
     return a.role === "task" && b.role === "task" && a.task.id === b.task.id
 
   if (a.role === "system" || b.role === "system")
-    return (
-      a.role === "system" &&
-      b.role === "system" &&
-      JSON.stringify(a.event) === JSON.stringify(b.event)
-    )
-  return a.role === b.role && JSON.stringify(a.content) === JSON.stringify(b.content)
+    return a.role === "system" && b.role === "system" && sameSystemEvent(a.event, b.event)
+
+  if (a.role !== b.role) return false
+
+  if (!Array.isArray(a.content) || !Array.isArray(b.content)) return a.content === b.content
+  return sameContent(a.content, b.content)
 }
 
 function withToolStarts(
@@ -142,10 +237,17 @@ function projectClientTranscript(
 ): readonly TranscriptItem[] {
   if (sends.length === 0) return items
 
+  const itemIds = new Set(items.map((item) => item.id))
   const clientIdByServerId: Record<string, string> = {}
   const extras: { insertionIndex: number; item: TranscriptItem }[] = []
 
   for (const send of sends) {
+    if (send.confirmedId) {
+      if (itemIds.has(send.confirmedId) && send.confirmedId !== send.item.id)
+        clientIdByServerId[send.confirmedId] = send.item.id
+      continue
+    }
+
     const { confirmedIndex, insertionIndex } = sendAnchor(items, send)
 
     if (confirmedIndex >= 0) {
@@ -177,6 +279,38 @@ function projectClientTranscript(
   }
 
   return next
+}
+
+export function reconcileOptimisticSends(
+  persisted: readonly TranscriptItem[],
+  sends: OptimisticUserMessage[],
+  dropConfirmed: boolean,
+): void {
+  if (sends.length === 0) return
+  const persistedIds = new Set(persisted.map((item) => item.id))
+
+  for (let index = sends.length - 1; index >= 0; index -= 1) {
+    const send = sends[index]!
+
+    if (send.confirmedId) {
+      if (dropConfirmed || !persistedIds.has(send.confirmedId)) sends.splice(index, 1)
+      continue
+    }
+
+    const { confirmedIndex } = sendAnchor(persisted, send)
+
+    if (confirmedIndex < 0) continue
+
+    if (dropConfirmed) {
+      sends.splice(index, 1)
+      continue
+    }
+
+    send.confirmedId = persisted[confirmedIndex]!.id
+    send.knownItemIds = []
+
+    if (send.item.content.length > 0) send.item = { ...send.item, content: [] }
+  }
 }
 
 const PENDING_ASSISTANT_ID = "pending-assistant"

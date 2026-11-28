@@ -35,6 +35,7 @@ export function useComposerQueue(store?: SharedBuckets): ComposerQueueApi {
     undefined,
     "queue",
     store,
+    (list) => list.value.length === 0,
   )
   const bucket = buckets.current
   const items = computed(() => bucket().value)
@@ -121,7 +122,8 @@ export function useComposerQueue(store?: SharedBuckets): ComposerQueueApi {
   }
 
   function shiftFor(sessionId: string): QueuedPrompt | undefined {
-    return shiftFrom(buckets.forKey(sessionId))
+    const list = buckets.peek(sessionId)
+    return list ? shiftFrom(list) : undefined
   }
 
   function unshiftFor(sessionId: string, item: QueuedPrompt) {
@@ -131,7 +133,7 @@ export function useComposerQueue(store?: SharedBuckets): ComposerQueueApi {
   }
 
   function sizeFor(sessionId: string): number {
-    return buckets.forKey(sessionId).value.length
+    return buckets.peek(sessionId)?.value.length ?? 0
   }
 
   return {

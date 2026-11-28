@@ -78,4 +78,21 @@ describe("两侧共用的按会话暂存", () => {
     expect(childQueue.sizeFor("s1")).toBe(0)
     app.unmount()
   })
+
+  it("只读 sizeFor / shiftFor 不替未访会话建桶，空队列切走后释放空桶", () => {
+    const store = createSharedBuckets()
+    const queue = useComposerQueue(store)
+
+    expect(queue.sizeFor("unvisited")).toBe(0)
+    expect(queue.shiftFor("unvisited")).toBeUndefined()
+    expect(store.get("queue")?.has("unvisited")).toBe(false)
+
+    queue.setKey("s1")
+    queue.enqueue("a")
+    expect(store.get("queue")?.has("s1")).toBe(true)
+    expect(queue.shift()?.text).toBe("a")
+
+    queue.setKey("s2")
+    expect(store.get("queue")?.has("s1")).toBe(false)
+  })
 })

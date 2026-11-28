@@ -6,10 +6,44 @@ const preferredHighlighter = "highlights" as const
 
 export type CodeTokens = { content: string; color?: string }[][]
 
-const TOKEN_CACHE_MAX = 256
-const tokenCache = new Map<string, CodeTokens>()
+const TOKEN_CACHE_MAX = 128
+const TOKEN_CACHE_MAX_BYTES = 8 * 1024 * 1024
+const TOKEN_ENTRY_MAX_BYTES = 2 * 1024 * 1024
+const tokenCache = new Map<string, { tokens: CodeTokens; bytes: number }>()
+let tokenCacheBytes = 0
 export const isHighlightable = (code: string | undefined, language: string | undefined) =>
   Boolean(code && language && language !== "text" && code.length <= 100_000)
+
+function hashText(text: string): string {
+  let h1 = 0x811c9dc5
+  let h2 = 0x811c9dc5
+
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i)
+    h1 ^= code
+    h1 = Math.imul(h1, 0x01000193)
+    h2 ^= code ^ (i & 0xff)
+    h2 = Math.imul(h2, 0x01000193)
+  }
+
+  return `${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}`
+}
+
+function tokenCacheKey(code: string, lang: string, theme: CodeBlockTheme): string {
+  return `${theme}\0${lang}\0${code.length}\0${hashText(code)}\0${code.slice(0, 16)}\0${code.slice(-16)}`
+}
+
+function tokensBytes(tokens: CodeTokens): number {
+  let bytes = 64
+
+  for (const line of tokens) {
+    bytes += 32
+
+    for (const token of line) bytes += token.content.length * 2 + 32
+  }
+
+  return bytes
+}
 
 function idle(): Promise<void> {
   return new Promise((resolve) => {
@@ -24,13 +58,13 @@ export async function highlightCodeTokens(
   lang: string,
   theme: CodeBlockTheme,
 ): Promise<CodeTokens> {
-  const key = `${theme}\0${lang}\0${code}`
+  const key = tokenCacheKey(code, lang, theme)
   const hit = tokenCache.get(key)
 
   if (hit) {
     tokenCache.delete(key)
     tokenCache.set(key, hit)
-    return hit
+    return hit.tokens
   }
 
   const { getSharedHighlighter } = await import("stream-diffs/pierre")
@@ -42,9 +76,30 @@ export async function highlightCodeTokens(
 
   await idle()
   const tokens = highlighter.codeToTokens(code, { lang, theme }).tokens
-  tokenCache.set(key, tokens)
+  const bytes = tokensBytes(tokens)
 
-  if (tokenCache.size > TOKEN_CACHE_MAX) tokenCache.delete(tokenCache.keys().next().value ?? "")
+  if (bytes <= TOKEN_ENTRY_MAX_BYTES) {
+    const prev = tokenCache.get(key)
+
+    if (prev) {
+      tokenCacheBytes -= prev.bytes
+      tokenCache.delete(key)
+    }
+
+    tokenCache.set(key, { tokens, bytes })
+    tokenCacheBytes += bytes
+
+    while (tokenCache.size > TOKEN_CACHE_MAX || tokenCacheBytes > TOKEN_CACHE_MAX_BYTES) {
+      const oldestKey = tokenCache.keys().next().value
+
+      if (oldestKey === undefined) break
+      const oldest = tokenCache.get(oldestKey)
+
+      if (oldest) tokenCacheBytes -= oldest.bytes
+      tokenCache.delete(oldestKey)
+    }
+  }
+
   return tokens
 }
 

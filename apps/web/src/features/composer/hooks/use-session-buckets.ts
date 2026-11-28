@@ -1,9 +1,10 @@
-import { getCurrentInstance, inject, provide, ref, type InjectionKey } from "vue"
+import { getCurrentInstance, inject, onUnmounted, provide, ref, type InjectionKey } from "vue"
 
 type BucketName = "queue" | "attachments" | "draft"
 
 export type SharedBuckets = Map<BucketName, Map<string, unknown>>
 
+const MAX_BUCKETS = 64
 const sharedKey: InjectionKey<SharedBuckets> = Symbol("session-buckets")
 let idleSeq = 0
 
@@ -23,6 +24,7 @@ export function useSessionBuckets<T>(
   release?: (value: T) => void,
   name?: BucketName,
   store?: SharedBuckets,
+  isEmpty?: (value: T) => boolean,
 ) {
   const stores = name
     ? (store ?? (getCurrentInstance() ? inject(sharedKey, undefined) : undefined))
@@ -34,12 +36,37 @@ export function useSessionBuckets<T>(
   const idle = shared ? `welcome-${++idleSeq}` : ""
   const key = ref(idle)
 
-  function forKey(sessionId: string | undefined): T {
-    const name = sessionId ?? idle
-    let value = buckets.get(name)
+  function drop(target: string) {
+    const value = buckets.get(target)
 
-    if (value === undefined) buckets.set(name, (value = create()))
+    if (value === undefined) return
+    release?.(value)
+    buckets.delete(target)
+  }
+
+  function pruneEmpty(keep: string) {
+    if (!isEmpty) return
+
+    for (const [entryKey, value] of buckets) {
+      if (entryKey !== keep && isEmpty(value)) drop(entryKey)
+    }
+  }
+
+  function forKey(sessionId: string | undefined): T {
+    const target = sessionId ?? idle
+    let value = buckets.get(target)
+
+    if (value === undefined) {
+      buckets.set(target, (value = create()))
+
+      if (buckets.size > MAX_BUCKETS) pruneEmpty(target)
+    }
+
     return value
+  }
+
+  function peek(sessionId: string | undefined): T | undefined {
+    return buckets.get(sessionId ?? idle)
   }
 
   function current(): T {
@@ -47,7 +74,18 @@ export function useSessionBuckets<T>(
   }
 
   function setKey(sessionId: string | undefined) {
-    key.value = sessionId ?? idle
+    const prev = key.value
+    const next = sessionId ?? idle
+
+    if (prev !== next && isEmpty) {
+      const prevValue = buckets.get(prev)
+
+      if (prevValue !== undefined && isEmpty(prevValue)) drop(prev)
+    }
+
+    key.value = next
+
+    if (buckets.size > MAX_BUCKETS) pruneEmpty(next)
   }
 
   function handOff(sessionId: string) {
@@ -63,5 +101,12 @@ export function useSessionBuckets<T>(
     buckets.clear()
   }
 
-  return { current, forKey, setKey, handOff, clearAll, shared: shared !== undefined }
+  if (getCurrentInstance()) {
+    onUnmounted(() => {
+      if (shared) drop(idle)
+      else clearAll()
+    })
+  }
+
+  return { current, forKey, peek, setKey, handOff, clearAll, shared: shared !== undefined }
 }

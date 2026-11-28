@@ -41,6 +41,14 @@ export function createHistoryStore() {
     bump()
   }
 
+  function clearLive(id: string) {
+    const page = cache.peek(id)
+
+    if (!page?.heldLive.length) return
+    cache.write(id, { heldLive: [] })
+    bump()
+  }
+
   function loadHistory(id: string, options?: { force?: boolean }) {
     if (!options?.force && cache.isFresh(id)) return inflight.get(id) ?? Promise.resolve()
     const pending = inflight.get(id)
@@ -123,6 +131,7 @@ export function createHistoryStore() {
     show,
     overlayLive,
     releaseLive,
+    clearLive,
     timelineSource,
     transcriptFor,
     isFresh: (id: string) => cache.isFresh(id),
@@ -188,6 +197,7 @@ export function useHistoryView(store: HistoryStore) {
     setActive,
     overlayLive: store.overlayLive,
     releaseLive: store.releaseLive,
+    clearLive: store.clearLive,
     timelineSource: store.timelineSource,
     transcriptFor,
     errorFor: store.errorFor,

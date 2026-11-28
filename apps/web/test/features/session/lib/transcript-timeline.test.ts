@@ -10,6 +10,7 @@ import {
   absorbTranscriptPage,
   NO_TOOL_STARTS,
   projectTranscriptTimeline,
+  reconcileOptimisticSends,
   recordToolStartedAt,
   type TimelineInput,
 } from "@features/session/lib/transcript-timeline.js"
@@ -252,6 +253,58 @@ describe("时间线投影：乐观用户句", () => {
         optimisticSends: [pending],
       }).map((item) => item.id),
     ).toEqual([earlierDuplicate.id, previous.id, optimistic.id, assistant.id])
+  })
+
+  it("落盘确认后回收乐观消息大文本并仅在后台时直接移出发送队列", () => {
+    const confirmed = user("server-u2", "很长的提问内容", 2)
+    const active = [send(user("user-1", "很长的提问内容", 2), [previous.id])]
+
+    reconcileOptimisticSends([previous, confirmed], active, false)
+    expect(active).toHaveLength(1)
+    expect(active[0]?.confirmedId).toBe("server-u2")
+    expect(active[0]?.knownItemIds).toEqual([])
+    expect(active[0]?.item.content).toEqual([])
+    expect(
+      project({
+        persisted: [previous, confirmed, assistant],
+        optimisticSends: active,
+      }).map((item) => item.id),
+    ).toEqual([previous.id, "user-1", assistant.id])
+
+    reconcileOptimisticSends([previous, confirmed], active, true)
+    expect(active).toEqual([])
+  })
+
+  it("图片传输格式从 raw base64 转为外链 URL 时仍识别为同一条目", () => {
+    const diskImg: UserTranscriptItem = {
+      id: "disk-u1",
+      role: "user",
+      content: [
+        { type: "text", text: "看图" },
+        {
+          type: "image",
+          data: "/api/v1/platform/transcript/image?sessionId=s&itemId=disk-u1&index=1",
+          mimeType: "image/png",
+        },
+      ],
+      timestamp: 1,
+    }
+    const liveImg: UserTranscriptItem = {
+      id: "m1",
+      role: "user",
+      content: [
+        { type: "text", text: "看图" },
+        { type: "image", data: "iVBORw0KGgoAAAANS", mimeType: "image/png" },
+      ],
+      timestamp: 1,
+    }
+
+    expect(
+      project({
+        persisted: [diskImg],
+        liveOverlay: [liveImg],
+      }).map((item) => item.id),
+    ).toEqual(["disk-u1"])
   })
 })
 

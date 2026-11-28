@@ -1,4 +1,4 @@
-import { computed, getCurrentInstance, onUnmounted, ref, shallowRef, type Ref } from "vue"
+import { computed, ref, shallowRef, type Ref } from "vue"
 import { MAX_FILE_BYTES, MAX_IMAGE_BYTES } from "@pig/protocol"
 import type { ComposerAttachment, ComposerAttachmentBatch } from "@/types/attachment-type.js"
 import { errorMessage } from "@client/http.js"
@@ -97,6 +97,11 @@ export function useComposerAttachments(): ComposerAttachmentsApi {
     }),
     (stash) => stash.files.value.forEach(release),
     "attachments",
+    undefined,
+    (stash) =>
+      stash.files.value.length === 0 &&
+      !stash.error.value &&
+      Object.keys(stash.uploads.value).length === 0,
   )
   const bucket = buckets.current
   const sources = new WeakMap<ComposerAttachmentBatch, AttachmentStash>()
@@ -275,7 +280,6 @@ export function useComposerAttachments(): ComposerAttachmentsApi {
     bucket().error.value = ""
   }
 
-  if (getCurrentInstance() && !buckets.shared) onUnmounted(() => buckets.clearAll())
   return {
     files,
     status,

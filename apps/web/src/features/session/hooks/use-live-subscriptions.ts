@@ -3,7 +3,14 @@ import type { GatewaySession, SessionState } from "@client/gateway-session.js"
 import type { Task, TranscriptItem } from "@/types/common-type.js"
 import type { HistoryStore } from "@features/session/hooks/use-session-history.js"
 import { coalesceByFrame } from "@features/session/lib/coalesce-by-frame.js"
-import { NO_TOOL_STARTS, recordToolStartedAt } from "@features/session/lib/transcript-timeline.js"
+import {
+  liveCoveredCount,
+  NO_TOOL_STARTS,
+  recordToolStartedAt,
+} from "@features/session/lib/transcript-timeline.js"
+
+const TOOL_STARTED_AT_MAX = 200
+const liveSeqs = new WeakMap<LiveSubscription, number>()
 
 export interface ForegroundOwner {
   state(next: SessionState): void
@@ -108,6 +115,65 @@ export function useLiveSubscriptions(deps: LiveDeps) {
     syncBackgroundRunning()
   }
 
+  function pruneLiveAfterLoad(sub: LiveSubscription, id: string, seqBeforeLoad: number) {
+    if (sub.liveItems.size === 0) return
+    const currentSeq = liveSeqs.get(sub) ?? 0
+    const persisted = history.timelineSource(id).persisted
+    const liveList = [...sub.liveItems.values()]
+    const coveredPrefix = liveCoveredCount(persisted, liveList)
+    const coveredIds = new Set(liveList.slice(0, coveredPrefix).map((item) => item.id))
+    const activeIds = new Set(sub.lastState?.transcript.map((item) => item.id))
+    const persistedIds = new Set(persisted.map((item) => item.id))
+    const persistedToolCallIds = new Set(
+      persisted.flatMap((item) => (item.role === "tool" ? [item.toolCallId] : [])),
+    )
+
+    if (!sub.running && currentSeq === seqBeforeLoad && persisted.length > 0) {
+      const allCovered = liveList.every(
+        (item) =>
+          coveredIds.has(item.id) ||
+          persistedIds.has(item.id) ||
+          (item.role === "tool" && persistedToolCallIds.has(item.toolCallId)),
+      )
+
+      if (allCovered) {
+        sub.liveItems.clear()
+        history.clearLive(id)
+        return
+      }
+    }
+
+    let changed = false
+
+    for (const [itemId, item] of sub.liveItems) {
+      if (activeIds.has(itemId)) continue
+
+      if (item.role === "assistant" && item.status === "streaming") continue
+
+      if (item.role === "tool" && item.status === "running") continue
+
+      if (
+        coveredIds.has(itemId) ||
+        persistedIds.has(itemId) ||
+        (item.role === "tool" && persistedToolCallIds.has(item.toolCallId))
+      ) {
+        sub.liveItems.delete(itemId)
+        changed = true
+      }
+    }
+
+    if (!changed) return
+
+    if (sub.liveItems.size > 0) history.overlayLive(id, [...sub.liveItems.values()])
+    else history.clearLive(id)
+  }
+
+  async function reloadAndPrune(sub: LiveSubscription, id: string, force: boolean) {
+    const seqBeforeLoad = liveSeqs.get(sub) ?? 0
+    await history.loadHistory(id, force ? { force: true } : undefined)
+    pruneLiveAfterLoad(sub, id, seqBeforeLoad)
+  }
+
   function subscribeLive(session: GatewaySession, owner?: ForegroundOwner): LiveSubscription {
     const sub: LiveSubscription = {
       session,
@@ -152,8 +218,8 @@ export function useLiveSubscriptions(deps: LiveDeps) {
 
         if (hadRevision) {
           reloaded = true
-          void history.loadHistory(id, { force: true })
-        } else void history.loadHistory(id)
+          void reloadAndPrune(sub, id, true)
+        } else void reloadAndPrune(sub, id, false)
       }
 
       if (sub.foreground || sub.running) return
@@ -161,7 +227,7 @@ export function useLiveSubscriptions(deps: LiveDeps) {
       const handler = backgroundIdleHandler
 
       if (!handler || !id) {
-        if (!reloaded && id) void history.loadHistory(id, { force: true })
+        if (!reloaded && id) void reloadAndPrune(sub, id, true)
         retireBackground(sub)
         return
       }
@@ -172,13 +238,13 @@ export function useLiveSubscriptions(deps: LiveDeps) {
         let handed = true
 
         try {
-          if (!reloaded) await history.loadHistory(id, { force: true })
+          if (!reloaded) await reloadAndPrune(sub, id, true)
 
           while (handed && background.get(id) === sub && !sub.running) {
             handed = (await handler(id)) === "sent"
 
             if (handed && background.get(id) === sub && !sub.running)
-              await history.loadHistory(id, { force: true })
+              await reloadAndPrune(sub, id, true)
           }
         } catch {
         } finally {
@@ -200,12 +266,25 @@ export function useLiveSubscriptions(deps: LiveDeps) {
         recordToolStartedAt(sub.toolStartedAt, item)
       }
 
+      while (sub.toolStartedAt.size > TOOL_STARTED_AT_MAX) {
+        const oldest = sub.toolStartedAt.keys().next().value
+
+        if (oldest === undefined) break
+        sub.toolStartedAt.delete(oldest)
+      }
+
+      if (nextState.replacedIds?.size || nextState.transcript.length > 0)
+        liveSeqs.set(sub, (liveSeqs.get(sub) ?? 0) + 1)
+
       coalesced.push(nextState)
     })
 
     sub.stop = () => {
       unsubscribe()
       coalesced.cancel()
+      sub.liveItems.clear()
+      sub.toolStartedAt.clear()
+      liveSeqs.delete(sub)
 
       const id = session.id
 

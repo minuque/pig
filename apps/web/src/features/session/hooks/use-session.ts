@@ -92,6 +92,14 @@ export function useSessionLifecycle(
     showHistory(id)
   }
 
+  const stopSessionTrack = watch(
+    sessionId,
+    (next, prev) => {
+      hub.releaseSession(prev)
+      hub.retainSession(next)
+    },
+    { flush: "sync", immediate: true },
+  )
   const stopRouteSync = watch(sessionId, () => {
     if (initialized) void syncRoute()
   })
@@ -279,6 +287,7 @@ export function useSessionLifecycle(
     thread.sends.push(send)
 
     if (!options?.preserveDraft) thread.draft = ""
+    let submitted = false
 
     try {
       if (!sessionId.value) {
@@ -322,6 +331,7 @@ export function useSessionLifecycle(
 
       if (attachments) hooks?.onDispatched?.()
       await submitRemote(normalized, attachments?.batch)
+      submitted = true
       return true
     } catch (error) {
       await dropBatch(attachments)
@@ -329,9 +339,6 @@ export function useSessionLifecycle(
       if (epoch !== thread.epoch) return false
 
       if (!options?.preserveDraft && !thread.draft) thread.draft = previousDraft || text
-      const index = thread.sends.findIndex((item) => item.item.id === send.item.id)
-
-      if (index >= 0) thread.sends.splice(index, 1)
 
       if (isChangedElsewhere(error) && sessionId.value) {
         dropChanged(sessionId.value)
@@ -340,6 +347,12 @@ export function useSessionLifecycle(
 
       throw error
     } finally {
+      if (!submitted) {
+        const index = thread.sends.findIndex((item) => item.item.id === send.item.id)
+
+        if (index >= 0) thread.sends.splice(index, 1)
+      }
+
       if (epoch === thread.epoch) thread.submitting = false
     }
   }
@@ -418,6 +431,8 @@ export function useSessionLifecycle(
   )
 
   function teardown() {
+    stopSessionTrack()
+    hub.releaseSession(sessionId.value)
     stopRouteSync()
     stopClientSync()
     void dispose()

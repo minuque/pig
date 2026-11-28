@@ -45,8 +45,11 @@ const strictLinkify = defineComarkPlugin(() => ({
   markdownItPlugins: [looseDomainsOff, endAtScriptPunctuation],
 }))
 const plugins = [taskList(), strictLinkify()]
-const FINAL_CACHE_MAX = 200
-const finalCache = new Map<string, { text: string; nodes: Node[] }>()
+const FINAL_CACHE_MAX = 120
+const FINAL_CACHE_MAX_BYTES = 6 * 1024 * 1024
+const FINAL_ENTRY_MAX_BYTES = 2 * 1024 * 1024
+const finalCache = new Map<string, { text: string; nodes: Node[]; bytes: number }>()
+let finalCacheBytes = 0
 
 export function createStreamParser(): ComarkParseFn {
   const parse = createSerializedMarkdownParser({
@@ -70,8 +73,26 @@ export function cachedFinalNodes(key: string, text: string): Node[] | null {
 }
 
 export function storeFinalNodes(key: string, text: string, nodes: Node[]): void {
-  finalCache.delete(key)
-  finalCache.set(key, { text, nodes })
+  const prev = finalCache.get(key)
 
-  if (finalCache.size > FINAL_CACHE_MAX) finalCache.delete(finalCache.keys().next().value ?? "")
+  if (prev) {
+    finalCacheBytes -= prev.bytes
+    finalCache.delete(key)
+  }
+
+  const bytes = Math.max(256, text.length * 6)
+
+  if (bytes > FINAL_ENTRY_MAX_BYTES) return
+  finalCache.set(key, { text, nodes, bytes })
+  finalCacheBytes += bytes
+
+  while (finalCache.size > FINAL_CACHE_MAX || finalCacheBytes > FINAL_CACHE_MAX_BYTES) {
+    const oldestKey = finalCache.keys().next().value
+
+    if (oldestKey === undefined) break
+    const oldest = finalCache.get(oldestKey)
+
+    if (oldest) finalCacheBytes -= oldest.bytes
+    finalCache.delete(oldestKey)
+  }
 }

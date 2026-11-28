@@ -13,6 +13,7 @@ export interface PresetPort {
 export interface OptimisticUserMessage {
   item: UserTranscriptItem
   knownItemIds: readonly string[]
+  confirmedId?: string | undefined
 }
 
 export interface SessionClientState {

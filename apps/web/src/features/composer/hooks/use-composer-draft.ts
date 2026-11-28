@@ -33,6 +33,7 @@ export function useComposerDraft(textRef?: Ref<string>, store?: SharedBuckets): 
     undefined,
     "draft",
     store,
+    (stash) => stash.text.value === "" && stash.history.size === 0,
   )
   const bucket = buckets.current
   const source = () => textRef ?? bucket().text

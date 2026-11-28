@@ -1,7 +1,7 @@
-import type { TranscriptItem } from "@/types/common-type.js"
-import type { TurnTiming } from "@/types/common-type.js"
+import type { TranscriptItem, TurnTiming } from "@/types/common-type.js"
 
-export const SESSION_VIEW_CACHE = 5
+export const SESSION_VIEW_CACHE = 4
+const MAX_HISTORY_CACHE_BYTES = 16 * 1024 * 1024
 
 export type SessionHistoryPage = {
   items: TranscriptItem[]
@@ -14,6 +14,40 @@ export type SessionHistoryPage = {
   ready: boolean
   stale: boolean
   failed: boolean
+}
+
+function estimateItemBytes(item: TranscriptItem): number {
+  if (!item || item.role === "task") return 512
+
+  if (item.role === "system") return 256
+
+  if (!("content" in item) || !Array.isArray(item.content)) return 128
+  let chars = 64
+
+  for (const part of item.content) {
+    if (part.type === "text") chars += part.text.length
+    else if (part.type === "thinking") chars += part.thinking.length
+    else if (part.type === "image") chars += part.data.length
+    else if (part.type === "toolCall" && typeof part.input === "string") chars += part.input.length
+    else if (part.type === "toolCall") chars += 256
+  }
+
+  return chars * 2
+}
+
+function estimatePageBytes(page: SessionHistoryPage): number {
+  const seen = new Set<TranscriptItem>()
+  let bytes = 256
+
+  for (const list of [page.items, page.disk, page.heldLive]) {
+    for (const item of list) {
+      if (seen.has(item)) continue
+      seen.add(item)
+      bytes += estimateItemBytes(item)
+    }
+  }
+
+  return bytes
 }
 
 export function emptyHistoryPage(): SessionHistoryPage {
@@ -31,8 +65,9 @@ export function emptyHistoryPage(): SessionHistoryPage {
 }
 
 export function createSessionHistoryCache(max = SESSION_VIEW_CACHE) {
-  const pages = new Map<string, SessionHistoryPage>()
+  const pages = new Map<string, { page: SessionHistoryPage; bytes: number }>()
   const order: string[] = []
+  let totalBytes = 0
 
   function touch(id: string) {
     const at = order.indexOf(id)
@@ -42,31 +77,49 @@ export function createSessionHistoryCache(max = SESSION_VIEW_CACHE) {
   }
 
   function evict() {
-    while (order.length > max) {
-      const oldest = order[0]
+    while (order.length > 1 && (order.length > max || totalBytes > MAX_HISTORY_CACHE_BYTES)) {
+      const oldest = order.shift()
 
       if (!oldest) break
-      order.shift()
+      const entry = pages.get(oldest)
+
+      if (entry) totalBytes -= entry.bytes
+      pages.delete(oldest)
+    }
+
+    while (order.length > max) {
+      const oldest = order.shift()
+
+      if (!oldest) break
+      const entry = pages.get(oldest)
+
+      if (entry) totalBytes -= entry.bytes
       pages.delete(oldest)
     }
   }
 
   function peek(id: string): SessionHistoryPage | undefined {
-    return pages.get(id)
+    return pages.get(id)?.page
   }
 
   function isReady(id: string) {
-    return pages.get(id)?.ready === true
+    return pages.get(id)?.page.ready === true
   }
 
   function isFresh(id: string) {
-    const page = pages.get(id)
+    const page = pages.get(id)?.page
     return page?.ready === true && !page.stale
   }
 
   function write(id: string, patch: Partial<SessionHistoryPage>) {
-    const prev = pages.get(id) ?? emptyHistoryPage()
-    pages.set(id, { ...prev, ...patch })
+    const prevEntry = pages.get(id)
+    const prev = prevEntry?.page ?? emptyHistoryPage()
+    const next = { ...prev, ...patch }
+    const nextBytes = estimatePageBytes(next)
+
+    if (prevEntry) totalBytes -= prevEntry.bytes
+    pages.set(id, { page: next, bytes: nextBytes })
+    totalBytes += nextBytes
     touch(id)
     evict()
   }
