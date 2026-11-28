@@ -315,10 +315,7 @@ describe("已回答的 ask → 决策表", () => {
     toolName: "ask_user_question",
     input: { questions },
   })
-  const askTool: ToolTranscriptItem = {
-    ...tool("ask-1", "ask_user_question"),
-    input: { questions },
-  }
+  const askTool: ToolTranscriptItem = { ...tool("ask-1", "ask_user_question"), input: {} }
   const expected = [
     { question: "用哪个日期库？", chosen: "dayjs", others: ["date-fns"] },
     { question: "一起处理哪些？", chosen: "时区、快照", others: ["文案"] },

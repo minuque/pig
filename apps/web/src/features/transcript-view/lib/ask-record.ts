@@ -118,12 +118,27 @@ function recordLines(questions: AskedQuestion[], answers: AskAnswer[]): AskRecor
   })
 }
 
+function askCallInputs(items: readonly TranscriptItem[]): Map<string, JsonValue> {
+  const inputs = new Map<string, JsonValue>()
+
+  for (const item of items) {
+    if (item.role !== "assistant") continue
+
+    for (const part of item.content)
+      if (part.type === "toolCall" && part.toolName === ASK_TOOL)
+        inputs.set(part.toolCallId, part.input)
+  }
+
+  return inputs
+}
+
 export function askRecords(items: readonly TranscriptItem[]): AskRecords {
   const records: AskRecords = { lines: new Map(), folded: new Set() }
+  const callInputs = askCallInputs(items)
 
   for (const [index, item] of items.entries()) {
     if (item.role !== "tool" || item.toolName !== ASK_TOOL || item.status === "running") continue
-    const questions = askedQuestions(item.input)
+    const questions = askedQuestions(callInputs.get(item.toolCallId) ?? item.input)
     const reply = items.slice(index + 1).find((next) => next.role !== "system")
     const replied =
       reply?.role === "user" ? replyAnswers(userMessageText(reply), questions) : undefined
