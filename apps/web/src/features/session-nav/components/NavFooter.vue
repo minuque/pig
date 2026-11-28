@@ -14,7 +14,7 @@
           >
             <img
               class="footer-logo"
-              src="/pwa-icon-192.png"
+              src="/icon-192.png"
               width="22"
               height="22"
               alt=""

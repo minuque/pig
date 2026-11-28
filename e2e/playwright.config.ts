@@ -35,7 +35,6 @@ export default defineConfig({
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
     video: "off",
-    serviceWorkers: "block",
   },
   projects: [{ name: "chromium" }],
 })

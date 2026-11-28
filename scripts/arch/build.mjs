@@ -74,7 +74,7 @@ export async function buildArchHtml(root) {
       hour12: false,
     }).format(new Date()),
   }
-  const icon = readFileSync(join(root, "apps/web/public/pwa-icon-192.png")).toString("base64")
+  const icon = readFileSync(join(root, "apps/web/public/icon-192.png")).toString("base64")
   return read(join(ARCH_DIR, "page.html"))
     .replace("/*__CSS__*/", () => css.replaceAll("</style", "<\\/style"))
     .replace("/*__PELE__*/", () =>

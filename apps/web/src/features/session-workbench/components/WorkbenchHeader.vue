@@ -39,7 +39,7 @@
 
           <img
             v-else-if="item.avatar?.kind === 'brand'"
-            src="/pwa-icon-192.png"
+            src="/icon-192.png"
             alt=""
             class="notif-brand-icon"
           />

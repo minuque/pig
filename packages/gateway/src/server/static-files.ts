@@ -12,9 +12,8 @@ const contentTypes: Record<string, string> = {
   ".png": "image/png",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
-  ".webmanifest": "application/manifest+json",
 }
-const COMPRESSIBLE = new Set([".css", ".html", ".js", ".json", ".svg", ".webmanifest"])
+const COMPRESSIBLE = new Set([".css", ".html", ".js", ".json", ".svg"])
 const MIN_GZIP_BYTES = 512
 
 type CachedFile = { raw: Buffer; gzip?: Buffer }

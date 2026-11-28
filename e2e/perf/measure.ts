@@ -110,7 +110,6 @@ export async function newBenchContext(browser: Browser): Promise<BrowserContext>
     deviceScaleFactor: 1,
     locale: "zh-CN",
     colorScheme: "light",
-    serviceWorkers: "block",
   })
 }
 

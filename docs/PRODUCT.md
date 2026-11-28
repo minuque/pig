@@ -37,14 +37,14 @@ web
 
 ## Brand Commitments
 
-- 名称 `pig`，logo 与 PWA 图标在 `apps/web/public/`。
+- 名称 `pig`，logo 与应用图标在 `apps/web/public/`。
 - MIT 许可。
 - 定位叙述以本文为准，设计规则见 `docs/DESIGN.md`，架构边界与运行配置见 `docs/CODEBASE.md`。
 - 界面文案以中文为主，英文为对等翻译；改动文案要两边同时成立。
 
 ## Evidence on Hand
 
-- 真实素材：`apps/web/public/logo.png` 及 PWA 图标。
+- 真实素材：`apps/web/public/logo.png` 及应用图标。
 - 真实素材：仓库内的 README、`docs/` 说明与界面文案本身就是产品说明来源。
 - 没有用户评价、客户案例、基准数据、定价页。后续工作不得编造这些内容。
 
