@@ -72,6 +72,13 @@ describe("历史接口：after 对得上只回尾巴", () => {
     })
     const bigBytes = Buffer.alloc(2_400, 0xab)
     const bigBase64 = bigBytes.toString("base64")
+    const jpegBytes = Buffer.concat([
+      Buffer.from([0xff, 0xd8, 0xff, 0xe0]),
+      Buffer.alloc(2_400, 0xab),
+    ])
+    const jpegBase64 = jpegBytes.toString("base64")
+
+    expect(jpegBase64.startsWith("/9j/")).toBe(true)
 
     manager.appendMessage({
       role: "user",
@@ -102,7 +109,7 @@ describe("历史接口：after 对得上只回尾巴", () => {
       role: "toolResult",
       toolCallId: "call-1",
       toolName: "edit",
-      content: [{ type: "image", data: bigBase64, mimeType: "image/webp" }],
+      content: [{ type: "image", data: jpegBase64, mimeType: "image/jpeg" }],
       isError: false,
       timestamp: 3,
     } as never)
@@ -118,10 +125,15 @@ describe("历史接口：after 对得上只回尾巴", () => {
       userItem?.role === "user" && userItem.content[1]?.type === "image"
         ? userItem.content[1].data
         : ""
+    const toolImgUrl =
+      toolItem?.role === "tool" && toolItem.content[0]?.type === "image"
+        ? toolItem.content[0].data
+        : ""
 
     expect(imgUrl).toBe(
       `/api/v1/platform/transcript/image?sessionId=img&itemId=${encodeURIComponent(userItem!.id)}&index=1`,
     )
+    expect(toolImgUrl).toBe("/api/v1/platform/transcript/image?sessionId=img&itemId=call-1&index=0")
     expect(toolItem?.role === "tool" ? toolItem.input : undefined).toEqual({})
 
     const fullTool = await reader.item("img", "call-1")
@@ -135,5 +147,9 @@ describe("历史接口：after 对得上只回尾巴", () => {
     const decoded = await reader.image("img", userItem!.id, 1)
     expect(decoded?.mimeType).toBe("image/png")
     expect(decoded?.buffer).toEqual(bigBytes)
+
+    const decodedJpeg = await reader.image("img", "call-1", 0)
+    expect(decodedJpeg?.mimeType).toBe("image/jpeg")
+    expect(decodedJpeg?.buffer).toEqual(jpegBytes)
   })
 })

@@ -41,8 +41,14 @@ export function recordToolStartedAt(times: Map<string, number>, item: Transcript
   if (seen === undefined || item.timestamp < seen) times.set(item.id, item.timestamp)
 }
 
+const TRANSCRIPT_IMAGE_PREFIX = "/api/v1/platform/transcript/image?"
+
 function isUrlImageData(value: string): boolean {
-  return value.startsWith("/") || value.startsWith("http://") || value.startsWith("https://")
+  return (
+    value.startsWith(TRANSCRIPT_IMAGE_PREFIX) ||
+    value.startsWith("http://") ||
+    value.startsWith("https://")
+  )
 }
 
 function sameImageData(a: string, b: string): boolean {

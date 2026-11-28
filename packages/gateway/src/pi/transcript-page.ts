@@ -12,15 +12,16 @@ export const LIGHT_IMAGE_INLINE_MAX = 2_048
 export const LIVE_TOOL_TEXT = 16_000
 
 const FULL_INPUT_TOOLS = new Set(["edit", "write"])
+const TRANSCRIPT_IMAGE_PATH = "/api/v1/platform/transcript/image"
 
 export function transcriptImageUrl(sessionId: string, itemId: string, index: number): string {
-  return `/api/v1/platform/transcript/image?sessionId=${encodeURIComponent(sessionId)}&itemId=${encodeURIComponent(itemId)}&index=${index}`
+  return `${TRANSCRIPT_IMAGE_PATH}?sessionId=${encodeURIComponent(sessionId)}&itemId=${encodeURIComponent(itemId)}&index=${index}`
 }
 
 function isInlineImage(data: string): boolean {
   return (
     data.length > LIGHT_IMAGE_INLINE_MAX &&
-    !data.startsWith("/") &&
+    !data.startsWith(`${TRANSCRIPT_IMAGE_PATH}?`) &&
     !data.startsWith("http://") &&
     !data.startsWith("https://")
   )

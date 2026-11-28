@@ -305,6 +305,36 @@ describe("时间线投影：乐观用户句", () => {
         liveOverlay: [liveImg],
       }).map((item) => item.id),
     ).toEqual(["disk-u1"])
+
+    const diskJpeg: UserTranscriptItem = {
+      id: "disk-u2",
+      role: "user",
+      content: [
+        { type: "text", text: "看图" },
+        {
+          type: "image",
+          data: "/api/v1/platform/transcript/image?sessionId=s&itemId=disk-u2&index=1",
+          mimeType: "image/jpeg",
+        },
+      ],
+      timestamp: 2,
+    }
+    const liveJpeg: UserTranscriptItem = {
+      id: "m2",
+      role: "user",
+      content: [
+        { type: "text", text: "看图" },
+        { type: "image", data: "/9j/4AAQSkZJRg==", mimeType: "image/jpeg" },
+      ],
+      timestamp: 2,
+    }
+
+    expect(
+      project({
+        persisted: [diskJpeg],
+        liveOverlay: [liveJpeg],
+      }).map((item) => item.id),
+    ).toEqual(["disk-u2"])
   })
 })
 

@@ -28,10 +28,12 @@ export function transcriptImages(item: TranscriptItem): TranscriptImage[] {
     .map((block) => ({ data: block.data, mimeType: block.mimeType }))
 }
 
+const TRANSCRIPT_IMAGE_PREFIX = "/api/v1/platform/transcript/image?"
+
 export function transcriptImageSrc(data: string, mimeType: string): string {
   if (
     data.startsWith("data:") ||
-    data.startsWith("/") ||
+    data.startsWith(TRANSCRIPT_IMAGE_PREFIX) ||
     data.startsWith("http://") ||
     data.startsWith("https://")
   )

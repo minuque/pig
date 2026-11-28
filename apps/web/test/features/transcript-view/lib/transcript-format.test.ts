@@ -56,5 +56,8 @@ describe("transcriptImageSrc", () => {
       "data:image/webp;base64,AAA",
     )
     expect(transcriptImageSrc("AAA", "image/png")).toBe("data:image/png;base64,AAA")
+    expect(transcriptImageSrc("/9j/4AAQSkZJRg==", "image/jpeg")).toBe(
+      "data:image/jpeg;base64,/9j/4AAQSkZJRg==",
+    )
   })
 })
