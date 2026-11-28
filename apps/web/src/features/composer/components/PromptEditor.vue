@@ -278,7 +278,7 @@ defineExpose({
   container-type: inline-size;
   border: var(--border-width) solid var(--border);
   border-radius: var(--composer-radius);
-  background: var(--bg);
+  background: var(--bg-surface);
   background-clip: padding-box;
 }
 
