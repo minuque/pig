@@ -2,7 +2,7 @@
   <div
     ref="shell"
     class="shell"
-    :class="[sbClass, { 'is-narrow': isNarrow, 'is-toggling': toggling }]"
+    :class="[sbClass, { 'is-narrow': isNarrow, 'is-sliding': sliding }]"
   >
     <aside
       v-if="isNarrow"
@@ -71,7 +71,7 @@ import {
 } from "@components/layout/hooks/use-left-panel.js"
 import { ResizeHandle } from "@pig/ui/resize-handle"
 import WindowControls from "@components/layout/WindowControls.vue"
-import { prefersReducedMotion } from "@utils/motion.js"
+import { prefersReducedMotion, slideTiming, slideX } from "@utils/motion.js"
 
 defineProps<{ hasRunningSessions?: boolean | undefined }>()
 
@@ -90,53 +90,112 @@ const isOffcanvas = computed(() => sbState.value === "offcanvas")
 
 provide(leftPanelKey, { leftOpen, sbState, setSbState, toggle, isNarrow })
 
-const toggling = shallowRef(false)
-let settleToggle: ReturnType<typeof setTimeout> | undefined
+const sliding = shallowRef(false)
+let slides: Animation[] = []
+let wasCollapsed = !docked.value
+let toggling = false
 
-function animateToggle(width = storedPanelWidth()) {
+function slideParts() {
   const root = shell.value
   const nav = root?.querySelector<HTMLElement>(".sidebar > *")
+  const content = root?.querySelector<HTMLElement>(".content")
 
-  if (!root || prefersReducedMotion()) return
-  clearTimeout(settleToggle)
-  toggling.value = true
-  root.classList.add("is-toggling")
-  nav?.style.setProperty("min-inline-size", `${width}px`)
-  settleToggle = setTimeout(
+  return root && nav && content ? { root, nav, content } : undefined
+}
+
+function stopSlide() {
+  for (const animation of slides) animation.cancel()
+  slides = []
+}
+
+function slide(
+  open: boolean,
+  width: number,
+  contentFrom: number,
+  navFrom: number,
+  timing = slideTiming(),
+) {
+  const parts = slideParts()
+
+  if (!parts || prefersReducedMotion()) return
+  const { root, nav, content } = parts
+
+  stopSlide()
+  sliding.value = true
+  root.classList.add("is-sliding")
+  nav.style.setProperty("min-inline-size", `${width}px`)
+  const animations = [
+    slideX(content, contentFrom, 0, timing),
+    slideX(nav, navFrom, open ? 0 : -width, timing),
+  ]
+
+  slides = animations
+  Promise.all(animations.map((animation) => animation.finished)).then(
     () => {
-      toggling.value = false
-      nav?.style.removeProperty("min-inline-size")
+      sliding.value = false
+      root.classList.remove("is-sliding")
+      nav.style.removeProperty("min-inline-size")
+      stopSlide()
     },
-    Number.parseFloat(getComputedStyle(root).getPropertyValue("--duration-slow")) || 300,
+    () => {},
   )
 }
 
+function edges() {
+  const parts = slideParts()
+
+  return parts
+    ? {
+        start: parts.root.getBoundingClientRect().left,
+        nav: parts.nav.getBoundingClientRect().left,
+        content: parts.content.getBoundingClientRect().left,
+      }
+    : undefined
+}
+
 watch([docked, isNarrow], ([open, narrow], [wasOpen, wasNarrow]) => {
-  if (open === wasOpen) return
+  if (open === wasOpen || panels.isCollapsed("sidebar") === !open) return
 
-  if (!narrow && !wasNarrow) animateToggle()
+  const before = !narrow && !wasNarrow ? edges() : undefined
+  const timing = before && slideTiming()
+  const width = storedPanelWidth()
 
-  if (!open) {
+  stopSlide()
+  wasCollapsed = !open
+  toggling = true
+  if (open) {
+    panels.expand("sidebar")
+    panels.resize("sidebar", `${width}px`)
+  } else {
     panels.collapse("sidebar")
-    return
   }
+  toggling = false
 
-  panels.expand("sidebar")
-  panels.resize("sidebar", `${storedPanelWidth()}px`)
+  if (before)
+    slide(
+      open,
+      width,
+      before.content - before.start - (open ? width : 0),
+      before.nav - before.start,
+      timing,
+    )
 })
-
-let wasCollapsed = !docked.value
 
 function onLayoutChange() {
   const collapsed = panels.isCollapsed("sidebar")
 
-  if (collapsed !== wasCollapsed && !isNarrow.value && !toggling.value)
-    animateToggle(LEFT_PANEL_MIN)
+  if (collapsed !== wasCollapsed && !isNarrow.value)
+    slide(
+      !collapsed,
+      LEFT_PANEL_MIN,
+      collapsed ? LEFT_PANEL_MIN : -LEFT_PANEL_MIN,
+      collapsed ? 0 : -LEFT_PANEL_MIN,
+    )
   wasCollapsed = collapsed
 }
 
 function onCommit(layout: number[]) {
-  if (isNarrow.value) return
+  if (isNarrow.value || toggling) return
 
   if (panels.isCollapsed("sidebar")) {
     if (leftOpen.value) setSbState("offcanvas")
@@ -180,8 +239,13 @@ useEventListener(window, "keydown", (event) => {
   contain: layout style;
 }
 
-.shell.is-toggling :is(.sidebar, .content) {
-  transition: flex-basis var(--duration-slow) var(--ease-out);
+.shell.is-sliding .sidebar {
+  overflow: visible;
+}
+
+.shell.is-sliding .sidebar > * {
+  background: var(--sidebar);
+  box-shadow: inset calc(-1 * var(--border-width)) 0 var(--border-subtle);
 }
 
 .sidebar:not([data-collapsed]) {

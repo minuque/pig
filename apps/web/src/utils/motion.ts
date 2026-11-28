@@ -52,6 +52,26 @@ export function glide(el: HTMLElement | null | undefined, from: DOMRect | undefi
   })
 }
 
+export function slideTiming(): KeyframeAnimationOptions {
+  return {
+    duration: durationOf("--duration-slow"),
+    easing: easingOf("--ease-out"),
+    fill: "forwards",
+  }
+}
+
+export function slideX(
+  el: HTMLElement,
+  from: number,
+  to: number,
+  timing: KeyframeAnimationOptions,
+): Animation {
+  return el.animate(
+    [{ transform: `translateX(${from}px)` }, { transform: to ? `translateX(${to}px)` : "none" }],
+    timing,
+  )
+}
+
 export function fadeSwap(el: HTMLElement | null | undefined): void {
   el?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: "ease-out" })
 }
