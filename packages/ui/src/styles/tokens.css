@@ -318,9 +318,9 @@ html.dark {
 
   /* --- 表面 --- */
   --bg: #121216;
-  --sidebar: #0d0d0e;
-  --bg-surface: #17171a;
-  --bg-raised: #1c1c1f;
+  --sidebar: color-mix(in oklab, var(--bg), black 8%);
+  --bg-surface: color-mix(in oklab, var(--bg), white 4%);
+  --bg-raised: color-mix(in oklab, var(--bg), white 6.5%);
   --bg-inverse: #9da4ae;
   --bg-inverse-hover: #b8bdc5;
 
