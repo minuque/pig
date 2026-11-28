@@ -125,10 +125,9 @@
     margin-inline: 0.2em;
     padding: 0.1em 0.35em;
     border-radius: var(--radius-min);
-    background: color-mix(in srgb, var(--fg) 10%, transparent);
-    color: inherit;
+    background: var(--inline-code-bg);
+    color: var(--inline-code-fg);
     font-family: var(--font-mono);
-    font-size: 0.85em;
     text-autospace: no-autospace;
     text-spacing-trim: space-all;
     box-decoration-break: clone;

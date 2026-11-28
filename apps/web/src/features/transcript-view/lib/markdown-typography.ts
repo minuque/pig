@@ -35,6 +35,7 @@ const LANG_BLOCK_TAGS = new Set([
 const PHRASE_HEADING_TAGS = new Set(["h1", "h2", "h3"])
 const HAN_RE = /\p{Script=Han}/u
 const HAN_ALL_RE = /\p{Script=Han}/gu
+const KANA_RE = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
 const LATIN_WORD_RE = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g
 const NO_BREAK_BEFORE_RE = /^[、。，．：；！？）」』】》〉’”]/u
 const NO_BREAK_AFTER_RE = /[（「『【《〈‘“]$/u
@@ -63,7 +64,9 @@ export function detectProseLang(node: ElementNode): ProseLang | undefined {
   const hanCount = text.match(HAN_ALL_RE)?.length ?? 0
   const latinWords = text.match(LATIN_WORD_RE)?.length ?? 0
 
-  if (hanCount > 0 && hanCount * 2 >= latinWords) return "zh-Hans"
+  if (KANA_RE.test(text)) return undefined
+
+  if (hanCount > 0 && hanCount >= latinWords) return "zh-Hans"
 
   if (latinWords > 0) return "en"
   return undefined
@@ -172,7 +175,7 @@ function needsChineseHeadingParser(nodes: readonly Node[]): boolean {
 
     if (tag === null || SKIP_TAGS.has(tag)) continue
 
-    if (PHRASE_HEADING_TAGS.has(tag) && HAN_RE.test(collectProseText(node))) return true
+    if (PHRASE_HEADING_TAGS.has(tag) && detectProseLang(node) === "zh-Hans") return true
 
     if (
       (CONTAINER_TAGS.has(tag) || tag === "li") &&
@@ -207,7 +210,7 @@ function enhanceElement(node: ElementNode, parser: ZhParser | undefined): Elemen
     )
   }
 
-  if (parser && PHRASE_HEADING_TAGS.has(tag) && HAN_RE.test(collectProseText(node))) {
+  if (parser && PHRASE_HEADING_TAGS.has(tag) && attrs["lang"] === "zh-Hans") {
     const broken = insertHeadingBreaks(children, parser)
     children = broken.children
 

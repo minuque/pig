@@ -16,19 +16,27 @@ function findNodes(nodes: unknown, tag: string): unknown[][] {
 }
 
 describe("Markdown 排版增强", () => {
-  it("中英文段落按内容标注 lang，中文技术句不被行内英文代码带偏", async () => {
+  it("中英文段落按内容标注 lang，中文技术句不被行内英文代码带偏，日文不当作中文", async () => {
     const parse = createStreamParser()
     const doc = await parse(
       [
         "把 `useMarkdownNodes` 与 `finalCache` 对齐到当前实现。",
         "",
         "Keep running text proportional while aligning table numbers cleanly.",
+        "",
+        "Run the 测试 command before you push.",
+        "",
+        "## 設定ファイルを読み込む",
       ].join("\n"),
     )
     const paragraphs = findNodes(doc.nodes, "p")
+    const jaHeading = findNodes(doc.nodes, "h2")[0]!
 
     expect((paragraphs[0]?.[1] as Record<string, unknown> | undefined)?.lang).toBe("zh-Hans")
     expect((paragraphs[1]?.[1] as Record<string, unknown> | undefined)?.lang).toBe("en")
+    expect((paragraphs[2]?.[1] as Record<string, unknown> | undefined)?.lang).toBe("en")
+    expect((jaHeading[1] as Record<string, unknown>)["lang"]).toBeUndefined()
+    expect(findNodes(jaHeading, "wbr")).toHaveLength(0)
   })
 
   it("中文 h1-h3 插入 wbr 并标 data-phrase-break，且不拆分代码、正文与英文标题", async () => {
