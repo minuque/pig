@@ -1,8 +1,6 @@
 /* 外部：@comark/vue 把每个 Markdown 根块各包一层 .comark-content */
 .prose {
-  inline-size: 100%;
   min-width: 0;
-  container-type: inline-size;
   color: var(--fg);
   font-size: var(--text-body);
   line-height: 1.7;
@@ -26,13 +24,6 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
     text-wrap: balance;
-  }
-
-  @container (min-width: 22em) {
-    > .comark-content > p:lang(zh),
-    blockquote > p:lang(zh) {
-      text-align: justify;
-    }
   }
 
   > .comark-content + .comark-content > * {
