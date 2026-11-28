@@ -5,7 +5,7 @@
   container-type: inline-size;
   color: var(--fg);
   font-size: var(--text-body);
-  line-height: 1.5;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 
   :where(p, ul, ol, li, blockquote, h1, h2, h3, h4, h5, h6, hr, table, figure) {
@@ -36,7 +36,7 @@
   }
 
   > .comark-content + .comark-content > * {
-    margin-top: 10px;
+    margin-top: 14px;
   }
 
   > .comark-content + .comark-content > :is(h1, h2, h3, h4, h5, h6) {
