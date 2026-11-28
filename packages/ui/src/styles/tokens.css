@@ -307,11 +307,12 @@ html.dark {
 
   /* --- 阴影 --- */
   --shadow-popover:
-    0 0 0 1px color-mix(in oklab, #ffffff2c, #3a3a3a 25%), 0 12px 60px rgba(0, 0, 0, 0.3),
-    0 12px 32px -16px rgba(0, 0, 0, 0.5);
+    0 0 0 1px color-mix(in oklab, #ffffff2c, color-mix(in oklab, var(--bg), white 20%) 25%),
+    0 12px 60px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.5);
   --shadow-dialog:
-    0 0 0 1px color-mix(in oklab, #ffffff2c, #3a3a3a 25%), 0 12px 60px rgba(0, 0, 0, 0.2),
-    0 16px 64px rgba(0, 0, 0, 0.4), 0 16px 36px -20px rgba(0, 0, 0, 0.9);
+    0 0 0 1px color-mix(in oklab, #ffffff2c, color-mix(in oklab, var(--bg), white 20%) 25%),
+    0 12px 60px rgba(0, 0, 0, 0.2), 0 16px 64px rgba(0, 0, 0, 0.4),
+    0 16px 36px -20px rgba(0, 0, 0, 0.9);
 
   /* ====== 语义层：全站共用，组件只读这一层与下面的组件层 ====== */
 
@@ -320,13 +321,13 @@ html.dark {
   --sidebar: color-mix(in oklab, var(--bg), black 8%);
   --bg-surface: color-mix(in oklab, var(--bg), white 4%);
   --bg-raised: color-mix(in oklab, var(--bg), white 6.5%);
-  --bg-inverse: #9da4ae;
-  --bg-inverse-hover: #b8bdc5;
+  --bg-inverse: #a2a2ae;
+  --bg-inverse-hover: #bcbcc5;
 
   /* --- 前景 --- */
-  --fg-base: #e8eaed;
-  --fg-secondary-base: #9da4ae;
-  --fg-muted-base: #7c8490;
+  --fg-base: #e9e9ed;
+  --fg-secondary-base: #a2a2ae;
+  --fg-muted-base: #828290;
   --fg-on-accent: #ffffff;
   --fg-inverse: #131316;
   --fg-disabled-base: rgba(255, 255, 255, 0.33);
@@ -348,7 +349,7 @@ html.dark {
   --accent-text: #9eb1ff;
   --bg-hover: color-mix(in srgb, var(--white) 6%, transparent);
   --bg-selected: color-mix(in srgb, var(--accent-solid) 20%, transparent);
-  --scrollbar-color: #2a2a2a;
+  --scrollbar-color: color-mix(in oklab, var(--bg), white 12%);
 
   /* --- 状态 --- */
   --info-text: #4ccce6;

@@ -87,5 +87,5 @@ html.dark {
   --language-pink: #ff678d;
 
   /* --- 浅色里冻结成字面值、深色取值不同的 token --- */
-  --chart-other: #606060;
+  --chart-other: color-mix(in oklab, var(--bg), white 37%);
 }

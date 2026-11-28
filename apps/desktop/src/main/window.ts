@@ -32,7 +32,7 @@ export function createMainWindow(
     height: frame.height,
     ...(frame.x !== undefined && frame.y !== undefined ? { x: frame.x, y: frame.y } : {}),
     show: false,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0f0f11" : "#fcfcfd",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#121216" : "#fcfcfd",
     ...chrome,
     webPreferences: {
       ...chrome.webPreferences,
