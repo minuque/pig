@@ -274,7 +274,6 @@
   --inline-code-bg: color-mix(in srgb, var(--fg-base) 7%, transparent);
   --inline-code-fg: #3d5a99;
   --float-ring: rgba(0, 0, 0, 0.1);
-  --float-ring-hover: var(--border-strong);
   --float-elevation: 0 4px 12px -4px rgba(0, 0, 0, 0.08);
   --float-shadow: 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
   --menu-item-gap: calc(var(--spacing) / 2);
@@ -370,7 +369,6 @@ html.dark {
   --glass-backdrop: color-mix(in srgb, var(--bg) 64%, transparent);
   --float-ring: rgba(255, 255, 255, 0.12);
   --inline-code-fg: #a9c2f0;
-  --float-ring-hover: color-mix(in srgb, var(--white) 17%, transparent);
   --float-elevation: 0 4px 12px -4px rgba(0, 0, 0, 0.32);
   --float-shadow: 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
   --slider-badge-bg: var(--fg);

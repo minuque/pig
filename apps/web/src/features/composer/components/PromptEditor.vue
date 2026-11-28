@@ -276,17 +276,10 @@ defineExpose({
   position: relative;
   overflow: hidden;
   container-type: inline-size;
+  border: var(--border-width) solid var(--border);
   border-radius: var(--composer-radius);
-  background: var(--composer-bg);
-  backdrop-filter: var(--glass-filter);
-  box-shadow: var(--float-shadow);
-}
-
-.composer-card:hover,
-.composer-card:has(.field-wrap:focus-within) {
-  box-shadow:
-    0 0 0 var(--border-width) var(--float-ring-hover),
-    var(--float-elevation);
+  background: var(--bg);
+  background-clip: padding-box;
 }
 
 .notice {

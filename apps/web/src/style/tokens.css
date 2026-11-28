@@ -30,7 +30,6 @@
   --chart-other: #bbbbbb;
   --chart-free: var(--bg-emphasis);
   --composer-field-max: 208px;
-  --composer-bg: color-mix(in srgb, var(--bg-raised) 92%, transparent);
   --composer-radius: 16px;
   --composer-reserve: 7rem;
   --edge-fade-band: 24px;
@@ -75,7 +74,6 @@ html[data-chat-width="full"] {
 /* ------ 深色覆盖：只覆盖颜色与阴影 ------ */
 html.dark {
   /* ====== 组件层：按组件前缀排列，只给单个组件或一类内容用 ====== */
-  --composer-bg: color-mix(in srgb, var(--bg-surface) 90%, transparent);
   --language-gray: #adadb1;
   --language-red: #ff6762;
   --language-orange: #ffa359;
