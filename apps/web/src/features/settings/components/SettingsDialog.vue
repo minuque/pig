@@ -12,13 +12,7 @@
       <div class="settings-shell">
         <nav class="settings-nav" :aria-label="t('settings.title')">
           <Command v-model:query="query" :filter="false" @action="openResultByKey">
-            <TextFieldRoot
-              size="m"
-              variant="soft"
-              color="neutral"
-              radius="small"
-              class="settings-search"
-            >
+            <TextFieldRoot size="m" variant="soft" color="neutral" class="settings-search">
               <template #input="{ props: field }">
                 <CommandInput
                   ref="searchInput"
@@ -466,7 +460,7 @@ watch(active, async () => {
   flex-direction: column;
   gap: var(--space-2xs);
   width: 15rem;
-  padding: var(--space-sm);
+  padding: var(--space-xs);
   border-inline-end: var(--border-width) solid var(--border-subtle);
   background: var(--sidebar);
   user-select: none;
@@ -479,7 +473,7 @@ watch(active, async () => {
   width: 100%;
   height: 2rem;
   padding-inline: var(--space-xs);
-  border-radius: var(--radius-min);
+  border-radius: var(--radius-control);
   color: var(--fg-secondary);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -528,7 +522,7 @@ watch(active, async () => {
   width: 100%;
   padding: var(--space-xs);
   border: 0;
-  border-radius: var(--radius-min);
+  border-radius: var(--radius-control);
   background: transparent;
   text-align: start;
   cursor: default;

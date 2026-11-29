@@ -86,7 +86,7 @@ const widthStyle = computed(() =>
   margin: auto;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: var(--space-sm);
+  padding: var(--space-xs);
   border-radius: var(--radius-dialog);
   background-color: var(--bg);
   box-shadow: var(--shadow-dialog);
@@ -110,14 +110,9 @@ const widthStyle = computed(() =>
   margin-block-end: var(--space-sm);
 }
 
-:where([data-slot="dialog-content"]:not([data-bleed]))
-  [data-button]:not([data-dialog-close], [data-radius]) {
-  border-radius: var(--radius-min);
-}
-
 :where([data-slot="dialog-content"] > [data-dialog-close]) {
   position: absolute;
-  inset-block-start: calc(var(--space-sm) - (var(--control-xs) - var(--icon-md)) / 2);
-  inset-inline-end: calc(var(--space-sm) - (var(--control-xs) - var(--icon-md)) / 2);
+  inset-block-start: var(--space-xs);
+  inset-inline-end: var(--space-xs);
 }
 </style>

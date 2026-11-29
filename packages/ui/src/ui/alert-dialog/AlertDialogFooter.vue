@@ -17,12 +17,8 @@ const props = withDefaults(defineProps<{ class?: HTMLAttributes["class"] }>(), {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-xs);
-  padding: var(--space-sm);
+  padding: var(--space-xs);
   border-block-start: var(--border-width) solid var(--glass-footer-border);
   background: var(--glass-footer-bg);
-}
-
-:where([data-slot="alert-dialog-footer"]) [data-button]:not([data-radius]) {
-  border-radius: var(--radius-min);
 }
 </style>
