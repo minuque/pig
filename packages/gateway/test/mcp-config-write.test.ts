@@ -89,6 +89,34 @@ describe("mcp.json 写入", () => {
     expect((await read(path)).mcpServers.docs).toEqual({ enabled: true })
   })
 
+  it("单个工具的暴露方式可设可撤，撤空后删键", async () => {
+    const path = await file(original)
+
+    patchMcpServer(path, "fs", { toolExposure: { read: "direct", write: "hidden" } })
+    patchMcpServer(path, "fs", { toolExposure: { write: null } })
+    expect((await read(path)).mcpServers.fs?.toolExposure).toEqual({ read: "direct" })
+
+    patchMcpServer(path, "fs", { toolExposure: { read: null } })
+    expect((await read(path)).mcpServers.fs).toEqual({ command: "npx", args: ["fs"] })
+  })
+
+  it("项目里给继承的服务器建覆盖条目，未允许时仍报缺失", async () => {
+    const path = await file(original)
+
+    expect(() => patchMcpServer(path, "global-only", { enabled: true })).toThrow()
+    patchMcpServer(
+      path,
+      "global-only",
+      { enabled: true, toolExposure: { search: "deferred" } },
+      { allowCreateOverride: true },
+    )
+
+    expect((await read(path)).mcpServers["global-only"]).toEqual({
+      enabled: true,
+      toolExposure: { search: "deferred" },
+    })
+  })
+
   it("删除条目，其余不变", async () => {
     const path = await file(original)
 

@@ -1,52 +1,190 @@
 <template>
   <section class="pane">
-    <McpServerForm
-      v-if="view === 'create' || (view === 'edit' && current)"
-      :key="view === 'edit' ? (current?.name ?? '') : 'create'"
-      :state="state"
-      :scope="scope"
-      :server="view === 'edit' ? current : undefined"
-      @saved="onSaved"
-      @cancel="view = view === 'edit' ? 'detail' : 'list'"
-      @import="importing = true"
-    />
-
-    <McpDetail
-      v-else-if="view === 'detail' && current"
-      :state="state"
-      :server="current"
-      :scope="scope"
-      :inherited="isInherited"
-      @edit="view = 'edit'"
-      @removed="back"
-      @jump-global="jumpGlobal"
-    />
-
-    <McpList
-      v-else
-      :state="state"
+    <ScopeToolbar
+      :label="t('settings.mcp.title')"
+      :add-label="t('settings.mcp.add')"
       :scope="scope"
       :workspace="workspace"
+      :query="query"
       @update:scope="scope = $event"
-      @open="open"
-      @add="view = 'create'"
-    />
+      @update:query="query = $event"
+      @add="creating = true"
+    >
+      <template #actions>
+        <Tooltip v-if="state.view.value?.servers.length">
+          <TooltipTrigger>
+            <template #render="{ props: part }">
+              <IconButton
+                v-bind="part"
+                type="button"
+                size="m"
+                variant="ghost"
+                color="neutral"
+                :loading="state.probing.value"
+                :aria-label="t('settings.mcp.probeAll')"
+                @click="state.probe()"
+              >
+                <RefreshCwIcon class="size-icon" />
+              </IconButton>
+            </template>
+          </TooltipTrigger>
 
+          <TooltipContent>{{ t("settings.mcp.probeAll") }}</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger>
+            <template #render="{ props: part }">
+              <IconButton
+                v-bind="part"
+                type="button"
+                size="m"
+                variant="ghost"
+                color="neutral"
+                :aria-label="t('settings.mcp.importJsonTip')"
+                @click="importing = true"
+              >
+                <BracesIcon class="size-icon" />
+              </IconButton>
+            </template>
+          </TooltipTrigger>
+
+          <TooltipContent>{{ t("settings.mcp.importJsonTip") }}</TooltipContent>
+        </Tooltip>
+      </template>
+    </ScopeToolbar>
+
+    <EmptyState
+      v-if="state.error.value && !state.view.value"
+      :title="t('settings.mcp.loadFailedTitle')"
+      :description="t('settings.mcp.loadFailedBody')"
+    >
+      <template #art><HairlineArt figure="plug" /></template>
+      <template #actions><RetryButton :action="state.refresh" /></template>
+    </EmptyState>
+
+    <Banner
+      v-else-if="state.error.value"
+      color="danger"
+      size="s"
+      dismissible
+      @close="state.error.value = undefined"
+    >
+      {{ state.error.value }}
+    </Banner>
+
+    <Banner v-if="state.note.value" color="warning" variant="surface" size="s">
+      {{ state.note.value }}
+    </Banner>
+
+    <section v-if="servers.length || invalid.length" class="mcp-group">
+      <h3 class="group-path">{{ state.view.value?.file }}</h3>
+
+      <CardList>
+        <McpServerRow
+          v-for="server in servers"
+          :key="server.name"
+          :state="state"
+          :server="server"
+          :scope="scope"
+          :expanded="expandedName === server.name"
+          @toggle="toggle(server.name)"
+          @renamed="expandedName = $event"
+          @jump-global="jumpGlobal(server.name)"
+        />
+
+        <CardRow v-for="entry in invalid" :key="`invalid-${entry.name}`" class="mcp-static-row">
+          <span class="row-main">
+            <span class="row-name">
+              {{ entry.name }}
+              <Badge size="s" variant="soft" color="warning">{{ t("settings.mcp.invalid") }}</Badge>
+            </span>
+
+            <span class="row-sub">{{ entry.message }}</span>
+          </span>
+        </CardRow>
+      </CardList>
+    </section>
+
+    <EmptyState
+      v-else-if="state.view.value && !query.trim() && !inherited.length"
+      :title="t('settings.mcp.emptyTitle')"
+      :description="t('settings.mcp.emptyBody')"
+    >
+      <template #art><HairlineArt figure="hub" /></template>
+    </EmptyState>
+
+    <EmptyState
+      v-else-if="state.view.value && query.trim() && !inherited.length"
+      live
+      :title="t('settings.mcp.noMatch', { query: query.trim() })"
+      :description="t('settings.mcp.noMatchBody')"
+    >
+      <template #art><HairlineArt figure="query" /></template>
+
+      <template #actions>
+        <Button type="button" variant="secondary" color="neutral" @click="query = ''">
+          {{ t("common.clearSearch") }}
+        </Button>
+      </template>
+    </EmptyState>
+
+    <section v-if="inherited.length" class="mcp-group">
+      <h3 class="group-title">
+        {{ t("settings.mcp.inheritedSection") }}
+        <SettingTip :text="t('settings.mcp.createOverrideTip')" />
+      </h3>
+
+      <CardList>
+        <CardRow v-for="server in inherited" :key="server.name" class="mcp-static-row">
+          <span class="row-main">
+            <span class="row-name">{{ server.name }}</span>
+
+            <span class="row-sub">
+              {{ server.enabled ? t("settings.mcp.enabled") : t("settings.mcp.disabled") }}
+            </span>
+          </span>
+
+          <Button type="button" size="s" variant="outline" @click="override(server)">
+            {{ t("settings.mcp.createOverride") }}
+          </Button>
+
+          <Button type="button" size="s" variant="ghost" @click="jumpGlobal(server.name)">
+            {{ t("settings.mcp.jumpGlobal") }}
+          </Button>
+        </CardRow>
+      </CardList>
+    </section>
+
+    <McpNewDialog v-model:open="creating" :state="state" :scope="scope" @saved="onSaved" />
     <McpImportDialog v-model:open="importing" :state="state" @imported="onImported" />
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, inject, onUnmounted, ref, watch } from "vue"
+import { RefreshCwIcon } from "@lucide/vue"
+import type { McpServerView } from "@pig/protocol"
 
-import McpDetail from "@features/settings/components/mcp/McpDetail.vue"
+import HairlineArt from "@components/empty/HairlineArt.vue"
+import RetryButton from "@components/empty/RetryButton.vue"
+import { BracesIcon } from "@components/icons/index.js"
+import ScopeToolbar from "@features/settings/components/ScopeToolbar.vue"
+import SettingTip from "@features/settings/components/SettingTip.vue"
 import McpImportDialog from "@features/settings/components/mcp/McpImportDialog.vue"
-import McpList from "@features/settings/components/mcp/McpList.vue"
-import McpServerForm from "@features/settings/components/mcp/McpServerForm.vue"
+import McpNewDialog from "@features/settings/components/mcp/McpNewDialog.vue"
+import McpServerRow from "@features/settings/components/mcp/McpServerRow.vue"
 import { useMcp } from "@features/settings/hooks/use-mcp.js"
-import { SETTINGS_TRAIL, type SettingsCrumb } from "@features/settings/hooks/use-settings-dialog.js"
+import { SETTINGS_TRAIL } from "@features/settings/hooks/use-settings-dialog.js"
+import { searchText } from "@features/settings/lib/mcp-draft.js"
 import { useI18n } from "@i18n/index.js"
+import { Badge } from "@pig/ui/badge"
+import { Banner } from "@pig/ui/banner"
+import { Button, IconButton } from "@pig/ui/button"
+import { CardList, CardRow } from "@pig/ui/card"
+import { EmptyState } from "@pig/ui/empty-state"
 import { toastStatus } from "@pig/ui/toast"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 
 defineProps<{ workspace: string | undefined }>()
 
@@ -54,74 +192,57 @@ const { t } = useI18n()
 const trail = inject(SETTINGS_TRAIL)
 const scope = ref("global")
 const state = useMcp(scope)
-const view = ref<"list" | "detail" | "create" | "edit">("list")
-const selected = ref<string>()
+const query = ref("")
+const expandedName = ref<string>()
+const creating = ref(false)
 const importing = ref(false)
-const isInherited = computed(
-  () => !!state.view.value?.inherited.some((server) => server.name === selected.value),
-)
-const current = computed(() =>
-  [...(state.view.value?.servers ?? []), ...(state.view.value?.inherited ?? [])].find(
-    (server) => server.name === selected.value,
-  ),
-)
 
-function back() {
-  view.value = "list"
-  selected.value = undefined
+function matches(name: string, extra: string) {
+  const q = query.value.trim().toLowerCase()
+  return !q || `${name} ${extra}`.toLowerCase().includes(q)
 }
 
-function open(name: string) {
-  selected.value = name
-  view.value = "detail"
+const servers = computed(() =>
+  (state.view.value?.servers ?? []).filter((s) => matches(s.name, searchText(s.config))),
+)
+const inherited = computed(() =>
+  (state.view.value?.inherited ?? []).filter((s) => matches(s.name, searchText(s.config))),
+)
+const invalid = computed(() =>
+  (state.view.value?.invalid ?? []).filter((entry) => matches(entry.name, entry.message)),
+)
+
+function toggle(name: string) {
+  expandedName.value = expandedName.value === name ? undefined : name
 }
 
 function onSaved(name: string) {
   toastStatus(t("settings.mcp.saved"), { tone: "success" })
-  open(name)
+  expandedName.value = name
 }
 
 function onImported(count: number) {
   toastStatus(t("settings.mcp.imported", { count }), { tone: "success" })
-  back()
 }
 
-async function jumpGlobal() {
-  const name = selected.value
+async function override(server: McpServerView) {
+  if (await state.createProjectOverride(server)) expandedName.value = server.name
+}
 
+async function jumpGlobal(name: string) {
   scope.value = "global"
+  query.value = ""
   await state.refresh()
-
-  if (name) open(name)
+  expandedName.value = name
 }
-
-const crumbs = computed<SettingsCrumb[]>(() => {
-  if (view.value === "list") return [{ label: t("settings.mcp.title") }]
-  const root = { label: t("settings.mcp.title"), action: back }
-
-  if (view.value === "create") return [root, { label: t("settings.mcp.newServer") }]
-  const name = current.value?.name ?? ""
-
-  if (view.value === "edit")
-    return [
-      root,
-      { label: name, action: () => (view.value = "detail") },
-      { label: t("settings.mcp.edit") },
-    ]
-  return [root, { label: name }]
-})
 
 watch(
-  crumbs,
-  (value) => {
-    if (trail) trail.value = value
+  () => t("settings.mcp.title"),
+  (label) => {
+    if (trail) trail.value = [{ label }]
   },
   { immediate: true },
 )
-
-watch(scope, () => {
-  if (view.value !== "detail") back()
-})
 
 onUnmounted(() => {
   if (trail) trail.value = []
@@ -133,6 +254,61 @@ onUnmounted(() => {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
+  gap: var(--space-lg);
   padding-block-end: var(--space-md);
+}
+
+.mcp-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.group-path,
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding-inline: var(--space-md);
+  color: var(--fg-muted);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-normal);
+}
+
+.group-path {
+  font-family: var(--font-mono);
+}
+
+.mcp-static-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.row-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: var(--space-xs);
+}
+
+.row-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--fg);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.row-sub {
+  overflow: hidden;
+  color: var(--fg-secondary);
+  font-size: var(--text-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

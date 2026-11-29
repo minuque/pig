@@ -23,13 +23,15 @@ export type Kind =
   | "size"
   | "width"
   | "opacity"
+  | "duration"
   | "ease"
+  | "filter"
   | "layer"
   | "none"
 
 export type Category = { id: string; title: Label; match: (token: Token) => boolean }
 
-const COLOR_GROUPS = new Set(["表面", "前景", "边与分割", "交互", "状态"])
+const COLOR_GROUPS = new Set(["表面", "前景", "边与分割", "交互", "状态", "色调"])
 const inGroups =
   (...groups: string[]) =>
   (token: Token) =>
@@ -73,6 +75,7 @@ const GROUP_EN: Record<string, string> = {
   图标与控件高: "Icon & control height",
   布局: "Layout",
   层级: "Layers",
+  色调: "Tone",
 }
 
 export function groupTitle(group: string): Label {
@@ -83,12 +86,13 @@ const KNOB = /^--(contrast-.*|.*-base|ink-dark)$/
 const PLACES = placed(`${uiTokensCss}\n${appTokensCss}`)
 
 function placed(css: string): Omit<Token, "value">[] {
-  const blocks = css.match(/:root\s*\{[^}]*\}/g) ?? []
+  const blocks = css.match(/:root(?:\s*,\s*\[data-tone[^\]]*\])?\s*\{[^}]*\}/g) ?? []
   const seen = new Map<string, Omit<Token, "value">>()
 
   for (const block of blocks) {
+    const isToneBlock = block.startsWith(":root,")
     let layer: Layer = "semantic"
-    let group = ""
+    let group = isToneBlock ? "色调" : ""
 
     for (const line of block.split("\n")) {
       const header = /\/\*\s*(=+|-+)\s*([^：:-]+?)[：:\s-]/.exec(line)
@@ -122,30 +126,115 @@ export function kindOf(token: Token): Kind {
 
   if (name.startsWith("--font-")) return "font"
 
-  if (name === "--spacing" || name.startsWith("--space-")) return "space"
+  if (name === "--spacing" || name.startsWith("--space-") || /-(gap|inline)$/.test(name))
+    return "space"
 
-  if (name.startsWith("--radius-")) return "radius"
+  if (/^--radius-|-radius$/.test(name)) return "radius"
 
-  if (/shadow|separator|focus-ring/.test(name)) return "shadow"
+  if (/shadow|separator|focus-ring|elevation|highlight|pressed|track-ring/.test(name))
+    return "shadow"
 
-  if (/^--(border-width|icon-stroke)$/.test(name)) return "width"
+  if (/^--(border-width|icon-stroke)$|-border-width$/.test(name)) return "width"
 
-  if (/^--(icon|control)-/.test(name)) return "size"
+  if (
+    /^--(icon|control)-/.test(name) ||
+    LENGTH.test(value) ||
+    /-(inset|width|height|reserve|peek|max)$/.test(name)
+  )
+    return "size"
 
   if (/opacity/.test(name)) return "opacity"
 
   if (name.startsWith("--z-")) return "layer"
 
+  if (name.startsWith("--duration-") || /^\d+m?s$/.test(value)) return "duration"
+
   if (/^(cubic-bezier|linear)\(/.test(value)) return "ease"
+
+  if (/filter$/.test(name) || /blur\(/.test(value)) return "filter"
 
   if (/gradient\(|url\(/.test(value)) return "paint"
 
-  if (LENGTH.test(value)) return "size"
+  if (/^--(fg|link)/.test(name) || /-(text|fg|fg-muted)$/.test(name) || name === "--tone-on-solid")
+    return "fg"
 
-  if (/^--(fg|link)/.test(name) || /-text$/.test(name)) return "fg"
-
-  if (/^--border/.test(name)) return "border"
+  if (/^--border|-(border|ring)$/.test(name)) return "border"
   return CSS.supports("color", value) ? "fill" : "none"
+}
+
+function linearPath(value: string): string | null {
+  const match = /^linear\(\s*(.+)\s*\)$/s.exec(value)
+
+  if (!match) return null
+
+  const entries: { v: number; t: number | undefined }[] = []
+
+  for (const part of match[1]!.split(",")) {
+    const tokens = part.trim().split(/\s+/)
+    const v = Number(tokens[0])
+
+    if (!Number.isFinite(v)) continue
+
+    const percents = tokens
+      .slice(1)
+      .filter((token) => token.endsWith("%"))
+      .map((token) => parseFloat(token) / 100)
+      .filter((n) => Number.isFinite(n))
+
+    if (percents.length === 0) entries.push({ v, t: undefined })
+    else for (const t of percents) entries.push({ v, t })
+  }
+
+  if (entries.length < 2) return null
+
+  if (entries[0]!.t === undefined) entries[0]!.t = 0
+
+  if (entries[entries.length - 1]!.t === undefined) entries[entries.length - 1]!.t = 1
+
+  let prevIndex = 0
+
+  for (let i = 1; i < entries.length; i += 1) {
+    if (entries[i]!.t === undefined) continue
+    const gap = i - prevIndex
+    const startT = entries[prevIndex]!.t!
+    const spanT = entries[i]!.t! - startT
+
+    for (let k = 1; k < gap; k += 1) entries[prevIndex + k]!.t = startT + (spanT * k) / gap
+    prevIndex = i
+  }
+
+  const coords = entries.map(
+    ({ t, v }) => `${(4 + (t ?? 0) * 40).toFixed(1)} ${(24 - v * 20).toFixed(1)}`,
+  )
+
+  return `M ${coords[0]} L ${coords.slice(1).join(" L ")}`
+}
+
+export function easePath(value: string): string {
+  const linear = linearPath(value)
+
+  if (linear) return linear
+
+  const match = /cubic-bezier\(\s*([\d.-]+),\s*([\d.-]+),\s*([\d.-]+),\s*([\d.-]+)\s*\)/.exec(value)
+
+  if (!match) return "M4 24 C 16 24, 28 4, 44 4"
+
+  const [x1, y1, x2, y2] = match.slice(1).map(Number) as [number, number, number, number]
+  const x = (n: number) => (4 + n * 40).toFixed(1)
+  const y = (n: number) => (24 - n * 20).toFixed(1)
+  return `M4 24 C ${x(x1)} ${y(y1)} ${x(x2)} ${y(y2)} 44 4`
+}
+
+export function durationPercent(value: string): number {
+  const trimmed = value.trim()
+  const ms = trimmed.endsWith("ms")
+    ? parseFloat(trimmed)
+    : trimmed.endsWith("s")
+      ? parseFloat(trimmed) * 1000
+      : 0
+
+  if (!Number.isFinite(ms) || ms <= 0) return 12
+  return Math.min(100, Math.max(12, Math.round((ms / 900) * 100)))
 }
 
 export function useTokens() {

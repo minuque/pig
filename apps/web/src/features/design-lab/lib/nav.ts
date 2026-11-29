@@ -1,5 +1,4 @@
 import { defineAsyncComponent, h, type Component } from "vue"
-import CardTuner from "@features/design-lab/components/CardTuner.vue"
 import TokenCategory from "@features/design-lab/components/TokenCategory.vue"
 import { CATEGORIES } from "@features/design-lab/lib/tokens.js"
 
@@ -15,12 +14,13 @@ const LAYOUT: { id: string; title: Label; items: (string | [string, Label])[] }[
   {
     id: "actions",
     title: { zh: "操作", en: "Actions" },
-    items: ["Button", "IconButton", "Link", "Kbd"],
+    items: ["Button", "IconButton", "Toggle", "Toolbar", "Link", "Kbd"],
   },
   {
     id: "forms",
     title: { zh: "表单", en: "Forms" },
     items: [
+      "Field",
       "TextField",
       "Textarea",
       "Select",
@@ -43,8 +43,11 @@ const LAYOUT: { id: string; title: Label; items: (string | [string, Label])[] }[
       "StatusIndicator",
       "RollText",
       "Spinner",
+      "Meter",
+      "Progress",
       "Skeleton",
       "Tooltip",
+      "OverflowTooltip",
     ],
   },
   {
@@ -53,8 +56,11 @@ const LAYOUT: { id: string; title: Label; items: (string | [string, Label])[] }[
     items: [
       "Dialog",
       "AlertDialog",
+      "Drawer",
       "Popover",
       "CommandPalette",
+      "Command",
+      "TriggerMenu",
       "DropdownMenu",
       "ContextMenu",
       "HoverCard",
@@ -92,7 +98,10 @@ function demo(name: string, title = same(name)): NavItem[] {
   return load ? [{ path, title, view: defineAsyncComponent(load) }] : []
 }
 
+const DEMO_GROUPS = demoGroups()
+
 export const NAV: NavGroup[] = [
+  ...DEMO_GROUPS.filter((group) => group.id === "business"),
   {
     id: "tokens",
     title: { zh: "设计变量", en: "Tokens" },
@@ -102,12 +111,7 @@ export const NAV: NavGroup[] = [
       view: () => h(TokenCategory, { category }),
     })),
   },
-  {
-    id: "tuners",
-    title: { zh: "调节", en: "Tuners" },
-    items: [{ path: "card-tuner", title: { zh: "卡片", en: "Card" }, view: CardTuner }],
-  },
-  ...demoGroups(),
+  ...DEMO_GROUPS.filter((group) => group.id !== "business"),
 ]
 
 function demoGroups(): NavGroup[] {

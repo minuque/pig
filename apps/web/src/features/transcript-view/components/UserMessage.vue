@@ -21,15 +21,21 @@
         </template>
       </div>
 
-      <button
+      <Link
         v-if="overflows || expanded"
         type="button"
+        color="neutral"
+        underline="none"
         class="toggle"
         :aria-expanded="expanded"
         @click="expanded = !expanded"
       >
-        {{ expanded ? t("common.collapse") : t("common.expand") }}
-      </button>
+        <template #render="{ props: part }">
+          <button v-bind="part">
+            {{ expanded ? t("common.collapse") : t("common.expand") }}
+          </button>
+        </template>
+      </Link>
     </div>
 
     <div v-if="item.images.length" class="images">
@@ -50,6 +56,7 @@ import { useResizeObserver } from "@vueuse/core"
 import { useI18n } from "@i18n/index.js"
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue"
 import type { ContextReference } from "@pig/protocol"
+import { Link } from "@pig/ui/link"
 import MessageTimestamp from "@features/transcript-view/components/MessageTimestamp.vue"
 import TranscriptContextChip from "@features/transcript-view/components/TranscriptContextChip.vue"
 import TranscriptImage from "@features/transcript-view/components/TranscriptImage.vue"
@@ -178,15 +185,9 @@ useResizeObserver(body, measure)
 .toggle {
   flex: none;
   margin: var(--space-2xs) 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg-secondary);
-  font: inherit;
   font-size: var(--text-meta);
   line-height: 1.4;
   white-space: nowrap;
-  cursor: pointer;
 }
 
 .toggle:hover {

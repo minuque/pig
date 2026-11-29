@@ -486,7 +486,7 @@ const { dropActive, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop
     linear-gradient(
       to top,
       transparent calc(var(--space-sm) + env(safe-area-inset-bottom, 0px)),
-      black calc(var(--space-sm) + env(safe-area-inset-bottom, 0px) + var(--edge-fade-band))
+      black calc(var(--space-sm) + env(safe-area-inset-bottom, 0px) + var(--space-lg))
     ),
     linear-gradient(to right, transparent calc(100% - var(--space-sm)), black 0);
 }

@@ -4,6 +4,7 @@
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
         <Kbd variant="surface">Surface</Kbd>
         <Kbd variant="soft">Soft</Kbd>
+        <Kbd variant="outline">Outline</Kbd>
       </div>
     </Variant>
 

@@ -12,6 +12,7 @@ import {
   readSkillAsset,
   readSkillFile,
   setSkillEnabled,
+  updateSkillSettings,
 } from "../src/pi/skills-config.js"
 
 let temp: string
@@ -133,6 +134,34 @@ describe("setSkillEnabled", () => {
     const again = JSON.parse(await readFile(join(workspace, ".pi", "settings.json"), "utf8"))
 
     expect(again.skills).toEqual(["-skills/team/SKILL.md"])
+  })
+})
+
+describe("updateSkillSettings", () => {
+  it("改技能命令开关与自定义目录，保留停用条目与其余设置，新目录里的 Skill 被加载", async () => {
+    const shared = join(temp, "shared")
+    const file = join(agentDir, "settings.json")
+
+    await skill(shared, "extra")
+    await mkdir(agentDir, { recursive: true })
+    await writeFile(file, JSON.stringify({ theme: "dark", skills: ["old", "-skills/x/SKILL.md"] }))
+    await updateSkillSettings(agentDir, "global", {
+      enableSkillCommands: false,
+      customDirs: [` ${join(shared, "skills")} `, join(shared, "skills")],
+    })
+
+    expect(JSON.parse(await readFile(file, "utf8"))).toEqual({
+      theme: "dark",
+      enableSkillCommands: false,
+      skills: [join(shared, "skills"), "-skills/x/SKILL.md"],
+    })
+
+    const view = await listSkills(agentDir, "global")
+
+    expect(view.enableSkillCommands).toBe(false)
+    expect(view.customDirs).toEqual([join(shared, "skills")])
+    expect(names(view.skills)).toContain("extra")
+    await expect(updateSkillSettings(agentDir, "global", { customDirs: ["-x"] })).rejects.toThrow()
   })
 })
 

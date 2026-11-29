@@ -23,25 +23,34 @@
       />
     </SortableList>
 
-    <button
+    <Link
       v-if="items.length > VISIBLE_ROWS"
       type="button"
+      color="neutral"
+      underline="none"
       class="queue-toggle"
       :aria-expanded="expanded"
       @pointerdown.prevent
       @click="expanded = !expanded"
     >
-      {{
-        expanded ? t("composer.queueShowLess") : t("composer.queueShowAll", { count: items.length })
-      }}
-      <ChevronDownIcon class="queue-toggle-icon" :class="{ 'is-open': expanded }" />
-    </button>
+      <template #render="{ props: part }">
+        <button v-bind="part">
+          {{
+            expanded
+              ? t("composer.queueShowLess")
+              : t("composer.queueShowAll", { count: items.length })
+          }}
+          <ChevronDownIcon class="queue-toggle-icon" :class="{ 'is-open': expanded }" />
+        </button>
+      </template>
+    </Link>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue"
 import { useI18n } from "@i18n/index.js"
+import { Link } from "@pig/ui/link"
 import { SortableList, type ReorderMessage } from "@pig/ui/sortable-list"
 import { ChevronDownIcon } from "@components/icons/index.js"
 import QueuedMessageRow from "@features/composer/components/QueuedMessageRow.vue"
@@ -115,13 +124,7 @@ function onReorder(next: string[]) {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg-secondary);
-  font: inherit;
   font-size: var(--text-meta);
-  cursor: pointer;
 }
 
 .queue-toggle:hover {

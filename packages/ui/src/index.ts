@@ -26,6 +26,8 @@ export * from "./ui/context-menu/index.js"
 
 export * from "./ui/dialog/index.js"
 
+export * from "./ui/drawer/index.js"
+
 export * from "./ui/dropdown-menu/index.js"
 
 export * from "./ui/empty-state/index.js"

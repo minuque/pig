@@ -1,4 +1,4 @@
-import type { ModelParamsPatch } from "@pig/protocol"
+import type { CustomModelInput, CustomProviderInput, ModelParamsPatch } from "@pig/protocol"
 
 import { isThinkingLevel } from "./provider-view.js"
 import { ProviderServiceError } from "./provider-error.js"
@@ -94,6 +94,49 @@ export function objectOf(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {}
+}
+
+export function applyRequestConfig(
+  provider: Record<string, unknown>,
+  existing: Record<string, unknown>,
+  input: CustomProviderInput,
+): void {
+  if (input.headers !== undefined) {
+    const headers = Object.entries(input.headers ?? {}).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    )
+
+    if (headers.length > 0) provider.headers = Object.fromEntries(headers)
+    else delete provider.headers
+  }
+
+  if (input.authHeader === true) provider.authHeader = true
+  else if (input.authHeader === false) delete provider.authHeader
+
+  if (input.compat !== undefined) {
+    const compat = { ...objectOf(existing.compat) }
+    const format = input.compat?.thinkingFormat
+
+    if (typeof format === "string" && format) compat.thinkingFormat = format
+    else if (input.compat === null || format !== undefined) delete compat.thinkingFormat
+
+    if (Object.keys(compat).length > 0) provider.compat = compat
+    else delete provider.compat
+  }
+}
+
+export function costInputOf(
+  cost: CustomModelInput["cost"],
+  previous: Record<string, unknown>,
+): Record<string, number> | undefined {
+  if (!cost || !Number.isFinite(cost.input) || !Number.isFinite(cost.output)) return undefined
+  const fallback = (value: unknown) => (typeof value === "number" ? value : 0)
+  return {
+    input: cost.input as number,
+    output: cost.output as number,
+    cacheRead: cost.cacheRead ?? fallback(previous.cacheRead),
+    cacheWrite: cost.cacheWrite ?? fallback(previous.cacheWrite),
+  }
 }
 
 function isScalar(value: unknown): boolean {

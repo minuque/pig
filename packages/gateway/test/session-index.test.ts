@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it } from "vitest"
 import {
   conversationMessageCount,
   modelFromBranch,
-  outcomeFromBranch,
   SessionCardCache,
 } from "../src/pi/session-card.js"
 import { SessionIndex } from "../src/pi/session-index.js"
@@ -171,8 +170,8 @@ describe("会话索引：侧栏元数据与 pi 自己的列表一致", () => {
     expect(card).toEqual({
       id: "branched",
       model: modelFromBranch(branch),
-      outcome: outcomeFromBranch(branch),
       messageCount: conversationMessageCount(branch),
+      firstMessage: "第一问",
     })
 
     const rawCache = await readFile(cacheFile, "utf8")

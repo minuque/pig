@@ -1,22 +1,13 @@
 import { computed, shallowRef, toValue, watch, type MaybeRefOrGetter } from "vue"
 import type { SessionMetadata } from "@/types/common-type.js"
-import { sessionRecency } from "@features/session-nav/lib/format.js"
-import { isDraftSessionId, moveSessionId } from "@features/session-nav/lib/session-list.js"
-import { readJson, readNumber, readStringArray, writeJson, writeNumber } from "@utils/storage.js"
+import { moveSessionId } from "@features/session-nav/lib/session-list.js"
+import { readJson, readStringArray, writeJson } from "@utils/storage.js"
 
 const PINNED_KEY = "pig.sidebarPinnedSessions"
 const SETTLED_KEY = "pig.sidebarSettledSessions"
-const READ_AT_KEY = "pig.sidebarReadAt"
-const EPOCH_KEY = "pig.sidebarEpoch"
+const FINISHED_KEY = "pig.sidebarFinished"
 
-function readEpoch(): number {
-  const stored = readNumber(EPOCH_KEY)
-
-  if (stored !== undefined) return stored
-  const now = Date.now()
-  writeNumber(EPOCH_KEY, now)
-  return now
-}
+type TurnResult = "complete" | "error"
 
 export function useSessionMarkers(
   sessions: MaybeRefOrGetter<readonly SessionMetadata[]>,
@@ -28,10 +19,9 @@ export function useSessionMarkers(
   }
   const pinnedIdList = shallowRef(readStringArray(PINNED_KEY))
   const settledIdList = shallowRef(readStringArray(SETTLED_KEY))
-  const readAtById = shallowRef<Record<string, number>>(
-    readJson<Record<string, number>>(READ_AT_KEY) ?? {},
+  const finishedById = shallowRef<Record<string, TurnResult>>(
+    readJson<Record<string, TurnResult>>(FINISHED_KEY) ?? {},
   )
-  const epoch = readEpoch()
   const pinnedIds = computed(() => new Set(pinnedIdList.value))
   const settledIds = computed(() => new Set(settledIdList.value))
   const pinnedSessions = computed(() =>
@@ -76,28 +66,30 @@ export function useSessionMarkers(
     writeJson(SETTLED_KEY, settledIdList.value)
   }
 
-  function isUnread(session: SessionMetadata): boolean {
-    if (isDraftSessionId(session.id)) return false
+  function writeFinished(next: Record<string, TurnResult>): void {
+    finishedById.value = next
+    writeJson(FINISHED_KEY, next)
+  }
 
-    if (shownIds().includes(session.id)) return false
-    return sessionRecency(session) > (readAtById.value[session.id] ?? epoch)
+  function markFinished(id: string, result: TurnResult): void {
+    if (shownIds().includes(id) || finishedById.value[id] === result) return
+    writeFinished({ ...finishedById.value, [id]: result })
+  }
+
+  function finishedOf(id: string): TurnResult | undefined {
+    return finishedById.value[id]
   }
 
   watch(
-    [shownIds, () => toValue(sessions)],
-    ([ids, currentSessions]) => {
-      let next = readAtById.value
+    shownIds,
+    (ids) => {
+      const seen = ids.filter((id) => id in finishedById.value)
 
-      for (const sessionId of ids) {
-        const session = currentSessions.find((item) => item.id === sessionId)
+      if (!seen.length) return
+      const next = { ...finishedById.value }
 
-        if (!session || next[sessionId] === sessionRecency(session)) continue
-        next = { ...next, [sessionId]: sessionRecency(session) }
-      }
-
-      if (next === readAtById.value) return
-      readAtById.value = next
-      writeJson(READ_AT_KEY, next)
+      for (const id of seen) delete next[id]
+      writeFinished(next)
     },
     { immediate: true },
   )
@@ -112,6 +104,14 @@ export function useSessionMarkers(
         settledIdList.value = nextSettled
         writeJson(SETTLED_KEY, nextSettled)
       }
+
+      const gone = Object.keys(finishedById.value).filter((id) => !ids.has(id))
+
+      if (!gone.length) return
+      const next = { ...finishedById.value }
+
+      for (const id of gone) delete next[id]
+      writeFinished(next)
     },
   )
   return {
@@ -122,7 +122,8 @@ export function useSessionMarkers(
     reorderPinned,
     pinAt,
     settledIds,
-    isUnread,
+    markFinished,
+    finishedOf,
     settle,
     unsettle,
   }

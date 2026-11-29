@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { getAgentDir, SettingsManager } from "@earendil-works/pi-coding-agent"
 import type {
   CustomProviderInput,
+  DefaultModelPatch,
   DefaultModelView,
   ModelMetadata,
   ModelParamsPatch,
@@ -14,7 +15,9 @@ import type {
 import { toModelMetadata } from "./model-metadata.js"
 import { ModelsConfigError, ProviderConfigStore } from "./models-config.js"
 import {
+  applyRequestConfig,
   applyToCustomModel,
+  costInputOf,
   applyToOverrides,
   errorText,
   hasModelFields,
@@ -28,6 +31,7 @@ import { ProviderServiceError } from "./provider-error.js"
 import { LoginSessions, type LoginEventView } from "./provider-login.js"
 import {
   isModelEnabled,
+  isThinkingLevel,
   projectProvider,
   toggleEnabledModel,
   type ModelRuntimeLike,
@@ -70,6 +74,9 @@ export class ProviderService {
     const enabledModels = settings.getEnabledModels()
     const customIds = await this.customProviderIds()
     const credentials = await this.credentials()
+    const providersConfig = objectOf(
+      (await this.customStore.read().catch(() => ({}))) as Record<string, unknown>,
+    ).providers
     const providers = runtime
       .getProviders()
       .map((provider) =>
@@ -81,6 +88,7 @@ export class ProviderService {
           customIds.has(provider.id) ? "custom" : "builtin",
           keyHint(credentials[provider.id]),
           enabledModels,
+          objectOf(objectOf(providersConfig)[provider.id]),
         ),
       )
     return { providers, defaultModel: defaultModelOf(settings) }
@@ -245,6 +253,7 @@ export class ProviderService {
       else delete provider.baseUrl
 
       if (input.apiKey) provider.apiKey = input.apiKey
+      applyRequestConfig(provider, existing, input)
 
       const previous = new Map(
         (Array.isArray(existing.models) ? existing.models : []).flatMap((item) => {
@@ -253,11 +262,61 @@ export class ProviderService {
         }),
       )
 
-      provider.models = input.models.map((model) => ({ ...previous.get(model.id), ...model }))
+      provider.models = input.models.map((model) => {
+        const before = previous.get(model.id)
+        const merged: Record<string, unknown> = { ...before, ...model }
+
+        if (model.name === null) delete merged.name
+        if (model.contextWindow === null) delete merged.contextWindow
+        if (model.maxTokens === null) delete merged.maxTokens
+        if (model.reasoning === false) delete merged.reasoning
+        const cost = costInputOf(model.cost, objectOf(before?.cost))
+
+        if (model.cost === null) delete merged.cost
+        else if (cost) merged.cost = cost
+        else if (before && "cost" in before) merged.cost = before.cost
+        else delete merged.cost
+        return merged
+      })
       providers[input.id] = provider
       config.providers = providers
     })
     await this.refreshProvider(input.id)
+  }
+
+  async setDefaultModel(
+    patch: DefaultModelPatch,
+  ): Promise<{ defaultModel: DefaultModelView | null }> {
+    const settings = await this.settings()
+    const choosesModel = patch.provider !== undefined || patch.modelId !== undefined
+
+    if (!choosesModel && patch.thinkingLevel === undefined) {
+      throw new ProviderServiceError(400, "INVALID_REQUEST")
+    }
+
+    if (patch.thinkingLevel !== undefined && !isThinkingLevel(patch.thinkingLevel)) {
+      throw new ProviderServiceError(400, "INVALID_REQUEST")
+    }
+
+    if (choosesModel) {
+      const provider = typeof patch.provider === "string" ? patch.provider.trim() : ""
+      const modelId = typeof patch.modelId === "string" ? patch.modelId.trim() : ""
+
+      if (!provider || !modelId) throw new ProviderServiceError(400, "INVALID_REQUEST")
+
+      const runtime = await this.runtime()
+
+      if (!runtime.getModel(provider, modelId)) {
+        throw new ProviderServiceError(404, "MODEL_NOT_FOUND")
+      }
+
+      settings.setDefaultModelAndProvider(provider, modelId)
+    }
+
+    if (patch.thinkingLevel !== undefined) settings.setDefaultThinkingLevel(patch.thinkingLevel)
+    await settings.flush()
+    this.catalogChanged()
+    return { defaultModel: defaultModelOf(settings) }
   }
 
   async deleteCustom(providerId: string): Promise<void> {

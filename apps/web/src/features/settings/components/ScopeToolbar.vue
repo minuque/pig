@@ -1,38 +1,35 @@
 <template>
-  <Toolbar class="scope-toolbar" :aria-label="label">
-    <label class="scope-search">
-      <SearchIcon class="size-icon" />
-
-      <ToolbarInput
-        :value="query"
-        class="scope-input"
-        :placeholder="t('settings.scope.search')"
-        :aria-label="t('settings.scope.search')"
-        @input="emit('update:query', ($event.target as HTMLInputElement).value)"
-      />
-    </label>
+  <div class="scope-toolbar" role="toolbar" :aria-label="label">
+    <TextFieldRoot
+      :model-value="query"
+      size="m"
+      class="scope-search"
+      :placeholder="t('settings.scope.search')"
+      :aria-label="t('settings.scope.search')"
+      @update:model-value="emit('update:query', String($event))"
+    >
+      <TextFieldSlot>
+        <SearchIcon class="size-icon" />
+      </TextFieldSlot>
+    </TextFieldRoot>
 
     <DropdownMenu v-if="workspace" :modal="false">
-      <ToolbarButton>
-        <template #render="{ props: part }">
-          <DropdownMenuTrigger v-bind="part">
-            <template #render="{ props: trigger }">
-              <Button
-                v-bind="trigger"
-                type="button"
-                size="m"
-                variant="ghost"
-                class="scope-trigger"
-                :data-filtered="scope !== 'global' ? '' : undefined"
-                :aria-label="t('settings.scope.label')"
-              >
-                <FunnelIcon class="size-icon" />
-                {{ scope === "global" ? t("settings.scope.global") : workspaceName }}
-              </Button>
-            </template>
-          </DropdownMenuTrigger>
+      <DropdownMenuTrigger>
+        <template #render="{ props: trigger }">
+          <Button
+            v-bind="trigger"
+            type="button"
+            size="m"
+            variant="ghost"
+            class="scope-trigger"
+            :data-filtered="scope !== 'global' ? '' : undefined"
+            :aria-label="t('settings.scope.label')"
+          >
+            <FunnelIcon class="size-icon" />
+            {{ scope === "global" ? t("settings.scope.global") : workspaceName }}
+          </Button>
         </template>
-      </ToolbarButton>
+      </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" :side-offset="6">
         <DropdownMenuRadioGroup
@@ -50,17 +47,13 @@
       </DropdownMenuContent>
     </DropdownMenu>
 
-    <ToolbarSeparator class="scope-separator" />
+    <slot name="actions" />
 
-    <ToolbarButton @click="emit('add')">
-      <template #render="{ props: part }">
-        <Button v-bind="part" type="button" size="m" variant="ghost">
-          <PlusIcon class="size-icon" />
-          {{ addLabel }}
-        </Button>
-      </template>
-    </ToolbarButton>
-  </Toolbar>
+    <Button type="button" size="m" @click="emit('add')">
+      <PlusIcon class="size-icon" />
+      {{ addLabel }}
+    </Button>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -76,7 +69,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@pig/ui/dropdown-menu"
-import { Toolbar, ToolbarButton, ToolbarInput, ToolbarSeparator } from "@pig/ui/toolbar"
+import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 
 const props = defineProps<{
   label: string
@@ -98,38 +91,12 @@ const workspaceName = computed(() => props.workspace?.split(/[\\/]/).filter(Bool
 .scope-toolbar {
   display: flex;
   align-items: center;
-  gap: var(--space-2xs);
-  padding: calc(var(--space-2xs) - var(--border-width));
-  border: var(--border-width) solid var(--control-border);
-  border-radius: var(--radius-control);
-  background-color: var(--control-bg);
-  background-clip: padding-box;
-  box-shadow: var(--control-shadow);
+  gap: var(--space-xs);
 }
 
 .scope-search {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-xs);
-  min-width: 0;
-  padding-inline: var(--space-sm);
-  color: var(--fg-muted);
-}
-
-.scope-input {
   flex: 1;
   min-width: 0;
-  border: 0;
-  outline: none;
-  background: none;
-  color: var(--fg);
-  font: inherit;
-  font-size: var(--text-body);
-}
-
-.scope-input::placeholder {
-  color: var(--fg-muted);
 }
 
 .scope-trigger {
@@ -139,13 +106,5 @@ const workspaceName = computed(() => props.workspace?.split(/[\\/]/).filter(Bool
 .scope-trigger[data-filtered] {
   background-color: var(--bg-selected);
   color: var(--fg);
-}
-
-.scope-separator {
-  flex: none;
-  align-self: stretch;
-  inline-size: var(--border-width);
-  margin-block: var(--space-2xs);
-  background-color: var(--border-subtle);
 }
 </style>

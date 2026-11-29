@@ -1,4 +1,6 @@
 <template>
+  <DrawerBackdrop v-if="props.backdrop" />
+
   <DrawerContentPrimitive v-bind="$attrs" :class="props.class">
     <slot />
   </DrawerContentPrimitive>
@@ -6,14 +8,23 @@
 
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import { DrawerContent as DrawerContentPrimitive } from "@ui-sdk/vue/drawer"
+import { DrawerBackdrop, DrawerContent as DrawerContentPrimitive } from "@ui-sdk/vue/drawer"
 
 defineOptions({ inheritAttrs: false })
 
-const props = defineProps<{ class?: HTMLAttributes["class"] }>()
+const props = withDefaults(defineProps<{ class?: HTMLAttributes["class"]; backdrop?: boolean }>(), {
+  class: undefined,
+  backdrop: false,
+})
 </script>
 
 <style>
+:where([data-slot="drawer-backdrop"]) {
+  position: fixed;
+  inset: 0;
+  background-color: var(--overlay);
+}
+
 :where([data-slot="drawer-viewport"]) {
   position: fixed;
   inset: var(--drawer-inset, 0);

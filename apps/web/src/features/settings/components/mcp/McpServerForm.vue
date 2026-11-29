@@ -1,12 +1,5 @@
 <template>
   <form class="mcp-form" @submit.prevent="submit">
-    <div v-if="!server" class="form-top">
-      <Button type="button" size="s" variant="outline" @click="emit('import')">
-        <BracesIcon class="size-icon-sm" />
-        {{ t("settings.mcp.importJson") }}
-      </Button>
-    </div>
-
     <Field :invalid="Boolean(nameError)">
       <FieldLabel>{{ t("settings.mcp.form.name") }}</FieldLabel>
       <TextFieldRoot v-model="draft.name" size="m" class="mono" :invalid="Boolean(nameError)" />
@@ -27,7 +20,10 @@
       </Field>
 
       <Field>
-        <FieldLabel>{{ t("settings.mcp.form.args") }}</FieldLabel>
+        <span class="label-row">
+          <FieldLabel>{{ t("settings.mcp.form.args") }}</FieldLabel>
+          <SettingTip :text="t('settings.mcp.form.argsTip')" />
+        </span>
 
         <TextFieldRoot
           v-model="draft.args"
@@ -47,6 +43,105 @@
       </Field>
 
       <McpKvRows v-model="draft.headers" :label="t('settings.mcp.form.headers')" />
+
+      <Field v-if="scope === 'global'" class="field-stack">
+        <span class="label-row">
+          <FieldLabel>{{ t("settings.mcp.form.authProvider") }}</FieldLabel>
+          <SettingTip :text="t('settings.mcp.form.authProviderTip')" />
+        </span>
+
+        <Select
+          size="m"
+          :model-value="draft.authProvider || NONE"
+          @update:model-value="draft.authProvider = $event === NONE ? '' : String($event)"
+        >
+          <SelectTrigger class="form-select" :aria-label="t('settings.mcp.form.authProvider')">
+            {{ providerLabel }}
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem :value="NONE">{{ t("settings.mcp.form.authProviderNone") }}</SelectItem>
+
+            <SelectItem v-for="provider in providers" :key="provider.id" :value="provider.id">
+              {{ provider.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+
+      <Collapsible v-model:open="oauthOpen">
+        <span class="label-row">
+          <CollapsibleTrigger>
+            <template #render="{ props: part }">
+              <button v-bind="part" type="button" class="fold-trigger">
+                <ChevronRightIcon class="fold-chevron" :data-open="oauthOpen ? '' : undefined" />
+                {{ t("settings.mcp.form.oauthSection") }}
+              </button>
+            </template>
+          </CollapsibleTrigger>
+
+          <SettingTip :text="t('settings.mcp.form.oauthTip')" />
+        </span>
+
+        <CollapsibleContent>
+          <div class="advanced">
+            <Field class="field-stack">
+              <span class="label-row">
+                <FieldLabel>{{ t("settings.mcp.form.oauthClientRegistration") }}</FieldLabel>
+                <SettingTip :text="t('settings.mcp.form.oauthRegistrationTip')" />
+              </span>
+
+              <Select
+                size="m"
+                :model-value="draft.oauthClientRegistration || UNSET"
+                @update:model-value="onRegistration"
+              >
+                <SelectTrigger
+                  class="form-select"
+                  :aria-label="t('settings.mcp.form.oauthClientRegistration')"
+                >
+                  {{ registrationLabel(draft.oauthClientRegistration) }}
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectItem :value="UNSET">
+                    {{ t("settings.mcp.form.oauthRegistrationUnset") }}
+                  </SelectItem>
+
+                  <SelectItem v-for="option in REGISTRATIONS" :key="option" :value="option">
+                    {{ registrationLabel(option) }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+
+            <Field>
+              <FieldLabel>{{ t("settings.mcp.form.oauthClientId") }}</FieldLabel>
+              <TextFieldRoot v-model="draft.oauthClientId" size="m" class="mono" />
+            </Field>
+
+            <Field>
+              <FieldLabel>{{ t("settings.mcp.form.oauthClientSecret") }}</FieldLabel>
+              <TextFieldRoot v-model="draft.oauthClientSecret" size="m" type="password" />
+            </Field>
+
+            <Field>
+              <FieldLabel>{{ t("settings.mcp.form.oauthScope") }}</FieldLabel>
+              <TextFieldRoot v-model="draft.oauthScope" size="m" class="mono" />
+            </Field>
+
+            <Field>
+              <FieldLabel>{{ t("settings.mcp.form.oauthCallbackUrl") }}</FieldLabel>
+              <TextFieldRoot v-model="draft.oauthCallbackUrl" size="m" class="mono" />
+            </Field>
+
+            <Field>
+              <FieldLabel>{{ t("settings.mcp.form.oauthCallbackPort") }}</FieldLabel>
+              <TextFieldRoot v-model="draft.oauthCallbackPort" size="m" inputmode="numeric" />
+            </Field>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </template>
 
     <Field>
@@ -55,21 +150,22 @@
     </Field>
 
     <Field class="field-stack">
-      <FieldLabel>{{ t("settings.mcp.exposure") }}</FieldLabel>
+      <span class="label-row">
+        <FieldLabel>{{ t("settings.mcp.exposure") }}</FieldLabel>
+        <SettingTip :text="t('settings.mcp.form.exposureTip')" />
+      </span>
 
       <Select v-model="draft.exposure" size="m">
-        <SelectTrigger :aria-label="t('settings.mcp.exposure')">{{ draft.exposure }}</SelectTrigger>
+        <SelectTrigger class="form-select" :aria-label="t('settings.mcp.exposure')">
+          {{ draft.exposure }}
+        </SelectTrigger>
 
         <SelectContent>
           <SelectItem v-for="option in EXPOSURES" :key="option" :value="option">
-            {{ option }}
+            {{ option }} · {{ t(`settings.mcp.exposureHint.${option}`) }}
           </SelectItem>
         </SelectContent>
       </Select>
-
-      <FieldDescription>
-        {{ t(`settings.mcp.exposureHint.${draft.exposure}`) }}
-      </FieldDescription>
     </Field>
 
     <Field class="field-inline">
@@ -98,28 +194,6 @@
             <FieldLabel>{{ t("settings.mcp.form.cwd") }}</FieldLabel>
             <TextFieldRoot v-model="draft.cwd" size="m" class="mono" />
           </Field>
-
-          <template v-else>
-            <Field>
-              <FieldLabel>{{ t("settings.mcp.form.oauthClientId") }}</FieldLabel>
-              <TextFieldRoot v-model="draft.oauthClientId" size="m" class="mono" />
-            </Field>
-
-            <Field>
-              <FieldLabel>{{ t("settings.mcp.form.oauthClientSecret") }}</FieldLabel>
-              <TextFieldRoot v-model="draft.oauthClientSecret" size="m" type="password" />
-            </Field>
-
-            <Field>
-              <FieldLabel>{{ t("settings.mcp.form.oauthScope") }}</FieldLabel>
-              <TextFieldRoot v-model="draft.oauthScope" size="m" class="mono" />
-            </Field>
-
-            <Field v-if="scope === 'global'">
-              <FieldLabel>{{ t("settings.mcp.form.authProvider") }}</FieldLabel>
-              <TextFieldRoot v-model="draft.authProvider" size="m" class="mono" />
-            </Field>
-          </template>
         </div>
       </CollapsibleContent>
     </Collapsible>
@@ -131,35 +205,62 @@
         {{ t("common.cancel") }}
       </Button>
 
-      <Button type="submit" size="s" :loading="saving">{{ t("common.save") }}</Button>
+      <Button
+        type="submit"
+        size="s"
+        :variant="inline ? 'secondary' : 'solid'"
+        color="accent"
+        :loading="saving"
+      >
+        {{ t("common.save") }}
+      </Button>
     </div>
   </form>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue"
-import { BracesIcon } from "@lucide/vue"
+import { computed, onMounted, reactive, ref } from "vue"
 import type { McpServerView } from "@pig/protocol"
 
 import { ChevronRightIcon } from "@components/icons/index.js"
+import SettingTip from "@features/settings/components/SettingTip.vue"
 import McpKvRows from "@features/settings/components/mcp/McpKvRows.vue"
 import type { McpState } from "@features/settings/hooks/use-mcp.js"
-import { configFromDraft, draftFromConfig, EXPOSURES } from "@features/settings/lib/mcp-draft.js"
+import {
+  configFromDraft,
+  draftFromConfig,
+  EXPOSURES,
+  REGISTRATIONS,
+  type OAuthRegistration,
+} from "@features/settings/lib/mcp-draft.js"
 import { useI18n } from "@i18n/index.js"
 import { Banner } from "@pig/ui/banner"
 import { Button } from "@pig/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@pig/ui/field"
+import { Field, FieldError, FieldLabel } from "@pig/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@pig/ui/select"
 import { Switch } from "@pig/ui/switch"
 import { TabsList, TabsRoot, TabsTrigger } from "@pig/ui/tabs"
 import { TextFieldRoot } from "@pig/ui/text-field"
 
-const props = defineProps<{ state: McpState; scope: string; server?: McpServerView | undefined }>()
-const emit = defineEmits<{ saved: [name: string]; cancel: []; import: [] }>()
+const NONE = "__none__"
+const UNSET = "__unset__"
+const REGISTRATION_KEYS = {
+  auto: "settings.mcp.form.oauthRegistrationAuto",
+  dcr: "settings.mcp.form.oauthRegistrationDcr",
+  cimd: "settings.mcp.form.oauthRegistrationCimd",
+} as const
+const props = defineProps<{
+  state: McpState
+  scope: string
+  server?: McpServerView | undefined
+  inline?: boolean | undefined
+}>()
+const emit = defineEmits<{ saved: [name: string]; cancel: [] }>()
 const { t } = useI18n()
 const draft = reactive(draftFromConfig(props.server?.name ?? "", props.server?.config ?? {}))
 const advanced = ref(false)
+const oauthOpen = ref(false)
 const saving = ref(false)
 const saveError = ref<string>()
 const touched = ref(false)
@@ -168,6 +269,26 @@ const nameError = computed(() =>
     ? t("settings.mcp.form.nameInvalid")
     : undefined,
 )
+const providers = computed(() => {
+  const list = props.state.connectedProviders.value
+  const current = draft.authProvider.trim()
+  return current && !list.some((provider) => provider.id === current)
+    ? [...list, { id: current, name: current }]
+    : list
+})
+const providerLabel = computed(
+  () =>
+    providers.value.find((provider) => provider.id === draft.authProvider)?.name ??
+    t("settings.mcp.form.authProviderNone"),
+)
+
+function registrationLabel(value: OAuthRegistration) {
+  return value ? t(REGISTRATION_KEYS[value]) : t("settings.mcp.form.oauthRegistrationUnset")
+}
+
+function onRegistration(value: unknown) {
+  draft.oauthClientRegistration = value === UNSET ? "" : (value as OAuthRegistration)
+}
 
 async function submit() {
   touched.value = true
@@ -187,6 +308,8 @@ async function submit() {
     saving.value = false
   }
 }
+
+onMounted(() => void props.state.loadProviders())
 </script>
 
 <style scoped>
@@ -201,22 +324,29 @@ async function submit() {
   padding-block-start: var(--space-sm);
 }
 
-.form-top,
 .form-footer {
   display: flex;
-  gap: var(--space-xs);
-}
-
-.form-footer {
   justify-content: flex-end;
+  gap: var(--space-xs);
 }
 
 .mono {
   font-family: var(--font-mono);
 }
 
+.label-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
 .field-stack {
   align-items: flex-start;
+}
+
+.form-select {
+  width: min(100%, 20rem);
+  min-width: 14rem;
 }
 
 .field-inline {

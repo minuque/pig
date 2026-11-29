@@ -58,13 +58,12 @@ describe("useSessionCards", () => {
     scope.stop()
   })
 
-  it("卡片按 id 建表，只留条数、模型和结果", async () => {
+  it("卡片按 id 建表，只留条数和模型", async () => {
     listSessionCardsMock.mockResolvedValue([
       {
         id: "s1",
         messageCount: 5,
         model: { provider: "anthropic", id: "claude" },
-        outcome: "error",
       },
       { id: "s2", messageCount: 1 },
     ])
@@ -76,7 +75,6 @@ describe("useSessionCards", () => {
     expect(cards.sessionCards.value.get("s1")).toEqual({
       messageCount: 5,
       model: { provider: "anthropic", id: "claude" },
-      outcome: "error",
     })
     expect(cards.sessionCards.value.get("s2")).toEqual({ messageCount: 1 })
     expect(cards.sessionCards.value.get("s1")).not.toHaveProperty("id")

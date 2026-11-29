@@ -184,7 +184,9 @@ function thumbAriaLabel(index: number, total: number) {
   margin-inline-start: calc(var(--space-xs) * -1);
   padding-inline-end: var(--space-md);
   background: var(--slider-range-bg);
-  box-shadow: var(--slider-range-shadow);
+  box-shadow:
+    0 0 0 var(--border-width) var(--border),
+    var(--control-shadow);
 }
 
 :where([data-slot="slider-field"][data-tone]) :where([data-slot="slider-indicator"]) {
@@ -209,7 +211,7 @@ function thumbAriaLabel(index: number, total: number) {
 }
 
 :where([data-slot="slider-thumb"]:has(:focus-visible)) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -238,8 +240,8 @@ function thumbAriaLabel(index: number, total: number) {
   margin-block-start: calc(var(--space-sm) - var(--border-width));
   padding: var(--border-width) calc(var(--space-2xs) * 1.5);
   border-radius: var(--radius-min);
-  background: var(--slider-badge-bg);
-  color: var(--slider-badge-fg);
+  background: var(--fg);
+  color: var(--fg-inverse);
   font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -255,6 +257,31 @@ function thumbAriaLabel(index: number, total: number) {
 :where([data-slot="slider-thumb"][data-edge="end"]) :where([data-slot="slider-badge"]) {
   inset-inline: auto 0;
   transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-slot="slider-indicator"]) {
+    transition:
+      inset-inline-start var(--duration-normal) var(--ease-out),
+      width var(--duration-normal) var(--ease-out);
+  }
+
+  :where([data-slot="slider-thumb"]) {
+    transition: inset-inline var(--duration-normal) var(--ease-out);
+  }
+
+  :where([data-slot="slider-grip"]) {
+    transition: block-size var(--duration-normal) var(--ease-spring);
+  }
+
+  :where([data-slot="slider"][data-dragging])
+    :where([data-slot="slider-indicator"], [data-slot="slider-thumb"]) {
+    transition-duration: 0s;
+  }
+}
+
+:where([data-slot="slider"][data-dragging]) :where([data-slot="slider-grip"]) {
+  block-size: 70%;
 }
 
 :where([data-slot="slider-bounds"]) {

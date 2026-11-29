@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { SessionManager } from "@earendil-works/pi-coding-agent"
@@ -82,6 +82,57 @@ describe("打开长会话：历史一次给全，大块工具输出按需取", (
     ).json()) as { item: ToolTranscriptItem }
     const fullText = full.item.content.find((part) => part.type === "text")
     expect(fullText && "text" in fullText ? fullText.text : "").toBe(BIG_OUTPUT)
+  })
+
+  it("导出 JSONL 是会话头加当前分支，作为附件下载", async () => {
+    root = await mkdtemp(join(tmpdir(), "pig-history-export-"))
+    const sessionDir = join(root, "sessions")
+    seedLongSession(sessionDir, join(root, "work"))
+    gateway = new Gateway({ sessionDir, cwd: root })
+    const base = `http://127.0.0.1:${await gateway.start()}`
+    const headers = { authorization: gateway.authorizationHeader() }
+    const res = await fetch(`${base}/api/v1/platform/sessions/long/export?format=jsonl`, {
+      headers,
+    })
+    const lines = (await res.text())
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line))
+
+    expect(res.headers.get("content-disposition")).toBe(
+      'attachment; filename="pig-session-long.jsonl"',
+    )
+    expect(lines[0]).toMatchObject({ type: "session", id: "long" })
+    expect(lines.filter((line) => line.message?.role === "user")).toHaveLength(10)
+    expect(
+      (await fetch(`${base}/api/v1/platform/sessions/nope/export?format=jsonl`, { headers }))
+        .status,
+    ).toBe(404)
+  })
+
+  it("导出 HTML 返回完整网页附件且不修改原会话文件", async () => {
+    root = await mkdtemp(join(tmpdir(), "pig-history-export-html-"))
+    const sessionDir = join(root, "sessions")
+    seedLongSession(sessionDir, join(root, "work"))
+    const [file] = await readdir(sessionDir)
+    const sessionPath = join(sessionDir, file!)
+    const before = await readFile(sessionPath, "utf8")
+
+    gateway = new Gateway({ sessionDir, cwd: root })
+    const base = `http://127.0.0.1:${await gateway.start()}`
+    const headers = { authorization: gateway.authorizationHeader() }
+    const res = await fetch(`${base}/api/v1/platform/sessions/long/export?format=html`, {
+      headers,
+    })
+    const html = await res.text()
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get("content-type")).toContain("text/html")
+    expect(res.headers.get("content-disposition")).toBe(
+      'attachment; filename="pig-session-long.html"',
+    )
+    expect(html.toLowerCase()).toContain("<!doctype html>")
+    expect(await readFile(sessionPath, "utf8")).toBe(before)
   })
 
   it("大图经 /api/v1/platform/transcript/image 按需返回原始二进制与缓存头", async () => {

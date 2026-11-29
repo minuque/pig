@@ -44,7 +44,7 @@ const size = useSelectSize()
   overscroll-behavior: contain;
   border: 0;
   border-radius: var(--radius-card);
-  background-color: var(--float-bg);
+  background-color: var(--bg-raised);
   box-shadow: var(--float-shadow);
   backdrop-filter: var(--glass-filter);
   color: var(--fg);

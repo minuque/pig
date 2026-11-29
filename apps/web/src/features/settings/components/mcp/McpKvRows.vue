@@ -1,6 +1,19 @@
 <template>
   <div class="kv">
-    <span class="kv-label">{{ label }}</span>
+    <div class="kv-head">
+      <span class="kv-label">{{ label }}</span>
+
+      <Button
+        type="button"
+        size="s"
+        variant="ghost"
+        color="accent"
+        @click="rows.push({ key: '', value: '' })"
+      >
+        <PlusIcon class="size-icon-sm" />
+        {{ t("settings.mcp.form.addRow") }}
+      </Button>
+    </div>
 
     <div v-for="(row, index) in rows" :key="index" class="kv-row">
       <TextFieldRoot
@@ -43,17 +56,6 @@
         <TrashIcon class="size-icon-sm" />
       </IconButton>
     </div>
-
-    <Button
-      type="button"
-      size="s"
-      variant="ghost"
-      class="kv-add"
-      @click="rows.push({ key: '', value: '' })"
-    >
-      <PlusIcon class="size-icon-sm" />
-      {{ t("settings.mcp.form.addRow") }}
-    </Button>
   </div>
 </template>
 
@@ -97,9 +99,17 @@ function toggle(index: number) {
   gap: var(--space-xs);
 }
 
+.kv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
 .kv-label {
-  color: var(--fg-secondary);
-  font-size: var(--text-meta);
+  color: var(--fg);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
 }
 
 .kv-row {
@@ -112,9 +122,5 @@ function toggle(index: number) {
 .kv-key,
 .kv-value {
   font-family: var(--font-mono);
-}
-
-.kv-add {
-  align-self: flex-start;
 }
 </style>

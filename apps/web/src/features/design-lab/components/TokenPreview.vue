@@ -141,7 +141,7 @@ const SIZES = ["--icon-sm", "--icon-md", "--icon-xl"]
   inline-size: 50%;
   block-size: var(--control-lg);
   padding-inline: var(--space-xs);
-  border-radius: var(--composer-radius);
+  border-radius: var(--radius-dialog);
   box-shadow: inset 0 0 0 var(--border-width) var(--border);
 }
 

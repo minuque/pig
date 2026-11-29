@@ -9,6 +9,7 @@ import type {
 import type { ModelMetadata } from "./model.js"
 import type {
   CustomProviderInput,
+  DefaultModelPatch,
   DefaultModelView,
   ModelParamsPatch,
   ProviderListResponse,
@@ -69,6 +70,11 @@ export interface PlatformHttpRoutes {
   "GET /api/v1/platform/transcript": {
     query: { sessionId: string; known?: string; after?: string }
     response: SessionTranscriptPage
+  }
+  "GET /api/v1/platform/sessions/:sessionId/export": {
+    params: { sessionId: string }
+    query: { format: "html" | "jsonl" }
+    stream: true
   }
   "POST /api/v1/platform/rename-session": {
     body: { id: string; name: string }
@@ -137,6 +143,10 @@ export interface PlatformHttpRoutes {
   "GET /api/v1/platform/models": {
     response: { models: ModelMetadata[]; defaultModel: DefaultModelView | null }
   }
+  "PUT /api/v1/platform/providers/default-model": {
+    body: DefaultModelPatch
+    response: { defaultModel: DefaultModelView | null }
+  }
   "POST /api/v1/platform/providers/login": {
     body: { providerId: string; type: "api_key" | "oauth" }
     response: { loginId: string }
@@ -198,7 +208,14 @@ export interface PlatformHttpRoutes {
     response: { ok: true } | { ok: false; error: string }
   }
   "PATCH /api/v1/platform/mcp/server": {
-    body: { scope: string; name: string; enabled?: boolean; exposure?: McpExposure }
+    body: {
+      scope: string
+      name: string
+      enabled?: boolean
+      exposure?: McpExposure
+      toolExposure?: Record<string, McpExposure | null>
+      createOverride?: boolean
+    }
     response: { ok: true }
   }
   "DELETE /api/v1/platform/mcp/server": {
@@ -246,6 +263,10 @@ export interface PlatformHttpRoutes {
   "POST /api/v1/platform/skill-settings": {
     body: { scope: string; name: string; description: string }
     response: { filePath: string } | { error: string }
+  }
+  "PATCH /api/v1/platform/skill-settings/config": {
+    body: { scope: string; enableSkillCommands?: boolean; customDirs?: string[] }
+    response: { ok: true }
   }
   "PATCH /api/v1/platform/skill-settings/enabled": {
     body: { scope: string; filePath: string; enabled: boolean }

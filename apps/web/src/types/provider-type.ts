@@ -1,4 +1,4 @@
-import type { ProviderView, ThinkingLevel } from "@/types/common-type.js"
+import type { ProviderModelView, ProviderView, ThinkingLevel } from "@/types/common-type.js"
 
 export interface SamplingParamRow {
   key: string
@@ -21,4 +21,10 @@ export type ProviderGroupId = "connected" | "builtin" | "custom"
 export interface ProviderGroup {
   id: ProviderGroupId
   providers: ProviderView[]
+}
+
+export interface DefaultModelOption {
+  key: string
+  provider: ProviderView
+  model: ProviderModelView
 }

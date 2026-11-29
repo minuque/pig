@@ -48,43 +48,23 @@ export function modelFromBranch(
   return model
 }
 
-export function outcomeFromBranch(
-  entries: readonly SessionEntry[],
-): "complete" | "error" | undefined {
-  const items = new TranscriptProjection().transcript(entries)
-
-  for (let index = items.length - 1; index >= 0; index -= 1) {
-    const item = items[index]
-
-    if (item?.role !== "assistant") continue
-    return item.status === "error" ? "error" : "complete"
-  }
-
-  return undefined
+function cardOf(info: IndexedSession): SessionCard {
+  const card = branchCardOf(info)
+  return info.firstMessage && !card.firstMessage
+    ? { ...card, firstMessage: info.firstMessage }
+    : card
 }
 
-function cardOf(info: IndexedSession): SessionCard {
+function branchCardOf(info: IndexedSession): SessionCard {
   if (info.card) return info.card
 
   try {
     const branch = SessionManager.open(info.path).getBranch()
     const model = modelFromBranch(branch)
-    const items = new TranscriptProjection().transcript(branch)
-    let outcome: "complete" | "error" | undefined
-
-    for (let index = items.length - 1; index >= 0; index -= 1) {
-      const item = items[index]
-
-      if (item?.role !== "assistant") continue
-      outcome = item.status === "error" ? "error" : "complete"
-      break
-    }
-
     return {
       id: info.id,
-      messageCount: conversationItemCount(items),
+      messageCount: conversationMessageCount(branch),
       ...(model ? { model } : {}),
-      ...(outcome ? { outcome } : {}),
     }
   } catch {
     return { id: info.id, messageCount: 0 }

@@ -11,6 +11,7 @@ import {
   saveMcpServer,
 } from "@client/agent-config.js"
 import { errorMessage } from "@client/http.js"
+import { listProviders } from "@client/platform.js"
 import { t } from "@i18n/index.js"
 import { toastStatus } from "@pig/ui/toast"
 
@@ -22,6 +23,9 @@ export function useMcp(scope: Ref<string>) {
   const note = ref<string>()
   const probing = ref(false)
   const error = ref<string>()
+  const connectedProviders = ref<Array<{ id: string; name: string }>>([])
+
+  let probeSeq = 0
 
   async function refresh(options?: { preserveError?: boolean }) {
     if (!options?.preserveError) error.value = undefined
@@ -40,18 +44,23 @@ export function useMcp(scope: Ref<string>) {
   }
 
   async function probe(options?: { preserveError?: boolean }) {
+    const seq = ++probeSeq
+    const current = scope.value
+
     if (!options?.preserveError) error.value = undefined
     probing.value = true
 
     try {
-      const report = await probeMcp(scope.value)
+      const report = await probeMcp(current)
 
+      if (seq !== probeSeq || current !== scope.value) return
       probes.value = report.probes
       note.value = report.note
     } catch (cause) {
+      if (seq !== probeSeq || current !== scope.value) return
       error.value = errorMessage(cause)
     } finally {
-      probing.value = false
+      if (seq === probeSeq && current === scope.value) probing.value = false
     }
   }
 
@@ -90,6 +99,37 @@ export function useMcp(scope: Ref<string>) {
 
   function setExposure(server: McpServerView, exposure: McpExposure) {
     return mutate(() => patchMcpServer({ scope: scope.value, name: server.name, exposure }))
+  }
+
+  function setToolExposure(server: McpServerView, toolName: string, exposure: McpExposure | null) {
+    return mutate(
+      () =>
+        patchMcpServer({
+          scope: scope.value,
+          name: server.name,
+          toolExposure: { [toolName]: exposure },
+        }),
+      t("settings.mcp.toolRuleSaved"),
+    )
+  }
+
+  function createProjectOverride(server: McpServerView) {
+    return mutate(
+      () => patchMcpServer({ scope: scope.value, name: server.name, createOverride: true }),
+      t("settings.mcp.overrideCreated"),
+    )
+  }
+
+  async function loadProviders() {
+    try {
+      const { providers } = await listProviders()
+
+      connectedProviders.value = providers
+        .filter((provider) => provider.status.configured)
+        .map(({ id, name }) => ({ id, name }))
+    } catch {
+      connectedProviders.value = []
+    }
   }
 
   async function save(
@@ -131,18 +171,30 @@ export function useMcp(scope: Ref<string>) {
     await probe({ preserveError: failed })
   }
 
-  watch(scope, () => void refresh(), { immediate: true })
+  watch(
+    scope,
+    () => {
+      probeSeq += 1
+      probing.value = false
+      void refresh()
+    },
+    { immediate: true },
+  )
   return {
     view,
     probes,
     note,
     probing,
     error,
+    connectedProviders,
+    loadProviders,
     refresh,
     probe,
     statusOf,
     setEnabled,
     setExposure,
+    setToolExposure,
+    createProjectOverride,
     save,
     remove,
     logout,

@@ -10,22 +10,7 @@
   <SettingsDialog v-model:open="settingsOpen" :archive="nav" />
   <Toaster />
 
-  <NotificationStack>
-    <template #avatar="{ item }">
-      <ProjectIcon
-        v-if="item.avatar?.kind === 'project'"
-        :path="item.avatar.cwd"
-        fallback="monogram"
-      />
-
-      <img
-        v-else-if="item.avatar?.kind === 'brand'"
-        src="/icon-192.png"
-        alt=""
-        class="notif-brand-icon"
-      />
-    </template>
-  </NotificationStack>
+  <NotificationStack />
 
   <Button variant="secondary" color="neutral" size="s" class="lab-back">
     <template #render="{ props: part }">
@@ -52,7 +37,7 @@ import { useComposerQueue } from "@features/composer/hooks/use-composer-queue.js
 import { provideExtensionUi } from "@features/extension-ui/index.js"
 import { providePanelHost } from "@features/panel-host/index.js"
 import SessionNav from "@features/session-nav/index.vue"
-import { ProjectIcon, navKey } from "@features/session-nav/index.js"
+import { navKey } from "@features/session-nav/index.js"
 import SettingsDialog from "@features/settings/components/SettingsDialog.vue"
 import { transcriptModelsKey } from "@features/transcript-view/index.js"
 import WorkbenchPane from "@/shell/WorkbenchPane.vue"
@@ -107,14 +92,10 @@ onMounted(() => {
     tone: "warning",
     keepUntilResolved: true,
     sessionId: "page-unread",
-    avatar: { kind: "project", cwd: "G:/AICode/kumo" },
-    actions: [
-      {
-        label: "打开",
-        primary: true,
-        run: () => nav.openSession("page-unread"),
-      },
-    ],
+    action: {
+      label: "打开",
+      run: () => nav.openSession("page-unread"),
+    },
   })
   pushNotification({
     id: "lab-bg-done",
@@ -122,14 +103,10 @@ onMounted(() => {
     body: "这一轮已完成",
     tone: "success",
     sessionId: "page-running",
-    avatar: { kind: "project", cwd: "G:/AICode/pig" },
-    actions: [
-      {
-        label: "打开",
-        primary: true,
-        run: () => nav.openSession("page-running"),
-      },
-    ],
+    action: {
+      label: "打开",
+      run: () => nav.openSession("page-running"),
+    },
   })
 })
 
@@ -154,11 +131,5 @@ onBeforeRouteLeave((to) => to.path.startsWith("/design"))
   z-index: var(--z-drawer);
   inset-block-end: var(--space-md);
   inset-inline-end: var(--space-md);
-}
-
-.notif-brand-icon {
-  inline-size: var(--icon-xl);
-  block-size: var(--icon-xl);
-  object-fit: cover;
 }
 </style>

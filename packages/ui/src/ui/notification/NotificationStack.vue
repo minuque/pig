@@ -37,12 +37,8 @@
         <NotificationCard
           :item="item"
           @close="dismissCard(item.id)"
-          @action="runAction(item.id, $event)"
-        >
-          <template #avatar="slotProps">
-            <slot name="avatar" v-bind="slotProps" />
-          </template>
-        </NotificationCard>
+          @action="runAction(item)"
+        ></NotificationCard>
       </div>
 
       <Button
@@ -79,7 +75,7 @@ import {
   dismissNotificationScreen,
   notificationAnnouncement,
   screenNotifications,
-  type NotificationAction,
+  type NotificationItem,
 } from "./store.js"
 
 const MAX_VISIBLE = 3
@@ -263,9 +259,9 @@ function dismissCard(id: string) {
   dismissTimers.set(id, timer)
 }
 
-function runAction(id: string, action: NotificationAction) {
-  action.run()
-  dismissNotificationScreen(id)
+function runAction(item: NotificationItem) {
+  item.action?.run()
+  dismissNotificationScreen(item.id)
 }
 
 function clearAll() {
@@ -315,8 +311,8 @@ onBeforeUnmount(() => {
 <style>
 :where([data-slot="notification-region"]) {
   position: fixed;
-  inset-block-start: var(--notification-top);
-  inset-inline-end: var(--notification-right);
+  inset-block-start: var(--feedback-top);
+  inset-inline-end: var(--space-md);
   inset-inline-start: auto;
   inset-block-end: auto;
   inline-size: min(var(--notification-width), calc(100vw - 2 * var(--space-md)));
@@ -336,7 +332,7 @@ onBeforeUnmount(() => {
 }
 
 :where([data-slot="notification-region"][data-expanded]) .notif-stack {
-  min-block-size: calc(var(--notif-stack-height) + var(--notif-gap) + var(--control-sm));
+  min-block-size: calc(var(--notif-stack-height) + var(--space-xs) + var(--control-sm));
   pointer-events: auto;
 }
 
@@ -345,17 +341,17 @@ onBeforeUnmount(() => {
   inset-block-start: 0;
   inset-inline: 0;
   transform-origin: top center;
-  translate: var(--notif-swipe-x, 0px) calc(var(--notif-index, 0) * var(--notif-peek));
+  translate: var(--notif-swipe-x, 0px) calc(var(--notif-index, 0) * var(--space-sm));
   scale: calc(1 - var(--notif-index, 0) * 0.05);
   pointer-events: auto;
   transition:
-    translate var(--duration-notif-settle) var(--ease-smooth),
-    scale var(--duration-notif-settle) var(--ease-smooth),
-    block-size var(--duration-notif-settle) var(--ease-smooth),
+    translate var(--duration-normal) var(--ease-smooth),
+    scale var(--duration-normal) var(--ease-smooth),
+    block-size var(--duration-normal) var(--ease-smooth),
     opacity var(--duration-fast) var(--ease-out);
 }
 
-.notif-slot :is(.notif-content, .notif-avatar) {
+.notif-slot :is(.notif-content, .notif-icon, .notif-action) {
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
@@ -371,36 +367,36 @@ onBeforeUnmount(() => {
 
 :where([data-slot="notification-region"]:not([data-expanded]))
   .notif-slot:not(.is-front, .is-covered-pending)
-  :is(.notif-content, .notif-avatar, .notif-close) {
+  :is(.notif-content, .notif-icon, .notif-action, .notif-close) {
   opacity: 0;
 }
 
 :where([data-slot="notification-region"]:not([data-expanded])) .notif-slot.is-front .notif-card {
-  box-shadow: var(--toast-shadow);
+  box-shadow: var(--float-shadow);
 }
 
 :where([data-slot="notification-region"][data-expanded]) .notif-slot {
   translate: var(--notif-swipe-x, 0px) var(--notif-offset, 0px);
   scale: 1;
   transition:
-    translate var(--duration-notif-expand) var(--ease-smooth),
-    scale var(--duration-notif-expand) var(--ease-smooth),
-    block-size var(--duration-notif-expand) var(--ease-smooth),
+    translate var(--duration-normal) var(--ease-smooth),
+    scale var(--duration-normal) var(--ease-smooth),
+    block-size var(--duration-normal) var(--ease-smooth),
     opacity var(--duration-fast) var(--ease-out);
 }
 
 .notif-slot.is-entering {
-  animation: notif-enter var(--duration-notif-enter) var(--ease-smooth);
+  animation: drop-in var(--duration-slower) var(--ease-smooth);
 }
 
 .notif-slot.is-dismissing {
   pointer-events: none;
-  animation: notif-dismiss var(--duration-notif-dismiss) var(--ease-out) forwards;
+  animation: notif-dismiss var(--duration-fast) var(--ease-out) forwards;
 }
 
 .notif-clear-all {
   position: absolute;
-  inset-block-start: calc(var(--notif-stack-height) + var(--notif-gap));
+  inset-block-start: calc(var(--notif-stack-height) + var(--space-xs));
   inset-inline-end: 0;
   pointer-events: auto;
   border: var(--border-width) solid var(--border);
@@ -417,7 +413,7 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .notif-slot,
-  .notif-slot :is(.notif-content, .notif-avatar) {
+  .notif-slot :is(.notif-content, .notif-icon, .notif-action) {
     transition: opacity var(--duration-fast) linear;
   }
 

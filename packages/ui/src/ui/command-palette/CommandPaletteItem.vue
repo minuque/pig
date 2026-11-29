@@ -37,7 +37,7 @@ const emit = defineEmits<{ select: [] }>()
   align-items: center;
   gap: var(--space-xs);
   padding: calc(var(--spacing) * 1.5) var(--space-xs);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   color: var(--fg);
   font-size: var(--text-body);
   outline: none;

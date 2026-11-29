@@ -12,8 +12,10 @@
       <span class="model-name">{{ vendorId }}/{{ modelName }}</span>
     </button>
 
-    <button
+    <IconButton
       type="button"
+      variant="ghost"
+      color="neutral"
       class="fav"
       :aria-label="
         favorite
@@ -26,11 +28,12 @@
     >
       <StarFilledIcon v-if="favorite" />
       <StarIcon v-else />
-    </button>
+    </IconButton>
   </div>
 </template>
 
 <script setup lang="ts">
+import { IconButton } from "@pig/ui/button"
 import { useI18n } from "@i18n/index.js"
 import VendorMark from "@components/icons/VendorMark.vue"
 import { StarFilledIcon, StarIcon } from "@components/icons/index.js"
@@ -100,32 +103,8 @@ const { t } = useI18n()
   white-space: nowrap;
 }
 
-.fav {
-  display: grid;
-  place-items: center;
-  inline-size: var(--control-sm);
-  block-size: var(--control-sm);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--fg-muted);
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-out);
-}
-
-.fav:hover {
-  background: var(--bg-hover);
-  color: var(--fg);
-}
-
 .fav.on,
 .fav.on:hover {
   color: var(--favorite);
-}
-
-.fav:focus-visible {
-  outline: 2px solid var(--focus-color);
-  outline-offset: -2px;
 }
 </style>

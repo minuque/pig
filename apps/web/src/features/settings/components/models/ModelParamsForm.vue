@@ -1,12 +1,20 @@
 <template>
   <div class="params">
     <div class="field">
-      <span class="field-label">{{ t("settings.models.thinking") }}</span>
+      <span class="field-label">
+        {{ t("settings.models.thinking") }}
+        <SettingTip v-if="!model.reasoning" :text="t('settings.models.reasoningUnsupported')" />
+      </span>
 
       <TabsRoot :model-value="form.thinkingLevel ?? 'off'" @update:model-value="onThinking">
         <TabsList variant="segmented" size="s" :aria-label="t('settings.models.thinking')">
-          <TabsTrigger v-for="level in THINKING_LEVELS" :key="level" :value="level">
-            {{ level }}
+          <TabsTrigger
+            v-for="level in THINKING_LEVELS"
+            :key="level"
+            :value="level"
+            :disabled="level !== 'off' && !model.reasoning"
+          >
+            {{ formatThinkingLevel(level) }}
           </TabsTrigger>
         </TabsList>
       </TabsRoot>
@@ -63,21 +71,19 @@
         class="field-input"
         :placeholder="t('settings.models.paramValue')"
         @update:model-value="dirty = true"
+      />
+
+      <IconButton
+        type="button"
+        size="s"
+        variant="ghost"
+        color="neutral"
+        class="remove-param"
+        :aria-label="t('settings.models.removeParam')"
+        @click="removeParam(index)"
       >
-        <TextFieldSlot side="right">
-          <IconButton
-            type="button"
-            size="s"
-            variant="ghost"
-            color="danger"
-            class="remove-param"
-            :aria-label="t('settings.models.removeParam')"
-            @click="removeParam(index)"
-          >
-            <TrashIcon class="size-icon-sm" />
-          </IconButton>
-        </TextFieldSlot>
-      </TextFieldRoot>
+        <TrashIcon class="size-icon-sm" />
+      </IconButton>
     </div>
 
     <p v-if="invalid.length" class="error">{{ t("settings.models.paramInvalid") }}</p>
@@ -103,11 +109,13 @@ import { toastStatus } from "@pig/ui/toast"
 import { TrashIcon } from "@components/icons/index.js"
 import { TabsList, TabsRoot, TabsTrigger } from "@pig/ui/tabs"
 import { Field, FieldLabel } from "@pig/ui/field"
-import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
+import { TextFieldRoot } from "@pig/ui/text-field"
 import { updateModelParams } from "@client/platform.js"
 import { errorMessage } from "@client/http.js"
-import { paramsPatchFrom } from "@features/settings/lib/provider-view.js"
+import SettingTip from "@features/settings/components/SettingTip.vue"
+import { paramsPatchFrom, THINKING_LEVELS } from "@features/settings/lib/provider-view.js"
 import { useI18n } from "@i18n/index.js"
+import { formatThinkingLevel } from "@utils/thinking-level.js"
 import type { ProviderModelView, ThinkingLevel } from "@/types/common-type.js"
 import type { ModelParamsFormState } from "@/types/provider-type.js"
 
@@ -118,7 +126,6 @@ const saving = ref(false)
 const error = ref<string>()
 const invalid = ref<Array<"maxTokens" | "contextWindow">>([])
 const dirty = ref(false)
-const THINKING_LEVELS: ThinkingLevel[] = ["off", "minimal", "low", "medium", "high", "xhigh", "max"]
 const form = reactive<ModelParamsFormState>(toForm(props.model))
 
 function toForm(model: ProviderModelView): ModelParamsFormState {
@@ -215,6 +222,9 @@ async function restore() {
 }
 
 .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
   color: var(--fg-secondary);
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
@@ -239,13 +249,18 @@ async function restore() {
 
 .param-line {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--space-xs);
 }
 
 .remove-param {
-  inline-size: 20px;
-  block-size: 20px;
+  color: var(--fg-secondary);
+}
+
+.remove-param:hover,
+.remove-param:focus-visible {
+  color: var(--danger-text);
 }
 
 .error {
@@ -266,8 +281,7 @@ async function restore() {
 }
 
 @media (max-width: 560px) {
-  .grid,
-  .param-line {
+  .grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

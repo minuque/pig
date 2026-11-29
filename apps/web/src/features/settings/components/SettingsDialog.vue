@@ -88,9 +88,18 @@
               <template v-for="(crumb, index) in crumbs" :key="`${index}-${crumb.label}`">
                 <span v-if="index > 0" class="crumb-sep" aria-hidden="true">/</span>
 
-                <button v-if="crumb.action" type="button" class="crumb" @click="crumb.action()">
-                  {{ crumb.label }}
-                </button>
+                <Link
+                  v-if="crumb.action"
+                  type="button"
+                  color="neutral"
+                  underline="none"
+                  class="crumb"
+                  @click="crumb.action()"
+                >
+                  <template #render="{ props: part }">
+                    <button v-bind="part">{{ crumb.label }}</button>
+                  </template>
+                </Link>
 
                 <span
                   v-else
@@ -122,11 +131,11 @@
           <div
             ref="scroller"
             class="settings-scroll"
-            :class="{ 'is-fixed-pane': active === 'archive' }"
+            :class="{ 'is-fixed-pane': active === 'archive' || active === 'models' }"
           >
             <div class="settings-scroll-content">
               <div ref="body" class="settings-body">
-                <GeneralPane v-if="active === 'general'" />
+                <GeneralPane v-if="active === 'general'" :refresh-models="refreshModels" />
                 <AppearancePane v-else-if="active === 'appearance'" />
                 <NotificationsPane v-else-if="active === 'notifications'" />
                 <ArchivePane v-else-if="active === 'archive' && archive" :controller="archive" />
@@ -160,6 +169,7 @@ import {
 import { sessionArchives } from "@client/session-archives.js"
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@pig/ui/command"
 import { Kbd } from "@pig/ui/kbd"
+import { Link } from "@pig/ui/link"
 import { IconButton } from "@pig/ui/button"
 import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 import AppearancePane from "./AppearancePane.vue"
@@ -241,6 +251,18 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     pane: "general",
     title: t("settings.language"),
     section: t("settings.interface"),
+  },
+  {
+    id: "setting-default-model",
+    pane: "general",
+    title: t("settings.models.defaultModel"),
+    section: t("settings.models.title"),
+  },
+  {
+    id: "setting-default-thinking",
+    pane: "general",
+    title: t("settings.models.defaultThinking"),
+    section: t("settings.models.title"),
   },
   {
     id: "setting-theme",
@@ -384,7 +406,9 @@ async function openResult(item: SettingsSearchEntry) {
 
   target.scrollIntoView({ block: "center" })
   target.classList.add("is-settings-flash")
-  window.setTimeout(() => target.classList.remove("is-settings-flash"), 1400)
+  target.addEventListener("animationend", () => target.classList.remove("is-settings-flash"), {
+    once: true,
+  })
 }
 
 function onShellKeydown(event: KeyboardEvent) {
@@ -460,7 +484,7 @@ watch(active, async () => {
   flex-direction: column;
   gap: var(--space-2xs);
   width: 15rem;
-  padding: var(--space-sm);
+  padding: var(--space-xs);
   border-inline-end: var(--border-width) solid var(--border-subtle);
   background: var(--sidebar);
   user-select: none;
@@ -551,17 +575,7 @@ watch(active, async () => {
 
 .settings-dialog .is-settings-flash {
   border-radius: var(--radius-card);
-  animation: settings-flash 1.4s var(--ease-out);
-}
-
-@keyframes settings-flash {
-  from {
-    box-shadow: 0 0 0 2px var(--accent-solid);
-  }
-
-  to {
-    box-shadow: 0 0 0 2px transparent;
-  }
+  animation: flash-ring calc(var(--duration-slower) * 3) var(--ease-out);
 }
 
 .settings-dialog .settings-right {
@@ -621,10 +635,18 @@ watch(active, async () => {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: transparent transparent;
+}
+
+.settings-dialog .settings-scroll:hover,
+.settings-dialog .settings-scroll:focus-within {
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .settings-dialog .settings-scroll.is-fixed-pane {
   overflow: hidden;
+  scrollbar-gutter: auto;
 }
 
 .settings-dialog .settings-scroll-content {

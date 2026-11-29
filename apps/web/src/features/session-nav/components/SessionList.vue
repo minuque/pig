@@ -369,16 +369,16 @@ onUpdated(() => {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding-inline: calc(var(--nav-inline) - var(--space-2xs));
+  padding-inline: calc(var(--space-xs) - var(--space-2xs));
 }
 
 .nav-body::before {
   content: "";
   position: absolute;
   z-index: var(--z-raise);
-  inset-inline: var(--nav-inline);
+  inset-inline: var(--space-xs);
   top: 0;
-  height: var(--edge-fade-band);
+  height: var(--space-lg);
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-out);
   background: linear-gradient(to bottom, var(--sidebar), transparent);

@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { SettingsManager } from "@earendil-works/pi-coding-agent"
 import Gateway from "../src/index.js"
 import { ProviderService } from "../src/pi/provider-service.js"
 import type { CustomProviderInput } from "@pig/protocol"
@@ -114,6 +115,130 @@ describe("ProviderService custom providers", () => {
         compat: { thinking: false },
       },
     ])
+  })
+
+  it("请求头、鉴权头、思考格式与单价可写可清，未知 compat 字段保留", async () => {
+    const { agentDir, modelsPath } = await paths()
+    const fake = customRuntime()
+    const providers = new ProviderService({ runtime: async () => fake, agentDir } as never)
+
+    await writeFile(
+      modelsPath,
+      JSON.stringify({
+        providers: {
+          ollama: {
+            name: "本地 Ollama",
+            api: "openai-completions",
+            compat: { supportsStore: false },
+            models: [{ id: "llama3.1:8b", cost: { input: 1, output: 2, cacheRead: 0.5 } }],
+          },
+        },
+      }),
+    )
+
+    await providers.saveCustom(
+      input({
+        headers: { "x-team": "pig" },
+        authHeader: true,
+        compat: { thinkingFormat: "qwen" },
+        models: [
+          {
+            id: "llama3.1:8b",
+            reasoning: true,
+            contextWindow: 128_000,
+            cost: { input: 3, output: 4 },
+          },
+        ],
+      }),
+    )
+
+    const read = async () =>
+      (
+        JSON.parse(await readFile(modelsPath, "utf-8")) as {
+          providers: Record<string, Record<string, unknown>>
+        }
+      ).providers.ollama
+
+    expect(await read()).toMatchObject({
+      headers: { "x-team": "pig" },
+      authHeader: true,
+      compat: { supportsStore: false, thinkingFormat: "qwen" },
+      models: [
+        {
+          id: "llama3.1:8b",
+          reasoning: true,
+          contextWindow: 128_000,
+          cost: { input: 3, output: 4, cacheRead: 0.5, cacheWrite: 0 },
+        },
+      ],
+    })
+
+    const { providers: views } = await providers.listProviders()
+
+    expect(views[0]).toMatchObject({
+      headers: { "x-team": "pig" },
+      authHeader: true,
+      compat: { thinkingFormat: "qwen" },
+    })
+
+    await providers.saveCustom(
+      input({
+        headers: null,
+        authHeader: false,
+        compat: { thinkingFormat: null },
+        models: [
+          {
+            id: "llama3.1:8b",
+            cost: null,
+            reasoning: false,
+            contextWindow: null,
+          },
+        ],
+      }),
+    )
+    const cleared = await read()
+
+    expect(cleared?.headers).toBeUndefined()
+    expect(cleared?.authHeader).toBeUndefined()
+    expect(cleared?.compat).toEqual({ supportsStore: false })
+    expect(cleared?.models).toEqual([{ id: "llama3.1:8b" }])
+  })
+
+  it("设置默认模型与思考档位，未知模型 404，缺字段 400", async () => {
+    const { agentDir } = await paths()
+    const settings = SettingsManager.inMemory()
+    const fake = {
+      ...customRuntime(),
+      getModel: (provider: string, id: string) =>
+        provider === "ollama" && id === "llama3.1:8b" ? { id } : undefined,
+    }
+    const onCatalogChange = vi.fn()
+    const providers = new ProviderService({
+      runtime: async () => fake,
+      agentDir,
+      settings,
+      onCatalogChange,
+    } as never)
+
+    await expect(
+      providers.setDefaultModel({
+        provider: "ollama",
+        modelId: "llama3.1:8b",
+        thinkingLevel: "high",
+      }),
+    ).resolves.toEqual({
+      defaultModel: { provider: "ollama", id: "llama3.1:8b", thinkingLevel: "high" },
+    })
+    expect(onCatalogChange).toHaveBeenCalledTimes(1)
+    await expect(providers.setDefaultModel({ thinkingLevel: "low" })).resolves.toEqual({
+      defaultModel: { provider: "ollama", id: "llama3.1:8b", thinkingLevel: "low" },
+    })
+    await expect(
+      providers.setDefaultModel({ provider: "ollama", modelId: "missing" }),
+    ).rejects.toMatchObject({ status: 404 })
+    await expect(providers.setDefaultModel({ provider: "ollama" })).rejects.toMatchObject({
+      status: 400,
+    })
   })
 
   it("refreshAll 允许走网络拉取模型目录", async () => {

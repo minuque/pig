@@ -5,7 +5,7 @@
 <style>
 :where([data-slot="resizable-handle"]) {
   position: relative;
-  z-index: var(--z-resizer);
+  z-index: var(--z-raise);
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
@@ -58,7 +58,7 @@
 }
 
 :where([data-slot="resizable-handle"]:focus-visible)::after {
-  background: var(--focus-color);
+  background: var(--accent-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

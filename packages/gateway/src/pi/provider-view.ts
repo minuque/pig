@@ -1,5 +1,5 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent"
-import type { ProviderView, ThinkingLevel } from "@pig/protocol"
+import type { ModelCostView, ProviderView, ThinkingLevel } from "@pig/protocol"
 
 export type ModelRuntimeLike = Awaited<ReturnType<typeof ModelRuntime.create>>
 
@@ -27,16 +27,25 @@ export function projectProvider(
   kind: ProviderView["kind"],
   hint: string | null = null,
   enabledModels?: readonly string[],
+  storedConfig: Record<string, unknown> = {},
 ): ProviderView {
   const apiKey = Boolean(provider.auth.apiKey?.login)
   const oauth = Boolean(provider.auth.oauth)
   const api = models[0]?.api
+  const headers = stringMapOf(provider.headers) ?? stringMapOf(storedConfig.headers)
+  const authHeader = booleanOf(recordOf(provider).authHeader) ?? booleanOf(storedConfig.authHeader)
+  const thinkingFormat =
+    thinkingFormatOf(recordOf(models[0]).compat) ?? thinkingFormatOf(storedConfig.compat)
+  const storedModels = Array.isArray(storedConfig.models) ? storedConfig.models.map(recordOf) : []
   return {
     id: provider.id,
     name: provider.name,
     ...(provider.baseUrl ? { baseUrl: provider.baseUrl } : {}),
     ...(api ? { api } : {}),
     kind,
+    ...(headers ? { headers } : {}),
+    ...(authHeader !== undefined ? { authHeader } : {}),
+    ...(thinkingFormat ? { compat: { thinkingFormat } } : {}),
     capabilities: {
       apiKey,
       oauth,
@@ -49,6 +58,8 @@ export function projectProvider(
     },
     models: models.map((model) => {
       const level = thinkingLevels[`${provider.id}/${model.id}`]
+      const cost =
+        costOf(model.cost) ?? costOf(storedModels.find((item) => item.id === model.id)?.cost)
       return {
         id: model.id,
         name: model.name,
@@ -58,9 +69,44 @@ export function projectProvider(
         maxTokens: model.maxTokens,
         ...(model.samplingParams ? { samplingParams: { ...model.samplingParams } } : {}),
         ...(isThinkingLevel(level) ? { thinkingLevel: level } : {}),
+        ...(cost ? { cost } : {}),
         enabled: isModelEnabled(enabledModels, provider.id, model.id),
       }
     }),
+  }
+}
+
+function recordOf(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+}
+
+function booleanOf(value: unknown): boolean | undefined {
+  return typeof value === "boolean" ? value : undefined
+}
+
+function stringMapOf(value: unknown): Record<string, string> | undefined {
+  const entries = Object.entries(recordOf(value)).filter(
+    (entry): entry is [string, string] => typeof entry[1] === "string",
+  )
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined
+}
+
+function thinkingFormatOf(compat: unknown): string | undefined {
+  const format = recordOf(compat).thinkingFormat
+  return typeof format === "string" && format ? format : undefined
+}
+
+function costOf(value: unknown): ModelCostView | undefined {
+  const cost = recordOf(value)
+
+  if (typeof cost.input !== "number" || typeof cost.output !== "number") return undefined
+  return {
+    input: cost.input,
+    output: cost.output,
+    ...(typeof cost.cacheRead === "number" ? { cacheRead: cost.cacheRead } : {}),
+    ...(typeof cost.cacheWrite === "number" ? { cacheWrite: cost.cacheWrite } : {}),
   }
 }
 

@@ -111,7 +111,7 @@ provide(TABS_VARIANT, toRef(props, "variant"))
 :where([data-slot="tabs-list"][data-variant="underline"])
   :where([data-slot="tabs-tab"]:focus-visible)
   :where([data-slot="tabs-trigger-inner"]) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: -2px;
 }
 
