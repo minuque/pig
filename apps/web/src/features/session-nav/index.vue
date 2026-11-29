@@ -6,11 +6,20 @@
       v-model:search-open="searchOpen"
       v-model:scope-filter="scopeFilter"
       :groups="groups"
-      :sessions="listedSessions"
       @toggle-sidebar="onToggleSidebar"
       @add-project="onAddProject"
-      @create="onCreateSession"
+      @create="onNewSession"
+    />
+
+    <SessionSearch
+      v-model:open="searchOpen"
+      v-model:picking="pickingProject"
+      :sessions="listedSessions"
+      :groups="groups"
+      :current-cwd="currentCwd()"
       @open="openSession"
+      @create="onCreateInDir"
+      @add-project="onAddProject"
     />
 
     <SessionList
@@ -32,7 +41,7 @@
       @settle-many="onSettleMany"
       @unsettle-many="onUnsettleMany"
       @archive="onArchiveSession"
-      @create="onCreateSession()"
+      @create="onNewSession(false)"
       @reorder-pinned="reorderPinned"
       @pin-at="pinAt"
       @unpin="togglePinned"
@@ -58,6 +67,7 @@ import { sessionInProjects } from "@features/session-nav/lib/session-list.js"
 import NavFooter from "@features/session-nav/components/NavFooter.vue"
 import NavHeader from "@features/session-nav/components/NavHeader.vue"
 import SessionList from "@features/session-nav/components/SessionList.vue"
+import SessionSearch from "@features/session-nav/components/SessionSearch.vue"
 
 const emit = defineEmits<{
   navigate: [canonicalPath: string]
@@ -99,6 +109,7 @@ const { t } = useI18n()
 const router = useRouter()
 const scopeFilter = shallowRef<ReadonlySet<string>>(new Set())
 const searchOpen = shallowRef(false)
+const pickingProject = shallowRef(false)
 const sbExpanded = computed(() => sbState.value !== "offcanvas")
 const include = computed(
   () => (session: { id: string; cwd?: string }) =>
@@ -140,7 +151,7 @@ useEventListener(window, "keydown", (event) => {
 
   if (key === "n") {
     event.preventDefault()
-    onCreateSession()
+    onNewSession(event.shiftKey)
   }
 })
 
@@ -171,11 +182,24 @@ function onAddProject(): void {
   void addWorkspace()
 }
 
-function onCreateSession(cwd?: string): void {
-  const path = cwd ?? highlightedCwd() ?? lastCwd.value ?? groups.value[0]?.canonicalPath
+function currentCwd(): string | undefined {
+  return highlightedCwd() ?? lastCwd.value
+}
 
-  if (path) return onCreateInDir(path)
-  void addWorkspace()
+function onNewSession(inCurrent: boolean): void {
+  const [scoped, ...rest] = scopeFilter.value
+
+  if (!inCurrent && scoped && rest.length === 0) return onCreateInDir(scoped)
+  if (groups.value.length === 0) return void addWorkspace()
+
+  const current =
+    inCurrent || groups.value.length === 1
+      ? (currentCwd() ?? (groups.value.length === 1 ? groups.value[0]!.canonicalPath : undefined))
+      : undefined
+
+  if (current) return onCreateInDir(current)
+  pickingProject.value = true
+  searchOpen.value = true
 }
 
 function onArchiveSession(id: string): void {

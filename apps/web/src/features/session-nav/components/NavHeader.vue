@@ -111,7 +111,7 @@
       <Tooltip shortcut="mod+n">
         <TooltipTrigger>
           <template #render="{ props: part }">
-            <ToolbarButton v-bind="part" @click="emit('create')">
+            <ToolbarButton v-bind="part" @click="emit('create', $event.shiftKey)">
               <template #render="{ props: item }">
                 <IconButton
                   v-bind="item"
@@ -129,28 +129,22 @@
           </template>
         </TooltipTrigger>
 
-        <TooltipContent>{{ t("session.newSession") }}</TooltipContent>
+        <TooltipContent>
+          {{ t("session.newSession") }}
+          <span v-if="groups.length > 1" class="tooltip-hint">{{ t("nav.newSessionHint") }}</span>
+        </TooltipContent>
       </Tooltip>
     </Toolbar>
 
     <ProjectIconDialog :path="iconPath" @close="iconPath = undefined" />
-
-    <SessionSearch
-      :open="searchOpen"
-      :sessions="sessions"
-      @update:open="emit('update:searchOpen', $event)"
-      @open="emit('open', $event)"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { SessionMetadata } from "@/types/common-type.js"
 import { useI18n } from "@i18n/index.js"
 import { nextTick, shallowRef } from "vue"
 import ProjectIconDialog from "@features/session-nav/components/ProjectIconDialog.vue"
 import ScopeMenu from "@features/session-nav/components/ScopeMenu.vue"
-import SessionSearch from "@features/session-nav/components/SessionSearch.vue"
 import type { SessionGroup } from "@features/session-nav/type.js"
 import {
   FolderPlusIcon,
@@ -167,8 +161,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 defineProps<{
   groups: readonly SessionGroup[]
   scopeFilter: ReadonlySet<string>
-  searchOpen: boolean
-  sessions: readonly SessionMetadata[]
 }>()
 
 const emit = defineEmits<{
@@ -176,8 +168,7 @@ const emit = defineEmits<{
   "update:scopeFilter": [scopeFilter: ReadonlySet<string>]
   toggleSidebar: []
   addProject: []
-  create: [cwd?: string]
-  open: [id: string]
+  create: [inCurrent: boolean]
 }>()
 const { t } = useI18n()
 const scopeOpen = shallowRef(false)
@@ -272,6 +263,11 @@ html:is([data-pig-desktop-platform="win32"], [data-pig-desktop-platform="linux"]
   inline-size: var(--control-md);
   color: var(--fg-secondary);
   transition: color var(--duration-fast) var(--ease-out);
+}
+
+.tooltip-hint {
+  display: block;
+  color: var(--tooltip-fg-muted);
 }
 
 .nav-tool[data-slot]:hover,
