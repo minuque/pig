@@ -12,11 +12,7 @@ import { useRevealNewSessions } from "@features/session-nav/hooks/use-reveal-new
 import { useWorkspaceNav } from "@features/session-nav/hooks/use-workspace-nav.js"
 import { projectMonogram, sessionRecency, workspaceName } from "@features/session-nav/lib/format.js"
 import { projectIconColorOf, projectIconTone } from "@features/session-nav/lib/project-prefs.js"
-import {
-  conversationItemCount,
-  sessionCardFoot,
-  sessionOutcome,
-} from "@features/session-nav/lib/session-list.js"
+import { conversationItemCount, sessionCardFoot } from "@features/session-nav/lib/session-list.js"
 import { sessionTitle } from "@features/session/index.js"
 import type {
   SessionCardLive,
@@ -113,13 +109,10 @@ function createNav(
       const projection = session.projection.value
 
       if (!liveId || !projection) return undefined
-      const items = session.transcript.value
-      const outcome = sessionOutcome(items)
       return {
         sessionId: liveId,
-        messageCount: conversationItemCount(items),
+        messageCount: conversationItemCount(session.transcript.value),
         model: projection.model,
-        ...(outcome ? { outcome } : {}),
       } satisfies SessionCardLive
     },
     (next) => {
@@ -128,7 +121,6 @@ function createNav(
       if (
         prev?.sessionId === next?.sessionId &&
         prev?.messageCount === next?.messageCount &&
-        prev?.outcome === next?.outcome &&
         prev?.model?.provider === next?.model?.provider &&
         prev?.model?.id === next?.model?.id
       )
@@ -138,11 +130,7 @@ function createNav(
     { flush: "sync", immediate: true },
   )
 
-  function rowState(
-    itemId: string,
-    outcome: "complete" | "error" | undefined,
-  ): SidebarSessionState | undefined {
-    const item = bySessionId.value.get(itemId)
+  function rowState(itemId: string): SidebarSessionState | undefined {
     const isRunning =
       (session.sessionId.value === itemId && activeSessionRunning.value) ||
       session.backgroundRunningIds.value.has(itemId)
@@ -151,8 +139,10 @@ function createNav(
 
     if (isRunning) return "running"
 
-    if (outcome === "error") return "error"
-    return item && markers.isUnread(item) ? "unread" : undefined
+    const finished = markers.finishedOf(itemId)
+
+    if (finished === "error") return "error"
+    return finished === "complete" ? "unread" : undefined
   }
 
   const baseCardFootById = computed(() => {
@@ -167,7 +157,7 @@ function createNav(
 
       feet.set(item.id, {
         ...foot,
-        state: rowState(item.id, foot.outcome),
+        state: rowState(item.id),
         ...(git ? { git } : {}),
         ...(parent
           ? {
@@ -202,7 +192,7 @@ function createNav(
       feet.set(live.sessionId, {
         ...prev,
         ...foot,
-        state: rowState(live.sessionId, foot.outcome),
+        state: rowState(live.sessionId),
       })
     }
 
@@ -294,6 +284,7 @@ function createNav(
     pinnedIds: markers.pinnedIds,
     pinnedSessions: markers.pinnedSessions,
     togglePinned: markers.togglePinned,
+    markFinished: markers.markFinished,
     reorderPinned: markers.reorderPinned,
     pinAt: markers.pinAt,
     addingWorkspace: nav.addingWorkspace,

@@ -55,12 +55,10 @@ export interface SidebarSection {
 export interface SessionCardExtra {
   messageCount: number
   model?: { provider: string; id: string }
-  outcome?: "complete" | "error"
 }
 
 export interface SessionCardLive {
   sessionId: string
   messageCount?: number
   model: { provider: string; id: string }
-  outcome?: "complete" | "error"
 }

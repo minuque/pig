@@ -132,6 +132,7 @@ const backgroundPump = createBackgroundPump({
   transcriptFor: hub.history.transcriptFor,
   announce(id, outcome, detail) {
     if (waiting.value.has(id)) return
+    nav.markFinished(id, outcome)
     const meta = pi.sessions.value.find((item) => item.id === id)
     const title = meta ? sessionTitle(meta) : untitledSession()
     const failed = outcome === "error"

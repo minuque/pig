@@ -22,7 +22,6 @@ export function useSessionCards(
           {
             messageCount: card.messageCount,
             ...(card.model ? { model: card.model } : {}),
-            ...(card.outcome ? { outcome: card.outcome } : {}),
           },
         ]),
       )
