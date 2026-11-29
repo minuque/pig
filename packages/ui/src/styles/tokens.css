@@ -9,11 +9,15 @@
 :root {
   color-scheme: light;
 
-  /* ====== 原色阶：标识色与色调派生参数，组件不直接读 ====== */
+  /* ====== 原色阶：标识色与派生参数，组件不直接读 ====== */
   --tone-subtle-mix: 8%;
   --tone-border-mix: 35%;
   --tone-text-lightness: 53%;
   --tone-hover-target: #000000;
+  --surface-target: black;
+  --surface-mix: 2.5%;
+  --raised-mix: 1.25%;
+  --sidebar-mix: 2.5%;
   --ink-dark: #18191d;
   --hue-indigo: #3e63dd;
   --hue-cyan: #00a2c7;
@@ -40,9 +44,9 @@
   /* --- 表面 --- */
   --white: #ffffff;
   --bg: #ffffff;
-  --sidebar: #f7f8f8;
-  --bg-surface: #f7f8f8;
-  --bg-raised: #fbfbfc;
+  --sidebar: color-mix(in oklab, var(--bg), black var(--sidebar-mix));
+  --bg-surface: color-mix(in oklab, var(--bg), var(--surface-target) var(--surface-mix));
+  --bg-raised: color-mix(in oklab, var(--bg), var(--surface-target) var(--raised-mix));
   --bg-inverse: #6b6b72;
   --bg-inverse-hover: #57575e;
 
@@ -318,9 +322,6 @@ html.dark {
 
   /* --- 表面 --- */
   --bg: #121216;
-  --sidebar: color-mix(in oklab, var(--bg), black 8%);
-  --bg-surface: color-mix(in oklab, var(--bg), white 5%);
-  --bg-raised: color-mix(in oklab, var(--bg), white 9%);
   --bg-inverse: #a2a2ae;
   --bg-inverse-hover: #bcbcc5;
 
@@ -392,7 +393,11 @@ html.dark {
   /* --- 浅色里冻结成字面值、深色取值不同的 token --- */
   --success-text: #3dd68c;
 
-  /* --- 色调派生比例 --- */
+  /* --- 派生比例 --- */
+  --surface-target: white;
+  --surface-mix: 5%;
+  --raised-mix: 9%;
+  --sidebar-mix: 8%;
   --tone-subtle-mix: 16%;
   --tone-border-mix: 48%;
   --tone-text-lightness: 79%;
