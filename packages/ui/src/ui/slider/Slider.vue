@@ -259,6 +259,31 @@ function thumbAriaLabel(index: number, total: number) {
   transform: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-slot="slider-indicator"]) {
+    transition:
+      inset-inline-start var(--duration-normal) var(--ease-out),
+      width var(--duration-normal) var(--ease-out);
+  }
+
+  :where([data-slot="slider-thumb"]) {
+    transition: inset-inline var(--duration-normal) var(--ease-out);
+  }
+
+  :where([data-slot="slider-grip"]) {
+    transition: block-size var(--duration-normal) var(--ease-spring);
+  }
+
+  :where([data-slot="slider"][data-dragging])
+    :where([data-slot="slider-indicator"], [data-slot="slider-thumb"]) {
+    transition-duration: 0s;
+  }
+}
+
+:where([data-slot="slider"][data-dragging]) :where([data-slot="slider-grip"]) {
+  block-size: 70%;
+}
+
 :where([data-slot="slider-bounds"]) {
   display: flex;
   justify-content: space-between;
