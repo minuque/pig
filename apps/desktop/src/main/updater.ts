@@ -51,7 +51,13 @@ export function readStoredUpdate(file: string): StoredUpdate {
   }
 }
 
+function devFeed(): string | undefined {
+  return app.isPackaged ? undefined : process.env["PIG_UPDATE_FEED"]?.trim() || undefined
+}
+
 function supportsInstall(): boolean {
+  if (devFeed()) return process.platform !== "darwin"
+
   if (!app.isPackaged) return false
 
   if (process.platform === "win32") return true
@@ -65,6 +71,7 @@ export function registerUpdater(getWindow: () => BrowserWindow | undefined): voi
   const version = app.getVersion()
   const manual = app.isPackaged && process.platform === "darwin"
   const install = supportsInstall()
+  const feed = devFeed()
   let updatedFrom =
     stored.lastVersion && stored.lastVersion !== version ? stored.lastVersion : undefined
   let state: UpdateState = {
@@ -138,8 +145,18 @@ export function registerUpdater(getWindow: () => BrowserWindow | undefined): voi
   persist()
 
   if (install) {
+    if (feed) {
+      const config = join(app.getPath("userData"), "dev-app-update.yml")
+      writeFileSync(
+        config,
+        `provider: generic\nurl: ${feed}\nupdaterCacheDirName: pig-updater-dev\n`,
+      )
+      autoUpdater.forceDevUpdateConfig = true
+      autoUpdater.updateConfigPath = config
+    }
+
     autoUpdater.autoDownload = state.auto
-    autoUpdater.autoInstallOnAppQuit = true
+    autoUpdater.autoInstallOnAppQuit = !feed
     autoUpdater.on("update-available", (info) =>
       set({ phase: state.auto ? "downloading" : "available", latest: info.version, progress: 0 }),
     )
@@ -170,7 +187,16 @@ export function registerUpdater(getWindow: () => BrowserWindow | undefined): voi
   )
 
   ipcMain.handle("pig:update:install", (event) => {
-    if (owned(event) && state.phase === "ready") autoUpdater.quitAndInstall()
+    if (!owned(event) || state.phase !== "ready") return
+
+    if (!feed) {
+      autoUpdater.quitAndInstall()
+      return
+    }
+
+    writeFileSync(file, JSON.stringify({ auto: state.auto, lastVersion: `${version}-dev` }))
+    console.info("[updater] 开发模式不运行安装程序，重新运行 pnpm dev:desktop 查看更新后提示")
+    app.quit()
   })
 
   ipcMain.handle("pig:update:set-auto", (event, value: unknown) => {
