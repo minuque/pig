@@ -104,9 +104,9 @@ jobs:
             gh api -X POST "repos/${{ github.repository }}/issues/$PR/comments" -F body=@evidence-out/comment.md
           fi
 
-  # PR 关闭后删掉它的证据目录，控制 pr-evidence 分支体积
+  # 未合并就关闭的 PR 删掉证据目录；合并的保留，评论里的图片长期可看
   cleanup:
-    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.action == 'closed' && !github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     env:
       PR: ${{ github.event.pull_request.number }}
@@ -120,5 +120,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm -rq "pr-$PR"
-          git commit -m "docs: PR #$PR 已关闭，清理验收证据"
+          git commit -m "docs: PR #$PR 未合并关闭，清理验收证据"
           git push origin HEAD:pr-evidence
