@@ -193,7 +193,7 @@ async function openIconDialog(canonicalPath: string): Promise<void> {
   align-items: center;
   min-width: 0;
   height: var(--header-height);
-  padding-inline: var(--nav-inline);
+  padding-inline: var(--space-xs);
 }
 
 .nav-btn {
@@ -215,7 +215,7 @@ html:is([data-pig-desktop-platform="win32"], [data-pig-desktop-platform="linux"]
   align-items: stretch;
   block-size: var(--control-md);
   overflow: hidden;
-  margin-inline: var(--nav-inline);
+  margin-inline: var(--space-xs);
   border: var(--border-width) solid var(--border-input);
   border-radius: var(--radius-control);
   background-color: var(--control-bg);

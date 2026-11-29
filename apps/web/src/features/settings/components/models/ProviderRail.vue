@@ -153,7 +153,7 @@ const groups = computed(() => groupProviders(props.providers, query.value))
 }
 
 .provider-row:focus-visible {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: -2px;
 }
 

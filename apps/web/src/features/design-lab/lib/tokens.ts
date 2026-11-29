@@ -155,12 +155,7 @@ export function kindOf(token: Token): Kind {
 
   if (/gradient\(|url\(/.test(value)) return "paint"
 
-  if (
-    /^--(fg|link)/.test(name) ||
-    /-(text|fg|fg-muted)$/.test(name) ||
-    name === "--tint" ||
-    name === "--tone-on-solid"
-  )
+  if (/^--(fg|link)/.test(name) || /-(text|fg|fg-muted)$/.test(name) || name === "--tone-on-solid")
     return "fg"
 
   if (/^--border|-(border|ring)$/.test(name)) return "border"

@@ -207,7 +207,7 @@ watch(
 <style>
 :where([data-slot="toast-region"]) {
   position: fixed;
-  inset-block-start: var(--toast-top);
+  inset-block-start: var(--feedback-top);
   inset-inline-start: var(--toast-anchor-x);
   inset-inline-end: auto;
   inset-block-end: auto;
@@ -230,7 +230,7 @@ watch(
   max-inline-size: min(var(--toast-max-width), calc(100vw - 2 * var(--space-md)));
   padding-inline: var(--space-xs);
   border: var(--border-width) solid var(--border);
-  border-radius: var(--toast-radius);
+  border-radius: var(--radius-dialog);
   background-color: var(--bg-raised);
   background-clip: padding-box;
   box-shadow: var(--float-elevation);

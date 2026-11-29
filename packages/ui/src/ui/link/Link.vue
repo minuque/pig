@@ -51,7 +51,7 @@ export default defineComponent({
   letter-spacing: inherit;
   line-height: inherit;
   text-align: inherit;
-  color: var(--link);
+  color: var(--info-text);
   text-decoration-line: none;
   text-decoration-style: solid;
   text-decoration-thickness: min(2px, max(1px, 0.05em));
@@ -97,7 +97,7 @@ export default defineComponent({
 :where([data-slot="link"]:focus-visible) {
   text-decoration-line: none;
   border-radius: var(--radius-min);
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 </style>

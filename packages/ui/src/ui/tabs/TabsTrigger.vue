@@ -50,7 +50,7 @@ const variant = inject(TABS_VARIANT, ref("underline"))
 }
 
 :where([data-slot="tabs-tab"][data-variant="segmented"]:focus-visible) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: -2px;
 }
 </style>

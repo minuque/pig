@@ -122,7 +122,7 @@ function reset(): void {
   block-size: var(--icon-sm);
   border-radius: var(--radius-pill);
   corner-shape: round;
-  background-color: var(--tint);
+  background-color: var(--tone-text);
 }
 
 .icon-grid {

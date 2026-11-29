@@ -125,7 +125,7 @@ const { t } = useI18n()
 }
 
 .fav:focus-visible {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: -2px;
 }
 </style>

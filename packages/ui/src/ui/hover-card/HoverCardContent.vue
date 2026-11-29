@@ -35,7 +35,7 @@ const props = withDefaults(
   padding: var(--space-sm);
   border-radius: var(--radius-card);
   max-block-size: var(--available-height);
-  background-color: var(--float-bg);
+  background-color: var(--bg-raised);
   box-shadow: var(--float-shadow);
   backdrop-filter: var(--glass-filter);
   color: var(--fg);

@@ -102,7 +102,7 @@ const props = withDefaults(
 }
 
 :where([data-slot="kbd"]:is(:any-link, button):focus-visible) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
 }
 
 @media (hover: hover) {

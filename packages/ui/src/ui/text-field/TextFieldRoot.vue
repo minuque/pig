@@ -76,7 +76,7 @@ defineExpose({ focus: () => input.value?.$el.focus() })
 }
 
 :where([data-text-field]:has([data-text-field-input]:focus)) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: -1px;
 }
 

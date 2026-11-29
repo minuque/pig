@@ -175,19 +175,19 @@
   position: sticky;
   z-index: 1;
   flex: none;
-  height: var(--edge-fade-band);
+  height: var(--space-lg);
   pointer-events: none;
   opacity: 0;
 }
 
 .edge-veil-top {
   top: 0;
-  margin-bottom: calc(-1 * var(--edge-fade-band));
+  margin-bottom: calc(-1 * var(--space-lg));
 }
 
 .edge-veil-bottom {
   bottom: 0;
-  margin-top: calc(-1 * var(--edge-fade-band));
+  margin-top: calc(-1 * var(--space-lg));
 }
 
 @supports (animation-timeline: scroll()) {

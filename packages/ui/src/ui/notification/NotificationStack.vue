@@ -315,8 +315,8 @@ onBeforeUnmount(() => {
 <style>
 :where([data-slot="notification-region"]) {
   position: fixed;
-  inset-block-start: var(--notification-top);
-  inset-inline-end: var(--notification-right);
+  inset-block-start: var(--feedback-top);
+  inset-inline-end: var(--space-md);
   inset-inline-start: auto;
   inset-block-end: auto;
   inline-size: min(var(--notification-width), calc(100vw - 2 * var(--space-md)));
@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
 }
 
 :where([data-slot="notification-region"][data-expanded]) .notif-stack {
-  min-block-size: calc(var(--notif-stack-height) + var(--notif-gap) + var(--control-sm));
+  min-block-size: calc(var(--notif-stack-height) + var(--space-xs) + var(--control-sm));
   pointer-events: auto;
 }
 
@@ -345,7 +345,7 @@ onBeforeUnmount(() => {
   inset-block-start: 0;
   inset-inline: 0;
   transform-origin: top center;
-  translate: var(--notif-swipe-x, 0px) calc(var(--notif-index, 0) * var(--notif-peek));
+  translate: var(--notif-swipe-x, 0px) calc(var(--notif-index, 0) * var(--space-sm));
   scale: calc(1 - var(--notif-index, 0) * 0.05);
   pointer-events: auto;
   transition:
@@ -400,7 +400,7 @@ onBeforeUnmount(() => {
 
 .notif-clear-all {
   position: absolute;
-  inset-block-start: calc(var(--notif-stack-height) + var(--notif-gap));
+  inset-block-start: calc(var(--notif-stack-height) + var(--space-xs));
   inset-inline-end: 0;
   pointer-events: auto;
   border: var(--border-width) solid var(--border);

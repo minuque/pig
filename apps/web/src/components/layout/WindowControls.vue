@@ -99,7 +99,7 @@ const controls = computed(() => [
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
-  z-index: var(--z-window-controls);
+  z-index: var(--z-raise);
   display: flex;
   align-items: center;
   gap: var(--space-2xs);

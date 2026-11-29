@@ -106,11 +106,9 @@
   --bg-selected: color-mix(in srgb, var(--accent-solid) 11%, transparent);
   --bg-muted: color-mix(in srgb, var(--fg-base) 5%, transparent);
   --bg-emphasis: color-mix(in srgb, var(--fg-base) 12%, transparent);
-  --link: var(--info-text);
   --link-external: oklch(48.8% 0.243 264.376);
   --opacity-disabled: 0.55;
-  --focus-color: var(--accent-text);
-  --focus-ring: 0 0 0 2px var(--focus-color);
+  --focus-ring: 0 0 0 2px var(--accent-text);
   --scrollbar-color: #d9d9d9;
   --scrollbar-thumb: var(--scrollbar-color);
   --button-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
@@ -209,11 +207,9 @@
   --icon-stroke: 1.75px;
 
   /* --- 布局 --- */
-  --toast-top: 56px;
+  --feedback-top: 56px;
   --toast-anchor-x: 50vw;
   --notification-width: 344px;
-  --notification-top: 56px;
-  --notification-right: 16px;
   --dialog-width-sm: 420px;
   --dialog-width-lg: 80rem;
   --dialog-height-lg: 60rem;
@@ -224,7 +220,6 @@
   --z-raise: 1;
   --z-sticky: 2;
   --z-overlay: 3;
-  --z-resizer: 1;
   --z-drawer: 20;
   --z-modal: 30;
   --z-popover: 35;
@@ -237,21 +232,17 @@
   --glass-filter: blur(12px) saturate(1.14);
   --glass-backdrop: color-mix(in srgb, var(--bg) 60%, transparent);
   --glass-backdrop-filter: blur(4px);
-  --float-bg: var(--bg-raised);
   --inline-code-fg: #3d5a99;
   --float-ring: rgba(0, 0, 0, 0.1);
   --float-elevation: 0 4px 12px -4px rgba(0, 0, 0, 0.08);
   --float-shadow: 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
   --menu-item-gap: calc(var(--spacing) / 2);
-  --slider-badge-bg: var(--fg);
-  --slider-badge-fg: var(--fg-inverse);
   --slider-grip: color-mix(in srgb, var(--fg-base) 28%, transparent);
   --slider-range-bg: var(--bg);
   --slider-track-bg: var(--bg-surface);
   --slider-track-ring: inset 0 0 0 var(--border-width) var(--border);
   --switch-thumb-unchecked: var(--bg);
   --toast-pill-height: 40px;
-  --toast-radius: 16px;
   --toast-max-width: 520px;
   --toast-sheen: linear-gradient(
     105deg,
@@ -259,10 +250,7 @@
     rgba(255, 255, 255, 0.45) 50%,
     transparent 78%
   );
-  --tooltip-fg: var(--bg);
   --tooltip-fg-muted: color-mix(in srgb, var(--bg) 70%, var(--fg));
-  --notif-peek: 12px;
-  --notif-gap: 8px;
 }
 
 /* ------ 深色覆盖：只覆盖颜色与阴影 ------ */
@@ -329,8 +317,6 @@ html.dark {
   --inline-code-fg: #a9c2f0;
   --float-elevation: 0 4px 12px -4px rgba(0, 0, 0, 0.32);
   --float-shadow: 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
-  --slider-badge-bg: var(--fg);
-  --slider-badge-fg: var(--fg-inverse);
   --slider-grip: color-mix(in srgb, var(--fg-base) 32%, transparent);
   --slider-range-bg: color-mix(in srgb, var(--white) 10%, var(--bg-raised));
   --slider-track-bg: var(--sidebar);
@@ -365,7 +351,6 @@ html.dark {
   --tone-hover: color-mix(in srgb, var(--tone) 90%, var(--tone-hover-target));
   --tone-shadow: color-mix(in srgb, var(--tone) 24%, transparent);
   --tone-on-solid: var(--fg-on-accent);
-  --tint: var(--tone-text);
 }
 
 :root,

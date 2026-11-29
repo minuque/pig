@@ -44,7 +44,7 @@ const shortcut = inject(tooltipShortcutKey, undefined)
 :where([data-slot="tooltip-text"]) {
   margin: 0;
   max-inline-size: min(36rem, var(--popup-available-width, 90vw));
-  color: var(--tooltip-fg);
+  color: var(--bg);
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
   overflow-wrap: anywhere;

@@ -211,7 +211,7 @@ function thumbAriaLabel(index: number, total: number) {
 }
 
 :where([data-slot="slider-thumb"]:has(:focus-visible)) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -240,8 +240,8 @@ function thumbAriaLabel(index: number, total: number) {
   margin-block-start: calc(var(--space-sm) - var(--border-width));
   padding: var(--border-width) calc(var(--space-2xs) * 1.5);
   border-radius: var(--radius-min);
-  background: var(--slider-badge-bg);
-  color: var(--slider-badge-fg);
+  background: var(--fg);
+  color: var(--fg-inverse);
   font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
