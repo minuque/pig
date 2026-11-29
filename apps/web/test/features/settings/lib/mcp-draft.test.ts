@@ -23,6 +23,30 @@ describe("mcp draft", () => {
     expect(configFromDraft(draftFromConfig("docs", config), config)).toEqual(config)
   })
 
+  it("OAuth 注册方式与回调地址往返保留，清空后从配置里删掉", () => {
+    const config = {
+      url: "https://example.com/mcp",
+      oauth: {
+        clientName: "pig",
+        clientRegistration: "cimd",
+        callbackUrl: "http://127.0.0.1:9",
+        callbackPort: 9,
+      },
+    }
+    const draft = draftFromConfig("docs", config)
+
+    expect(configFromDraft(draft, config)).toEqual(config)
+
+    draft.oauthClientRegistration = ""
+    draft.oauthCallbackUrl = ""
+    draft.oauthCallbackPort = ""
+
+    expect(configFromDraft(draft, config)).toEqual({
+      url: "https://example.com/mcp",
+      oauth: { clientName: "pig" },
+    })
+  })
+
   it("新建 HTTP server 只写填了的字段，空的键值行丢掉", () => {
     const draft = draftFromConfig("docs", {})
 

@@ -14,44 +14,34 @@
 
     <Variant title="Bell & Unread">
       <div class="demo-row demo-bell-bar">
-        <NotificationBell>
-          <template #avatar="{ item }">
-            <ProjectIcon
-              v-if="item.avatar?.kind === 'project'"
-              :path="item.avatar.cwd"
-              fallback="monogram"
-            />
-
-            <img
-              v-else-if="item.avatar?.kind === 'brand'"
-              src="/icon-192.png"
-              alt=""
-              class="notif-brand-icon"
-            />
-          </template>
-        </NotificationBell>
+        <NotificationBell />
 
         <span class="demo-meta">Unread: {{ unreadNotificationCount }}</span>
         <Button variant="ghost" color="neutral" @click="resolveAllDemo">Resolve All</Button>
       </div>
     </Variant>
 
-    <NotificationStack>
-      <template #avatar="{ item }">
-        <ProjectIcon
-          v-if="item.avatar?.kind === 'project'"
-          :path="item.avatar.cwd"
-          fallback="monogram"
+    <Variant title="Cards">
+      <div class="demo-cards">
+        <NotificationCard
+          :item="FLOATING_CARD"
+          @action="FLOATING_CARD.action?.run()"
+          @close="toastStatus('Closed card', { tone: 'info' })"
         />
 
-        <img
-          v-else-if="item.avatar?.kind === 'brand'"
-          src="/icon-192.png"
-          alt=""
-          class="notif-brand-icon"
-        />
-      </template>
-    </NotificationStack>
+        <div class="demo-flat-list">
+          <NotificationCard
+            v-for="card in HISTORY_CARDS"
+            :key="card.id"
+            :item="card"
+            flat
+            @action="card.action?.run()"
+          />
+        </div>
+      </div>
+    </Variant>
+
+    <NotificationStack />
 
     <Toaster />
   </Story>
@@ -61,19 +51,69 @@
 import { onBeforeUnmount } from "vue"
 import Story from "@features/design-lab/components/DemoStory.vue"
 import Variant from "@features/design-lab/components/DemoVariant.vue"
-import { ProjectIcon } from "@features/session-nav/index.js"
 import { Button } from "@pig/ui/button"
 import {
   NotificationBell,
+  NotificationCard,
   NotificationStack,
   clearScreenNotifications,
   pushNotification,
   resetNotifications,
   resolveNotification,
   unreadNotificationCount,
+  type NotificationItem,
 } from "@pig/ui/notification"
 import { Toaster, dismissToast, toastStatus } from "@pig/ui/toast"
 
+const NOW = Date.now()
+const FLOATING_CARD: NotificationItem = {
+  id: "demo-card-floating",
+  title: "pig · 等你确认",
+  body: "是否应用本次样式调整到设置面板",
+  tone: "warning",
+  createdAt: NOW - 45_000,
+  action: { label: "查看", run: () => toastStatus("已跳转到确认页", { tone: "info" }) },
+  keepUntilResolved: true,
+  onScreen: true,
+  read: false,
+  resolved: false,
+}
+const HISTORY_CARDS: NotificationItem[] = [
+  {
+    id: "demo-card-success",
+    title: "pig",
+    body: "构建并运行检查完成",
+    tone: "success",
+    createdAt: NOW - 120_000,
+    keepUntilResolved: false,
+    onScreen: false,
+    read: true,
+    resolved: true,
+  },
+  {
+    id: "demo-card-warning",
+    title: "kumo",
+    body: "仍有未确认的审批项",
+    tone: "warning",
+    createdAt: NOW - 300_000,
+    action: { label: "打开", run: () => toastStatus("已打开", { tone: "info" }) },
+    keepUntilResolved: true,
+    onScreen: false,
+    read: false,
+    resolved: false,
+  },
+  {
+    id: "demo-card-error",
+    title: "pi-cc-extensions",
+    body: "后台测试运行失败",
+    tone: "error",
+    createdAt: NOW - 600_000,
+    keepUntilResolved: true,
+    onScreen: false,
+    read: false,
+    resolved: false,
+  },
+]
 let demoSeq = 0
 
 function pushDone() {
@@ -83,16 +123,12 @@ function pushDone() {
     title: "Issue Tiers and Completion Status",
     body: "这一轮已完成",
     tone: "success",
-    avatar: { kind: "project", cwd: "G:/AICode/pig" },
-    actions: [
-      {
-        label: "打开",
-        primary: true,
-        run: () => {
-          toastStatus("已跳转到会话", { tone: "info" })
-        },
+    action: {
+      label: "打开",
+      run: () => {
+        toastStatus("已跳转到会话", { tone: "info" })
       },
-    ],
+    },
   })
 }
 
@@ -103,21 +139,13 @@ function pushWaiting() {
     body: "Banner 文案收敛",
     tone: "warning",
     keepUntilResolved: true,
-    avatar: { kind: "project", cwd: "G:/AICode/kumo" },
-    actions: [
-      {
-        label: "忽略",
-        run: () => resolveNotification("demo-waiting"),
+    action: {
+      label: "打开",
+      run: () => {
+        resolveNotification("demo-waiting")
+        toastStatus("已打开待确认会话", { tone: "info" })
       },
-      {
-        label: "打开",
-        primary: true,
-        run: () => {
-          resolveNotification("demo-waiting")
-          toastStatus("已打开待确认会话", { tone: "info" })
-        },
-      },
-    ],
+    },
   })
 }
 
@@ -128,17 +156,13 @@ function pushFailure() {
     body: "后台命令失败：测试退出码 1",
     tone: "error",
     keepUntilResolved: true,
-    avatar: { kind: "project", cwd: "G:/AICode/pig" },
-    actions: [
-      {
-        label: "查看",
-        primary: true,
-        run: () => {
-          resolveNotification("demo-error")
-          toastStatus("已定位到失败任务", { tone: "info" })
-        },
+    action: {
+      label: "查看",
+      run: () => {
+        resolveNotification("demo-error")
+        toastStatus("已定位到失败任务", { tone: "info" })
       },
-    ],
+    },
   })
 }
 
@@ -177,9 +201,20 @@ onBeforeUnmount(() => {
   font-variant-numeric: tabular-nums;
 }
 
-.notif-brand-icon {
-  inline-size: var(--icon-xl);
-  block-size: var(--icon-xl);
-  object-fit: cover;
+.demo-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-inline-size: var(--notification-width);
+}
+
+.demo-flat-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  background-clip: padding-box;
 }
 </style>

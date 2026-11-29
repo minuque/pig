@@ -42,9 +42,15 @@ export function putMcpServer(
 export function patchMcpServer(
   path: string,
   name: string,
-  patch: { enabled?: boolean; exposure?: McpExposure },
+  patch: {
+    enabled?: boolean
+    exposure?: McpExposure
+    toolExposure?: Record<string, McpExposure | null>
+  },
+  options: { allowCreateOverride?: boolean } = {},
 ): void {
   editServers(path, (servers) => {
+    if (!isRecord(servers[name]) && options.allowCreateOverride) servers[name] = {}
     const server = servers[name]
 
     if (!isRecord(server)) throw new Error(`${path} does not define MCP server "${name}"`)
@@ -58,6 +64,18 @@ export function patchMcpServer(
     if (patch.exposure !== undefined) {
       if (patch.exposure === "codemode" && !keepDefaults) delete server.exposure
       else server.exposure = patch.exposure
+    }
+
+    if (patch.toolExposure !== undefined) {
+      const tools = { ...(isRecord(server.toolExposure) ? server.toolExposure : {}) }
+
+      for (const [tool, exposure] of Object.entries(patch.toolExposure)) {
+        if (exposure === null) delete tools[tool]
+        else tools[tool] = exposure
+      }
+
+      if (Object.keys(tools).length > 0) server.toolExposure = tools
+      else delete server.toolExposure
     }
   })
 }

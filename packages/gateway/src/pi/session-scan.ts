@@ -152,7 +152,11 @@ function toBranchNode(entry: Record<string, unknown>): BranchNode {
   return { id, parentId, kind: "other" }
 }
 
-function computeBranchCard(sessionId: string, nodes: readonly BranchNode[]): SessionCard {
+function computeBranchCard(
+  sessionId: string,
+  nodes: readonly BranchNode[],
+  firstMessage?: string,
+): SessionCard {
   let branch: BranchNode[]
   const last = nodes.at(-1)
 
@@ -184,7 +188,6 @@ function computeBranchCard(sessionId: string, nodes: readonly BranchNode[]): Ses
   }
 
   let model: { provider: string; id: string } | undefined
-  let outcome: "complete" | "error" | undefined
   let messageCount = 0
   const seenToolCalls = new Set<string>()
 
@@ -208,7 +211,6 @@ function computeBranchCard(sessionId: string, nodes: readonly BranchNode[]): Ses
         (node.stopReason === "error" || node.stopReason === "aborted") && !node.hasText
 
       if (!skipped) messageCount += 1
-      outcome = node.stopReason === "error" ? "error" : "complete"
       continue
     }
 
@@ -219,7 +221,7 @@ function computeBranchCard(sessionId: string, nodes: readonly BranchNode[]): Ses
     id: sessionId,
     messageCount,
     ...(model ? { model } : {}),
-    ...(outcome ? { outcome } : {}),
+    ...(firstMessage ? { firstMessage } : {}),
   }
 }
 
@@ -293,7 +295,7 @@ class SessionScanner {
       version,
       ...(this.subagent ? { subagent: true as const } : {}),
       modified: new Date(this.modified ?? fallbackModified.getTime()),
-      card: computeBranchCard(header.id, this.nodes),
+      card: computeBranchCard(header.id, this.nodes, this.firstMessage),
     }
   }
 }

@@ -43,6 +43,8 @@ export interface SkillScopeView {
   skills: SkillView[]
   inherited: SkillView[]
   diagnostics: SkillDiagnosticView[]
+  enableSkillCommands: boolean
+  customDirs: string[]
 }
 
 export interface SkillFileView {

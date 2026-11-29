@@ -1,26 +1,19 @@
 <template>
   <NodeViewWrapper as="span" class="chip-node" contenteditable="false" spellcheck="false">
-    <Tooltip>
-      <TooltipTrigger>
-        <template #render="{ props: part }">
-          <button
-            v-bind="part"
-            type="button"
-            class="chip inline-chip"
-            data-tone="info"
-            :data-file-mention="path"
-            @mousedown.prevent.stop
-            @click.stop="onOpen"
-          >
-            <FolderIcon v-if="isDir" class="inline-chip-icon" aria-hidden="true" />
-            <LanguageIcon v-else :language="language" class="chip-lang-icon" aria-hidden="true" />
-            <span class="inline-chip-label">{{ label }}</span>
-          </button>
-        </template>
-      </TooltipTrigger>
-
-      <TooltipContent side="top">{{ path }}</TooltipContent>
-    </Tooltip>
+    <InlineChip
+      as="button"
+      tone="info"
+      :label="label"
+      :tip="path"
+      :data-file-mention="path"
+      @mousedown.prevent.stop
+      @click.stop="onOpen"
+    >
+      <template #icon>
+        <FolderIcon v-if="isDir" class="inline-chip-icon" aria-hidden="true" />
+        <LanguageIcon v-else :language="language" class="chip-lang-icon" aria-hidden="true" />
+      </template>
+    </InlineChip>
   </NodeViewWrapper>
 </template>
 
@@ -29,7 +22,7 @@ import { computed, inject } from "vue"
 import { NodeViewWrapper, nodeViewProps } from "@tiptap/vue-3"
 import { FolderIcon } from "@components/icons/index.js"
 import LanguageIcon from "@components/icons/LanguageIcon.vue"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
+import InlineChip from "@features/composer/components/InlineChip.vue"
 import { composerChipActionsKey } from "@features/composer/lib/editor/chip-actions.js"
 import {
   isDirectoryMentionPath,

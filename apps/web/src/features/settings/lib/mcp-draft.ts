@@ -21,12 +21,18 @@ export interface McpDraft {
   oauthClientId: string
   oauthClientSecret: string
   oauthScope: string
+  oauthClientRegistration: OAuthRegistration
+  oauthCallbackUrl: string
+  oauthCallbackPort: string
   authProvider: string
 }
+
+export type OAuthRegistration = "" | "auto" | "dcr" | "cimd"
 
 type Config = Record<string, unknown>
 
 export const EXPOSURES: McpExposure[] = ["codemode", "deferred", "direct", "hidden"]
+export const REGISTRATIONS = ["auto", "dcr", "cimd"] as const
 const MANAGED = [
   "type",
   "command",
@@ -81,6 +87,13 @@ export function draftFromConfig(name: string, config: Config): McpDraft {
     oauthClientId: str(oauth.clientId),
     oauthClientSecret: str(oauth.clientSecret),
     oauthScope: str(oauth.scope),
+    oauthClientRegistration: (REGISTRATIONS as readonly unknown[]).includes(
+      oauth.clientRegistration,
+    )
+      ? (oauth.clientRegistration as OAuthRegistration)
+      : "",
+    oauthCallbackUrl: str(oauth.callbackUrl),
+    oauthCallbackPort: typeof oauth.callbackPort === "number" ? String(oauth.callbackPort) : "",
     authProvider: str(auth.provider),
   }
 }
@@ -100,6 +113,12 @@ function oauthOf(draft: McpDraft, base: Config | undefined): Config | undefined 
   set("clientId", draft.oauthClientId)
   set("clientSecret", draft.oauthClientSecret)
   set("scope", draft.oauthScope)
+  set("clientRegistration", draft.oauthClientRegistration)
+  set("callbackUrl", draft.oauthCallbackUrl)
+  const port = Number(draft.oauthCallbackPort.trim())
+
+  if (draft.oauthCallbackPort.trim() && Number.isInteger(port) && port > 0) next.callbackPort = port
+  else delete next.callbackPort
   return Object.keys(next).length ? next : undefined
 }
 

@@ -150,7 +150,7 @@ function toggleLocale() {
   flex: none;
   align-items: center;
   gap: var(--space-2xs);
-  padding: var(--space-xs) var(--nav-inline, var(--space-xs));
+  padding: var(--space-xs) var(--space-xs);
 }
 
 .footer-profile[data-tone] {

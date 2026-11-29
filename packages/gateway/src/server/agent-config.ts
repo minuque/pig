@@ -11,6 +11,7 @@ import {
   readSkillAsset,
   readSkillFile,
   setSkillEnabled,
+  updateSkillSettings,
   writeSkillFile,
 } from "../pi/skills-config.js"
 import { HttpError, HttpRouter, type HttpDeps, type HttpRouteTable } from "./router.js"
@@ -50,6 +51,19 @@ async function knownSkill(deps: AgentConfigDeps, scope: AgentConfigScope, path: 
   return path
 }
 
+function toolExposureOf(raw: unknown): Record<string, McpExposure | null> | undefined {
+  if (raw === undefined) return undefined
+
+  if (
+    !raw ||
+    typeof raw !== "object" ||
+    Array.isArray(raw) ||
+    !Object.values(raw).every((value) => value === null || EXPOSURES.includes(value as string))
+  )
+    throw new HttpError(400, "INVALID_REQUEST")
+  return raw as Record<string, McpExposure | null>
+}
+
 function frame(event: LoginEvent): string {
   return `id: ${event.seq}\nevent: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`
 }
@@ -87,14 +101,33 @@ const agentConfigRoutes = {
     const payload = await ctx.json()
     const scope = await scopeOf(payload.scope, ctx.deps)
     const name = text(payload.name)
+    const toolExposure = toolExposureOf(payload.toolExposure)
+    const view = readMcpScope(ctx.deps.hostService.agentDir, scope)
+    const own = view.servers.some((server) => server.name === name)
+    const wantsOverride =
+      payload.createOverride === true ||
+      toolExposure !== undefined ||
+      payload.enabled !== undefined ||
+      payload.exposure !== undefined
+    const createOverride =
+      !own &&
+      wantsOverride &&
+      scope !== "global" &&
+      view.inherited.some((server) => server.name === name)
 
-    ownServer(ctx.deps, scope, name)
-    patchMcpServer(mcpConfigFile(ctx.deps.hostService.agentDir, scope), name, {
-      ...(typeof payload.enabled === "boolean" ? { enabled: payload.enabled } : {}),
-      ...(EXPOSURES.includes(text(payload.exposure))
-        ? { exposure: text(payload.exposure) as McpExposure }
-        : {}),
-    })
+    if (!own && !createOverride) throw new HttpError(404, "NOT_FOUND")
+    patchMcpServer(
+      mcpConfigFile(ctx.deps.hostService.agentDir, scope),
+      name,
+      {
+        ...(typeof payload.enabled === "boolean" ? { enabled: payload.enabled } : {}),
+        ...(EXPOSURES.includes(text(payload.exposure))
+          ? { exposure: text(payload.exposure) as McpExposure }
+          : {}),
+        ...(toolExposure ? { toolExposure } : {}),
+      },
+      { allowCreateOverride: createOverride },
+    )
     changed(ctx.deps, scope)
     return { ok: true }
   },
@@ -230,6 +263,31 @@ const agentConfigRoutes = {
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) }
     }
+  },
+
+  "PATCH /api/v1/platform/skill-settings/config": async (ctx) => {
+    const payload = await ctx.json()
+    const scope = await scopeOf(payload.scope, ctx.deps)
+    const { enableSkillCommands, customDirs } = payload
+
+    if (
+      (enableSkillCommands !== undefined && typeof enableSkillCommands !== "boolean") ||
+      (customDirs !== undefined &&
+        (!Array.isArray(customDirs) || !customDirs.every((dir) => typeof dir === "string")))
+    )
+      throw new HttpError(400, "INVALID_REQUEST")
+
+    try {
+      await updateSkillSettings(ctx.deps.hostService.agentDir, scope, {
+        ...(enableSkillCommands !== undefined ? { enableSkillCommands } : {}),
+        ...(customDirs !== undefined ? { customDirs: customDirs as string[] } : {}),
+      })
+    } catch {
+      throw new HttpError(400, "INVALID_REQUEST")
+    }
+
+    changed(ctx.deps, scope)
+    return { ok: true }
   },
 
   "PATCH /api/v1/platform/skill-settings/enabled": async (ctx) => {

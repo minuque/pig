@@ -76,7 +76,7 @@ defineExpose({ focus: () => input.value?.$el.focus() })
 }
 
 :where([data-text-field]:has([data-text-field-input]:focus)) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: -1px;
 }
 
@@ -173,7 +173,7 @@ defineExpose({ focus: () => input.value?.$el.focus() })
 }
 
 :where([data-text-field][data-variant="surface"]) {
-  border-color: var(--control-border);
+  border-color: var(--border-input);
   background-color: var(--control-bg);
   color: var(--fg);
 }

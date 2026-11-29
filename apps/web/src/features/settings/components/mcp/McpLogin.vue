@@ -1,5 +1,5 @@
 <template>
-  <Card size="m" class="mcp-login">
+  <div class="mcp-login">
     <p class="login-status" :data-state="phase">
       <LoaderIcon v-if="phase === 'running'" class="size-icon is-spinning" />
       {{ phase === "error" ? message : t("settings.mcp.loginWaiting") }}
@@ -16,7 +16,7 @@
         {{ phase === "running" ? t("common.cancel") : t("common.close") }}
       </Button>
     </div>
-  </Card>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -27,7 +27,6 @@ import { errorMessage } from "@client/http.js"
 import { LoaderIcon } from "@components/icons/index.js"
 import { useI18n } from "@i18n/index.js"
 import { Button } from "@pig/ui/button"
-import { Card } from "@pig/ui/card"
 import { Link } from "@pig/ui/link"
 
 const props = defineProps<{ scope: string; name: string }>()

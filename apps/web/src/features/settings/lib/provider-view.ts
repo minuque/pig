@@ -4,13 +4,28 @@ import type {
   ModelParamsPatch,
   ProviderModelView,
   ProviderView,
+  ThinkingLevel,
 } from "@/types/common-type.js"
 import type {
+  DefaultModelOption,
   ModelParamsFormState,
   ProviderBadge,
   ProviderGroup,
   ProviderSourceText,
+  SamplingParamRow,
 } from "@/types/provider-type.js"
+
+export const THINKING_LEVELS: ThinkingLevel[] = [
+  "off",
+  "minimal",
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max",
+]
+
+export const THINKING_FORMATS = ["openai", "zai", "qwen", "qwen-chat-template"] as const
 
 const GROUP_ORDER = ["connected", "builtin", "custom"] as const
 
@@ -67,7 +82,36 @@ export function modelMeta(model: ProviderModelView): string {
     model.contextWindow >= 10_000
       ? `${Math.round(model.contextWindow / 1000)}K`
       : String(model.contextWindow)
-  return model.reasoning ? `${context} · reasoning` : context
+  const parts = [context]
+
+  if (model.reasoning) parts.push("reasoning")
+
+  if (model.cost && (model.cost.input > 0 || model.cost.output > 0))
+    parts.push(`$${model.cost.input}/$${model.cost.output}`)
+  return parts.join(" · ")
+}
+
+export function defaultModelKey(provider: string, modelId: string): string {
+  return `${provider}/${modelId}`
+}
+
+export function defaultModelOptions(providers: ProviderView[]): DefaultModelOption[] {
+  return providers
+    .filter((provider) => provider.status.configured)
+    .flatMap((provider) =>
+      provider.models
+        .filter((model) => model.enabled)
+        .map((model) => ({ key: defaultModelKey(provider.id, model.id), provider, model })),
+    )
+}
+
+export function filterModels(models: ProviderModelView[], query: string): ProviderModelView[] {
+  const q = query.trim().toLowerCase()
+  return q
+    ? models.filter(
+        (model) => model.name.toLowerCase().includes(q) || model.id.toLowerCase().includes(q),
+      )
+    : models
 }
 
 export interface CustomModelDraft {
@@ -77,6 +121,8 @@ export interface CustomModelDraft {
   maxTokens: string
   reasoning: boolean
   image: boolean
+  costInput: string
+  costOutput: string
   samplingParams?: Record<string, unknown>
 }
 
@@ -86,6 +132,9 @@ export interface CustomProviderDraft {
   baseUrl: string
   api: string
   apiKey: string
+  authHeader: boolean
+  thinkingFormat: string
+  headers: SamplingParamRow[]
   models: CustomModelDraft[]
 }
 
@@ -112,15 +161,25 @@ export function customProviderPayload(draft: CustomProviderDraft): CustomProvide
 
     const contextWindow = positiveInteger(model.contextWindow)
     const maxTokens = positiveInteger(model.maxTokens)
+    const cost = costOf(model)
     models.push({
       id: modelId,
-      ...(model.name.trim() ? { name: model.name.trim() } : {}),
+      name: model.name.trim() || null,
       input: model.image ? ["text", "image"] : ["text"],
-      ...(model.reasoning ? { reasoning: true } : {}),
+      reasoning: model.reasoning,
       ...(model.samplingParams ? { samplingParams: model.samplingParams } : {}),
-      ...(contextWindow ? { contextWindow } : {}),
-      ...(maxTokens ? { maxTokens } : {}),
+      contextWindow: contextWindow ?? null,
+      maxTokens: maxTokens ?? null,
+      ...(cost !== undefined ? { cost } : {}),
     })
+  }
+
+  const headers: Record<string, string> = {}
+
+  for (const row of draft.headers) {
+    const key = row.key.trim()
+
+    if (key) headers[key] = row.value.trim()
   }
 
   return {
@@ -131,9 +190,27 @@ export function customProviderPayload(draft: CustomProviderDraft): CustomProvide
       baseUrl,
       api: draft.api,
       ...(apiKey ? { apiKey } : {}),
+      authHeader: draft.authHeader,
+      headers: Object.keys(headers).length ? headers : null,
+      compat: draft.thinkingFormat ? { thinkingFormat: draft.thinkingFormat } : null,
       models,
     },
   }
+}
+
+function costOf(model: CustomModelDraft): { input: number; output: number } | null | undefined {
+  if (!model.costInput.trim() && !model.costOutput.trim()) return null
+
+  const input = nonNegative(model.costInput)
+  const output = nonNegative(model.costOutput)
+  return input === undefined || output === undefined ? undefined : { input, output }
+}
+
+function nonNegative(value: string): number | undefined {
+  if (!value.trim()) return 0
+
+  const parsed = Number(value.trim())
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
 }
 
 function positiveInteger(value: string): number | undefined {

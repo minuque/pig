@@ -45,7 +45,6 @@ test("测试连接成功显示耗时，失败显示上游原文", async ({ page,
   await expect(page.locator(".test-result")).toContainText("连接正常")
   await expect(page.locator(".test-result")).toContainText("ms")
 
-  await page.locator(".settings-crumbs").getByRole("button", { name: "供应商" }).click()
   await page.locator('.provider-row[data-provider="deepseek"]').click()
   await page.getByRole("button", { name: "测试连接" }).click()
   await expect(page.locator(".test-result")).toContainText("upstream rejected the key")
@@ -91,7 +90,7 @@ test("模型参数保存后重开仍在，恢复默认回到模型默认", async
   await row.click()
   await expect(maxTokens).toHaveValue("32000")
 
-  const high = page.getByRole("tab", { name: "high", exact: true })
+  const high = page.getByRole("tab", { name: "High", exact: true })
 
   await maxTokens.fill("8192")
   await high.click()

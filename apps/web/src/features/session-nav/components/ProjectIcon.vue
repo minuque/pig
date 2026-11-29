@@ -37,6 +37,6 @@ const monogramColor = computed(() => projectIconTone(projectIconColorOf(props.pa
 
 <style scoped>
 .project-glyph[data-tone] {
-  color: var(--tint);
+  color: var(--tone-text);
 }
 </style>

@@ -16,23 +16,19 @@
   --content-width: 768px;
 
   /* --- 层级 --- */
-  --z-window-controls: 1;
 
   /* ====== 组件层：按组件前缀排列，只给单个组件或一类内容用 ====== */
   --favorite: #fbbf24;
-  --chart-system: #3e63dd;
-  --chart-memory: #6e56cf;
+  --chart-system: var(--hue-indigo);
+  --chart-memory: var(--hue-violet);
   --chart-skills: #d6409f;
-  --chart-tools: #ffc53d;
+  --chart-tools: var(--hue-amber);
   --chart-mcp: #0090ff;
-  --chart-results: #30a46c;
-  --chart-conversation: #f76b15;
+  --chart-results: var(--hue-green);
+  --chart-conversation: var(--hue-orange);
   --chart-other: #bbbbbb;
-  --chart-free: var(--bg-emphasis);
   --composer-field-max: 208px;
-  --composer-radius: 16px;
   --composer-reserve: 7rem;
-  --edge-fade-band: 24px;
   /* 外部：色相取自 @pierre/vscode-icons 调色板，浅色 600 档、深色 400 档 */
   --language-gray: #6c6c71;
   --language-red: #d52c36;
@@ -46,7 +42,6 @@
   --language-purple: #a631be;
   --language-pink: #d32a61;
   --minimap-marker: color-mix(in srgb, var(--fg-secondary) 35%, transparent);
-  --nav-inline: var(--space-xs);
   --quote-border-width: 2px;
   --rail-width: 280px;
   --rail-pane-width: 480px;

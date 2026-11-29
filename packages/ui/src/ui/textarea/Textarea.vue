@@ -81,7 +81,7 @@ defineExpose({
 }
 
 :where([data-slot="textarea"]:focus-visible) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: -1px;
 }
 
@@ -106,7 +106,7 @@ defineExpose({
 }
 
 :where([data-slot="textarea"][data-variant="surface"]) {
-  border-color: var(--control-border);
+  border-color: var(--border-input);
   background-color: var(--control-bg);
   color: var(--fg);
 }

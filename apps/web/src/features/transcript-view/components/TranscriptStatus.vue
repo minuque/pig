@@ -205,13 +205,13 @@ const tokensLabel = computed(() => {
   color: var(--fg-secondary);
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
-  margin-block-end: calc(-1 * var(--composer-radius));
-  padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + var(--composer-radius));
+  margin-block-end: calc(-1 * var(--radius-dialog));
+  padding: var(--space-xs) var(--space-sm) calc(var(--space-xs) + var(--radius-dialog));
   border: var(--border-width) solid var(--border);
-  border-radius: var(--composer-radius) var(--composer-radius) 0 0;
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
   background-color: var(--bg-surface);
   background-clip: padding-box;
-  animation: plate-in var(--duration-normal) var(--ease-out);
+  animation: rise-in var(--duration-normal) var(--ease-out);
 }
 
 .turn-status[data-tone] {

@@ -56,7 +56,7 @@ const emit = defineEmits<{ "update:modelValue": [value: boolean] }>()
 }
 
 :where([data-slot="switch"]:focus-visible) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -71,7 +71,7 @@ const emit = defineEmits<{ "update:modelValue": [value: boolean] }>()
   border-radius: var(--radius-pill);
   corner-shape: round;
   background-color: var(--bg);
-  box-shadow: 0 1px 2px var(--thumb-shadow);
+  box-shadow: var(--control-shadow);
   pointer-events: none;
   transform-origin: left center;
   transition: transform var(--duration-fast) var(--ease-out);

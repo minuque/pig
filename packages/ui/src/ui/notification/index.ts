@@ -20,7 +20,6 @@ export {
   screenNotifications,
   unreadNotificationCount,
   type NotificationAction,
-  type NotificationAvatar,
   type NotificationItem,
   type NotificationTone,
   type PushNotificationInput,

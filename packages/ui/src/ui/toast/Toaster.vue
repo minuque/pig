@@ -207,7 +207,7 @@ watch(
 <style>
 :where([data-slot="toast-region"]) {
   position: fixed;
-  inset-block-start: var(--toast-top);
+  inset-block-start: var(--feedback-top);
   inset-inline-start: var(--toast-anchor-x);
   inset-inline-end: auto;
   inset-block-end: auto;
@@ -230,10 +230,10 @@ watch(
   max-inline-size: min(var(--toast-max-width), calc(100vw - 2 * var(--space-md)));
   padding-inline: var(--space-xs);
   border: var(--border-width) solid var(--border);
-  border-radius: var(--toast-radius);
+  border-radius: var(--radius-dialog);
   background-color: var(--bg-raised);
   background-clip: padding-box;
-  box-shadow: var(--toast-shadow);
+  box-shadow: var(--float-elevation);
   color: var(--fg);
   font-size: var(--text-ui);
   line-height: var(--text-ui--line-height);
@@ -248,7 +248,7 @@ watch(
 }
 
 :where([data-slot="toast"]:focus-visible) {
-  box-shadow: var(--focus-ring), var(--toast-shadow);
+  box-shadow: var(--focus-ring), var(--float-elevation);
 }
 
 .toast-sheen {
@@ -256,7 +256,7 @@ watch(
   inset: 0;
   background-image: var(--toast-sheen);
   pointer-events: none;
-  animation: toast-sheen var(--duration-toast-sheen) ease-out forwards;
+  animation: toast-sheen calc(var(--duration-slower) * 2) ease-out forwards;
 }
 
 .toast-stage {
@@ -308,7 +308,7 @@ watch(
 }
 
 .toast-spinner {
-  animation: toast-spin var(--duration-toast-sheen) linear infinite;
+  animation: spin 1s linear infinite;
 }
 
 .toast-ring circle,
@@ -376,25 +376,25 @@ watch(
 }
 
 .toast-pill-enter-active {
-  animation: toast-enter var(--duration-toast-enter) var(--ease-toast-enter);
+  animation: drop-in var(--duration-slower) var(--ease-out);
 }
 
 .toast-pill-leave-active {
-  animation: toast-leave var(--duration-toast-leave) ease-in forwards;
+  animation: lift-out var(--duration-normal) ease-in forwards;
 }
 
 .toast-morph-leave-active {
   position: relative;
   pointer-events: none;
-  animation: toast-content-out var(--duration-toast-morph-out) ease-in forwards;
+  animation: lift-out var(--duration-normal) ease-in forwards;
 }
 
 .toast-morph-enter-active {
-  animation: toast-content-in var(--duration-slow) var(--ease-out) var(--duration-fast) both;
+  animation: rise-in var(--duration-slow) var(--ease-out) var(--duration-fast) both;
 }
 
 .toast-morph-enter-active [data-slot="toast-icon"] {
-  animation: toast-icon-in var(--duration-toast-morph) var(--ease-out) var(--duration-fast) both;
+  animation: fade-in var(--duration-slow) var(--ease-out) var(--duration-fast) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

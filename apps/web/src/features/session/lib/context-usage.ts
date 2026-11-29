@@ -87,7 +87,7 @@ const SEGMENT_DEFS = [
   {
     id: "idle" as const,
     label: () => t("composer.contextIdle"),
-    color: "var(--chart-free)",
+    color: "var(--bg-emphasis)",
     previewable: false,
   },
 ]

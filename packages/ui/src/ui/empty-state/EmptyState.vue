@@ -46,7 +46,7 @@ const props = withDefaults(
 <style>
 :where([data-slot="empty-state"]) {
   box-sizing: border-box;
-  animation: empty-state-enter var(--duration-slow) var(--ease-out) both;
+  animation: rise-in var(--duration-slow) var(--ease-out) both;
 }
 
 :where([data-slot="empty-state"][data-size="page"]) {

@@ -42,10 +42,10 @@
 
 .sec-title {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-xs);
   margin: 0 0 var(--space-sm);
-  padding-inline: var(--space-md);
+  padding-inline-start: var(--space-md);
   color: var(--fg-secondary);
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
@@ -55,6 +55,7 @@
 .sec-count {
   color: var(--fg-secondary);
   font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
 }
 
 .kvgroup {
@@ -70,9 +71,11 @@
 
 .kvlabel {
   flex: none;
-  width: 72px;
+  width: auto;
+  min-width: 5.5rem;
   color: var(--fg-secondary);
   font-size: var(--text-meta);
+  white-space: nowrap;
 }
 
 .kvvalue {
@@ -156,6 +159,7 @@
   margin: var(--space-sm) 0 0;
   color: var(--success-text);
   font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
   line-height: 1.4;
 }
 
@@ -168,6 +172,11 @@
   flex: none;
   align-items: center;
   gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+.model-search {
+  margin-block-end: var(--space-sm);
 }
 
 .empty {

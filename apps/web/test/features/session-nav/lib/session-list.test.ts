@@ -7,7 +7,6 @@ import {
   locateSession,
   moveSessionId,
   sessionCardFoot,
-  sessionOutcome,
   sessionInProjects,
   sidebarSections,
 } from "@features/session-nav/lib/session-list.js"
@@ -207,7 +206,6 @@ describe("session card foot", () => {
     })
 
     expect(conversationItemCount([user, timeout, timeout])).toBe(1)
-    expect(sessionOutcome([user, timeout])).toBe("error")
 
     const extras = new Map([
       ["s1", { messageCount: 2, model: { provider: "openai", id: "gpt-4" } }],
@@ -221,12 +219,10 @@ describe("session card foot", () => {
       }),
     ).toEqual({
       messageCount: 5,
-      outcome: undefined,
       model: { provider: "anthropic", id: "claude" },
     })
     expect(sessionCardFoot("s1", extras, undefined)).toEqual({
       messageCount: 2,
-      outcome: undefined,
       model: { provider: "openai", id: "gpt-4" },
     })
   })

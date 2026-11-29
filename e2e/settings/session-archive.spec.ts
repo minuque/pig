@@ -111,8 +111,14 @@ test("设置归档页支持单条与批量归档、刷新持久化、恢复及�
   await dialog.getByRole("tab", { name: /可归档/ }).click()
   await expect(rows).toHaveCount(6)
 
-  await rows.filter({ hasText: `${FILLER_PREFIX} 1` }).click()
-  await rows.filter({ hasText: `${FILLER_PREFIX} 2` }).click()
+  await rows
+    .filter({ hasText: `${FILLER_PREFIX} 1` })
+    .getByRole("checkbox")
+    .click()
+  await rows
+    .filter({ hasText: `${FILLER_PREFIX} 2` })
+    .getByRole("checkbox")
+    .click()
   const bulkBar = dialog.locator(".bulk-bar")
 
   await expect(bulkBar).toContainText("已选 2 项")
@@ -121,6 +127,17 @@ test("设置归档页支持单条与批量归档、刷新持久化、恢复及�
   await expect(rows).toHaveCount(4)
   await dialog.getByRole("tab", { name: /已归档/ }).click()
   await expect(rows).toHaveCount(2)
+
+  await rows.filter({ hasText: `${FILLER_PREFIX} 2` }).click()
+  const sheet = page.locator(".archive-sheet")
+
+  await expect(sheet).toBeVisible()
+  await expect(sheet.getByRole("button", { name: "打开会话" })).toBeVisible()
+  await expect(sheet.getByRole("button", { name: "导出 HTML" })).toBeVisible()
+  await expect(sheet.getByRole("button", { name: "导出 JSONL" })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(sheet).toHaveCount(0)
+  await expect(dialog).toBeVisible()
 
   await rows
     .filter({ hasText: `${FILLER_PREFIX} 1` })

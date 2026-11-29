@@ -4,9 +4,6 @@ import type { ToneColor } from "@pig/ui"
 
 export const STALE_SESSION_DAYS = 7
 export const STALE_SESSION_MS = STALE_SESSION_DAYS * 24 * 60 * 60 * 1000
-export const ARCHIVE_GROUP_HEAD_FIRST_HEIGHT = 36
-export const ARCHIVE_GROUP_HEAD_HEIGHT = 52
-export const ARCHIVE_ROW_HEIGHT = 60
 
 export type ArchiveTab = "inbox" | "archived"
 
@@ -25,6 +22,7 @@ export interface ArchiveProjectView {
 export interface ArchiveSessionFoot {
   readonly messageCount: number | undefined
   readonly model: { readonly provider: string; readonly id: string } | undefined
+  readonly firstMessage?: string | undefined
   readonly state: "waiting" | "running" | "unread" | "error" | undefined
 }
 
@@ -35,6 +33,7 @@ export interface ArchiveSessionRow {
   readonly provider?: string | undefined
   readonly model?: string | undefined
   readonly messageCount: number
+  readonly firstMessage?: string | undefined
   readonly createdAt: number
   readonly lastActiveAt: number
   readonly archivedAt?: number | undefined
@@ -45,28 +44,6 @@ export interface ArchiveSessionRow {
   readonly status: ArchiveRowStatus
 }
 
-export interface ArchiveProjectGroup {
-  readonly project: ArchiveProjectView
-  readonly rows: ArchiveSessionRow[]
-  readonly staleIds: string[]
-  readonly selectableIds: string[]
-}
-
-export type ArchiveVirtualItem =
-  | {
-      readonly kind: "group-head"
-      readonly key: string
-      readonly group: ArchiveProjectGroup
-      readonly firstGroup: boolean
-    }
-  | {
-      readonly kind: "row"
-      readonly key: string
-      readonly row: ArchiveSessionRow
-      readonly isFirst: boolean
-      readonly isLast: boolean
-    }
-
 export interface ArchiveController {
   readonly allSessions: ComputedRef<readonly SessionMetadata[]>
   readonly settledIds: ComputedRef<ReadonlySet<string>>
@@ -76,6 +53,7 @@ export interface ArchiveController {
   archiveSessions(ids: readonly string[]): Promise<void>
   unarchiveSessions(ids: readonly string[]): Promise<void>
   deleteSessions(ids: readonly string[]): Promise<void>
+  openSession(id: string): void
 }
 
 export interface BuildArchiveRowsInput {
@@ -131,6 +109,13 @@ export function fallbackProjectView(cwd: string): ArchiveProjectView {
   return { cwd, name, monogram, tone: "neutral" }
 }
 
+export function projectViewOf(
+  cwd: string,
+  projectByCwd: ReadonlyMap<string, ArchiveProjectView>,
+): ArchiveProjectView {
+  return projectByCwd.get(cwd) ?? fallbackProjectView(cwd)
+}
+
 export function buildArchiveRows(input: BuildArchiveRowsInput): ArchiveSessionRow[] {
   const now = input.now ?? Date.now()
   const rows: ArchiveSessionRow[] = []
@@ -162,6 +147,7 @@ export function buildArchiveRows(input: BuildArchiveRowsInput): ArchiveSessionRo
       provider: foot?.model?.provider,
       model: foot?.model?.id,
       messageCount: foot?.messageCount ?? 0,
+      firstMessage: foot?.firstMessage,
       createdAt: session.createdAt,
       lastActiveAt,
       archivedAt,
@@ -193,74 +179,10 @@ export function filterArchiveRows(
     return (
       row.title.toLowerCase().includes(needle) ||
       (row.model?.toLowerCase().includes(needle) ?? false) ||
-      (row.provider?.toLowerCase().includes(needle) ?? false)
+      (row.provider?.toLowerCase().includes(needle) ?? false) ||
+      (row.firstMessage?.toLowerCase().includes(needle) ?? false)
     )
   })
-}
-
-export function groupArchiveRows(
-  rows: readonly ArchiveSessionRow[],
-  projectByCwd: ReadonlyMap<string, ArchiveProjectView>,
-): ArchiveProjectGroup[] {
-  const map = new Map<string, ArchiveSessionRow[]>()
-
-  for (const row of rows) {
-    const bucket = map.get(row.cwd)
-
-    if (bucket) bucket.push(row)
-    else map.set(row.cwd, [row])
-  }
-
-  const groups: ArchiveProjectGroup[] = []
-
-  for (const [cwd, groupRows] of map) {
-    const project = projectByCwd.get(cwd) ?? fallbackProjectView(cwd)
-    const staleIds = groupRows.filter((row) => row.stale).map((row) => row.id)
-    const selectableIds = groupRows.filter((row) => !row.running).map((row) => row.id)
-
-    groups.push({ project, rows: groupRows, staleIds, selectableIds })
-  }
-
-  return groups
-}
-
-export function flattenArchiveGroups(groups: readonly ArchiveProjectGroup[]): ArchiveVirtualItem[] {
-  const items: ArchiveVirtualItem[] = []
-
-  for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
-    const group = groups[groupIndex]!
-
-    if (group.rows.length === 0) continue
-
-    items.push({
-      kind: "group-head",
-      key: `head:${group.project.cwd}`,
-      group,
-      firstGroup: groupIndex === 0,
-    })
-
-    for (let i = 0; i < group.rows.length; i += 1) {
-      const row = group.rows[i]!
-
-      items.push({
-        kind: "row",
-        key: row.id,
-        row,
-        isFirst: i === 0,
-        isLast: i === group.rows.length - 1,
-      })
-    }
-  }
-
-  return items
-}
-
-export function archiveVirtualItemHeight(item: ArchiveVirtualItem | undefined): number {
-  if (!item) return ARCHIVE_ROW_HEIGHT
-
-  if (item.kind === "group-head")
-    return item.firstGroup ? ARCHIVE_GROUP_HEAD_FIRST_HEIGHT : ARCHIVE_GROUP_HEAD_HEIGHT
-  return ARCHIVE_ROW_HEIGHT
 }
 
 export function idsMatchingQuickRule(
@@ -289,7 +211,7 @@ export function collectProjectOptions(
   for (const session of sessions) {
     if (!session.cwd || seen.has(session.cwd)) continue
     seen.add(session.cwd)
-    options.push(projectByCwd.get(session.cwd) ?? fallbackProjectView(session.cwd))
+    options.push(projectViewOf(session.cwd, projectByCwd))
   }
 
   return options.sort((a, b) => a.name.localeCompare(b.name))

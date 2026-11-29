@@ -77,7 +77,7 @@ const size = useSelectSize()
 }
 
 :where([data-slot="select-trigger"]:focus-visible) {
-  outline: 2px solid var(--focus-color);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -109,7 +109,7 @@ const size = useSelectSize()
 }
 
 :where([data-slot="select-trigger"][data-variant="surface"]) {
-  border-color: var(--control-border);
+  border-color: var(--border-input);
   background-color: var(--control-bg);
   background-clip: padding-box;
   box-shadow: var(--control-shadow);

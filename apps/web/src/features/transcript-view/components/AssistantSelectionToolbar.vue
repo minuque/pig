@@ -209,7 +209,7 @@ function onCite() {
   z-index: var(--z-popover);
   max-inline-size: calc(100vw - 1rem);
   border-color: transparent;
-  background-color: var(--float-bg);
+  background-color: var(--bg-raised);
   box-shadow: var(--float-shadow);
   backdrop-filter: var(--glass-filter);
   color: var(--fg);

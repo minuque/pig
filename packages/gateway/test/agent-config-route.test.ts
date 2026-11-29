@@ -128,19 +128,67 @@ describe("MCP 路由", () => {
     expect(servers).toEqual({ gh: { command: "a" }, github: { command: "e" } })
   })
 
-  it("工作区作用域不能改继承来的全局条目", async () => {
-    await writeFile(
-      join(agentDir, "mcp.json"),
-      JSON.stringify({ mcpServers: { g: { command: "npx" } } }),
-    )
+  it("工作区改继承来的全局条目时写成项目覆盖，全局文件不动；全局作用域没有的条目 404", async () => {
+    const globalFile = join(agentDir, "mcp.json")
+    const globalText = JSON.stringify({ mcpServers: { g: { command: "npx" } } })
+
+    await writeFile(globalFile, globalText)
 
     const patch = await call("PATCH", "/api/v1/platform/mcp/server", {
       scope: workspace,
       name: "g",
-      enabled: false,
+      toolExposure: { search: "hidden" },
     })
+    const view = await (await call("GET", scoped("/api/v1/platform/mcp", workspace))).json()
 
-    expect(patch.status).toBe(404)
+    expect(patch.status).toBe(200)
+    expect(view.servers).toMatchObject([
+      { name: "g", override: true, config: { toolExposure: { search: "hidden" } } },
+    ])
+    expect(view.inherited).toEqual([])
+    expect(await readFile(globalFile, "utf8")).toBe(globalText)
+    expect(
+      (
+        await call("PATCH", "/api/v1/platform/mcp/server", {
+          scope: "global",
+          name: "missing",
+          enabled: false,
+        })
+      ).status,
+    ).toBe(404)
+    expect(
+      (
+        await call("PATCH", "/api/v1/platform/mcp/server", {
+          scope: workspace,
+          name: "g",
+          toolExposure: { search: "bogus" },
+        })
+      ).status,
+    ).toBe(400)
+  })
+})
+
+describe("Skill 设置路由", () => {
+  it("改技能命令开关与自定义目录后列表读到新值，非法目录 400", async () => {
+    const patch = await call("PATCH", "/api/v1/platform/skill-settings/config", {
+      scope: workspace,
+      enableSkillCommands: false,
+      customDirs: ["../shared-skills"],
+    })
+    const view = await (
+      await call("GET", scoped("/api/v1/platform/skill-settings", workspace))
+    ).json()
+
+    expect(patch.status).toBe(200)
+    expect(view).toMatchObject({ enableSkillCommands: false, customDirs: ["../shared-skills"] })
+    expect(
+      (
+        await call("PATCH", "/api/v1/platform/skill-settings/config", {
+          scope: workspace,
+          customDirs: ["-x"],
+        })
+      ).status,
+    ).toBe(400)
   })
 })
 

@@ -91,6 +91,33 @@ export function missingUiContracts(uiTokensCss) {
   return missing
 }
 
+export function collectPrimitiveTokens(tokensCss) {
+  const section = /原色阶[\s\S]*?\*\/([\s\S]*?)\/\*\s*=+/.exec(tokensCss)?.[1] ?? ""
+  return new Set([...section.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]))
+}
+
+export function findAliasTokens({ cssSources, primitives, overridden }) {
+  const decls = new Map()
+
+  for (const match of stripComments(cssSources.join("\n")).matchAll(/[^{}]+\{([^{}]*)\}/g)) {
+    for (const decl of match[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)) {
+      const list = decls.get(decl[1]) ?? []
+      list.push(decl[2].trim())
+      decls.set(decl[1], list)
+    }
+  }
+
+  return [...decls]
+    .filter(([name, values]) => {
+      const target = values.length === 1 && /^var\((--[\w-]+)\)$/.exec(values[0])?.[1]
+      return (
+        target && target !== `${name}-default` && !primitives.has(target) && !overridden.has(name)
+      )
+    })
+    .map(([name]) => name)
+    .sort()
+}
+
 export function auditCssTokens({ tokensCss, files, runtimeTokens = RUNTIME_TOKENS }) {
   const cleanTokens = stripComments(tokensCss)
   const defined = new Set()
@@ -197,12 +224,13 @@ export function auditCssTokens({ tokensCss, files, runtimeTokens = RUNTIME_TOKEN
   }
 
   const unusedTokens = [...defined].filter((name) => !visited.has(name)).sort()
-  return { undefinedRefs, unusedTokens }
+  return { undefinedRefs, unusedTokens, localDeclared }
 }
 
 export function auditRepoCssTokens(root) {
   const uiTokensPath = path.join(root, "packages/ui/src/styles/tokens.css")
   const appTokensPath = path.join(root, "apps/web/src/style/tokens.css")
+  const palettesPath = path.join(root, "packages/ui/src/styles/palettes.css")
   const indexPath = path.join(root, "apps/web/index.html")
   const uiSrcDir = path.join(root, "packages/ui/src")
   const webSrcDir = path.join(root, "apps/web/src")
@@ -236,6 +264,11 @@ export function auditRepoCssTokens(root) {
     uiMissingContracts: missingUiContracts(uiTokensCss),
     undefinedRefs: fullAudit.undefinedRefs,
     unusedTokens: fullAudit.unusedTokens,
+    aliasTokens: findAliasTokens({
+      cssSources: [uiTokensCss, appTokensCss, fs.readFileSync(palettesPath, "utf8")],
+      primitives: collectPrimitiveTokens(uiTokensCss),
+      overridden: fullAudit.localDeclared,
+    }),
   }
 }
 
@@ -288,6 +321,14 @@ function main() {
 
     for (const item of result.undefinedRefs)
       console.error(`  ${item.name} -> ${item.files.join(", ")}`)
+
+    process.exitCode = 1
+  }
+
+  if (result.aliasTokens.length) {
+    console.error("Alias tokens (read the target token directly):")
+
+    for (const name of result.aliasTokens) console.error(`  ${name}`)
 
     process.exitCode = 1
   }

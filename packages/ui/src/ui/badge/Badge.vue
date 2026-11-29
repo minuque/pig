@@ -2,6 +2,7 @@
   <span
     v-bind="$attrs"
     data-slot="badge"
+    :data-size="size"
     :data-variant="variant"
     :data-tone="color ?? 'accent'"
     :data-radius="radius"
@@ -13,18 +14,20 @@
 
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue"
-import type { ToneColor, Radius } from "../../core/types.js"
+import type { Size, ToneColor, Radius } from "../../core/types.js"
 
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
+    size?: Size
     variant?: "solid" | "soft" | "surface" | "outline"
     color?: ToneColor
     radius?: Radius
     class?: HTMLAttributes["class"]
   }>(),
   {
+    size: "m",
     variant: "soft",
     class: undefined,
   },
@@ -48,6 +51,11 @@ const props = withDefaults(
   font-weight: var(--font-weight-medium);
   line-height: var(--text-meta--line-height);
   white-space: nowrap;
+}
+
+:where([data-slot="badge"][data-size="s"]) {
+  gap: var(--space-2xs);
+  padding: 0 calc(var(--space-2xs) * 1.5);
 }
 
 :where([data-slot="badge"][data-variant="solid"]) {

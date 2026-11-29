@@ -57,6 +57,66 @@
         </DialogContent>
       </Dialog>
     </Variant>
+
+    <Variant title="Small">
+      <Dialog>
+        <DialogTrigger>
+          <template #render="{ props: part }">
+            <Button v-bind="part" variant="secondary">Open small dialog</Button>
+          </template>
+        </DialogTrigger>
+
+        <DialogContent size="s">
+          <DialogTitle>Small dialog</DialogTitle>
+          <DialogDescription>Compact confirmation panel using size="s".</DialogDescription>
+
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-block-start: 16px">
+            <DialogClose>
+              <template #render="{ props: part }">
+                <Button v-bind="part">Done</Button>
+              </template>
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </Variant>
+
+    <Variant title="Bleed">
+      <Dialog>
+        <DialogTrigger>
+          <template #render="{ props: part }">
+            <Button v-bind="part" variant="secondary">Open bleed dialog</Button>
+          </template>
+        </DialogTrigger>
+
+        <DialogContent bleed>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 140px minmax(0, 1fr);
+              min-block-size: 200px;
+            "
+          >
+            <div
+              style="
+                padding: 16px;
+                background: var(--sidebar);
+                border-inline-end: var(--border-width) solid var(--border);
+              "
+            >
+              <DialogTitle>Bleed</DialogTitle>
+              <DialogDescription>Full-bleed shell.</DialogDescription>
+            </div>
+
+            <div style="padding: 16px">
+              <DialogDescription>
+                Inner layout controls its own sidebar and padding when bleed is enabled.
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </Variant>
   </Story>
 </template>
 

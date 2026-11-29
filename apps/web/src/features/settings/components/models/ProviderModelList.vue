@@ -2,7 +2,7 @@
   <CardList>
     <p v-if="error" class="list-error">{{ error }}</p>
 
-    <CardRow v-for="model in provider.models" :key="model.id" bleed class="model-card">
+    <CardRow v-for="model in models" :key="model.id" bleed class="model-card">
       <Collapsible :open="expanded === model.id" @update:open="toggle(model.id)">
         <div class="model-row">
           <CollapsibleTrigger>
@@ -22,6 +22,20 @@
               </button>
             </template>
           </CollapsibleTrigger>
+
+          <IconButton
+            type="button"
+            size="s"
+            variant="ghost"
+            color="neutral"
+            class="model-action"
+            :loading="testing.has(model.id)"
+            :disabled="!model.enabled"
+            :aria-label="t('settings.models.testModel')"
+            @click.stop="runTest(model)"
+          >
+            <PlugIcon />
+          </IconButton>
 
           <Switch
             :model-value="model.enabled"
@@ -65,30 +79,54 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue"
+import { reactive, ref } from "vue"
 
-import { ChevronRightIcon } from "@components/icons/index.js"
+import { ChevronRightIcon, PlugIcon } from "@components/icons/index.js"
 import { IconButton } from "@pig/ui/button"
 import { Switch } from "@pig/ui/switch"
 import VendorMark from "@components/icons/VendorMark.vue"
 import ModelParamsForm from "@features/settings/components/models/ModelParamsForm.vue"
 import { errorMessage } from "@client/http.js"
-import { setModelEnabled } from "@client/platform.js"
+import { setModelEnabled, testProvider } from "@client/platform.js"
 import { modelMeta } from "@features/settings/lib/provider-view.js"
 import { useI18n } from "@i18n/index.js"
 import type { ProviderModelView, ProviderView } from "@/types/common-type.js"
 import { CardList, CardRow } from "@pig/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
+import { toastStatus } from "@pig/ui/toast"
 
-const props = defineProps<{ provider: ProviderView }>()
+const props = defineProps<{ provider: ProviderView; models: ProviderModelView[] }>()
 const emit = defineEmits<{ changed: [] }>()
 const { t } = useI18n()
 const expanded = ref<string>()
 const busy = ref<string>()
 const error = ref<string>()
+const testing = reactive(new Set<string>())
 
 function toggle(modelId: string) {
   expanded.value = expanded.value === modelId ? undefined : modelId
+}
+
+async function runTest(model: ProviderModelView) {
+  testing.add(model.id)
+
+  try {
+    const result = await testProvider(props.provider.id, model.id)
+
+    if (result.ok) {
+      toastStatus(
+        t("settings.models.testModelOk", { model: model.name, ms: result.latencyMs ?? 0 }),
+        { tone: "success" },
+      )
+      return
+    }
+
+    toastStatus(`${model.name} · ${result.message ?? t("common.error")}`, { tone: "error" })
+  } catch (cause) {
+    toastStatus(`${model.name} · ${errorMessage(cause)}`, { tone: "error" })
+  } finally {
+    testing.delete(model.id)
+  }
 }
 
 async function toggleEnabled(model: ProviderModelView, enabled: boolean) {
@@ -130,20 +168,40 @@ async function toggleEnabled(model: ProviderModelView, enabled: boolean) {
 
 .model-copy {
   display: flex;
+  flex: 1;
   min-width: 0;
   align-items: baseline;
   gap: var(--space-xs);
 }
 
 .model-name {
+  flex: 0 1 auto;
+  min-width: 5rem;
+  overflow: hidden;
   color: var(--fg);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .model-meta {
+  flex: 0 2 auto;
+  min-width: 0;
+  overflow: hidden;
   color: var(--fg-secondary);
   font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-action {
+  color: var(--fg-secondary);
+}
+
+.model-action:hover {
+  color: var(--fg);
 }
 
 .model-row:hover {

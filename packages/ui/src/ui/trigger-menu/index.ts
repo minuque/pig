@@ -4,6 +4,7 @@ export {
   TriggerMenuEmpty,
   TriggerMenuGroup,
   TriggerMenuGroupLabel,
+  TriggerMenuInput,
   TriggerMenuItem,
   TriggerMenuList,
   TriggerMenuStatus,

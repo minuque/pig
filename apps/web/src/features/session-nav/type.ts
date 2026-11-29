@@ -32,6 +32,7 @@ export interface SidebarRowFoot {
   state: SidebarSessionState | undefined
   model: { provider: string; id: string } | undefined
   messageCount: number | undefined
+  firstMessage?: string
   parent?: SidebarParentSession
   git?: WorkspaceGit
 }
@@ -55,12 +56,11 @@ export interface SidebarSection {
 export interface SessionCardExtra {
   messageCount: number
   model?: { provider: string; id: string }
-  outcome?: "complete" | "error"
+  firstMessage?: string
 }
 
 export interface SessionCardLive {
   sessionId: string
   messageCount?: number
   model: { provider: string; id: string }
-  outcome?: "complete" | "error"
 }

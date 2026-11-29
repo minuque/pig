@@ -253,7 +253,7 @@ useEventListener(window, "keydown", (event) => {
 }
 
 .resizer {
-  z-index: var(--z-resizer);
+  z-index: var(--z-raise);
   align-self: stretch;
   width: 0;
 }

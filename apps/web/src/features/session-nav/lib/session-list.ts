@@ -239,15 +239,15 @@ export function sessionCardFoot(
   live: SessionCardLive | undefined,
 ): {
   messageCount: number | undefined
-  outcome: "complete" | "error" | undefined
   model: { provider: string; id: string } | undefined
+  firstMessage?: string
 } {
   const extra = extras.get(sessionId)
   const isLive = live?.sessionId === sessionId
   return {
     messageCount: isLive ? (live.messageCount ?? extra?.messageCount) : extra?.messageCount,
-    outcome: isLive ? (live.outcome ?? extra?.outcome) : extra?.outcome,
     model: isLive ? (live.model ?? extra?.model) : extra?.model,
+    ...(extra?.firstMessage ? { firstMessage: extra.firstMessage } : {}),
   }
 }
 
@@ -269,17 +269,6 @@ export function conversationItemCount(items: readonly TranscriptItem[]): number 
   }
 
   return count
-}
-
-export function sessionOutcome(items: readonly TranscriptItem[]): "complete" | "error" | undefined {
-  for (let index = items.length - 1; index >= 0; index -= 1) {
-    const item = items[index]
-
-    if (item?.role !== "assistant") continue
-    return item.status === "error" ? "error" : "complete"
-  }
-
-  return undefined
 }
 
 export function locateSession(

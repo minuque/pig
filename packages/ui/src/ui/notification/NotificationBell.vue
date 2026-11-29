@@ -60,12 +60,8 @@
           :item="item"
           flat
           @close="removeNotificationHistory(item.id)"
-          @action="onAction(item.id, $event)"
-        >
-          <template #avatar="slotProps">
-            <slot name="avatar" v-bind="slotProps" />
-          </template>
-        </NotificationCard>
+          @action="onAction(item)"
+        ></NotificationCard>
       </div>
 
       <p v-else class="notif-popover-empty">{{ labels.notificationsEmpty }}</p>
@@ -88,7 +84,7 @@ import {
   markNotificationsRead,
   removeNotificationHistory,
   unreadNotificationCount,
-  type NotificationAction,
+  type NotificationItem,
 } from "./store.js"
 
 const open = shallowRef(false)
@@ -112,10 +108,10 @@ watch(open, (next) => {
   if (next) markNotificationsRead()
 })
 
-function onAction(id: string, action: NotificationAction) {
+function onAction(item: NotificationItem) {
   open.value = false
-  dismissNotificationScreen(id)
-  action.run()
+  dismissNotificationScreen(item.id)
+  item.action?.run()
 }
 </script>
 

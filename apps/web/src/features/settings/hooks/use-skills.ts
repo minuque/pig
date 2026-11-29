@@ -5,6 +5,7 @@ import {
   createSkill,
   deleteSkill,
   getSkillScope,
+  patchSkillConfig,
   readSkill,
   readSkillAsset,
   setSkillEnabled,
@@ -93,8 +94,14 @@ export function useSkills(scope: Ref<string>) {
     return mutate(() => deleteSkill(scope.value, path), { messageKey: "settings.skills.deleted" })
   }
 
+  function updateConfig(patch: { enableSkillCommands?: boolean; customDirs?: string[] }) {
+    return mutate(() => patchSkillConfig({ scope: scope.value, ...patch }), {
+      messageKey: "settings.skills.configSaved",
+    }).catch(() => undefined)
+  }
+
   watch(scope, () => void refresh(), { immediate: true })
-  return { view, error, refresh, setEnabled, create, read, readAsset, write, remove }
+  return { view, error, refresh, setEnabled, create, read, readAsset, write, remove, updateConfig }
 }
 
 export type SkillsState = ReturnType<typeof useSkills>

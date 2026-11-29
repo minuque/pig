@@ -122,6 +122,7 @@ describe("projectProvider", () => {
         maxTokens: 32_000,
         samplingParams: { temperature: 1 },
         thinkingLevel: "high",
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
         enabled: true,
       },
     ])
@@ -149,6 +150,37 @@ describe("projectProvider", () => {
     )
 
     expect(view.models.map((item) => item.enabled)).toEqual([true, false])
+  })
+
+  it("请求配置优先取运行时，缺了回落到 models.json；单价同理", () => {
+    const view = projectProvider(
+      { ...(provider({}) as object), headers: { "x-run": "1", drop: null } } as never,
+      { configured: true, source: "stored" },
+      [
+        model("a", { compat: { thinkingFormat: "zai" } }) as never,
+        model("b", { cost: undefined }) as never,
+      ],
+      {},
+      "custom",
+      null,
+      undefined,
+      {
+        headers: { "x-stored": "1" },
+        authHeader: false,
+        compat: { thinkingFormat: "qwen" },
+        models: [{ id: "b", cost: { input: 1, output: 2 } }],
+      },
+    )
+
+    expect(view).toMatchObject({
+      headers: { "x-run": "1" },
+      authHeader: false,
+      compat: { thinkingFormat: "zai" },
+    })
+    expect(view.models.map((item) => item.cost)).toEqual([
+      { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+      { input: 1, output: 2 },
+    ])
   })
 })
 

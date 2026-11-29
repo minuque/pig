@@ -76,14 +76,19 @@ async function scan(agentDir: string, scope: AgentConfigScope) {
 
   await loader.reload()
   const result = loader.getSkills()
-  return { resolved, skills: result.skills, diagnostics: result.diagnostics }
+  return {
+    resolved,
+    skills: result.skills,
+    diagnostics: result.diagnostics,
+    enableSkillCommands: settingsManager.getEnableSkillCommands(),
+  }
 }
 
 export async function listSkills(
   agentDir: string,
   scope: AgentConfigScope,
 ): Promise<SkillScopeView> {
-  const { resolved, skills, diagnostics } = await scan(agentDir, scope)
+  const { resolved, skills, diagnostics, enableSkillCommands } = await scan(agentDir, scope)
   const loaded = new Map(skills.map((skill) => [key(skill.filePath), skill]))
   const own: SkillView[] = []
   const inherited: SkillView[] = []
@@ -130,7 +135,68 @@ export async function listSkills(
       })
   }
 
-  return { roots: skillRoots(agentDir, scope), skills: own, inherited, diagnostics: issues }
+  const { parsed } = await readSettings(agentDir, scope)
+  return {
+    roots: skillRoots(agentDir, scope),
+    skills: own,
+    inherited,
+    diagnostics: issues,
+    enableSkillCommands,
+    customDirs: skillEntries(parsed).filter((item) => !isOverrideEntry(item)),
+  }
+}
+
+function isOverrideEntry(entry: string): boolean {
+  return entry.startsWith("-") || entry.startsWith("+") || entry.startsWith("!")
+}
+
+function skillEntries(parsed: Record<string, unknown>): string[] {
+  return Array.isArray(parsed.skills)
+    ? parsed.skills.filter((item): item is string => typeof item === "string")
+    : []
+}
+
+async function readSettings(agentDir: string, scope: AgentConfigScope) {
+  const file = settingsFile(agentDir, scope)
+  const text = existsSync(file) ? await readFile(file, "utf8") : undefined
+  const clean = text?.charCodeAt(0) === 0xfeff ? text.slice(1) : text
+  const parsed = (clean ? JSON.parse(clean) : {}) as Record<string, unknown>
+  const indent = (clean && /^([ \t]+)\S/m.exec(clean)?.[1]) || "  "
+  return { file, parsed, indent }
+}
+
+async function writeSettings(file: string, parsed: Record<string, unknown>, indent: string) {
+  await mkdir(dirname(file), { recursive: true })
+  await writeFile(file, `${JSON.stringify(parsed, null, indent)}\n`)
+}
+
+export async function updateSkillSettings(
+  agentDir: string,
+  scope: AgentConfigScope,
+  patch: { enableSkillCommands?: boolean; customDirs?: string[] },
+): Promise<void> {
+  const { file, parsed, indent } = await readSettings(agentDir, scope)
+
+  if (typeof patch.enableSkillCommands === "boolean") {
+    parsed.enableSkillCommands = patch.enableSkillCommands
+  }
+
+  if (Array.isArray(patch.customDirs)) {
+    const dirs = patch.customDirs.map((item) => item.trim())
+
+    if (dirs.some((item) => !item || isOverrideEntry(item))) {
+      throw new Error("invalid skill directory")
+    }
+
+    const current = Array.isArray(parsed.skills) ? (parsed.skills as unknown[]) : []
+    const overrides = current.filter((item) => typeof item !== "string" || isOverrideEntry(item))
+    const next = [...new Set(dirs), ...overrides]
+
+    if (next.length > 0) parsed.skills = next
+    else delete parsed.skills
+  }
+
+  await writeSettings(file, parsed, indent)
 }
 
 function skillRoots(agentDir: string, scope: AgentConfigScope): string[] {
@@ -168,11 +234,8 @@ export async function setSkillEnabled(
   filePath: string,
   enabled: boolean,
 ): Promise<void> {
-  const file = settingsFile(agentDir, scope)
   const base = settingsBase(agentDir, scope)
-  const text = existsSync(file) ? await readFile(file, "utf8") : undefined
-  const clean = text?.charCodeAt(0) === 0xfeff ? text.slice(1) : text
-  const parsed = (clean ? JSON.parse(clean) : {}) as Record<string, unknown>
+  const { file, parsed, indent } = await readSettings(agentDir, scope)
   const current = Array.isArray(parsed.skills) ? (parsed.skills as unknown[]) : []
   const entry = excludeEntry(agentDir, scope, filePath)
   const excludes = (item: unknown) =>
@@ -183,10 +246,7 @@ export async function setSkillEnabled(
 
   if (!enabled) next.push(`-${entry}`)
   parsed.skills = next
-  const indent = (clean && /^([ \t]+)\S/m.exec(clean)?.[1]) || "  "
-
-  await mkdir(dirname(file), { recursive: true })
-  await writeFile(file, `${JSON.stringify(parsed, null, indent)}\n`)
+  await writeSettings(file, parsed, indent)
 }
 
 async function listFiles(root: string, dir = root, out: string[] = []): Promise<string[]> {

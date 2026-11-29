@@ -5,6 +5,7 @@ import type {
   ContextUsageEstimate,
   ContextUsagePreview,
   CustomProviderInput,
+  DefaultModelPatch,
   DefaultModelView,
   DirectoryListResponse,
   FileSearchEntry,
@@ -45,7 +46,7 @@ type RequestOptions<K extends PlatformHttpRouteKey> = {
     ? { params?: never }
     : { params: PlatformRouteParams<K> })
 
-function routeUrl<K extends PlatformHttpRouteKey>(
+export function routeUrl<K extends PlatformHttpRouteKey>(
   route: K,
   options?: { params?: PlatformRouteParams<K>; query?: PlatformRouteQuery<K> },
 ): string {
@@ -124,6 +125,13 @@ export function listProviderModels(): Promise<{
   defaultModel: DefaultModelView | null
 }> {
   return request("GET /api/v1/platform/models")
+}
+
+export async function setDefaultModel(patch: DefaultModelPatch): Promise<DefaultModelView | null> {
+  const { defaultModel } = await request("PUT /api/v1/platform/providers/default-model", {
+    body: patch,
+  })
+  return defaultModel
 }
 
 export async function loginProvider(input: {

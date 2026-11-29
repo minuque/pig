@@ -88,6 +88,18 @@ pnpm check:touched</pre>
 
           <figcaption>surface 表格：与卡片同一组变量</figcaption>
         </figure>
+        <figure class="cell">
+          <CardList>
+            <CardRow v-for="row in ROWS" :key="row" bleed interactive>
+              <div class="bleed-inner">
+                <span>{{ row }}</span>
+                <ChevronRightIcon class="size-icon-sm" />
+              </div>
+            </CardRow>
+          </CardList>
+
+          <figcaption>贴边行：CardRow bleed，无侧边留白</figcaption>
+        </figure>
       </div>
     </Variant>
   </Story>
@@ -152,6 +164,14 @@ const PROVIDERS = ["Anthropic", "DeepSeek", "OpenAI"]
   align-items: center;
   justify-content: space-between;
   min-height: calc(var(--control-lg) + var(--space-md));
+}
+
+.bleed-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--control-lg) + var(--space-sm));
+  padding-inline: var(--card-padding);
 }
 
 .list-row {

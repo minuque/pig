@@ -20,7 +20,11 @@
     <Variant title="Color and truncate">
       <div style="display: flex; flex-direction: column; gap: 8px">
         <Link href="#" color="neutral" @click.prevent>Gray</Link>
+        <Link href="#" color="cyan" @click.prevent>Cyan</Link>
         <Link href="#" color="danger" @click.prevent>Red</Link>
+        <Link href="#" underline="hover" underline-style="dotted" @click.prevent>
+          Dotted underline
+        </Link>
 
         <div style="max-width: 200px">
           <Link href="#" truncate @click.prevent>
