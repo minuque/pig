@@ -23,19 +23,19 @@
     </div>
 
     <Toolbar class="nav-toolbar" :aria-label="t('nav.sessionActions')">
-      <ToolbarButton @click="emit('update:searchOpen', true)">
+      <ToolbarButton @click="emit('create', $event.shiftKey)">
         <template #render="{ props: item }">
           <Button
             v-bind="item"
-            class="nav-search"
+            class="nav-primary"
             type="button"
             size="m"
             variant="ghost"
             color="neutral"
             radius="none"
           >
-            <SearchIcon class="size-icon-lg" />
-            <span>{{ t("nav.search") }}</span>
+            <MessageCirclePlusIcon class="size-icon-lg" />
+            <span>{{ t("session.newSession") }}</span>
           </Button>
         </template>
       </ToolbarButton>
@@ -108,10 +108,10 @@
 
       <ToolbarSeparator class="nav-toolbar-separator" />
 
-      <Tooltip shortcut="mod+n">
+      <Tooltip shortcut="mod+k">
         <TooltipTrigger>
           <template #render="{ props: part }">
-            <ToolbarButton v-bind="part" @click="emit('create', $event.shiftKey)">
+            <ToolbarButton v-bind="part" @click="emit('update:searchOpen', true)">
               <template #render="{ props: item }">
                 <IconButton
                   v-bind="item"
@@ -120,16 +120,16 @@
                   size="m"
                   variant="ghost"
                   radius="none"
-                  :aria-label="t('session.newSession')"
+                  :aria-label="t('nav.search')"
                 >
-                  <MessageCirclePlusIcon class="size-icon-lg" />
+                  <SearchIcon class="size-icon-lg" />
                 </IconButton>
               </template>
             </ToolbarButton>
           </template>
         </TooltipTrigger>
 
-        <TooltipContent>{{ t("session.newSession") }}</TooltipContent>
+        <TooltipContent>{{ t("nav.search") }}</TooltipContent>
       </Tooltip>
     </Toolbar>
 
@@ -243,7 +243,7 @@ html:is([data-pig-desktop-platform="win32"], [data-pig-desktop-platform="linux"]
   background-color: var(--border-subtle);
 }
 
-.nav-search[data-button] {
+.nav-primary[data-button] {
   box-sizing: border-box;
   flex: 1;
   block-size: auto;
@@ -260,18 +260,18 @@ html:is([data-pig-desktop-platform="win32"], [data-pig-desktop-platform="linux"]
   inline-size: var(--control-md);
 }
 
-.nav-search[data-button] svg {
+.nav-primary[data-button] svg {
   color: inherit;
 }
 
-.nav-search[data-button],
+.nav-primary[data-button],
 .nav-tool[data-slot] {
   color: var(--fg-secondary);
   transition: color var(--duration-fast) var(--ease-out);
 }
 
-.nav-search[data-button]:hover,
-.nav-search[data-button]:focus-visible,
+.nav-primary[data-button]:hover,
+.nav-primary[data-button]:focus-visible,
 .nav-tool[data-slot]:hover,
 .nav-tool[data-slot]:focus-visible,
 .nav-tool[data-slot][data-open] {
