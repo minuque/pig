@@ -17,7 +17,13 @@
       </template>
     </HoverCardTrigger>
 
-    <HoverCardContent side="top" max-width="20rem" class="fork-card" @pointerdown.stop>
+    <HoverCardContent
+      side="top"
+      align="center"
+      max-width="20rem"
+      class="fork-card"
+      @pointerdown.stop
+    >
       <button
         type="button"
         class="fork-row"
