@@ -211,7 +211,7 @@ const tokensLabel = computed(() => {
   border-radius: var(--composer-radius) var(--composer-radius) 0 0;
   background-color: var(--bg-surface);
   background-clip: padding-box;
-  animation: plate-in var(--duration-normal) var(--ease-out);
+  animation: rise-in var(--duration-normal) var(--ease-out);
 }
 
 .turn-status[data-tone] {

@@ -349,9 +349,9 @@ onBeforeUnmount(() => {
   scale: calc(1 - var(--notif-index, 0) * 0.05);
   pointer-events: auto;
   transition:
-    translate var(--duration-notif-settle) var(--ease-smooth),
-    scale var(--duration-notif-settle) var(--ease-smooth),
-    block-size var(--duration-notif-settle) var(--ease-smooth),
+    translate var(--duration-normal) var(--ease-smooth),
+    scale var(--duration-normal) var(--ease-smooth),
+    block-size var(--duration-normal) var(--ease-smooth),
     opacity var(--duration-fast) var(--ease-out);
 }
 
@@ -383,19 +383,19 @@ onBeforeUnmount(() => {
   translate: var(--notif-swipe-x, 0px) var(--notif-offset, 0px);
   scale: 1;
   transition:
-    translate var(--duration-notif-expand) var(--ease-smooth),
-    scale var(--duration-notif-expand) var(--ease-smooth),
-    block-size var(--duration-notif-expand) var(--ease-smooth),
+    translate var(--duration-normal) var(--ease-smooth),
+    scale var(--duration-normal) var(--ease-smooth),
+    block-size var(--duration-normal) var(--ease-smooth),
     opacity var(--duration-fast) var(--ease-out);
 }
 
 .notif-slot.is-entering {
-  animation: notif-enter var(--duration-notif-enter) var(--ease-smooth);
+  animation: drop-in var(--duration-slower) var(--ease-smooth);
 }
 
 .notif-slot.is-dismissing {
   pointer-events: none;
-  animation: notif-dismiss var(--duration-notif-dismiss) var(--ease-out) forwards;
+  animation: notif-dismiss var(--duration-fast) var(--ease-out) forwards;
 }
 
 .notif-clear-all {

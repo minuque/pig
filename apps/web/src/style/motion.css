@@ -13,7 +13,7 @@
 
 .startup-screen.leaving {
   pointer-events: none;
-  animation: exit-fade var(--duration-normal) var(--ease-out) both;
+  animation: fade-out var(--duration-normal) var(--ease-out) both;
 }
 
 .startup-screen.leaving .startup-logo {
@@ -91,39 +91,11 @@
 }
 
 .settle-in {
-  animation: settle-down var(--duration-normal) var(--ease-out) backwards;
-}
-
-@keyframes settle-down {
-  from {
-    opacity: 0;
-    translate: 0 -10px;
-  }
-
-  to {
-    opacity: 1;
-    translate: 0;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(1turn);
-  }
+  animation: drop-in var(--duration-normal) var(--ease-out) backwards;
 }
 
 .is-spinning {
   animation: spin 1s linear infinite;
-}
-
-@keyframes exit-fade {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
 }
 
 .panel-reveal-enter-active {
@@ -198,12 +170,6 @@
   }
 }
 
-@keyframes overlay-in {
-  from {
-    opacity: 0;
-  }
-}
-
 .edge-veil-top,
 .edge-veil-bottom {
   position: sticky;
@@ -226,55 +192,22 @@
 
 @supports (animation-timeline: scroll()) {
   .edge-veil-top {
-    animation: edge-veil-in linear both;
+    animation: fade-in linear both;
     animation-duration: auto;
     animation-timeline: scroll(nearest block);
     animation-range: 0 1px;
   }
 
   .edge-veil-bottom {
-    animation: edge-veil-out linear both;
+    animation: fade-out linear both;
     animation-duration: auto;
     animation-timeline: scroll(nearest block);
     animation-range: calc(100% - 1px) 100%;
   }
 }
 
-@keyframes edge-veil-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes edge-veil-out {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
 .word-reveal {
-  animation: word-reveal var(--duration-normal) linear backwards;
-}
-
-@keyframes word-reveal {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes plate-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+  animation: fade-in var(--duration-normal) linear backwards;
 }
 
 .travel-indicator {
@@ -341,7 +274,7 @@
   }
 
   .pane-enter {
-    animation-name: overlay-in;
+    animation-name: fade-in;
   }
 
   .list-reveal-enter-active,

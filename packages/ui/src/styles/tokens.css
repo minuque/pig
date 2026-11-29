@@ -191,36 +191,10 @@
   --ease-in-out: cubic-bezier(0.66, 0, 0.34, 1);
   --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
   --ease-smooth: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-toast-enter: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --ease-drag-pop: cubic-bezier(0.34, 1.42, 0.64, 1);
-  --ease-drag-glide: cubic-bezier(0.22, 1.06, 0.36, 1);
-  --ease-drag-spring: linear(
-    0,
-    0.21 10%,
-    0.544 20%,
-    0.798 30%,
-    0.941 40%,
-    1.003 50%,
-    1.02 63%,
-    1.012 78%,
-    1.005 90%,
-    1
-  );
   --duration-fast: 150ms;
   --duration-normal: 200ms;
   --duration-slow: 300ms;
-  --duration-toast-enter: 500ms;
-  --duration-toast-leave: 220ms;
-  --duration-toast-morph: 380ms;
-  --duration-toast-morph-out: 180ms;
-  --duration-toast-sheen: 900ms;
-  --duration-notif-enter: 560ms;
-  --duration-notif-expand: 240ms;
-  --duration-notif-dismiss: 150ms;
-  --duration-notif-settle: 220ms;
-  --duration-drag-lift: 180ms;
-  --duration-drag-hint: 180ms;
-  --duration-drag-ripple: 250ms;
+  --duration-slower: 500ms;
 
   /* --- 图标与控件高 --- */
   --control-2xs: 20px;
