@@ -545,8 +545,8 @@ watch(active, async () => {
 }
 
 .settings-dialog .nav-dot {
-  inline-size: 6px;
-  block-size: 6px;
+  inline-size: var(--space-xs);
+  block-size: var(--space-xs);
   margin-inline-start: auto;
   border-radius: var(--radius-pill);
   corner-shape: round;

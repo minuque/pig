@@ -3,7 +3,6 @@ import { toastAction } from "@pig/ui/toast"
 import { useI18n } from "@i18n/index.js"
 import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
 
-const RELEASES = "https://github.com/minuque/pig/releases"
 const state = shallowRef<DesktopUpdateState>()
 let started = false
 
@@ -32,9 +31,6 @@ export function useAppUpdate() {
   const phase = computed(() => state.value?.phase ?? "idle")
   const busy = computed(() => phase.value === "checking" || phase.value === "downloading")
   const pending = computed(() => phase.value === "ready" || phase.value === "available")
-  const releaseUrl = computed(() =>
-    state.value?.latest ? `${RELEASES}/tag/v${state.value.latest}` : RELEASES,
-  )
   const status = computed(() => {
     const current = state.value
 
@@ -47,15 +43,13 @@ export function useAppUpdate() {
       case "latest":
         return t("update.latest")
       case "available":
-        return current.manual
-          ? t("update.availableManual", { version: latest })
-          : t("update.available", { version: latest })
+        return t("update.available", { version: latest })
       case "downloading":
         return t("update.downloading", { version: latest, percent: Math.floor(current.progress) })
       case "ready":
         return t("update.ready", { version: latest })
       case "error":
-        return t("update.failed")
+        return current.failure === "download" ? t("update.downloadFailed") : t("update.failed")
       default:
         return ""
     }
@@ -68,7 +62,6 @@ export function useAppUpdate() {
     busy,
     pending,
     status,
-    releaseUrl,
     check: () => bridge?.check(),
     download: () => bridge?.download(),
     install: () => bridge?.install(),

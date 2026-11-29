@@ -20,43 +20,25 @@
             </div>
           </div>
 
-          <template v-if="supported">
-            <Button
-              v-if="state?.manual && phase === 'available'"
-              variant="secondary"
-              color="neutral"
-              size="m"
-            >
-              <template #render="{ props: part }">
-                <a v-bind="part" :href="releaseUrl" target="_blank" rel="noreferrer">
-                  <ArrowUpRightIcon class="size-icon-sm" />
-                  {{ t("update.downloadVersion", { version: state.latest ?? "" }) }}
-                </a>
-              </template>
-            </Button>
-
-            <Button
-              v-else
-              type="button"
-              size="m"
-              :variant="phase === 'ready' ? 'solid' : 'secondary'"
-              :color="phase === 'ready' ? 'accent' : 'neutral'"
-              :disabled="busy"
-              @click="act"
-            >
-              <Spinner v-if="busy" size="s" />
-              <RotateCwIcon v-else-if="phase === 'ready'" class="size-icon-sm" />
-              {{ actionLabel }}
-            </Button>
-          </template>
+          <Button
+            v-if="supported"
+            type="button"
+            size="m"
+            :variant="phase === 'ready' ? 'solid' : 'secondary'"
+            :color="phase === 'ready' ? 'accent' : 'neutral'"
+            :disabled="busy"
+            @click="act"
+          >
+            <Spinner v-if="busy" size="s" />
+            <RotateCwIcon v-else-if="phase === 'ready'" class="size-icon-sm" />
+            {{ actionLabel }}
+          </Button>
         </CardRow>
 
         <CardRow v-if="supported && state" id="setting-auto-update" class="row">
           <div class="copy">
             <h3 class="label">{{ t("update.auto") }}</h3>
-            <p class="desc">
-              {{ state.manual ? t("update.autoHintManual") : t("update.autoHint") }}
-            </p>
+            <p class="desc">{{ t("update.autoHint") }}</p>
           </div>
 
           <Switch
@@ -147,7 +129,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/col
 import { Link } from "@pig/ui/link"
 import { Spinner } from "@pig/ui/spinner"
 import { Switch } from "@pig/ui/switch"
-import { ArrowUpRightIcon, ChevronDownIcon, RotateCwIcon } from "@components/icons/index.js"
+import { ChevronDownIcon, RotateCwIcon } from "@components/icons/index.js"
 import { useI18n } from "@i18n/index.js"
 import { useAppUpdate } from "@features/settings/hooks/use-app-update.js"
 import { updatePreferences } from "@client/preferences.js"
@@ -160,8 +142,7 @@ import changelogEn from "../../../../../../CHANGELOG.en.md?raw"
 const REPO = "https://github.com/minuque/pig"
 const { t } = useI18n()
 const { locale } = useGeneralPrefs()
-const { state, supported, phase, busy, status, releaseUrl, check, download, install, setAuto } =
-  useAppUpdate()
+const { state, supported, phase, busy, status, check, download, install, setAuto } = useAppUpdate()
 const version = computed(() => state.value?.version ?? __PIG_VERSION__)
 const entries = computed(() => parseChangelog(locale.value === "en" ? changelogEn : changelogZh))
 const hasCurrent = computed(() => entries.value.some((entry) => entry.version === version.value))
@@ -210,8 +191,8 @@ function act() {
 
 .identity-logo {
   flex: none;
-  inline-size: 40px;
-  block-size: 40px;
+  inline-size: var(--control-lg);
+  block-size: var(--control-lg);
 }
 
 .desc[data-error] {

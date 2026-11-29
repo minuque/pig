@@ -51,16 +51,8 @@
             {{ t("update.restartTo", { version: state?.latest ?? "" }) }}
           </DropdownMenuItem>
 
-          <DropdownMenuItem
-            v-else-if="state?.manual && phase === 'available'"
-            @select="openRelease"
-          >
-            <ArrowUpRightIcon />
-            {{ t("update.downloadVersion", { version: state.latest ?? "" }) }}
-          </DropdownMenuItem>
-
           <DropdownMenuItem v-else :disabled="busy" @select.prevent="check()">
-            <RotateCwIcon :class="{ 'footer-spin': phase === 'checking' }" />
+            <RotateCwIcon :class="{ 'is-spinning': phase === 'checking' }" />
             {{ t("update.checkForUpdates") }}
             <span class="profile-value">{{ checkValue }}</span>
           </DropdownMenuItem>
@@ -100,7 +92,6 @@ import {
 import { userPreferences } from "@client/preferences.js"
 import { useI18n } from "@i18n/index.js"
 import {
-  ArrowUpRightIcon,
   GlobeIcon,
   InfoIcon,
   MoonIcon,
@@ -126,7 +117,7 @@ const currentScheme = computed(() =>
 )
 const currentLocale = computed(() => (locale.value === "en" ? "English" : "中文"))
 const { openSettings } = useSettingsDialog()
-const { state, supported, phase, busy, pending, releaseUrl, check, install } = useAppUpdate()
+const { state, supported, phase, busy, pending, check, install } = useAppUpdate()
 const checkValue = computed(() => {
   if (phase.value === "checking") return t("update.menuChecking")
 
@@ -135,10 +126,6 @@ const checkValue = computed(() => {
   if (phase.value === "latest") return t("update.menuLatest")
   return phase.value === "error" ? t("update.menuFailed") : ""
 })
-
-function openRelease() {
-  window.open(releaseUrl.value, "_blank", "noopener")
-}
 
 function toggleLocale() {
   setLocale(locale.value === "en" ? "zh-CN" : "en")
@@ -182,17 +169,13 @@ function toggleLocale() {
   position: absolute;
   inset-block-start: -1px;
   inset-inline-end: -1px;
-  inline-size: 8px;
-  block-size: 8px;
+  inline-size: var(--space-xs);
+  block-size: var(--space-xs);
   border: 2px solid var(--sidebar);
   border-radius: var(--radius-pill);
   corner-shape: round;
   background: var(--accent-solid);
-  animation: empty-state-fade var(--duration-normal) var(--ease-out) both;
-}
-
-.footer-spin {
-  animation: spin 0.8s linear infinite;
+  animation: fade-in var(--duration-normal) var(--ease-out) both;
 }
 
 .footer-logo {
@@ -229,8 +212,7 @@ function toggleLocale() {
     transform: none;
   }
 
-  .footer-dot,
-  .footer-spin {
+  .footer-dot {
     animation: none;
   }
 }

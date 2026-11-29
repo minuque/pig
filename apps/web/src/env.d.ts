@@ -22,9 +22,9 @@ type DesktopUpdatePhase =
 
 interface DesktopUpdateState {
   supported: boolean
-  manual: boolean
   auto: boolean
   phase: DesktopUpdatePhase
+  failure?: "check" | "download"
   version: string
   latest?: string
   progress: number

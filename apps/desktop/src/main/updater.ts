@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { app, ipcMain, net, type BrowserWindow, type IpcMainInvokeEvent } from "electron"
+import { app, ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from "electron"
 import updaterModule from "electron-updater"
 
 export type UpdatePhase =
@@ -8,9 +8,9 @@ export type UpdatePhase =
 
 export interface UpdateState {
   supported: boolean
-  manual: boolean
   auto: boolean
   phase: UpdatePhase
+  failure?: "check" | "download"
   version: string
   latest?: string
   progress: number
@@ -23,21 +23,7 @@ interface StoredUpdate {
   lastVersion?: string
 }
 
-const LATEST_API = "https://api.github.com/repos/minuque/pig/releases/latest"
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000
-
-export function isNewer(candidate: string, current: string): boolean {
-  const parse = (value: string) => value.replace(/^v/, "").split(/[.-]/).slice(0, 3).map(Number)
-  const [a, b] = [parse(candidate), parse(current)]
-
-  for (let i = 0; i < 3; i += 1) {
-    const diff = (a[i] ?? 0) - (b[i] ?? 0)
-
-    if (diff) return diff > 0
-  }
-
-  return false
-}
 
 export function readStoredUpdate(file: string): StoredUpdate {
   try {
@@ -55,28 +41,17 @@ function devFeed(): string | undefined {
   return app.isPackaged ? undefined : process.env["PIG_UPDATE_FEED"]?.trim() || undefined
 }
 
-function supportsInstall(): boolean {
-  if (devFeed()) return process.platform !== "darwin"
-
-  if (!app.isPackaged) return false
-
-  if (process.platform === "win32") return true
-  return process.platform === "linux" && Boolean(process.env["APPIMAGE"])
-}
-
 export function registerUpdater(getWindow: () => BrowserWindow | undefined): void {
   const { autoUpdater } = updaterModule
   const file = join(app.getPath("userData"), "update.json")
   const stored = readStoredUpdate(file)
   const version = app.getVersion()
-  const manual = app.isPackaged && process.platform === "darwin"
-  const install = supportsInstall()
   const feed = devFeed()
+  const supported = process.platform === "win32" && (app.isPackaged || Boolean(feed))
   let updatedFrom =
     stored.lastVersion && stored.lastVersion !== version ? stored.lastVersion : undefined
   let state: UpdateState = {
-    supported: install || manual,
-    manual,
+    supported,
     auto: stored.auto,
     phase: "idle",
     version,
@@ -98,34 +73,26 @@ export function registerUpdater(getWindow: () => BrowserWindow | undefined): voi
     if (window && !window.isDestroyed()) window.webContents.send("pig:update:changed", state)
   }
 
+  const fail = (error: unknown) => {
+    console.error("[updater]", error)
+
+    if (state.phase === "error") return
+    set({ phase: "error", failure: state.phase === "downloading" ? "download" : "check" })
+  }
+
   const owned = (event: IpcMainInvokeEvent) => {
     const window = getWindow()
     return Boolean(window && !window.isDestroyed() && event.sender === window.webContents)
   }
 
-  async function checkManual(): Promise<void> {
-    const response = await net.fetch(LATEST_API, {
-      headers: { accept: "application/vnd.github+json" },
-    })
-
-    if (!response.ok) throw new Error(`GitHub ${response.status}`)
-    const { tag_name: tag } = (await response.json()) as { tag_name?: string }
-    const latest = tag?.replace(/^v/, "")
-
-    if (latest && isNewer(latest, version)) set({ phase: "available", latest })
-    else set({ phase: "latest" })
-  }
-
   async function check(): Promise<void> {
-    if (!state.supported || ["checking", "downloading", "ready"].includes(state.phase)) return
+    if (!supported || ["checking", "downloading", "ready"].includes(state.phase)) return
     set({ phase: "checking" })
 
     try {
-      if (manual) await checkManual()
-      else await autoUpdater.checkForUpdates()
+      await autoUpdater.checkForUpdates()
     } catch (error) {
-      console.error("[updater] 检查更新失败", error)
-      set({ phase: "error" })
+      fail(error)
     } finally {
       set({ checkedAt: Date.now() })
     }
@@ -137,14 +104,13 @@ export function registerUpdater(getWindow: () => BrowserWindow | undefined): voi
     try {
       await autoUpdater.downloadUpdate()
     } catch (error) {
-      console.error("[updater] 下载更新失败", error)
-      set({ phase: "error" })
+      fail(error)
     }
   }
 
   persist()
 
-  if (install) {
+  if (supported) {
     if (feed) {
       const config = join(app.getPath("userData"), "dev-app-update.yml")
       writeFileSync(
@@ -167,10 +133,7 @@ export function registerUpdater(getWindow: () => BrowserWindow | undefined): voi
     autoUpdater.on("update-downloaded", (info) =>
       set({ phase: "ready", latest: info.version, progress: 100 }),
     )
-    autoUpdater.on("error", (error) => {
-      console.error("[updater]", error)
-      set({ phase: "error" })
-    })
+    autoUpdater.on("error", fail)
   }
 
   ipcMain.handle("pig:update:state", (event) => {
@@ -183,7 +146,7 @@ export function registerUpdater(getWindow: () => BrowserWindow | undefined): voi
   ipcMain.handle("pig:update:check", (event) => (owned(event) ? check() : undefined))
 
   ipcMain.handle("pig:update:download", (event) =>
-    owned(event) && install && state.phase === "available" ? download() : undefined,
+    owned(event) && supported && state.phase === "available" ? download() : undefined,
   )
 
   ipcMain.handle("pig:update:install", (event) => {
@@ -205,10 +168,10 @@ export function registerUpdater(getWindow: () => BrowserWindow | undefined): voi
     set({ auto: value })
     persist()
 
-    if (value && state.phase === "available" && install) void download()
+    if (value && state.phase === "available" && supported) void download()
   })
 
-  if (!state.supported) return
+  if (!supported) return
 
   setInterval(() => {
     if (state.auto) void check()

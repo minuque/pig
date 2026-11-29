@@ -4,6 +4,6 @@
 
 ### Added
 
+- First-run setup: name and avatar, appearance, favorite models, and your first project
 - New About page in Settings: version, update check, auto-update switch, and release notes
-- In-app updates on Windows and Linux (AppImage); restart to install once downloaded
-- macOS shows a download link when a new version is out
+- In-app updates on Windows; restart to install once downloaded
