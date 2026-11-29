@@ -1,0 +1,124 @@
+name: pr-evidence
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: pr-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  # 跑与改动相关的 @evidence 旅程，截图与录屏推到 pr-evidence 分支，再原地更新 PR 评论
+  evidence:
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - id: pw-ver
+        run: echo "version=$(node -p "require('./package.json').devDependencies['@playwright/test']")" >> "$GITHUB_OUTPUT"
+
+      - id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-ver.outputs.version }}
+
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - id: select
+        run: |
+          git diff --name-only "origin/${{ github.base_ref }}...HEAD" > changed.txt
+          PIG_E2E_SKIP_BUILD=1 pnpm exec playwright test -c e2e/playwright.config.ts --list --reporter=json --grep @evidence > list.json
+          {
+            echo "grep<<EOF"
+            node scripts/pr-evidence.mjs select --list list.json --changed changed.txt
+            echo
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - if: steps.select.outputs.grep != ''
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - if: steps.select.outputs.grep != ''
+        continue-on-error: true
+        env:
+          PIG_EVIDENCE: "1"
+          GREP: ${{ steps.select.outputs.grep }}
+        run: pnpm test:e2e --grep "$GREP"
+
+      - if: steps.select.outputs.grep != ''
+        run: node scripts/pr-evidence.mjs collect --report evidence/report.json --out evidence-out --sha "$SHA" --base "https://github.com/${{ github.repository }}/blob/pr-evidence/pr-$PR/$SHA"
+
+      - if: steps.select.outputs.grep != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin pr-evidence; then
+            git worktree add store origin/pr-evidence
+            git -C store switch -c pr-evidence
+          else
+            git worktree add --detach store
+            git -C store switch --orphan pr-evidence
+          fi
+          rm -rf "store/pr-$PR"
+          mkdir -p "store/pr-$PR/$SHA"
+          cp -r evidence-out/. "store/pr-$PR/$SHA/"
+          rm "store/pr-$PR/$SHA/comment.md"
+          git -C store add -A
+          git -C store commit -m "docs: PR #$PR 验收证据（$SHA）"
+          git -C store push origin pr-evidence
+
+      - if: steps.select.outputs.grep != ''
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- pr-evidence -->")) | .id' | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -F body=@evidence-out/comment.md
+          else
+            gh api -X POST "repos/${{ github.repository }}/issues/$PR/comments" -F body=@evidence-out/comment.md
+          fi
+
+  # PR 关闭后删掉它的证据目录，控制 pr-evidence 分支体积
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pr-evidence
+
+      - run: |
+          [ -d "pr-$PR" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rq "pr-$PR"
+          git commit -m "docs: PR #$PR 已关闭，清理验收证据"
+          git push origin HEAD:pr-evidence

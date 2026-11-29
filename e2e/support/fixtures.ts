@@ -17,11 +17,12 @@ import {
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 
-async function seedPigHome(temp: string): Promise<string> {
+async function seedPigHome(temp: string, onboarded = true): Promise<string> {
   const pigHome = join(temp, "pig-home")
 
   await mkdir(pigHome)
-  await writeFile(join(pigHome, "preferences.json"), JSON.stringify({ onboarded: true }))
+
+  if (onboarded) await writeFile(join(pigHome, "preferences.json"), JSON.stringify({ onboarded }))
   return pigHome
 }
 const webRoot = join(root, "apps/web/dist")
@@ -92,6 +93,7 @@ export interface ExternalTurnGateway extends E2eGateway {
 
 type TestFixtures = {
   gateway: E2eGateway
+  firstRunGateway: E2eGateway
   externalTurnGateway: ExternalTurnGateway
   complexGateway: E2eGateway
   navGateway: E2eGateway
@@ -131,13 +133,14 @@ export async function withGateway(
   use: (gateway: E2eGateway) => Promise<void>,
   prepareAgent: (agentDir: string) => Promise<void> = writeOfflineModel,
   extra?: (temp: string) => Promise<ConstructorParameters<typeof Gateway>[0]>,
+  onboarded = true,
 ) {
   const temp = await mkdtemp(join(tmpdir(), "pig-e2e-"))
   const workspaceDir = join(temp, "workspace")
   const sessionDir = join(temp, "sessions")
   await mkdir(workspaceDir)
   await mkdir(sessionDir)
-  const pigHome = await seedPigHome(temp)
+  const pigHome = await seedPigHome(temp, onboarded)
   await writeFile(join(workspaceDir, ".keep"), "")
   seed(sessionDir, workspaceDir)
   const agentDir = join(temp, "agent")
@@ -372,6 +375,12 @@ export const test = base.extend<TestFixtures>({
   gateway: [
     async ({}, use) => {
       await withGateway(() => undefined, use)
+    },
+    { scope: "test" },
+  ],
+  firstRunGateway: [
+    async ({}, use) => {
+      await withGateway(() => undefined, use, writeOfflineModel, undefined, false)
     },
     { scope: "test" },
   ],
