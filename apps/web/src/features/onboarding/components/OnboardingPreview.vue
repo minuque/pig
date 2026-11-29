@@ -145,7 +145,7 @@
                 </template>
                 <span v-else class="pv-socket" />
               </span>
-              <span :class="{ 'pv-muted': !lead }">
+              <span :class="{ 'pv-muted': !lead, 'pv-pending': lead?.arriving }">
                 {{ lead?.name ?? t("onboarding.preview.chooseModel") }}
               </span>
               <ChevronDownIcon />
@@ -230,5 +230,5 @@ const answer = computed(() =>
   ].map((part) => part.segment),
 )
 const shownName = computed(() => props.name.trim() || "Pig")
-const lead = computed(() => props.models.find((model) => !model.arriving))
+const lead = computed(() => props.models[0])
 </script>

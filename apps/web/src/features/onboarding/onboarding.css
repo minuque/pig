@@ -1425,6 +1425,10 @@
   color: var(--preview-fg-muted);
 }
 
+.pv-pending {
+  visibility: hidden;
+}
+
 .pv-marks {
   display: flex;
   align-items: center;

@@ -50,6 +50,7 @@ test(
     await page.getByRole("button", { name: "继续" }).click()
     await page.locator('.onboarding-pick-row[data-pick="local/e2e-model"] label').click()
     await expect(page.getByText("已收藏 1 个。输入框里随时能换。")).toBeVisible()
+    await expect(page.locator(".onboarding-flyer")).toHaveCount(0)
     await checkpoint(page, "4-models", "列出已连接供应商的模型，选中的写进收藏模型")
 
     await page.getByRole("button", { name: "继续" }).click()
