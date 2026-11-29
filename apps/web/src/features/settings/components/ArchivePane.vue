@@ -7,83 +7,35 @@
       :inbox-count="inboxCount"
       :archived-count="archivedCount"
       :project-options="projectOptions"
-      :has-rows="filteredRows.length > 0"
-      :has-selectable="selectableVisibleIds.length > 0"
-      :master-check-state="masterCheckState"
+      :selected-count="selectedCount"
       :quick-rules="visibleQuickRules"
       @change-tab="setTab"
-      @toggle-select-all="toggleSelectAll"
       @toggle-quick-rule="toggleQuickRule"
+      @batch-primary="runBatchPrimary"
+      @batch-delete="requestDeleteBatch"
+      @clear-selection="clearSelection"
     />
 
-    <div v-show="virtualItems.length > 0" v-bind="containerProps" class="virtual-viewport">
-      <div v-bind="wrapperProps">
-        <template v-for="{ data } in list" :key="data.key">
-          <div
-            v-if="data.kind === 'group-head'"
-            class="project-head"
-            :data-first="data.firstGroup ? '' : undefined"
-          >
-            <div class="project-meta">
-              <Checkbox
-                :model-value="groupCheckState(data.group)"
-                :disabled="data.group.selectableIds.length === 0"
-                :aria-label="t('settings.archive.selectProject', { name: data.group.project.name })"
-                @update:model-value="toggleGroupSelect(data.group)"
-              />
-
-              <span
-                v-if="projectIcon(data.group.project.iconName)"
-                class="project-mark"
-                :data-tone="data.group.project.tone"
-                aria-hidden="true"
-              >
-                <component :is="projectIcon(data.group.project.iconName)" class="size-icon" />
-              </span>
-
-              <Badge
-                v-else
-                variant="soft"
-                :color="data.group.project.tone"
-                class="project-monogram"
-              >
-                {{ data.group.project.monogram }}
-              </Badge>
-
-              <span class="project-name">{{ data.group.project.name }}</span>
-              <span class="project-count tabular">{{ data.group.rows.length }}</span>
-            </div>
-
-            <Button
-              v-if="tab === 'inbox' && data.group.staleIds.length > 0"
-              variant="ghost"
-              size="s"
-              class="group-stale-action"
-              @click="archiveGroupStale(data.group)"
-            >
-              {{ t("settings.archive.archiveProjectStale", { count: data.group.staleIds.length }) }}
-            </Button>
-          </div>
-
-          <ArchiveRow
-            v-else
-            :row="data.row"
-            :archived="tab === 'archived'"
-            :selected="selectedIds.has(data.row.id)"
-            :now="now"
-            :is-first="data.isFirst"
-            :is-last="data.isLast"
-            @toggle-select="toggleSelectOne"
-            @archive="archiveOne"
-            @unarchive="unarchiveOne"
-            @delete="requestDeleteOne"
-          />
-        </template>
-      </div>
-    </div>
+    <ArchiveTable
+      v-if="filteredRows.length > 0"
+      :rows="filteredRows"
+      :archived="tab === 'archived'"
+      :selected-ids="selectedIds"
+      :inspected-id="inspectedRow?.id"
+      :project-by-cwd="projectByCwd"
+      :now="now"
+      :has-selectable="selectableVisibleIds.length > 0"
+      :master-check-state="masterCheckState"
+      @inspect="inspectRow"
+      @toggle-select="toggleSelectOne"
+      @toggle-select-all="toggleSelectAll"
+      @archive="archiveOne"
+      @unarchive="unarchiveOne"
+      @delete="requestDeleteOne"
+    />
 
     <EmptyState
-      v-if="virtualItems.length === 0"
+      v-else
       :live="emptyState.filtered"
       :title="emptyState.title"
       :description="emptyState.description"
@@ -101,29 +53,18 @@
       </template>
     </EmptyState>
 
-    <div v-if="selectedCount > 0" class="bulk-bar">
-      <span class="bulk-count tabular">
-        {{ t("settings.archive.selectedCount", { count: selectedCount }) }}
-      </span>
-
-      <div class="bulk-actions">
-        <Button size="s" variant="solid" @click="runBatchPrimary">
-          {{
-            tab === "inbox"
-              ? t("settings.archive.batchArchive")
-              : t("settings.archive.batchUnarchive")
-          }}
-        </Button>
-
-        <Button size="s" variant="outline" color="danger" @click="requestDeleteBatch">
-          {{ t("settings.archive.batchDelete") }}
-        </Button>
-
-        <Button size="s" variant="ghost" @click="clearSelection">
-          {{ t("settings.archive.clearSelection") }}
-        </Button>
-      </div>
-    </div>
+    <ArchiveDetailSheet
+      :row="inspectedRow"
+      :archived="tab === 'archived'"
+      :project-by-cwd="projectByCwd"
+      :exporting-format="exportingFormat"
+      @close="closeInspect"
+      @open="openSession"
+      @export="onExport"
+      @archive="archiveOne"
+      @unarchive="unarchiveOne"
+      @delete="requestDeleteOne"
+    />
 
     <AlertDialog v-model:open="deleteDialogOpen">
       <AlertDialogContent class="delete-dialog">
@@ -145,10 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { useVirtualList } from "@vueuse/core"
-import { nextTick, watch } from "vue"
 import HairlineArt from "@components/empty/HairlineArt.vue"
-import { PROJECT_ICONS } from "@components/icons/project-icons.js"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -159,18 +97,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@pig/ui/alert-dialog"
-import { Badge } from "@pig/ui/badge"
 import { Button } from "@pig/ui/button"
-import { Checkbox } from "@pig/ui/checkbox"
 import { EmptyState } from "@pig/ui/empty-state"
-import ArchiveRow from "@features/settings/components/ArchiveRow.vue"
+import ArchiveDetailSheet from "@features/settings/components/ArchiveDetailSheet.vue"
+import ArchiveTable from "@features/settings/components/ArchiveTable.vue"
 import ArchiveToolbar from "@features/settings/components/ArchiveToolbar.vue"
-import { useArchivePane } from "@features/settings/hooks/use-archive-pane.js"
 import {
-  archiveVirtualItemHeight,
-  type ArchiveController,
-  type ArchiveProjectGroup,
-} from "@features/settings/lib/archive-view.js"
+  useArchivePane,
+  type ArchiveExportFormat,
+} from "@features/settings/hooks/use-archive-pane.js"
+import type { ArchiveController } from "@features/settings/lib/archive-view.js"
 import { useI18n } from "@i18n/index.js"
 
 const props = defineProps<{
@@ -186,7 +122,9 @@ const {
   inboxCount,
   archivedCount,
   filteredRows,
-  virtualItems,
+  projectByCwd,
+  inspectedRow,
+  exportingFormat,
   projectOptions,
   selectableVisibleIds,
   selectedCount,
@@ -201,8 +139,6 @@ const {
   clearSelection,
   toggleSelectAll,
   toggleSelectOne,
-  groupCheckState,
-  toggleGroupSelect,
   toggleQuickRule,
   archiveIds,
   unarchiveIds,
@@ -210,20 +146,11 @@ const {
   requestDeleteOne,
   requestDeleteBatch,
   confirmDelete,
+  inspectRow,
+  closeInspect,
+  openSession,
+  exportSession,
 } = useArchivePane(() => props.controller)
-const { list, containerProps, wrapperProps, scrollTo } = useVirtualList(virtualItems, {
-  itemHeight: (index) => archiveVirtualItemHeight(virtualItems.value[index]),
-  overscan: 6,
-})
-
-watch([tab, projectFilter, query], async () => {
-  await nextTick()
-  scrollTo(0)
-})
-
-function projectIcon(name: string | undefined) {
-  return name ? PROJECT_ICONS[name] : undefined
-}
 
 function archiveOne(id: string): void {
   void archiveIds([id])
@@ -233,8 +160,8 @@ function unarchiveOne(id: string): void {
   void unarchiveIds([id])
 }
 
-function archiveGroupStale(group: ArchiveProjectGroup): void {
-  void archiveIds(group.staleIds)
+function onExport(id: string, format: ArchiveExportFormat): void {
+  void exportSession(id, format)
 }
 </script>
 
@@ -245,109 +172,6 @@ function archiveGroupStale(group: ArchiveProjectGroup): void {
   flex-direction: column;
   min-height: 0;
   gap: var(--space-md);
-}
-
-.virtual-viewport {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
-}
-
-.project-head {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  height: 52px;
-  padding-top: var(--space-md);
-  padding-inline: calc(var(--space-md) + var(--border-width));
-}
-
-.project-head[data-first] {
-  height: 36px;
-  padding-top: 0;
-}
-
-.project-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  min-width: 0;
-}
-
-.project-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: var(--radius-control);
-  background-color: var(--tone-subtle);
-  color: var(--tone-text);
-}
-
-.project-monogram {
-  flex-shrink: 0;
-}
-
-.project-name {
-  overflow: hidden;
-  color: var(--fg);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--text-body--line-height);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.project-count {
-  flex-shrink: 0;
-  color: var(--fg-muted);
-  font-size: var(--text-meta);
-}
-
-.group-stale-action {
-  flex-shrink: 0;
-  color: var(--fg-muted);
-}
-
-.group-stale-action:hover {
-  color: var(--fg);
-}
-
-.bulk-bar {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-card);
-  background: var(--float-bg);
-  box-shadow: var(--float-shadow);
-  backdrop-filter: var(--glass-filter);
-}
-
-.bulk-count {
-  color: var(--fg);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.bulk-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.tabular {
-  font-variant-numeric: tabular-nums;
 }
 
 @media (min-width: 640px) {

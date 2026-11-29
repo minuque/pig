@@ -1,95 +1,112 @@
 <template>
   <section class="pane">
-    <CustomProviderForm v-if="creating" @saved="onCreated" />
+    <p v-if="loading && !providers.length" class="pane-state">
+      {{ t("settings.models.loading") }}
+    </p>
 
-    <CustomProviderForm
-      v-else-if="selected && selected.kind === 'custom' && editing === selected.id"
-      :key="selected.id"
-      :provider="selected"
-      @saved="onSaved"
-      @deleted="onDeleted"
-    />
+    <EmptyState
+      v-else-if="error && !providers.length"
+      :title="t('settings.models.loadFailedTitle')"
+      :description="t('settings.models.loadFailedBody')"
+    >
+      <template #art><HairlineArt figure="plug" /></template>
+      <template #actions><RetryButton :action="refresh" /></template>
+    </EmptyState>
 
-    <ProviderDetail
-      v-else-if="selected"
-      :provider="selected"
-      :editable="selected.kind === 'custom'"
-      :refresh-models="reloadModels"
-      @changed="onChanged"
-      @edit="editing = selected.id"
-    />
+    <div v-else class="split">
+      <ProviderRail
+        :providers="providers"
+        :active-id="creating ? undefined : selected?.id"
+        :adding="creating"
+        @select="onSelect"
+        @add="startCreate"
+      />
 
-    <ProviderList
-      v-else
-      :providers="providers"
-      :loading="loading"
-      :error="error"
-      @select="select"
-      @retry="refresh"
-      @add="creating = true"
-    />
+      <div class="inspector">
+        <ProviderDefaultBar
+          :providers="providers"
+          :default-model="defaultModel"
+          @update="onDefaultModel"
+        />
+
+        <p v-if="error" class="pane-error">{{ error }}</p>
+
+        <CustomProviderForm v-if="creating" @saved="onCreated" @cancel="creating = false" />
+
+        <CustomProviderForm
+          v-else-if="selected && selected.kind === 'custom' && editing === selected.id"
+          :key="selected.id"
+          :provider="selected"
+          @saved="onSaved"
+          @deleted="onDeleted"
+          @cancel="editing = undefined"
+        />
+
+        <ProviderDetail
+          v-else-if="selected"
+          :key="selected.id"
+          :provider="selected"
+          :editable="selected.kind === 'custom'"
+          :refresh-models="reloadModels"
+          @changed="onChanged"
+          @edit="editing = selected.id"
+        />
+      </div>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, onUnmounted, ref, watch } from "vue"
+import { ref } from "vue"
 
+import HairlineArt from "@components/empty/HairlineArt.vue"
+import RetryButton from "@components/empty/RetryButton.vue"
+import { errorMessage } from "@client/http.js"
 import CustomProviderForm from "@features/settings/components/models/CustomProviderForm.vue"
+import ProviderDefaultBar from "@features/settings/components/models/ProviderDefaultBar.vue"
 import ProviderDetail from "@features/settings/components/models/ProviderDetail.vue"
-import ProviderList from "@features/settings/components/models/ProviderList.vue"
+import ProviderRail from "@features/settings/components/models/ProviderRail.vue"
 import { useProviders } from "@features/settings/hooks/use-providers.js"
-import { SETTINGS_TRAIL, type SettingsCrumb } from "@features/settings/hooks/use-settings-dialog.js"
 import { useI18n } from "@i18n/index.js"
+import { EmptyState } from "@pig/ui/empty-state"
+import { toastStatus } from "@pig/ui/toast"
+import type { DefaultModelPatch } from "@/types/common-type.js"
 
 const props = defineProps<{ refreshModels?: (() => Promise<void>) | undefined }>()
-const { providers, loading, error, selected, select, refresh, refreshCatalog } = useProviders()
+const {
+  providers,
+  defaultModel,
+  loading,
+  error,
+  selected,
+  select,
+  refresh,
+  refreshCatalog,
+  updateDefaultModel,
+} = useProviders()
 const { t } = useI18n()
-const trail = inject(SETTINGS_TRAIL)
 const creating = ref(false)
 const editing = ref<string>()
-const crumbs = computed<SettingsCrumb[]>(() => {
-  const backToList = () => {
-    creating.value = false
-    editing.value = undefined
-    select(undefined)
+
+function onSelect(id: string) {
+  creating.value = false
+  editing.value = undefined
+  select(id)
+}
+
+function startCreate() {
+  editing.value = undefined
+  creating.value = true
+}
+
+async function onDefaultModel(patch: DefaultModelPatch) {
+  try {
+    await updateDefaultModel(patch)
+    await props.refreshModels?.()
+  } catch (cause) {
+    toastStatus(errorMessage(cause), { tone: "error" })
   }
-  const items: SettingsCrumb[] = [{ label: t("settings.models.title") }]
-
-  if (!selected.value && !creating.value) {
-    items.push({ label: t("settings.models.providers") })
-    return items
-  }
-
-  items[0] = { label: t("settings.models.title"), action: backToList }
-  items.push({ label: t("settings.models.providers"), action: backToList })
-
-  if (creating.value) items.push({ label: t("settings.models.newProvider") })
-  else if (selected.value) {
-    const provider = selected.value
-    const editingProvider = editing.value === provider.id
-
-    items.push({
-      label: provider.name,
-      ...(editingProvider ? { action: () => (editing.value = undefined) } : {}),
-    })
-
-    if (editingProvider) items.push({ label: t("settings.models.editProvider") })
-  }
-
-  return items
-})
-
-watch(
-  crumbs,
-  (value) => {
-    if (trail) trail.value = value
-  },
-  { immediate: true },
-)
-
-onUnmounted(() => {
-  if (trail) trail.value = []
-})
+}
 
 async function reloadModels() {
   await refreshCatalog()
@@ -103,9 +120,9 @@ async function onChanged() {
 
 async function onCreated(id: string) {
   creating.value = false
+  select(id)
   await refresh()
   await props.refreshModels?.()
-  select(id)
 }
 
 async function onSaved() {
@@ -124,8 +141,45 @@ async function onDeleted() {
 <style scoped>
 .pane {
   display: flex;
-  flex: 1 0 auto;
+  min-height: 0;
+  flex: 1;
   flex-direction: column;
-  padding-block-end: var(--space-md);
+}
+
+.split {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+.inspector {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  padding-inline-end: var(--space-2xs);
+}
+
+.pane-state {
+  margin: 0;
+  padding-block: var(--space-xl);
+  color: var(--fg-secondary);
+  font-size: var(--text-meta);
+  text-align: center;
+}
+
+.pane-error {
+  margin: var(--space-sm) 0 0;
+  color: var(--danger-text);
+  font-size: var(--text-meta);
+}
+
+@media (max-width: 720px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 12rem) minmax(0, 1fr);
+  }
 }
 </style>

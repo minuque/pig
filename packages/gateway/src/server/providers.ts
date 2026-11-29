@@ -1,5 +1,11 @@
 import type { IncomingMessage, ServerResponse } from "node:http"
-import type { CustomModelInput, LoginEvent, ModelParamsPatch } from "@pig/protocol"
+import type {
+  CustomModelInput,
+  CustomProviderInput,
+  LoginEvent,
+  ModelParamsPatch,
+  ThinkingLevel,
+} from "@pig/protocol"
 import { ProviderServiceError, type ProviderService } from "../pi/provider-service.js"
 import {
   HttpError,
@@ -22,6 +28,27 @@ const providerRoutes = {
   "POST /api/v1/platform/providers/refresh": async ({ deps }) => deps.providers.refreshAll(),
 
   "GET /api/v1/platform/models": async ({ deps }) => deps.providers.listModels(),
+
+  "PUT /api/v1/platform/providers/default-model": async (ctx) => {
+    const payload = await ctx.json()
+    const optionalString = (value: unknown) => value === undefined || typeof value === "string"
+
+    if (
+      !optionalString(payload.provider) ||
+      !optionalString(payload.modelId) ||
+      !optionalString(payload.thinkingLevel)
+    ) {
+      throw new HttpError(400, "INVALID_REQUEST")
+    }
+
+    return ctx.deps.providers.setDefaultModel({
+      ...(payload.provider !== undefined ? { provider: payload.provider as string } : {}),
+      ...(payload.modelId !== undefined ? { modelId: payload.modelId as string } : {}),
+      ...(payload.thinkingLevel !== undefined
+        ? { thinkingLevel: payload.thinkingLevel as ThinkingLevel }
+        : {}),
+    })
+  },
 
   "POST /api/v1/platform/providers/login": async (ctx) => {
     const payload = await ctx.json()
@@ -117,6 +144,7 @@ const providerRoutes = {
         ? { baseUrl: payload.baseUrl }
         : {}),
       ...(typeof payload.apiKey === "string" ? { apiKey: payload.apiKey } : {}),
+      ...requestConfigOf(payload),
       models: models.filter(
         (model): model is CustomModelInput =>
           Boolean(model) &&
@@ -149,6 +177,37 @@ const providerRoutes = {
     return { ok: true }
   },
 } satisfies HttpRouteTable<ProviderRequestDeps>
+function requestConfigOf(
+  payload: Record<string, unknown>,
+): Pick<CustomProviderInput, "headers" | "authHeader" | "compat"> {
+  const { headers, authHeader, compat } = payload
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    Boolean(value) && typeof value === "object" && !Array.isArray(value)
+
+  if (
+    (headers !== undefined &&
+      headers !== null &&
+      (!isRecord(headers) || !Object.values(headers).every((v) => typeof v === "string"))) ||
+    (authHeader !== undefined && typeof authHeader !== "boolean") ||
+    (compat !== undefined &&
+      compat !== null &&
+      (!isRecord(compat) ||
+        (compat.thinkingFormat !== undefined &&
+          compat.thinkingFormat !== null &&
+          typeof compat.thinkingFormat !== "string")))
+  ) {
+    throw new HttpError(400, "INVALID_REQUEST")
+  }
+
+  return {
+    ...(headers !== undefined ? { headers: headers as Record<string, string> | null } : {}),
+    ...(authHeader !== undefined ? { authHeader } : {}),
+    ...(compat !== undefined
+      ? { compat: compat as { thinkingFormat?: string | null } | null }
+      : {}),
+  }
+}
+
 const providerError: MapError = (error, route) => {
   if (error instanceof ProviderServiceError) return new HttpError(error.status, error.code)
   return defaultMapError(error, route)

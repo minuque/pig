@@ -122,7 +122,7 @@
           <div
             ref="scroller"
             class="settings-scroll"
-            :class="{ 'is-fixed-pane': active === 'archive' }"
+            :class="{ 'is-fixed-pane': active === 'archive' || active === 'models' }"
           >
             <div class="settings-scroll-content">
               <div ref="body" class="settings-body">

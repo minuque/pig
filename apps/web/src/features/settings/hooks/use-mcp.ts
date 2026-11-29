@@ -11,6 +11,7 @@ import {
   saveMcpServer,
 } from "@client/agent-config.js"
 import { errorMessage } from "@client/http.js"
+import { listProviders } from "@client/platform.js"
 import { t } from "@i18n/index.js"
 import { toastStatus } from "@pig/ui/toast"
 
@@ -22,6 +23,7 @@ export function useMcp(scope: Ref<string>) {
   const note = ref<string>()
   const probing = ref(false)
   const error = ref<string>()
+  const connectedProviders = ref<Array<{ id: string; name: string }>>([])
 
   async function refresh(options?: { preserveError?: boolean }) {
     if (!options?.preserveError) error.value = undefined
@@ -92,6 +94,37 @@ export function useMcp(scope: Ref<string>) {
     return mutate(() => patchMcpServer({ scope: scope.value, name: server.name, exposure }))
   }
 
+  function setToolExposure(server: McpServerView, toolName: string, exposure: McpExposure | null) {
+    return mutate(
+      () =>
+        patchMcpServer({
+          scope: scope.value,
+          name: server.name,
+          toolExposure: { [toolName]: exposure },
+        }),
+      t("settings.mcp.toolRuleSaved"),
+    )
+  }
+
+  function createProjectOverride(server: McpServerView) {
+    return mutate(
+      () => patchMcpServer({ scope: scope.value, name: server.name, createOverride: true }),
+      t("settings.mcp.overrideCreated"),
+    )
+  }
+
+  async function loadProviders() {
+    try {
+      const { providers } = await listProviders()
+
+      connectedProviders.value = providers
+        .filter((provider) => provider.status.configured)
+        .map(({ id, name }) => ({ id, name }))
+    } catch {
+      connectedProviders.value = []
+    }
+  }
+
   async function save(
     name: string,
     config: Record<string, unknown>,
@@ -138,11 +171,15 @@ export function useMcp(scope: Ref<string>) {
     note,
     probing,
     error,
+    connectedProviders,
+    loadProviders,
     refresh,
     probe,
     statusOf,
     setEnabled,
     setExposure,
+    setToolExposure,
+    createProjectOverride,
     save,
     remove,
     logout,

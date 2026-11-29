@@ -2,7 +2,7 @@
   <CardList>
     <p v-if="error" class="list-error">{{ error }}</p>
 
-    <CardRow v-for="model in provider.models" :key="model.id" bleed class="model-card">
+    <CardRow v-for="model in models" :key="model.id" bleed class="model-card">
       <Collapsible :open="expanded === model.id" @update:open="toggle(model.id)">
         <div class="model-row">
           <CollapsibleTrigger>
@@ -22,6 +22,29 @@
               </button>
             </template>
           </CollapsibleTrigger>
+
+          <span
+            v-if="results[model.id]"
+            class="model-test"
+            :data-state="results[model.id]?.ok ? 'ok' : 'error'"
+            :title="results[model.id]?.text"
+          >
+            {{ results[model.id]?.text }}
+          </span>
+
+          <IconButton
+            type="button"
+            size="s"
+            variant="ghost"
+            color="neutral"
+            class="model-action"
+            :loading="testing.has(model.id)"
+            :disabled="!model.enabled"
+            :aria-label="t('settings.models.testModel')"
+            @click.stop="runTest(model)"
+          >
+            <PlayIcon />
+          </IconButton>
 
           <Switch
             :model-value="model.enabled"
@@ -65,30 +88,53 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue"
+import { reactive, ref } from "vue"
 
-import { ChevronRightIcon } from "@components/icons/index.js"
+import { ChevronRightIcon, PlayIcon } from "@components/icons/index.js"
 import { IconButton } from "@pig/ui/button"
 import { Switch } from "@pig/ui/switch"
 import VendorMark from "@components/icons/VendorMark.vue"
 import ModelParamsForm from "@features/settings/components/models/ModelParamsForm.vue"
 import { errorMessage } from "@client/http.js"
-import { setModelEnabled } from "@client/platform.js"
+import { setModelEnabled, testProvider } from "@client/platform.js"
 import { modelMeta } from "@features/settings/lib/provider-view.js"
 import { useI18n } from "@i18n/index.js"
 import type { ProviderModelView, ProviderView } from "@/types/common-type.js"
+import type { ModelTestResult } from "@/types/provider-type.js"
 import { CardList, CardRow } from "@pig/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
 
-const props = defineProps<{ provider: ProviderView }>()
+const props = defineProps<{ provider: ProviderView; models: ProviderModelView[] }>()
 const emit = defineEmits<{ changed: [] }>()
 const { t } = useI18n()
 const expanded = ref<string>()
 const busy = ref<string>()
 const error = ref<string>()
+const testing = reactive(new Set<string>())
+const results = reactive<Record<string, ModelTestResult>>({})
 
 function toggle(modelId: string) {
   expanded.value = expanded.value === modelId ? undefined : modelId
+}
+
+async function runTest(model: ProviderModelView) {
+  testing.add(model.id)
+  delete results[model.id]
+
+  try {
+    const result = await testProvider(props.provider.id, model.id)
+
+    results[model.id] = result.ok
+      ? {
+          ok: true,
+          text: t("settings.models.testModelOk", { model: model.name, ms: result.latencyMs ?? 0 }),
+        }
+      : { ok: false, text: result.message ?? t("common.error") }
+  } catch (cause) {
+    results[model.id] = { ok: false, text: errorMessage(cause) }
+  } finally {
+    testing.delete(model.id)
+  }
 }
 
 async function toggleEnabled(model: ProviderModelView, enabled: boolean) {
@@ -136,14 +182,42 @@ async function toggleEnabled(model: ProviderModelView, enabled: boolean) {
 }
 
 .model-name {
+  overflow: hidden;
   color: var(--fg);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .model-meta {
+  flex: none;
   color: var(--fg-secondary);
   font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.model-test {
+  min-width: 0;
+  max-width: 16rem;
+  overflow: hidden;
+  color: var(--success-text);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-test[data-state="error"] {
+  color: var(--danger-text);
+}
+
+.model-action {
+  color: var(--fg-secondary);
+}
+
+.model-action:hover {
+  color: var(--fg);
 }
 
 .model-row:hover {

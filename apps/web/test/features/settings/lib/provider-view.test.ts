@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest"
 
-import type { ProviderView } from "@/types/common-type.js"
+import type { ProviderModelView, ProviderView } from "@/types/common-type.js"
 import {
   customProviderPayload,
+  defaultModelOptions,
   groupProviders,
+  modelMeta,
+  type CustomModelDraft,
+  type CustomProviderDraft,
   paramsPatchFrom,
   parseSamplingParam,
   providerSourceText,
@@ -113,22 +117,27 @@ describe("providerStatusBadge", () => {
 })
 
 describe("customProviderPayload", () => {
-  const draft = (overrides: Record<string, unknown> = {}) => ({
+  const model = (overrides: Partial<CustomModelDraft> = {}): CustomModelDraft => ({
+    id: "llama3",
+    name: "",
+    contextWindow: "",
+    maxTokens: "",
+    reasoning: false,
+    image: false,
+    costInput: "",
+    costOutput: "",
+    ...overrides,
+  })
+  const draft = (overrides: Partial<CustomProviderDraft> = {}): CustomProviderDraft => ({
     id: "ollama",
     name: "",
     baseUrl: "http://localhost:11434/v1",
     api: "openai-completions",
     apiKey: "",
-    models: [
-      {
-        id: "llama3",
-        name: "",
-        contextWindow: "128000",
-        maxTokens: "8192",
-        reasoning: true,
-        image: false,
-      },
-    ],
+    authHeader: false,
+    thinkingFormat: "",
+    headers: [],
+    models: [model({ contextWindow: "128000", maxTokens: "8192", reasoning: true })],
     ...overrides,
   })
 
@@ -150,6 +159,9 @@ describe("customProviderPayload", () => {
         name: "ollama",
         baseUrl: "http://localhost:11434/v1",
         api: "openai-completions",
+        authHeader: false,
+        headers: null,
+        compat: null,
         models: [
           {
             id: "llama3",
@@ -168,16 +180,9 @@ describe("customProviderPayload", () => {
       draft({
         apiKey: "key",
         models: [
-          { id: "a", name: "A", contextWindow: "", maxTokens: "", reasoning: false, image: true },
-          {
-            id: "a",
-            name: "重复",
-            contextWindow: "",
-            maxTokens: "",
-            reasoning: false,
-            image: false,
-          },
-          { id: " ", name: "空", contextWindow: "", maxTokens: "", reasoning: false, image: false },
+          model({ id: "a", name: "A", image: true }),
+          model({ id: "a", name: "重复" }),
+          model({ id: " ", name: "空" }),
         ],
       }),
     )
@@ -187,6 +192,72 @@ describe("customProviderPayload", () => {
     if (!result.ok) return
     expect(result.payload.apiKey).toBe("key")
     expect(result.payload.models).toEqual([{ id: "a", name: "A", input: ["text", "image"] }])
+  })
+
+  it("请求头去掉空名称，连同 authHeader 与思考格式一起发送", () => {
+    const result = customProviderPayload(
+      draft({
+        authHeader: true,
+        thinkingFormat: "qwen",
+        headers: [
+          { key: " X-Org ", value: " team " },
+          { key: " ", value: "ignored" },
+        ],
+      }),
+    )
+
+    expect(result.ok).toBe(true)
+
+    if (!result.ok) return
+    expect(result.payload.authHeader).toBe(true)
+    expect(result.payload.headers).toEqual({ "X-Org": "team" })
+    expect(result.payload.compat).toEqual({ thinkingFormat: "qwen" })
+  })
+
+  it("单价任填一项即发送，空项记 0，非法或负数不发送", () => {
+    const costs = (costInput: string, costOutput: string) => {
+      const result = customProviderPayload(draft({ models: [model({ costInput, costOutput })] }))
+      return result.ok ? result.payload.models[0]?.cost : "invalid"
+    }
+
+    expect(costs("3", "15")).toEqual({ input: 3, output: 15 })
+    expect(costs("0.5", "")).toEqual({ input: 0.5, output: 0 })
+    expect(costs("", "")).toBeUndefined()
+    expect(costs("-1", "2")).toBeUndefined()
+    expect(costs("abc", "2")).toBeUndefined()
+  })
+})
+
+describe("modelMeta", () => {
+  const view = (overrides: Partial<ProviderModelView> = {}): ProviderModelView => ({
+    id: "m",
+    name: "M",
+    reasoning: false,
+    contextWindow: 128_000,
+    maxTokens: 8192,
+    enabled: true,
+    ...overrides,
+  })
+
+  it("上下文、推理与非零单价依次拼接", () => {
+    expect(modelMeta(view({ reasoning: true }))).toBe("128K · reasoning")
+    expect(modelMeta(view({ cost: { input: 3, output: 15 } }))).toBe("128K · $3/$15")
+    expect(modelMeta(view({ cost: { input: 0, output: 0 } }))).toBe("128K")
+  })
+})
+
+describe("defaultModelOptions", () => {
+  it("只列已连接供应商里开放的模型", () => {
+    const models = [
+      { id: "on", name: "On", reasoning: true, contextWindow: 1, maxTokens: 1, enabled: true },
+      { id: "off", name: "Off", reasoning: true, contextWindow: 1, maxTokens: 1, enabled: false },
+    ]
+    const options = defaultModelOptions([
+      provider({ id: "a", models, status: { configured: true, source: "stored", hint: null } }),
+      provider({ id: "b", models }),
+    ])
+
+    expect(options.map((option) => option.key)).toEqual(["a/on"])
   })
 })
 

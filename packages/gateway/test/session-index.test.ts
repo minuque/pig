@@ -171,6 +171,7 @@ describe("会话索引：侧栏元数据与 pi 自己的列表一致", () => {
       id: "branched",
       model: modelFromBranch(branch),
       messageCount: conversationMessageCount(branch),
+      firstMessage: "第一问",
     })
 
     const rawCache = await readFile(cacheFile, "utf8")

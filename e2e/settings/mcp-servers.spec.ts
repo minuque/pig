@@ -14,16 +14,18 @@ test("MCP：新增 stdio server，停用后仍在列表，删除后清空", asyn
   await expect(dialog.getByText("还没有 MCP Server", { exact: true })).toBeVisible()
 
   await dialog.getByRole("button", { name: "新增" }).click()
-  await dialog.getByLabel("名称").fill("files")
-  await dialog.getByLabel("命令").fill("npx")
-  await dialog.getByLabel("参数").fill("-y server-files .")
-  await dialog.getByRole("button", { name: "保存" }).click()
+  const createDialog = page.locator(".new-dialog")
 
-  await expect(dialog.getByRole("heading", { name: "files" })).toBeVisible()
-  await expect(dialog.getByText("npx -y server-files .")).toBeVisible()
+  await createDialog.getByLabel("名称").fill("files")
+  await createDialog.getByLabel("命令").fill("npx")
+  await createDialog.getByLabel("参数").fill("-y server-files .")
+  await createDialog.getByRole("button", { name: "保存" }).click()
 
-  await dialog.locator(".settings-crumbs").getByRole("button", { name: "MCP" }).click()
   const row = dialog.locator(".mcp-row").filter({ hasText: "files" })
+
+  await expect(row).toBeVisible()
+  await expect(row.getByText("npx -y server-files .")).toBeVisible()
+
   const toggle = row.getByRole("switch")
 
   await expect(toggle).toBeChecked()
@@ -36,7 +38,7 @@ test("MCP：新增 stdio server，停用后仍在列表，删除后清空", asyn
     dialog.locator(".mcp-row").filter({ hasText: "files" }).getByRole("switch"),
   ).not.toBeChecked()
 
-  await dialog.locator(".mcp-row").filter({ hasText: "files" }).click()
+  await dialog.locator(".mcp-row").filter({ hasText: "files" }).locator(".row-open").click()
   await dialog.getByRole("button", { name: "删除" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "删除" }).click()
 
@@ -78,12 +80,14 @@ test("MCP：测试连接列出工具，点击工具可在弹窗查看明细与 S
   const dialog = page.locator(".settings-dialog")
 
   await dialog.getByRole("button", { name: "新增" }).click()
-  await dialog.getByLabel("名称").fill("echo")
-  await dialog.getByLabel("命令").fill(process.execPath.replaceAll("\\", "/"))
-  await dialog.getByLabel("参数").fill(serverScript.replaceAll("\\", "/"))
-  await dialog.getByRole("button", { name: "保存" }).click()
+  const createDialog = page.locator(".new-dialog")
 
-  await dialog.getByRole("button", { name: "测试连接" }).click()
+  await createDialog.getByLabel("名称").fill("echo")
+  await createDialog.getByLabel("命令").fill(process.execPath.replaceAll("\\", "/"))
+  await createDialog.getByLabel("参数").fill(serverScript.replaceAll("\\", "/"))
+  await createDialog.getByRole("button", { name: "保存" }).click()
+
+  await dialog.locator(".mcp-row").getByRole("button", { name: "测试连接" }).click()
   const toolButton = dialog.getByRole("button", { name: /inspect_item/ })
 
   await expect(toolButton).toBeVisible({ timeout: 15_000 })

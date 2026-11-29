@@ -3,6 +3,13 @@ import type { ThinkingLevel } from "./model.js"
 export type ProviderSource =
   "stored" | "runtime" | "environment" | "fallback" | "models_json_key" | "models_json_command"
 
+export interface ModelCostView {
+  input: number
+  output: number
+  cacheRead?: number
+  cacheWrite?: number
+}
+
 export interface ProviderModelView {
   id: string
   name: string
@@ -12,6 +19,7 @@ export interface ProviderModelView {
   maxTokens: number
   samplingParams?: Record<string, unknown>
   thinkingLevel?: ThinkingLevel
+  cost?: ModelCostView
   /** 是否在 enabledModels 开放列表内；未配置表示全部开放，空列表表示全部关闭。 */
   enabled: boolean
 }
@@ -22,6 +30,9 @@ export interface ProviderView {
   baseUrl?: string
   api?: string
   kind: "builtin" | "custom"
+  headers?: Record<string, string>
+  authHeader?: boolean
+  compat?: { thinkingFormat?: string }
   capabilities: { apiKey: boolean; oauth: boolean; ambient: boolean }
   status: { configured: boolean; source: ProviderSource | null; hint: string | null }
   models: ProviderModelView[]
@@ -60,6 +71,7 @@ export interface CustomModelInput {
   contextWindow?: number
   maxTokens?: number
   samplingParams?: Record<string, unknown>
+  cost?: { input?: number; output?: number; cacheRead?: number; cacheWrite?: number }
 }
 
 export interface CustomProviderInput {
@@ -69,8 +81,30 @@ export interface CustomProviderInput {
   api: string
   /** 空串或省略表示保留旧值。 */
   apiKey?: string
+  headers?: Record<string, string> | null
+  authHeader?: boolean
+  compat?: { thinkingFormat?: string | null } | null
   models: CustomModelInput[]
 }
+
+export interface DefaultModelPatch {
+  provider?: string
+  modelId?: string
+  thinkingLevel?: ThinkingLevel
+}
+
+export const KNOWN_MODEL_APIS = [
+  "openai-completions",
+  "openai-responses",
+  "anthropic-messages",
+  "google-generative-ai",
+  "google-vertex",
+  "azure-openai-responses",
+  "openai-codex-responses",
+  "bedrock-converse-stream",
+  "mistral-conversations",
+  "pi-messages",
+] as const
 
 export interface LoginPrompt {
   id: string

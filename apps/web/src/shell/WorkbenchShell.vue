@@ -263,6 +263,10 @@ const archiveController: ArchiveController = {
   archiveSessions: nav.archiveSessions,
   unarchiveSessions: nav.unarchiveSessions,
   deleteSessions: nav.deleteSessions,
+  openSession(id) {
+    closeSettings()
+    void nav.openSession(id)
+  },
 }
 
 const isMac = /mac/i.test(navigator.platform || navigator.userAgent)

@@ -1,17 +1,17 @@
 import { useIntervalFn } from "@vueuse/core"
 import { computed, ref, shallowRef, watch } from "vue"
+import { errorMessage } from "@client/http.js"
 import { sessionArchives } from "@client/session-archives.js"
+import { downloadSessionExport } from "@client/session-export.js"
+import { toastStatus } from "@pig/ui/toast"
 import {
   buildArchiveRows,
   collectProjectOptions,
   countArchiveTabs,
   countQuickRules,
   filterArchiveRows,
-  flattenArchiveGroups,
-  groupArchiveRows,
   idsMatchingQuickRule,
   type ArchiveController,
-  type ArchiveProjectGroup,
   type ArchiveQuickRule,
   type ArchiveSessionRow,
   type ArchiveTab,
@@ -19,6 +19,8 @@ import {
 import { useI18n } from "@i18n/index.js"
 
 export const ALL_PROJECTS = "__all__"
+
+export type ArchiveExportFormat = "html" | "jsonl"
 
 export interface QuickRuleChip {
   readonly rule: ArchiveQuickRule
@@ -36,6 +38,8 @@ export function useArchivePane(controller: () => ArchiveController) {
   const staleNow = shallowRef(Date.now())
   const pendingDelete = ref<ArchiveSessionRow[]>([])
   const deleteDialogOpen = ref(false)
+  const inspectedId = ref<string | null>(null)
+  const exportingFormat = ref<ArchiveExportFormat | null>(null)
 
   useIntervalFn(() => {
     now.value = Date.now()
@@ -74,10 +78,10 @@ export function useArchivePane(controller: () => ArchiveController) {
       query.value,
     ),
   )
-  const groups = computed(() =>
-    groupArchiveRows(filteredRows.value, controller().projectByCwd.value),
+  const projectByCwd = computed(() => controller().projectByCwd.value)
+  const inspectedRow = computed(
+    () => activeRows.value.find((row) => row.id === inspectedId.value) ?? null,
   )
-  const virtualItems = computed(() => flattenArchiveGroups(groups.value))
   const selectableVisibleIds = computed(() =>
     filteredRows.value.filter((row) => !row.running).map((row) => row.id),
   )
@@ -197,6 +201,34 @@ export function useArchivePane(controller: () => ArchiveController) {
   function setTab(next: ArchiveTab): void {
     tab.value = next
     selectedIds.value = new Set()
+    inspectedId.value = null
+  }
+
+  function inspectRow(id: string): void {
+    inspectedId.value = id
+  }
+
+  function closeInspect(): void {
+    inspectedId.value = null
+  }
+
+  function openSession(id: string): void {
+    controller().openSession(id)
+  }
+
+  async function exportSession(id: string, format: ArchiveExportFormat): Promise<void> {
+    exportingFormat.value = format
+
+    try {
+      await downloadSessionExport(id, format)
+      toastStatus(t("settings.archive.exportDone"), { tone: "success" })
+    } catch (error) {
+      toastStatus(`${t("settings.archive.exportFailed")} · ${errorMessage(error)}`, {
+        tone: "error",
+      })
+    } finally {
+      exportingFormat.value = null
+    }
   }
 
   function clearSelection(): void {
@@ -213,32 +245,6 @@ export function useArchivePane(controller: () => ArchiveController) {
 
     if (next.has(id)) next.delete(id)
     else next.add(id)
-    selectedIds.value = next
-  }
-
-  function groupCheckState(group: ArchiveProjectGroup): boolean | "indeterminate" {
-    const total = group.selectableIds.length
-
-    if (total === 0) return false
-    let checked = 0
-
-    for (const id of group.selectableIds) {
-      if (selectedIds.value.has(id)) checked += 1
-    }
-
-    if (checked === 0) return false
-    return checked === total ? true : "indeterminate"
-  }
-
-  function toggleGroupSelect(group: ArchiveProjectGroup): void {
-    const next = new Set(selectedIds.value)
-    const allChecked = groupCheckState(group) === true
-
-    for (const id of group.selectableIds) {
-      if (allChecked) next.delete(id)
-      else next.add(id)
-    }
-
     selectedIds.value = next
   }
 
@@ -303,6 +309,8 @@ export function useArchivePane(controller: () => ArchiveController) {
     deleteDialogOpen.value = false
     pendingDelete.value = []
     removeFromSelection(ids)
+
+    if (inspectedId.value && ids.includes(inspectedId.value)) inspectedId.value = null
     await controller().deleteSessions(ids)
   }
 
@@ -315,7 +323,9 @@ export function useArchivePane(controller: () => ArchiveController) {
     inboxCount,
     archivedCount,
     filteredRows,
-    virtualItems,
+    projectByCwd,
+    inspectedRow,
+    exportingFormat,
     projectOptions,
     selectableVisibleIds,
     selectedCount,
@@ -330,8 +340,6 @@ export function useArchivePane(controller: () => ArchiveController) {
     clearSelection,
     toggleSelectAll,
     toggleSelectOne,
-    groupCheckState,
-    toggleGroupSelect,
     toggleQuickRule,
     archiveIds,
     unarchiveIds,
@@ -339,5 +347,9 @@ export function useArchivePane(controller: () => ArchiveController) {
     requestDeleteOne,
     requestDeleteBatch,
     confirmDelete,
+    inspectRow,
+    closeInspect,
+    openSession,
+    exportSession,
   }
 }

@@ -240,12 +240,14 @@ export function sessionCardFoot(
 ): {
   messageCount: number | undefined
   model: { provider: string; id: string } | undefined
+  firstMessage?: string
 } {
   const extra = extras.get(sessionId)
   const isLive = live?.sessionId === sessionId
   return {
     messageCount: isLive ? (live.messageCount ?? extra?.messageCount) : extra?.messageCount,
     model: isLive ? (live.model ?? extra?.model) : extra?.model,
+    ...(extra?.firstMessage ? { firstMessage: extra.firstMessage } : {}),
   }
 }
 

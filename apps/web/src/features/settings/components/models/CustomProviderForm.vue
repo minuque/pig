@@ -70,15 +70,18 @@
             <SelectTrigger class="api-select" :aria-label="t('settings.models.apiType')" />
 
             <SelectContent>
-              <SelectItem v-for="option in API_TYPES" :key="option.value" :value="option.value">
-                {{ option.label }}
+              <SelectItem v-for="api in KNOWN_MODEL_APIS" :key="api" :value="api">
+                {{ api }}
               </SelectItem>
             </SelectContent>
           </Select>
         </Field>
 
         <Field class="field span-2">
-          <FieldLabel class="field-label">{{ t("settings.models.apiKey") }}</FieldLabel>
+          <FieldLabel class="field-label">
+            {{ t("settings.models.apiKey") }}
+            <SettingTip :text="t('settings.models.apiKeyHint')" />
+          </FieldLabel>
 
           <TextFieldRoot
             v-model="draft.apiKey"
@@ -88,14 +91,14 @@
             autocomplete="off"
             :placeholder="keyPlaceholder"
           />
-
-          <FieldDescription>{{ t("settings.models.apiKeyHint") }}</FieldDescription>
         </Field>
       </div>
 
       <p v-if="errorField" class="error">{{ t("settings.models.required") }}</p>
       <p v-if="actionError" class="error">{{ actionError }}</p>
     </section>
+
+    <CustomProviderAdvanced :model-value="draft" />
 
     <section class="detail-sec">
       <h3 class="sec-title">
@@ -131,6 +134,10 @@
     <div class="actions">
       <Button v-if="isEdit" size="s" variant="outline" color="danger" @click="confirmDelete = true">
         {{ t("settings.models.deleteProvider") }}
+      </Button>
+
+      <Button size="s" variant="outline" @click="emit('cancel')">
+        {{ t("common.cancel") }}
       </Button>
 
       <Button size="s" :loading="saving" @click="save">{{ t("common.save") }}</Button>
@@ -177,10 +184,13 @@ import { Button } from "@pig/ui/button"
 import { toastStatus } from "@pig/ui/toast"
 import { Badge } from "@pig/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@pig/ui/select"
-import { Field, FieldDescription, FieldLabel } from "@pig/ui/field"
+import { Field, FieldLabel } from "@pig/ui/field"
 import { TextFieldRoot } from "@pig/ui/text-field"
+import { KNOWN_MODEL_APIS } from "@pig/protocol"
 import VendorMark from "@components/icons/VendorMark.vue"
+import SettingTip from "@features/settings/components/SettingTip.vue"
 import CustomModelCard from "@features/settings/components/models/CustomModelCard.vue"
+import CustomProviderAdvanced from "@features/settings/components/models/CustomProviderAdvanced.vue"
 import {
   customProviderPayload,
   type CustomModelDraft,
@@ -192,7 +202,7 @@ import { useI18n } from "@i18n/index.js"
 import type { ProviderView } from "@/types/common-type.js"
 
 const props = defineProps<{ provider?: ProviderView }>()
-const emit = defineEmits<{ saved: [id: string]; deleted: [id: string] }>()
+const emit = defineEmits<{ saved: [id: string]; deleted: [id: string]; cancel: [] }>()
 const { t } = useI18n()
 const saving = ref(false)
 const confirmDelete = ref(false)
@@ -204,13 +214,6 @@ const displayName = computed(() => draft.name || draft.id || t("settings.models.
 const keyPlaceholder = computed(() =>
   props.provider?.status.configured ? t("settings.models.keySet") : "sk-…",
 )
-const API_TYPES = [
-  { value: "openai-completions", label: "OpenAI Completions" },
-  { value: "openai-responses", label: "OpenAI Responses" },
-  { value: "anthropic-messages", label: "Anthropic Messages" },
-  { value: "google-generative-ai", label: "Google Generative AI" },
-]
-
 function toDraft(provider: ProviderView | undefined): CustomProviderDraft {
   if (!provider) {
     return {
@@ -219,6 +222,9 @@ function toDraft(provider: ProviderView | undefined): CustomProviderDraft {
       baseUrl: "",
       api: "openai-completions",
       apiKey: "",
+      authHeader: false,
+      thinkingFormat: "",
+      headers: [],
       models: [],
     }
   }
@@ -229,6 +235,9 @@ function toDraft(provider: ProviderView | undefined): CustomProviderDraft {
     baseUrl: provider.baseUrl ?? "",
     api: provider.api ?? "openai-completions",
     apiKey: "",
+    authHeader: provider.authHeader ?? false,
+    thinkingFormat: provider.compat?.thinkingFormat ?? "",
+    headers: Object.entries(provider.headers ?? {}).map(([key, value]) => ({ key, value })),
     models: provider.models.map((model): CustomModelDraft => ({
       id: model.id,
       name: model.name,
@@ -236,6 +245,8 @@ function toDraft(provider: ProviderView | undefined): CustomProviderDraft {
       maxTokens: String(model.maxTokens ?? ""),
       reasoning: model.reasoning,
       image: Array.isArray(model.input) && model.input.includes("image"),
+      costInput: model.cost ? String(model.cost.input) : "",
+      costOutput: model.cost ? String(model.cost.output) : "",
       ...(model.samplingParams ? { samplingParams: model.samplingParams } : {}),
     })),
   }
@@ -249,6 +260,8 @@ function addModel() {
     maxTokens: "",
     reasoning: false,
     image: false,
+    costInput: "",
+    costOutput: "",
   })
 }
 
@@ -373,6 +386,9 @@ async function remove() {
 }
 
 .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
   color: var(--fg-secondary);
   font-size: var(--text-meta);
 }

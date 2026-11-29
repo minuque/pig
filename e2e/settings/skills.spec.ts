@@ -10,28 +10,23 @@ test("Skills：新建后编辑正文，预览看到改动，删除后从列表�
   const dialog = page.locator(".settings-dialog")
 
   await dialog.getByRole("button", { name: "新建" }).click()
-  await dialog.getByLabel("名称").fill("release-notes")
-  await dialog.getByLabel("什么时候用").fill("写发版说明时使用")
-  await dialog.getByRole("button", { name: "创建并编辑" }).click()
+  const createDialog = page.locator(".new-dialog")
 
-  const editor = dialog.getByRole("textbox", { name: "SKILL.md" })
+  await createDialog.getByLabel("名称").fill("release-notes")
+  await createDialog.getByLabel("什么时候用").fill("写发版说明时使用")
+  await createDialog.getByRole("button", { name: "创建并编辑" }).click()
 
-  await expect(editor).toHaveValue(/name: release-notes/)
+  const row = dialog.locator(".skill-row").filter({ hasText: "release-notes" })
+  const editor = row.getByRole("textbox", { name: "SKILL.md" })
+
+  await expect(row).toBeVisible()
+  await expect(editor).toHaveValue(/# release-notes/)
   await editor.fill(`${await editor.inputValue()}\n## 检查清单\n`)
-  await dialog.getByRole("button", { name: "保存" }).click()
+  await row.getByRole("button", { name: "保存" }).click()
 
-  await expect(dialog.getByRole("heading", { name: "检查清单" })).toBeVisible()
+  await expect(row.getByRole("heading", { name: "检查清单" })).toBeVisible()
 
-  await dialog.locator(".settings-crumbs").getByRole("button", { name: "Skills" }).click()
-  await expect(dialog.locator(".skill-row").filter({ hasText: "release-notes" })).toBeVisible()
-
-  await dialog
-    .locator(".skill-row")
-    .filter({ hasText: "release-notes" })
-    .getByRole("button")
-    .first()
-    .click()
-  await dialog.getByRole("button", { name: "删除" }).click()
+  await row.getByRole("button", { name: "删除" }).click()
   await page.getByRole("alertdialog").getByRole("button", { name: "删除" }).click()
 
   await expect(dialog.locator(".skill-row").filter({ hasText: "release-notes" })).toHaveCount(0)

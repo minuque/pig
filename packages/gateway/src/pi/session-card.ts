@@ -49,6 +49,13 @@ export function modelFromBranch(
 }
 
 function cardOf(info: IndexedSession): SessionCard {
+  const card = branchCardOf(info)
+  return info.firstMessage && !card.firstMessage
+    ? { ...card, firstMessage: info.firstMessage }
+    : card
+}
+
+function branchCardOf(info: IndexedSession): SessionCard {
   if (info.card) return info.card
 
   try {

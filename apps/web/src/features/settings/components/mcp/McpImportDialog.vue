@@ -1,8 +1,10 @@
 <template>
   <Dialog v-model:open="open">
     <DialogContent class="import-dialog">
-      <DialogTitle>{{ t("settings.mcp.importJson") }}</DialogTitle>
-      <DialogDescription>{{ t("settings.mcp.import.hint") }}</DialogDescription>
+      <span class="import-head">
+        <DialogTitle>{{ t("settings.mcp.importJson") }}</DialogTitle>
+        <SettingTip :text="t('settings.mcp.import.hint')" />
+      </span>
 
       <Textarea
         v-model="raw"
@@ -53,11 +55,12 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from "vue"
 
+import SettingTip from "@features/settings/components/SettingTip.vue"
 import type { McpState } from "@features/settings/hooks/use-mcp.js"
 import { useI18n } from "@i18n/index.js"
 import { Button } from "@pig/ui/button"
 import { Checkbox } from "@pig/ui/checkbox"
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@pig/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@pig/ui/dialog"
 import { Field, FieldLabel } from "@pig/ui/field"
 import { TextFieldRoot } from "@pig/ui/text-field"
 import { Textarea } from "@pig/ui/textarea"
@@ -132,6 +135,12 @@ async function apply() {
 </script>
 
 <style scoped>
+.import-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
 .import-input {
   min-height: 12rem;
   margin-block: var(--space-sm);

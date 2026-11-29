@@ -77,9 +77,11 @@ export type {
 export type {
   CustomModelInput,
   CustomProviderInput,
+  DefaultModelPatch,
   DefaultModelView,
   LoginEvent,
   LoginPrompt,
+  ModelCostView,
   ModelParamsPatch,
   ProviderListResponse,
   ProviderModelView,
@@ -87,6 +89,8 @@ export type {
   ProviderTestResult,
   ProviderView,
 } from "./provider.js"
+
+export { KNOWN_MODEL_APIS } from "./provider.js"
 
 export type {
   ContextPreviewKey,

@@ -30,6 +30,8 @@ export async function patchMcpServer(input: {
   name: string
   enabled?: boolean
   exposure?: McpExposure
+  toolExposure?: Record<string, McpExposure | null>
+  createOverride?: boolean
 }): Promise<void> {
   await request("PATCH /api/v1/platform/mcp/server", { body: input })
 }
@@ -112,6 +114,14 @@ export async function setSkillEnabled(
   await request("PATCH /api/v1/platform/skill-settings/enabled", {
     body: { scope, filePath, enabled },
   })
+}
+
+export async function patchSkillConfig(input: {
+  scope: AgentConfigScope
+  enableSkillCommands?: boolean
+  customDirs?: string[]
+}): Promise<void> {
+  await request("PATCH /api/v1/platform/skill-settings/config", { body: input })
 }
 
 export async function deleteSkill(scope: AgentConfigScope, path: string): Promise<void> {

@@ -152,7 +152,11 @@ function toBranchNode(entry: Record<string, unknown>): BranchNode {
   return { id, parentId, kind: "other" }
 }
 
-function computeBranchCard(sessionId: string, nodes: readonly BranchNode[]): SessionCard {
+function computeBranchCard(
+  sessionId: string,
+  nodes: readonly BranchNode[],
+  firstMessage?: string,
+): SessionCard {
   let branch: BranchNode[]
   const last = nodes.at(-1)
 
@@ -217,6 +221,7 @@ function computeBranchCard(sessionId: string, nodes: readonly BranchNode[]): Ses
     id: sessionId,
     messageCount,
     ...(model ? { model } : {}),
+    ...(firstMessage ? { firstMessage } : {}),
   }
 }
 
@@ -290,7 +295,7 @@ class SessionScanner {
       version,
       ...(this.subagent ? { subagent: true as const } : {}),
       modified: new Date(this.modified ?? fallbackModified.getTime()),
-      card: computeBranchCard(header.id, this.nodes),
+      card: computeBranchCard(header.id, this.nodes, this.firstMessage),
     }
   }
 }

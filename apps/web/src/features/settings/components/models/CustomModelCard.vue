@@ -56,6 +56,35 @@
           </div>
 
           <div class="field-grid">
+            <Field class="field">
+              <FieldLabel class="field-label">
+                {{ t("settings.models.costInput") }}
+                <SettingTip :text="t('settings.models.costTip')" />
+              </FieldLabel>
+
+              <TextFieldRoot
+                v-model="model.costInput"
+                size="s"
+                inputmode="decimal"
+                class="field-input"
+                placeholder="0"
+              />
+            </Field>
+
+            <Field class="field">
+              <FieldLabel class="field-label">{{ t("settings.models.costOutput") }}</FieldLabel>
+
+              <TextFieldRoot
+                v-model="model.costOutput"
+                size="s"
+                inputmode="decimal"
+                class="field-input"
+                placeholder="0"
+              />
+            </Field>
+          </div>
+
+          <div class="field-grid">
             <Field class="field field-inline">
               <FieldLabel class="field-label">{{ t("settings.models.imageInput") }}</FieldLabel>
               <span class="switch-box"><Switch v-model="model.image" size="s" /></span>
@@ -80,6 +109,7 @@ import { Switch } from "@pig/ui/switch"
 import { Field, FieldLabel } from "@pig/ui/field"
 import { TextFieldRoot } from "@pig/ui/text-field"
 import VendorMark from "@components/icons/VendorMark.vue"
+import SettingTip from "@features/settings/components/SettingTip.vue"
 import { IconButton } from "@pig/ui/button"
 import { useI18n } from "@i18n/index.js"
 import type { CustomModelDraft } from "@features/settings/lib/provider-view.js"
@@ -129,6 +159,7 @@ const open = ref(!model.value.id)
 .model-meta {
   color: var(--fg-secondary);
   font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
 }
 
 .icon-button {
@@ -174,6 +205,9 @@ const open = ref(!model.value.id)
 }
 
 .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
   color: var(--fg-secondary);
   font-size: var(--text-meta);
 }

@@ -42,7 +42,7 @@
 
 .sec-title {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-xs);
   margin: 0 0 var(--space-sm);
   padding-inline: var(--space-md);
@@ -55,6 +55,7 @@
 .sec-count {
   color: var(--fg-secondary);
   font-weight: var(--font-weight-normal);
+  font-variant-numeric: tabular-nums;
 }
 
 .kvgroup {
@@ -156,6 +157,7 @@
   margin: var(--space-sm) 0 0;
   color: var(--success-text);
   font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
   line-height: 1.4;
 }
 
@@ -168,6 +170,11 @@
   flex: none;
   align-items: center;
   gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+.model-search {
+  margin-block-end: var(--space-sm);
 }
 
 .empty {

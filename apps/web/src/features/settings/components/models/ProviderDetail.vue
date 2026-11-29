@@ -19,7 +19,10 @@
     </header>
 
     <section class="detail-sec">
-      <h3 class="sec-title">{{ t("settings.models.connection") }}</h3>
+      <h3 class="sec-title">
+        {{ t("settings.models.connection") }}
+        <SettingTip :text="t('settings.models.authNoteTip')" />
+      </h3>
 
       <CardList class="kvgroup">
         <CardRow class="kvrow">
@@ -136,7 +139,6 @@
 
       <div class="actions">
         <p v-if="actionError" class="note error">{{ actionError }}</p>
-        <p v-else class="note">{{ t("settings.models.authNote") }}</p>
 
         <span class="btnrow">
           <Button
@@ -216,13 +218,26 @@
         </Button>
       </h3>
 
+      <TextFieldRoot
+        v-if="provider.models.length > MODEL_SEARCH_MIN"
+        v-model="modelQuery"
+        size="s"
+        class="model-search"
+        :placeholder="t('settings.models.searchModels')"
+        :aria-label="t('settings.models.searchModels')"
+      >
+        <TextFieldSlot side="left">
+          <SearchIcon class="size-icon-sm" />
+        </TextFieldSlot>
+      </TextFieldRoot>
+
       <p v-if="refreshError" class="refresh-error">{{ refreshError }}</p>
       <EmptyState
         v-if="!provider.models.length"
         size="row"
         :title="t('settings.models.noModels')"
       />
-      <ProviderModelList :provider="provider" @changed="emit('changed')" />
+      <ProviderModelList :provider="provider" :models="visibleModels" @changed="emit('changed')" />
     </section>
 
     <AlertDialog v-model:open="confirmLogout">
@@ -248,7 +263,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, ref } from "vue"
 
 import {
   AlertDialog,
@@ -263,22 +278,25 @@ import {
 import { Button, IconButton } from "@pig/ui/button"
 import { Badge } from "@pig/ui/badge"
 import { EmptyState } from "@pig/ui/empty-state"
-import { TextFieldRoot } from "@pig/ui/text-field"
+import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
+import { toastStatus } from "@pig/ui/toast"
 import {
   CheckIcon,
   CopyIcon,
   KeyRoundIcon,
   PenIcon,
   RotateCcwIcon,
+  SearchIcon,
   UserIcon,
 } from "@components/icons/index.js"
 import VendorMark from "@components/icons/VendorMark.vue"
+import SettingTip from "@features/settings/components/SettingTip.vue"
 import ProviderLoginPanel from "@features/settings/components/models/ProviderLoginPanel.vue"
 import ProviderModelList from "@features/settings/components/models/ProviderModelList.vue"
 import { useProviderLogin } from "@features/settings/hooks/use-provider-login.js"
 import { errorMessage } from "@client/http.js"
 import { copyProviderKey, logoutProvider, testProvider } from "@client/platform.js"
-import { providerStatusBadge } from "@features/settings/lib/provider-view.js"
+import { filterModels, providerStatusBadge } from "@features/settings/lib/provider-view.js"
 import { useI18n } from "@i18n/index.js"
 import type { ProviderView } from "@/types/common-type.js"
 import { CardList, CardRow } from "@pig/ui/card"
@@ -302,6 +320,9 @@ const testing = ref(false)
 const refreshing = ref(false)
 const refreshError = ref<string>()
 const testResult = ref<{ ok: boolean; text: string }>()
+const MODEL_SEARCH_MIN = 8
+const modelQuery = ref("")
+const visibleModels = computed(() => filterModels(props.provider.models, modelQuery.value))
 const storedMethod = computed<AuthMethod>(() => {
   if (props.provider.status.hint) return "apiKey"
 
@@ -376,18 +397,6 @@ const connectingKey = computed(
   () => loginStarting.value && loginKind.value === "api_key" && method.value === "apiKey",
 )
 
-watch(
-  () => props.provider.id,
-  () => {
-    apiKey.value = ""
-    editing.value = false
-    preferred.value = undefined
-    actionError.value = undefined
-    testResult.value = undefined
-    resetLogin()
-  },
-)
-
 async function reloadModels() {
   if (!props.refreshModels) return
   refreshing.value = true
@@ -445,6 +454,7 @@ async function copyKey() {
     const key = await copyProviderKey(props.provider.id)
 
     await navigator.clipboard.writeText(key)
+    toastStatus(t("settings.models.keyCopied"), { tone: "success" })
     copied.value = true
     setTimeout(() => {
       copied.value = false

@@ -37,6 +37,7 @@ import { PiHostSession } from "./session-runtime.js"
 import { SessionFileWatcher } from "./session-watcher.js"
 import { TranscriptReader } from "./transcript-reader.js"
 import { createDefaultRuntime, serializeEntries } from "./service-support.js"
+import { exportSessionFile, type ExportedSession, type ExportFormat } from "./session-export.js"
 import { isTurnUnfinished } from "./turn-state.js"
 import { McpCli } from "./mcp-cli.js"
 import { WorkspaceResources } from "./workspace-resources.js"
@@ -397,6 +398,16 @@ export class PiHostService implements SessionService {
     index: number,
   ): Promise<{ buffer: Buffer; mimeType: string } | undefined> {
     return this.transcripts.image(sessionId, itemId, index)
+  }
+
+  async exportSession(sessionId: string, format: ExportFormat): Promise<ExportedSession> {
+    const path = await this.findSessionPath(sessionId)
+
+    if (!path) throw new SessionNotFoundError(`Session ${sessionId} not found`)
+    return exportSessionFile(path, sessionId, format, {
+      agentDir: this.agentDir,
+      runtime: () => this.runtime(),
+    })
   }
 
   private async refreshSessionPaths(): Promise<IndexedSession[]> {

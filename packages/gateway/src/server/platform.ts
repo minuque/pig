@@ -131,6 +131,21 @@ const platformRoutes = {
     res.end(image.buffer)
   },
 
+  "GET /api/v1/platform/sessions/:sessionId/export": async ({ url, res, params, deps }) => {
+    const format = url.searchParams.get("format")
+
+    if (format !== "jsonl" && format !== "html") throw new HttpError(400, "INVALID_REQUEST")
+    const file = await deps.hostService.exportSession(params.sessionId, format)
+
+    res.writeHead(200, {
+      "Content-Type": file.contentType,
+      "Content-Disposition": `attachment; filename="${file.filename}"`,
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    })
+    res.end(file.content)
+  },
+
   "GET /api/v1/platform/transcript": async ({ url, deps }) => {
     const sessionId = url.searchParams.get("sessionId") ?? ""
 

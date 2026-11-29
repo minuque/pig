@@ -1,19 +1,14 @@
 import { describe, expect, it } from "vitest"
 import type { SessionMetadata } from "@/types/common-type.js"
 import {
-  ARCHIVE_GROUP_HEAD_FIRST_HEIGHT,
-  ARCHIVE_GROUP_HEAD_HEIGHT,
-  ARCHIVE_ROW_HEIGHT,
-  archiveVirtualItemHeight,
   buildArchiveRows,
   collectProjectOptions,
   countArchiveTabs,
   countQuickRules,
   filterArchiveRows,
-  flattenArchiveGroups,
   formatRelativeAge,
-  groupArchiveRows,
   idsMatchingQuickRule,
+  projectViewOf,
   STALE_SESSION_MS,
   type ArchiveProjectView,
   type ArchiveSessionFoot,
@@ -48,6 +43,7 @@ describe("archive-view 纯计算逻辑", () => {
         {
           messageCount: 9,
           model: { provider: "anthropic", id: "claude-sonnet" },
+          firstMessage: "帮我梳理归档流程",
           state: undefined,
         },
       ],
@@ -93,9 +89,11 @@ describe("archive-view 纯计算逻辑", () => {
     expect(archived[0]?.provider).toBe("anthropic")
     expect(archived[0]?.model).toBe("claude-sonnet")
     expect(archived[0]?.messageCount).toBe(9)
+    expect(archived[0]?.firstMessage).toBe("帮我梳理归档流程")
+    expect(filterArchiveRows(archived, "", "梳理").map((row) => row.id)).toEqual(["arch"])
   })
 
-  it("按项目、关键词筛选并分组，running 行不进 selectableIds", () => {
+  it("按项目、关键词筛选，项目视图缺省时按路径回退", () => {
     const sessions: SessionMetadata[] = [
       session("s1", { cwd: "/work/alpha", sessionName: "修 bug" }),
       session("s2", {
@@ -128,56 +126,13 @@ describe("archive-view 纯计算逻辑", () => {
     const projectMap = new Map<string, ArchiveProjectView>([
       ["/work/alpha", { cwd: "/work/alpha", name: "alpha", monogram: "AL", tone: "indigo" }],
     ])
-    const groups = groupArchiveRows(rows, projectMap)
-
-    expect(groups).toHaveLength(2)
-    expect(groups[0]?.project.name).toBe("alpha")
-    expect(groups[0]?.selectableIds).toEqual(["s2"])
-    expect(groups[0]?.staleIds).toEqual(["s2"])
-    expect(groups[1]?.project.name).toBe("beta")
+    expect(projectViewOf("/work/alpha", projectMap).name).toBe("alpha")
+    expect(projectViewOf("/work/beta", projectMap)).toMatchObject({ name: "beta", monogram: "BE" })
 
     expect(collectProjectOptions(sessions, projectMap).map((p) => p.name)).toEqual([
       "alpha",
       "beta",
     ])
-  })
-
-  it("扁平化全部分组并精确标记首尾圆角与虚拟高度", () => {
-    const sessions: SessionMetadata[] = [
-      session("a1", { cwd: "/work/alpha", updatedAt: NOW - 1_000 }),
-      session("a2", { cwd: "/work/alpha", updatedAt: NOW - 2_000 }),
-      session("b1", { cwd: "/work/beta", updatedAt: NOW - 3_000 }),
-    ]
-    const rows = buildArchiveRows({
-      sessions,
-      archives: {},
-      settledIds: new Set(),
-      runningIds: new Set(),
-      cardFootById: new Map(),
-      tab: "inbox",
-      untitledLabel: "新对话",
-      now: NOW,
-    })
-    const groups = groupArchiveRows(rows, new Map())
-    const items = flattenArchiveGroups(groups)
-
-    expect(items.map((item) => item.kind)).toEqual([
-      "group-head",
-      "row",
-      "row",
-      "group-head",
-      "row",
-    ])
-    expect(items.map((item) => archiveVirtualItemHeight(item))).toEqual([
-      ARCHIVE_GROUP_HEAD_FIRST_HEIGHT,
-      ARCHIVE_ROW_HEIGHT,
-      ARCHIVE_ROW_HEIGHT,
-      ARCHIVE_GROUP_HEAD_HEIGHT,
-      ARCHIVE_ROW_HEIGHT,
-    ])
-    expect(items[1]).toMatchObject({ kind: "row", key: "a1", isFirst: true, isLast: false })
-    expect(items[2]).toMatchObject({ kind: "row", key: "a2", isFirst: false, isLast: true })
-    expect(items[4]).toMatchObject({ kind: "row", key: "b1", isFirst: true, isLast: true })
   })
 
   it("按分/时/天/周/月格式化相对时间", () => {

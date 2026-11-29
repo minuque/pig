@@ -5,6 +5,7 @@ export interface SessionCard {
   id: string
   messageCount: number
   model?: { provider: string; id: string }
+  firstMessage?: string
 }
 
 export interface WorkspaceGit {

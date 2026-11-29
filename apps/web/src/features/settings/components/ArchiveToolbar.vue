@@ -14,7 +14,31 @@
       </TabsList>
     </TabsRoot>
 
-    <div class="archive-filters">
+    <div v-if="selectedCount > 0" class="bulk-bar">
+      <span class="bulk-count tabular">
+        {{ t("settings.archive.selectedCount", { count: selectedCount }) }}
+      </span>
+
+      <div class="bulk-actions">
+        <Button size="s" variant="solid" @click="emit('batchPrimary')">
+          {{
+            tab === "inbox"
+              ? t("settings.archive.batchArchive")
+              : t("settings.archive.batchUnarchive")
+          }}
+        </Button>
+
+        <Button size="s" variant="outline" color="danger" @click="emit('batchDelete')">
+          {{ t("settings.archive.batchDelete") }}
+        </Button>
+
+        <Button size="s" variant="ghost" @click="emit('clearSelection')">
+          {{ t("settings.archive.clearSelection") }}
+        </Button>
+      </div>
+    </div>
+
+    <div v-else class="archive-filters">
       <Select
         :model-value="projectFilter"
         :items="projectItems"
@@ -66,21 +90,6 @@
           </IconButton>
         </TextFieldSlot>
       </TextFieldRoot>
-    </div>
-  </div>
-
-  <div v-if="hasRows" class="triage-bar">
-    <div class="triage-left">
-      <Checkbox
-        :model-value="masterCheckState"
-        :disabled="!hasSelectable"
-        :aria-label="t('settings.archive.selectAll')"
-        @update:model-value="emit('toggleSelectAll')"
-      />
-
-      <span v-if="tab !== 'inbox' || quickRules.length === 0" class="select-all-text">
-        {{ t("settings.archive.selectAll") }}
-      </span>
 
       <div v-if="tab === 'inbox' && quickRules.length > 0" class="quick-rules">
         <Button
@@ -102,7 +111,6 @@
 import { computed } from "vue"
 import { SearchIcon, XIcon } from "@components/icons/index.js"
 import { Button, IconButton } from "@pig/ui/button"
-import { Checkbox } from "@pig/ui/checkbox"
 import {
   Select,
   SelectContent,
@@ -128,16 +136,16 @@ const props = defineProps<{
   inboxCount: number
   archivedCount: number
   projectOptions: readonly ArchiveProjectView[]
-  hasRows: boolean
-  hasSelectable: boolean
-  masterCheckState: boolean | "indeterminate"
+  selectedCount: number
   quickRules: readonly QuickRuleChip[]
 }>()
 const projectFilter = defineModel<string>("projectFilter", { required: true })
 const query = defineModel<string>("query", { required: true })
 const emit = defineEmits<{
   changeTab: [tab: ArchiveTab]
-  toggleSelectAll: []
+  batchPrimary: []
+  batchDelete: []
+  clearSelection: []
   toggleQuickRule: [rule: ArchiveQuickRule]
 }>()
 const { t } = useI18n()
@@ -173,9 +181,8 @@ function clearQuery(): void {
 <style scoped>
 .archive-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-sm);
 }
 
@@ -185,12 +192,30 @@ function clearQuery(): void {
   font-size: var(--text-meta);
 }
 
-.archive-filters {
+.archive-filters,
+.bulk-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs);
-  margin-inline-start: auto;
+  width: 100%;
+  min-height: var(--control-lg);
+}
+
+.bulk-bar {
+  justify-content: space-between;
+}
+
+.bulk-count {
+  color: var(--fg);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
 }
 
 .project-select {
@@ -208,32 +233,12 @@ function clearQuery(): void {
   width: 13rem;
 }
 
-.triage-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
-  padding-inline: calc(var(--space-md) + var(--border-width));
-}
-
-.triage-left {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.select-all-text {
-  color: var(--fg-muted);
-  font-size: var(--text-meta);
-}
-
 .quick-rules {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2xs);
+  margin-inline-start: auto;
 }
 
 .quick-chip {
@@ -254,11 +259,6 @@ function clearQuery(): void {
 }
 
 @media (max-width: 639px) {
-  .archive-filters {
-    width: 100%;
-    margin-inline-start: 0;
-  }
-
   .search-input {
     flex: 1;
     width: auto;

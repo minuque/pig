@@ -1,11 +1,19 @@
 <template>
   <div class="params">
     <div class="field">
-      <span class="field-label">{{ t("settings.models.thinking") }}</span>
+      <span class="field-label">
+        {{ t("settings.models.thinking") }}
+        <SettingTip v-if="!model.reasoning" :text="t('settings.models.reasoningUnsupported')" />
+      </span>
 
       <TabsRoot :model-value="form.thinkingLevel ?? 'off'" @update:model-value="onThinking">
         <TabsList variant="segmented" size="s" :aria-label="t('settings.models.thinking')">
-          <TabsTrigger v-for="level in THINKING_LEVELS" :key="level" :value="level">
+          <TabsTrigger
+            v-for="level in THINKING_LEVELS"
+            :key="level"
+            :value="level"
+            :disabled="level !== 'off' && !model.reasoning"
+          >
             {{ level }}
           </TabsTrigger>
         </TabsList>
@@ -106,7 +114,8 @@ import { Field, FieldLabel } from "@pig/ui/field"
 import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 import { updateModelParams } from "@client/platform.js"
 import { errorMessage } from "@client/http.js"
-import { paramsPatchFrom } from "@features/settings/lib/provider-view.js"
+import SettingTip from "@features/settings/components/SettingTip.vue"
+import { paramsPatchFrom, THINKING_LEVELS } from "@features/settings/lib/provider-view.js"
 import { useI18n } from "@i18n/index.js"
 import type { ProviderModelView, ThinkingLevel } from "@/types/common-type.js"
 import type { ModelParamsFormState } from "@/types/provider-type.js"
@@ -118,7 +127,6 @@ const saving = ref(false)
 const error = ref<string>()
 const invalid = ref<Array<"maxTokens" | "contextWindow">>([])
 const dirty = ref(false)
-const THINKING_LEVELS: ThinkingLevel[] = ["off", "minimal", "low", "medium", "high", "xhigh", "max"]
 const form = reactive<ModelParamsFormState>(toForm(props.model))
 
 function toForm(model: ProviderModelView): ModelParamsFormState {
@@ -215,6 +223,9 @@ async function restore() {
 }
 
 .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
   color: var(--fg-secondary);
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
