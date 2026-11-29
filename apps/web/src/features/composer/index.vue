@@ -11,9 +11,9 @@
     <PromptEditor
       ref="editor"
       v-model:prompt="prompt"
-      :placeholder="answer?.placeholder"
+      :placeholder="placeholder ?? answer?.placeholder"
       :running="running"
-      :disabled="answer?.locked ?? false"
+      :disabled="disabled || (answer?.locked ?? false)"
       :cwd="cwd"
       :has-session="Boolean(sessionId)"
       :reload-revision="reloadRevision"
@@ -52,7 +52,7 @@
           variant="ghost"
           color="neutral"
           :aria-label="t('composer.addAttachment')"
-          :disabled="attachmentsFull"
+          :disabled="attachmentsFull || disabled"
           @mousedown.prevent
           @click="pickFiles"
         >
@@ -68,7 +68,7 @@
           v-model:model="model"
           v-model:level="level"
           :catalog="catalog"
-          :locked="switchLocked"
+          :locked="switchLocked || disabled"
         >
           <template #trailing>
             <ContextRing v-if="usage" :usage="usage" />
@@ -148,6 +148,8 @@ const props = withDefaults(
     answer?:
       | { locked: boolean; placeholder?: string | undefined; label: string; ready: boolean }
       | undefined
+    disabled?: boolean
+    placeholder?: string | undefined
   }>(),
   {
     running: false,
@@ -161,6 +163,8 @@ const props = withDefaults(
     reloadRevision: undefined,
     mentionSessions: undefined,
     answer: undefined,
+    disabled: false,
+    placeholder: undefined,
   },
 )
 const prompt = defineModel<string>("prompt", { required: true })
@@ -228,6 +232,8 @@ useComposerAbortHotkey({
 })
 
 function submitIntent() {
+  if (props.disabled) return
+
   if (props.answer) {
     if (props.answer.ready) emit("send", prompt.value)
     return

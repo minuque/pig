@@ -95,6 +95,8 @@
               :mention-sessions="mentionSessions"
               :send-disabled="sendDisabled"
               :answer="questionBoard.composer.value"
+              :disabled="archived"
+              :placeholder="archived ? t('session.archivedComposer') : undefined"
               :class="{ 'is-answering': Boolean(questionBoard.board.value) }"
               @send="onSend"
               @steer="steer"
@@ -132,6 +134,7 @@ import QueuedPanel from "@features/session-workbench/components/QueuedPanel.vue"
 import ScrollLatestButton from "@features/session-workbench/components/ScrollLatestButton.vue"
 import { useSound } from "@features/click-sound/index.js"
 import { useI18n } from "@i18n/index.js"
+import { archivedSessionIds } from "@client/session-archives.js"
 import { sessionDropTargetAttrs, useNav } from "@features/session-nav/index.js"
 import { useSession } from "@features/session/index.js"
 import QuestionBoard from "@features/extension-ui/components/QuestionBoard.vue"
@@ -244,8 +247,10 @@ const { welcomeWorkspaceId, heroWorkspaceId, composerCwd } = useWelcomeWorkspace
   lastCwd: () => lastCwd.value,
   connected: () => connected.value,
 })
+const archived = computed(() => !!sessionId.value && archivedSessionIds.value.has(sessionId.value))
 const sendDisabled = computed(
   () =>
+    archived.value ||
     !composerCwd.value ||
     preset.value === undefined ||
     Boolean(creating.value) ||
