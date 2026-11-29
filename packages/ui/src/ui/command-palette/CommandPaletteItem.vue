@@ -83,8 +83,7 @@ const emit = defineEmits<{ select: [] }>()
 
 :where([data-slot="command-item-text"] mark) {
   background: none;
-  color: inherit;
-  font-weight: var(--font-weight-semibold);
+  color: var(--accent-text);
 }
 
 :where([data-slot="command-palette-item-description"]) {

@@ -74,13 +74,13 @@
             <span class="row-project">
               <ProjectIcon class="row-project-icon" :path="row.cwd" fallback="monogram" />
               {{ workspaceName(row.cwd) }}
+              <Badge v-if="row.archived" class="row-archived" variant="soft" color="neutral">
+                {{ t("session.archived") }}
+              </Badge>
             </span>
           </template>
 
           <template #trailing>
-            <Badge v-if="row.archived" variant="soft" color="neutral">
-              {{ t("session.archived") }}
-            </Badge>
             <span class="row-time">{{ row.time }}</span>
           </template>
         </CommandPaletteItem>
@@ -196,6 +196,12 @@ function create(cwd: string) {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
+}
+
+.row-archived {
+  padding: 0 var(--space-2xs);
+  font-size: calc(var(--text-meta) - 1px);
+  line-height: var(--text-meta--line-height);
 }
 
 .row-project-icon {
