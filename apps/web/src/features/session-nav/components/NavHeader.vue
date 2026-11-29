@@ -129,10 +129,7 @@
           </template>
         </TooltipTrigger>
 
-        <TooltipContent>
-          {{ t("session.newSession") }}
-          <template v-if="groups.length > 1" #hint>{{ t("nav.newSessionHint") }}</template>
-        </TooltipContent>
+        <TooltipContent>{{ t("session.newSession") }}</TooltipContent>
       </Tooltip>
     </Toolbar>
 

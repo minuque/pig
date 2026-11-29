@@ -11,8 +11,6 @@
       <TooltipShortcut v-if="shortcut" data-slot="tooltip-shortcut" />
     </p>
 
-    <p v-if="$slots.hint" data-slot="tooltip-hint"><slot name="hint" /></p>
-
     <TooltipArrow />
   </TooltipContentPrimitive>
 </template>
@@ -50,15 +48,6 @@ const shortcut = inject(tooltipShortcutKey, undefined)
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
   overflow-wrap: anywhere;
-  user-select: none;
-  cursor: default;
-}
-
-:where([data-slot="tooltip-hint"]) {
-  margin: 0;
-  color: var(--tooltip-fg-muted);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
   user-select: none;
   cursor: default;
 }

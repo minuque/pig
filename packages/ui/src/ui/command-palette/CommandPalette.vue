@@ -5,7 +5,12 @@
     <DialogContent data-command-palette class="glass-panel">
       <DialogTitle class="sr-only">{{ title }}</DialogTitle>
 
-      <Command v-model:query="query" data-command-palette-body :filter="false">
+      <Command
+        v-model:query="query"
+        data-command-palette-body
+        :filter="false"
+        @keydown.capture="onKeydown"
+      >
         <slot />
       </Command>
 
@@ -42,6 +47,12 @@ defineProps<{ open: boolean; title: string }>()
 const emit = defineEmits<{ "update:open": [open: boolean] }>()
 const query = defineModel<string>("query", { default: "" })
 const labels = useUiLabels()
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key !== "Escape" || event.isComposing) return
+  event.stopPropagation()
+  emit("update:open", false)
+}
 </script>
 
 <style>

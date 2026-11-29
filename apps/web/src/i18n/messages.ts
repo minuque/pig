@@ -131,7 +131,6 @@ export const zh = {
     actions: "操作",
     newSessionIn: "新建会话于…",
     newSessionInProject: "在 {project} 新建会话",
-    newSessionHint: "Shift+点击在当前项目新建",
   },
   settings: {
     title: "设置",
@@ -900,7 +899,6 @@ export const en: Messages = {
     actions: "Actions",
     newSessionIn: "New session in…",
     newSessionInProject: "New session in {project}",
-    newSessionHint: "Shift+click to start in the current project",
   },
   settings: {
     title: "Settings",
