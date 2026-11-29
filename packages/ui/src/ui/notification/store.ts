@@ -2,8 +2,6 @@ import { computed, shallowRef } from "vue"
 
 export type NotificationTone = "neutral" | "info" | "success" | "warning" | "error"
 
-export type NotificationAvatar = { kind: "project"; cwd: string } | { kind: "brand" }
-
 export interface NotificationAction {
   label: string
   run(): void
@@ -15,7 +13,6 @@ export interface NotificationItem {
   body?: string | undefined
   tone: NotificationTone
   createdAt: number
-  avatar?: NotificationAvatar | undefined
   sessionId?: string | undefined
   action?: NotificationAction | undefined
   keepUntilResolved: boolean
@@ -30,7 +27,6 @@ export interface PushNotificationInput {
   body?: string | undefined
   tone?: NotificationTone | undefined
   createdAt?: number | undefined
-  avatar?: NotificationAvatar | undefined
   sessionId?: string | undefined
   action?: NotificationAction | undefined
   keepUntilResolved?: boolean | undefined
@@ -102,7 +98,6 @@ export function pushNotification(input: PushNotificationInput): string {
     ...(title && body ? { body } : {}),
     tone: input.tone ?? "info",
     createdAt: input.createdAt ?? Date.now(),
-    avatar: input.avatar,
     sessionId: input.sessionId,
     action: input.action,
     keepUntilResolved: Boolean(input.keepUntilResolved),

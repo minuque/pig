@@ -20,10 +20,8 @@
       <XIcon class="size-icon-sm" />
     </IconButton>
 
-    <div class="notif-avatar" :data-tone="CARD_TONE[item.tone]">
-      <slot v-if="$slots.avatar && item.avatar" name="avatar" :item="item" />
-
-      <component :is="TONE_ICON[item.tone]" v-else class="size-icon-lg" aria-hidden="true" />
+    <div class="notif-icon">
+      <component :is="TONE_ICON[item.tone]" class="size-icon-lg" aria-hidden="true" />
     </div>
 
     <div class="notif-content">
@@ -198,7 +196,7 @@ const timeLabel = computed(() => {
   color: var(--fg);
 }
 
-.notif-avatar {
+.notif-icon {
   display: grid;
   align-self: flex-start;
   flex-shrink: 0;
@@ -208,14 +206,9 @@ const timeLabel = computed(() => {
   color: var(--tone-text);
 }
 
-.notif-avatar > * {
+.notif-icon > * {
   inline-size: var(--icon-lg);
   block-size: var(--icon-lg);
-}
-
-.notif-avatar > [data-slot="badge"] {
-  justify-content: center;
-  padding: 0;
 }
 
 .notif-content {

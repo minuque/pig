@@ -31,7 +31,6 @@ export function useTurnAnnounce(deps: TurnAnnounceDeps) {
         tone: failed ? "error" : "success",
         keepUntilResolved: failed,
         sessionId: id,
-        avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
         action: {
           label: t("session.openSession"),
           run: () => {

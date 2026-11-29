@@ -34,11 +34,11 @@
         @pointerup="onCardPointerEnd"
         @pointercancel="onCardPointerEnd"
       >
-        <NotificationCard :item="item" @close="dismissCard(item.id)" @action="runAction(item)">
-          <template #avatar="slotProps">
-            <slot name="avatar" v-bind="slotProps" />
-          </template>
-        </NotificationCard>
+        <NotificationCard
+          :item="item"
+          @close="dismissCard(item.id)"
+          @action="runAction(item)"
+        ></NotificationCard>
       </div>
 
       <Button
@@ -351,7 +351,7 @@ onBeforeUnmount(() => {
     opacity var(--duration-fast) var(--ease-out);
 }
 
-.notif-slot :is(.notif-content, .notif-avatar, .notif-action) {
+.notif-slot :is(.notif-content, .notif-icon, .notif-action) {
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
@@ -367,7 +367,7 @@ onBeforeUnmount(() => {
 
 :where([data-slot="notification-region"]:not([data-expanded]))
   .notif-slot:not(.is-front, .is-covered-pending)
-  :is(.notif-content, .notif-avatar, .notif-action, .notif-close) {
+  :is(.notif-content, .notif-icon, .notif-action, .notif-close) {
   opacity: 0;
 }
 
@@ -413,7 +413,7 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .notif-slot,
-  .notif-slot :is(.notif-content, .notif-avatar, .notif-action) {
+  .notif-slot :is(.notif-content, .notif-icon, .notif-action) {
     transition: opacity var(--duration-fast) linear;
   }
 

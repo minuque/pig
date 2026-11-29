@@ -66,7 +66,6 @@ function useExtensionUiState(
           body: request.message,
           tone,
           sessionId,
-          avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
           ...(options.openSession
             ? {
                 action: {

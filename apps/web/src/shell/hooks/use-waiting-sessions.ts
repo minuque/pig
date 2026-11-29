@@ -77,7 +77,6 @@ export function useWaitingNotices(
           tone: "warning",
           keepUntilResolved: true,
           sessionId: id,
-          avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
           action: { label: t("session.openSession"), run: () => deps.open(id) },
         })
       }

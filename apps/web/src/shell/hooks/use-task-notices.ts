@@ -47,7 +47,6 @@ export function useTaskNotices(deps: TaskNoticeDeps) {
         tone: failed ? "error" : "success",
         keepUntilResolved: failed,
         sessionId,
-        avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
         action: {
           label: t("rail.viewTask"),
           run: () => deps.openTask(sessionId, task.id),

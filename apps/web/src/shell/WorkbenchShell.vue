@@ -30,22 +30,7 @@
 
   <Toaster />
 
-  <NotificationStack>
-    <template #avatar="{ item }">
-      <ProjectIcon
-        v-if="item.avatar?.kind === 'project'"
-        :path="item.avatar.cwd"
-        fallback="monogram"
-      />
-
-      <img
-        v-else-if="item.avatar?.kind === 'brand'"
-        src="/icon-192.png"
-        alt=""
-        class="notif-brand-icon"
-      />
-    </template>
-  </NotificationStack>
+  <NotificationStack />
 </template>
 
 <script setup lang="ts">
@@ -82,7 +67,7 @@ import { provideExtensionUi } from "@features/extension-ui/index.js"
 import { PANE_VIEWS, providePanelHost } from "@features/panel-host/index.js"
 import { viewShortcut } from "@features/panel-host/lib/view-shortcut.js"
 import SessionNav from "@features/session-nav/index.vue"
-import { ProjectIcon, provideNav } from "@features/session-nav/index.js"
+import { provideNav } from "@features/session-nav/index.js"
 import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
 import { notifySystem, type ArchiveController } from "@features/settings/index.js"
 import Startup from "@features/startup/index.vue"
@@ -145,7 +130,6 @@ const backgroundPump = createBackgroundPump({
       tone: failed ? "error" : "success",
       keepUntilResolved: failed,
       sessionId: id,
-      avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
       action: { label: t("session.openSession"), run: () => nav.openSession(id) },
     })
 
@@ -173,7 +157,6 @@ hub.setBackgroundSendError((id, message) => {
     tone: "error",
     keepUntilResolved: true,
     sessionId: id,
-    avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
     action: { label: t("session.openSession"), run: () => nav.openSession(id) },
   })
 
@@ -310,11 +293,3 @@ function handleSidebarNavigate(canonicalPath: string, closeMobilePanels: () => v
   closeMobilePanels()
 }
 </script>
-
-<style scoped>
-.notif-brand-icon {
-  inline-size: var(--icon-xl);
-  block-size: var(--icon-xl);
-  object-fit: cover;
-}
-</style>

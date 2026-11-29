@@ -61,11 +61,7 @@
           flat
           @close="removeNotificationHistory(item.id)"
           @action="onAction(item)"
-        >
-          <template #avatar="slotProps">
-            <slot name="avatar" v-bind="slotProps" />
-          </template>
-        </NotificationCard>
+        ></NotificationCard>
       </div>
 
       <p v-else class="notif-popover-empty">{{ labels.notificationsEmpty }}</p>

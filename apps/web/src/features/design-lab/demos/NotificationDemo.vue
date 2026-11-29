@@ -14,22 +14,7 @@
 
     <Variant title="Bell & Unread">
       <div class="demo-row demo-bell-bar">
-        <NotificationBell>
-          <template #avatar="{ item }">
-            <ProjectIcon
-              v-if="item.avatar?.kind === 'project'"
-              :path="item.avatar.cwd"
-              fallback="monogram"
-            />
-
-            <img
-              v-else-if="item.avatar?.kind === 'brand'"
-              src="/icon-192.png"
-              alt=""
-              class="notif-brand-icon"
-            />
-          </template>
-        </NotificationBell>
+        <NotificationBell />
 
         <span class="demo-meta">Unread: {{ unreadNotificationCount }}</span>
         <Button variant="ghost" color="neutral" @click="resolveAllDemo">Resolve All</Button>
@@ -42,15 +27,7 @@
           :item="FLOATING_CARD"
           @action="FLOATING_CARD.action?.run()"
           @close="toastStatus('Closed card', { tone: 'info' })"
-        >
-          <template #avatar="{ item }">
-            <ProjectIcon
-              v-if="item.avatar?.kind === 'project'"
-              :path="item.avatar.cwd"
-              fallback="monogram"
-            />
-          </template>
-        </NotificationCard>
+        />
 
         <div class="demo-flat-list">
           <NotificationCard
@@ -58,36 +35,13 @@
             :key="card.id"
             :item="card"
             flat
-            @action="FLOATING_CARD.action?.run()"
-          >
-            <template #avatar="{ item }">
-              <ProjectIcon
-                v-if="item.avatar?.kind === 'project'"
-                :path="item.avatar.cwd"
-                fallback="monogram"
-              />
-            </template>
-          </NotificationCard>
+            @action="card.action?.run()"
+          />
         </div>
       </div>
     </Variant>
 
-    <NotificationStack>
-      <template #avatar="{ item }">
-        <ProjectIcon
-          v-if="item.avatar?.kind === 'project'"
-          :path="item.avatar.cwd"
-          fallback="monogram"
-        />
-
-        <img
-          v-else-if="item.avatar?.kind === 'brand'"
-          src="/icon-192.png"
-          alt=""
-          class="notif-brand-icon"
-        />
-      </template>
-    </NotificationStack>
+    <NotificationStack />
 
     <Toaster />
   </Story>
@@ -97,7 +51,6 @@
 import { onBeforeUnmount } from "vue"
 import Story from "@features/design-lab/components/DemoStory.vue"
 import Variant from "@features/design-lab/components/DemoVariant.vue"
-import { ProjectIcon } from "@features/session-nav/index.js"
 import { Button } from "@pig/ui/button"
 import {
   NotificationBell,
@@ -119,7 +72,6 @@ const FLOATING_CARD: NotificationItem = {
   body: "是否应用本次样式调整到设置面板",
   tone: "warning",
   createdAt: NOW - 45_000,
-  avatar: { kind: "project", cwd: "G:/AICode/pig" },
   action: { label: "查看", run: () => toastStatus("已跳转到确认页", { tone: "info" }) },
   keepUntilResolved: true,
   onScreen: true,
@@ -133,7 +85,6 @@ const HISTORY_CARDS: NotificationItem[] = [
     body: "构建并运行检查完成",
     tone: "success",
     createdAt: NOW - 120_000,
-    avatar: { kind: "project", cwd: "G:/AICode/pig" },
     keepUntilResolved: false,
     onScreen: false,
     read: true,
@@ -145,7 +96,6 @@ const HISTORY_CARDS: NotificationItem[] = [
     body: "仍有未确认的审批项",
     tone: "warning",
     createdAt: NOW - 300_000,
-    avatar: { kind: "project", cwd: "G:/AICode/kumo" },
     action: { label: "打开", run: () => toastStatus("已打开", { tone: "info" }) },
     keepUntilResolved: true,
     onScreen: false,
@@ -158,7 +108,6 @@ const HISTORY_CARDS: NotificationItem[] = [
     body: "后台测试运行失败",
     tone: "error",
     createdAt: NOW - 600_000,
-    avatar: { kind: "project", cwd: "G:/AICode/pig" },
     keepUntilResolved: true,
     onScreen: false,
     read: false,
@@ -174,7 +123,6 @@ function pushDone() {
     title: "Issue Tiers and Completion Status",
     body: "这一轮已完成",
     tone: "success",
-    avatar: { kind: "project", cwd: "G:/AICode/pig" },
     action: {
       label: "打开",
       run: () => {
@@ -191,7 +139,6 @@ function pushWaiting() {
     body: "Banner 文案收敛",
     tone: "warning",
     keepUntilResolved: true,
-    avatar: { kind: "project", cwd: "G:/AICode/kumo" },
     action: {
       label: "打开",
       run: () => {
@@ -209,7 +156,6 @@ function pushFailure() {
     body: "后台命令失败：测试退出码 1",
     tone: "error",
     keepUntilResolved: true,
-    avatar: { kind: "project", cwd: "G:/AICode/pig" },
     action: {
       label: "查看",
       run: () => {
@@ -270,11 +216,5 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-card);
   background: var(--bg-surface);
   background-clip: padding-box;
-}
-
-.notif-brand-icon {
-  inline-size: var(--icon-xl);
-  block-size: var(--icon-xl);
-  object-fit: cover;
 }
 </style>
