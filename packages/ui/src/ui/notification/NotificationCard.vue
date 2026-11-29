@@ -27,7 +27,7 @@
     <div class="notif-content">
       <header class="notif-head">
         <span class="notif-title">{{ item.title }}</span>
-        <span v-if="flat" class="notif-time">{{ timeLabel }}</span>
+        <span v-if="flat && !item.action" class="notif-time">{{ timeLabel }}</span>
       </header>
 
       <p v-if="item.body" class="notif-body">{{ item.body }}</p>
@@ -92,7 +92,7 @@ const now = shallowRef(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
 
 onMounted(() => {
-  if (!props.flat) return
+  if (!props.flat || props.item.action) return
   timer = setInterval(() => {
     now.value = Date.now()
   }, 30_000)
