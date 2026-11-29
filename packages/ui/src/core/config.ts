@@ -16,6 +16,7 @@ export interface UiLabels {
   notificationsEmpty: string
   openNotifications: string
   clearAll: string
+  clearSearch: string
   dismiss: string
   error: string
   justNow: string
@@ -29,6 +30,7 @@ export const DEFAULT_UI_LABELS: UiLabels = {
   notificationsEmpty: "No notifications",
   openNotifications: "Notifications",
   clearAll: "Clear all",
+  clearSearch: "Clear search",
   dismiss: "Dismiss",
   error: "Error",
   justNow: "Just now",

@@ -7,6 +7,7 @@
 
       <Command
         v-model:query="query"
+        :controller="controller"
         data-command-palette-body
         :filter="false"
         @keydown.capture="onKeydown"
@@ -37,16 +38,21 @@
 
 <script setup lang="ts">
 import { ArrowDownIcon, ArrowUpIcon } from "@lucide/vue"
-import { Command } from "@ui-sdk/vue/command"
+import { provide } from "vue"
+import { Command, createCommandController } from "@ui-sdk/vue/command"
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "@ui-sdk/vue/dialog"
 import { useUiLabels } from "../../core/config.js"
 import { Kbd } from "../kbd/index.js"
+import { commandPaletteKey } from "./context.js"
 
 defineProps<{ open: boolean; title: string }>()
 
 const emit = defineEmits<{ "update:open": [open: boolean] }>()
 const query = defineModel<string>("query", { default: "" })
 const labels = useUiLabels()
+const controller = createCommandController()
+
+provide(commandPaletteKey, { query, controller })
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key !== "Escape" || event.isComposing) return

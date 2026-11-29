@@ -260,6 +260,10 @@ html:is([data-pig-desktop-platform="win32"], [data-pig-desktop-platform="linux"]
   inline-size: var(--control-md);
 }
 
+.nav-primary[data-button]:active {
+  transform: none;
+}
+
 .nav-primary[data-button] svg {
   color: inherit;
 }

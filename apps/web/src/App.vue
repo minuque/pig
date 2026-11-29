@@ -16,6 +16,7 @@ provideUiLabels(() => ({
   notificationsEmpty: t("common.notificationsEmpty"),
   openNotifications: t("common.openNotifications"),
   clearAll: t("common.clearAll"),
+  clearSearch: t("common.clearSearch"),
   dismiss: t("common.dismiss"),
   error: t("common.error"),
   justNow: t("common.justNow"),
