@@ -258,10 +258,20 @@ html:is([data-pig-desktop-platform="win32"], [data-pig-desktop-platform="linux"]
 .nav-tool[data-slot] {
   block-size: auto;
   inline-size: var(--control-md);
+}
+
+.nav-search[data-button] svg {
+  color: inherit;
+}
+
+.nav-search[data-button],
+.nav-tool[data-slot] {
   color: var(--fg-secondary);
   transition: color var(--duration-fast) var(--ease-out);
 }
 
+.nav-search[data-button]:hover,
+.nav-search[data-button]:focus-visible,
 .nav-tool[data-slot]:hover,
 .nav-tool[data-slot]:focus-visible,
 .nav-tool[data-slot][data-open] {
