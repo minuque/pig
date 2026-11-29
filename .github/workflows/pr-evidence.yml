@@ -92,7 +92,12 @@ jobs:
           rm "store/pr-$PR/$SHA/comment.md"
           git -C store add -A
           git -C store commit -m "docs: PR #$PR 验收证据（$SHA）"
-          git -C store push origin pr-evidence
+          pushed=""
+          for attempt in 1 2 3; do
+            if git -C store push origin pr-evidence; then pushed=1; break; fi
+            git -C store pull --rebase origin pr-evidence
+          done
+          [ -n "$pushed" ]
 
       - if: steps.select.outputs.grep != ''
         run: |
