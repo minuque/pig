@@ -14,12 +14,13 @@ const LAYOUT: { id: string; title: Label; items: (string | [string, Label])[] }[
   {
     id: "actions",
     title: { zh: "操作", en: "Actions" },
-    items: ["Button", "IconButton", "Link", "Kbd"],
+    items: ["Button", "IconButton", "Toggle", "Toolbar", "Link", "Kbd"],
   },
   {
     id: "forms",
     title: { zh: "表单", en: "Forms" },
     items: [
+      "Field",
       "TextField",
       "Textarea",
       "Select",
@@ -42,8 +43,11 @@ const LAYOUT: { id: string; title: Label; items: (string | [string, Label])[] }[
       "StatusIndicator",
       "RollText",
       "Spinner",
+      "Meter",
+      "Progress",
       "Skeleton",
       "Tooltip",
+      "OverflowTooltip",
     ],
   },
   {
@@ -52,8 +56,11 @@ const LAYOUT: { id: string; title: Label; items: (string | [string, Label])[] }[
     items: [
       "Dialog",
       "AlertDialog",
+      "Drawer",
       "Popover",
       "CommandPalette",
+      "Command",
+      "TriggerMenu",
       "DropdownMenu",
       "ContextMenu",
       "HoverCard",

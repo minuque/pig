@@ -112,10 +112,22 @@
               Aa
             </span>
 
+            <span v-else-if="kindOf(token) === 'duration'" class="timing">
+              <span
+                class="timing-fill"
+                :style="{ inlineSize: `${durationPercent(token.value)}%` }"
+              />
+            </span>
+
             <svg v-else-if="kindOf(token) === 'ease'" class="curve" viewBox="0 0 48 28">
               <path class="axis" d="M4 24 H44" />
               <path :d="easePath(token.value)" />
             </svg>
+
+            <span v-else-if="kindOf(token) === 'filter'" class="frost">
+              <span class="frost-dot" />
+              <span class="frost-pane" :style="{ backdropFilter: css(token) }" />
+            </span>
 
             <span v-else-if="kindOf(token) === 'layer'" class="stack">
               <span />
@@ -144,6 +156,8 @@ import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 import { useGeneralPrefs } from "@features/settings/index.js"
 import type { Label } from "@features/design-lab/lib/nav.js"
 import {
+  durationPercent,
+  easePath,
   groupTitle,
   kindOf,
   useTokens,
@@ -162,6 +176,10 @@ const WIDE: Kind[] = ["text", "leading", "tracking", "font"]
 const GROUND: Record<string, string> = {
   "--fg-on-accent": "var(--accent-solid)",
   "--fg-inverse": "var(--bg-inverse)",
+  "--tone-on-solid": "var(--tone)",
+  "--slider-badge-fg": "var(--slider-badge-bg)",
+  "--tooltip-fg": "var(--fg)",
+  "--tooltip-fg-muted": "var(--fg)",
 }
 const all = computed(() => tokens.value.filter(props.category.match))
 const filtered = computed(() => {
@@ -198,69 +216,6 @@ function ground(token: Token): string | undefined {
 
 function fontStyle(token: Token): Record<string, string> {
   return token.name.includes("weight") ? { fontWeight: css(token) } : { fontFamily: css(token) }
-}
-
-function linearPath(value: string): string | null {
-  const match = /^linear\(\s*(.+)\s*\)$/s.exec(value)
-
-  if (!match) return null
-
-  const entries: { v: number; t: number | undefined }[] = []
-
-  for (const part of match[1]!.split(",")) {
-    const tokens = part.trim().split(/\s+/)
-    const v = Number(tokens[0])
-
-    if (!Number.isFinite(v)) continue
-
-    const percents = tokens
-      .slice(1)
-      .filter((token) => token.endsWith("%"))
-      .map((token) => parseFloat(token) / 100)
-      .filter((n) => Number.isFinite(n))
-
-    if (percents.length === 0) entries.push({ v, t: undefined })
-    else for (const t of percents) entries.push({ v, t })
-  }
-
-  if (entries.length < 2) return null
-
-  if (entries[0]!.t === undefined) entries[0]!.t = 0
-
-  if (entries[entries.length - 1]!.t === undefined) entries[entries.length - 1]!.t = 1
-
-  let prevIndex = 0
-
-  for (let i = 1; i < entries.length; i += 1) {
-    if (entries[i]!.t === undefined) continue
-    const gap = i - prevIndex
-    const startT = entries[prevIndex]!.t!
-    const spanT = entries[i]!.t! - startT
-
-    for (let k = 1; k < gap; k += 1) entries[prevIndex + k]!.t = startT + (spanT * k) / gap
-    prevIndex = i
-  }
-
-  const coords = entries.map(
-    ({ t, v }) => `${(4 + (t ?? 0) * 40).toFixed(1)} ${(24 - v * 20).toFixed(1)}`,
-  )
-
-  return `M ${coords[0]} L ${coords.slice(1).join(" L ")}`
-}
-
-function easePath(value: string): string {
-  const linear = linearPath(value)
-
-  if (linear) return linear
-
-  const match = /cubic-bezier\(\s*([\d.-]+),\s*([\d.-]+),\s*([\d.-]+),\s*([\d.-]+)\s*\)/.exec(value)
-
-  if (!match) return "M4 24 C 16 24, 28 4, 44 4"
-
-  const [x1, y1, x2, y2] = match.slice(1).map(Number) as [number, number, number, number]
-  const x = (n: number) => (4 + n * 40).toFixed(1)
-  const y = (n: number) => (24 - n * 20).toFixed(1)
-  return `M4 24 C ${x(x1)} ${y(y1)} ${x(x2)} ${y(y2)} 44 4`
 }
 </script>
 
@@ -433,6 +388,52 @@ function easePath(value: string): string {
 
 .curve .axis {
   stroke: var(--border);
+}
+
+.timing {
+  flex: none;
+  inline-size: 40px;
+  block-size: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  corner-shape: round;
+  background: var(--bg-muted);
+}
+
+.timing-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-pill);
+  corner-shape: round;
+  background: var(--fg-secondary);
+}
+
+.frost {
+  position: relative;
+  flex: none;
+  inline-size: 40px;
+  block-size: 24px;
+  overflow: hidden;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  background-clip: padding-box;
+}
+
+.frost-dot {
+  position: absolute;
+  inset: 4px auto auto 8px;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: var(--radius-pill);
+  corner-shape: round;
+  background: var(--accent-solid);
+}
+
+.frost-pane {
+  position: absolute;
+  inset: 0;
+  background: var(--glass-bg);
 }
 
 .stack {

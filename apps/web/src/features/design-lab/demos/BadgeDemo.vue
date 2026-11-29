@@ -12,6 +12,7 @@
     <Variant title="Colors">
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
         <Badge color="neutral">Gray</Badge>
+        <Badge color="info">Blue</Badge>
         <Badge color="success">Green</Badge>
         <Badge color="warning">Orange</Badge>
         <Badge color="danger">Red</Badge>

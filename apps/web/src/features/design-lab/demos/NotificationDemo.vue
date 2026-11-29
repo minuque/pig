@@ -36,6 +36,42 @@
       </div>
     </Variant>
 
+    <Variant title="Cards">
+      <div class="demo-cards">
+        <NotificationCard
+          :item="FLOATING_CARD"
+          @action="(action) => action.run()"
+          @close="toastStatus('Closed card', { tone: 'info' })"
+        >
+          <template #avatar="{ item }">
+            <ProjectIcon
+              v-if="item.avatar?.kind === 'project'"
+              :path="item.avatar.cwd"
+              fallback="monogram"
+            />
+          </template>
+        </NotificationCard>
+
+        <div class="demo-flat-list">
+          <NotificationCard
+            v-for="card in HISTORY_CARDS"
+            :key="card.id"
+            :item="card"
+            flat
+            @action="(action) => action.run()"
+          >
+            <template #avatar="{ item }">
+              <ProjectIcon
+                v-if="item.avatar?.kind === 'project'"
+                :path="item.avatar.cwd"
+                fallback="monogram"
+              />
+            </template>
+          </NotificationCard>
+        </div>
+      </div>
+    </Variant>
+
     <NotificationStack>
       <template #avatar="{ item }">
         <ProjectIcon
@@ -65,15 +101,73 @@ import { ProjectIcon } from "@features/session-nav/index.js"
 import { Button } from "@pig/ui/button"
 import {
   NotificationBell,
+  NotificationCard,
   NotificationStack,
   clearScreenNotifications,
   pushNotification,
   resetNotifications,
   resolveNotification,
   unreadNotificationCount,
+  type NotificationItem,
 } from "@pig/ui/notification"
 import { Toaster, dismissToast, toastStatus } from "@pig/ui/toast"
 
+const NOW = Date.now()
+const FLOATING_CARD: NotificationItem = {
+  id: "demo-card-floating",
+  title: "pig · 等你确认",
+  body: "是否应用本次样式调整到设置面板",
+  tone: "warning",
+  createdAt: NOW - 45_000,
+  avatar: { kind: "project", cwd: "G:/AICode/pig" },
+  actions: [
+    { label: "忽略", run: () => toastStatus("已忽略", { tone: "info" }) },
+    { label: "查看", primary: true, run: () => toastStatus("已跳转到确认页", { tone: "info" }) },
+  ],
+  keepUntilResolved: true,
+  onScreen: true,
+  read: false,
+  resolved: false,
+}
+const HISTORY_CARDS: NotificationItem[] = [
+  {
+    id: "demo-card-success",
+    title: "pig",
+    body: "构建并运行检查完成",
+    tone: "success",
+    createdAt: NOW - 120_000,
+    avatar: { kind: "project", cwd: "G:/AICode/pig" },
+    keepUntilResolved: false,
+    onScreen: false,
+    read: true,
+    resolved: true,
+  },
+  {
+    id: "demo-card-warning",
+    title: "kumo",
+    body: "仍有未确认的审批项",
+    tone: "warning",
+    createdAt: NOW - 300_000,
+    avatar: { kind: "project", cwd: "G:/AICode/kumo" },
+    actions: [{ label: "打开", primary: true, run: () => toastStatus("已打开", { tone: "info" }) }],
+    keepUntilResolved: true,
+    onScreen: false,
+    read: false,
+    resolved: false,
+  },
+  {
+    id: "demo-card-error",
+    title: "pi-cc-extensions",
+    body: "后台测试运行失败",
+    tone: "error",
+    createdAt: NOW - 600_000,
+    avatar: { kind: "project", cwd: "G:/AICode/pig" },
+    keepUntilResolved: true,
+    onScreen: false,
+    read: false,
+    resolved: false,
+  },
+]
 let demoSeq = 0
 
 function pushDone() {
@@ -175,6 +269,23 @@ onBeforeUnmount(() => {
   color: var(--fg-secondary);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
+}
+
+.demo-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-inline-size: var(--notification-width);
+}
+
+.demo-flat-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  background-clip: padding-box;
 }
 
 .notif-brand-icon {
