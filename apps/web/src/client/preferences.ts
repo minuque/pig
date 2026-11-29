@@ -272,7 +272,8 @@ async function hydrate(): Promise<void> {
     } else {
       const patch = legacyPatch()
 
-      if (Object.keys(patch).length > 0) applyFromServer(await patchPreferences(patch))
+      if (Object.keys(patch).length > 0)
+        applyFromServer(await patchPreferences({ ...patch, onboarded: true }))
     }
 
     synced = true

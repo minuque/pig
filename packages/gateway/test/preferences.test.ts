@@ -184,6 +184,18 @@ describe("preferences 接口", () => {
     expect(await response.json()).toEqual({ preferences: DEFAULT_BODY, exists: false })
   })
 
+  it("首次写入的新文件待引导，已有文件缺 onboarded 视为老用户", async () => {
+    const { base, pigHome } = await startGateway()
+
+    expect((await patchPreferences(base, { userName: "小猪" })).onboarded).toBe(false)
+
+    await writeFile(join(pigHome, "preferences.json"), JSON.stringify({ theme: "dark" }))
+    const response = await request(base, "/api/v1/platform/preferences")
+    const { preferences } = (await response.json()) as { preferences: UserPreferences }
+
+    expect(preferences.onboarded).toBe(true)
+  })
+
   it("PATCH 原子写入、合并字段并保留磁盘上的未知字段", async () => {
     const { base, pigHome } = await startGateway()
     const file = join(pigHome, "preferences.json")
