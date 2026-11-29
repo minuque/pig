@@ -406,7 +406,9 @@ async function openResult(item: SettingsSearchEntry) {
 
   target.scrollIntoView({ block: "center" })
   target.classList.add("is-settings-flash")
-  window.setTimeout(() => target.classList.remove("is-settings-flash"), 1400)
+  target.addEventListener("animationend", () => target.classList.remove("is-settings-flash"), {
+    once: true,
+  })
 }
 
 function onShellKeydown(event: KeyboardEvent) {
@@ -573,17 +575,7 @@ watch(active, async () => {
 
 .settings-dialog .is-settings-flash {
   border-radius: var(--radius-card);
-  animation: settings-flash 1.4s var(--ease-out);
-}
-
-@keyframes settings-flash {
-  from {
-    box-shadow: 0 0 0 2px var(--accent-solid);
-  }
-
-  to {
-    box-shadow: 0 0 0 2px transparent;
-  }
+  animation: flash-ring calc(var(--duration-slower) * 3) var(--ease-out);
 }
 
 .settings-dialog .settings-right {

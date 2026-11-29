@@ -65,6 +65,8 @@ export default {
         "border-radius": ["/^(?!var\\(--|calc\\(|min\\(|max\\(|inherit$|0$|50%$|100%$)/"],
         transition: ["/^(?!none$|inherit$|var\\(--|[\\s\\S]*var\\(--duration-)/"],
         "transition-duration": ["/^(?!var\\(--duration-|none$|inherit$|0(?:m?s)?$)/"],
+        animation: ["/^(?!none$|inherit$)(?![\\s\\S]*var\\(--duration-)(?![\\s\\S]*infinite)/"],
+        "animation-duration": ["/^(?!var\\(--duration-|inherit$|0(?:m?s)?$)/"],
       },
       "function-disallowed-list": [
         "rgb",
@@ -78,6 +80,9 @@ export default {
         "oklch",
         "color",
         "color-mix",
+        "cubic-bezier",
+        "linear",
+        "steps",
       ],
     }),
   ],

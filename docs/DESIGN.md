@@ -15,6 +15,8 @@
 - 基础件用平铺、最小的 `:where([data-slot=…])` 写默认外观，颜色经 `data-tone` 读 `--tone-*`。
 - 业务微调写 SFC scoped 样式，选择器带 data 属性压过 `:where()`；不用 `!important`，模板里不堆工具类。
 - SFC 不声明 `--*`，不写裸 hex / rgb / `color-mix`，不写非零 `z-index`；动画只用 `motion.css` 的类与 `@keyframes`。缺档先补 token 再写组件。
+- 不加同值或纯别名 token，直接读目标（指向原色阶或运行时覆写的除外，`css-tokens` 检查）；表面由 `--bg` 按派生比例算。
+  动效时长只取 `fast` / `normal` / `slow` / `slower`，曲线只取 `out` / `in-out` / `spring` / `smooth`；循环动画可写字面周期。
 - 尺寸不写死：高度、行高、间距读 `--control-*`、`--space-*`、`--text-*`，图标读 `--icon-*`。
 
 ## 规则

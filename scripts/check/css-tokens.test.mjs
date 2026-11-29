@@ -5,6 +5,7 @@ import {
   auditCssTokens,
   auditRepoCssTokens,
   collectRootTokens,
+  findAliasTokens,
   missingDarkBaseline,
   missingUiContracts,
 } from "./css-tokens.mjs"
@@ -86,6 +87,19 @@ describe("auditCssTokens", () => {
     assert.ok(missingUiContracts(":root { --switch-thumb-unchecked: 2px; }").length > 0)
   })
 
+  it("检出纯别名 token，放行指向原色阶或运行时覆写的别名", () => {
+    const aliases = findAliasTokens({
+      cssSources: [
+        ":root { --hue: #00f; --fg: #000; --a: var(--fg); --b: var(--hue); --c: var(--fg); --d: var(--fg); }",
+        "html.dark { --d: var(--bg); }",
+      ],
+      primitives: new Set(["--hue"]),
+      overridden: new Set(["--c"]),
+    })
+
+    assert.deepEqual(aliases, ["--a"])
+  })
+
   it("仓库现状 @pig/ui 自洽、无重复 :root 变量、深色覆写有基线且无未定义或死变量", () => {
     const result = auditRepoCssTokens(process.cwd())
 
@@ -96,5 +110,6 @@ describe("auditCssTokens", () => {
     assert.deepEqual(result.uiMissingContracts, [])
     assert.deepEqual(result.undefinedRefs, [])
     assert.deepEqual(result.unusedTokens, [])
+    assert.deepEqual(result.aliasTokens, [])
   })
 })
