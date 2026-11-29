@@ -65,6 +65,17 @@
             @update:model-value="setAuto"
           />
         </CardRow>
+
+        <CardRow id="setting-onboarding" class="row">
+          <div class="copy">
+            <h3 class="label">{{ t("onboarding.reopen") }}</h3>
+            <p class="desc">{{ t("onboarding.reopenHint") }}</p>
+          </div>
+
+          <Button type="button" variant="secondary" color="neutral" size="m" @click="reopen">
+            {{ t("onboarding.reopenAction") }}
+          </Button>
+        </CardRow>
       </CardList>
     </section>
 
@@ -139,7 +150,9 @@ import { Switch } from "@pig/ui/switch"
 import { ArrowUpRightIcon, ChevronDownIcon, RotateCwIcon } from "@components/icons/index.js"
 import { useI18n } from "@i18n/index.js"
 import { useAppUpdate } from "@features/settings/hooks/use-app-update.js"
+import { updatePreferences } from "@client/preferences.js"
 import { useGeneralPrefs } from "@features/settings/hooks/use-general-prefs.js"
+import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
 import { parseChangelog } from "@features/settings/lib/changelog.js"
 import changelogZh from "../../../../../../CHANGELOG.md?raw"
 import changelogEn from "../../../../../../CHANGELOG.en.md?raw"
@@ -170,6 +183,13 @@ const actionLabel = computed(() => {
       return t("update.checkForUpdates")
   }
 })
+
+const { closeSettings } = useSettingsDialog()
+
+function reopen() {
+  closeSettings()
+  updatePreferences({ onboarded: false })
+}
 
 function act() {
   if (phase.value === "ready") void install()

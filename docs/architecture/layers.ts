@@ -22,6 +22,7 @@ export const layers: Record<string, Layer[]> = {
       dirs: [
         "features/session-workbench",
         "features/session-nav",
+        "features/onboarding",
         "features/session-rail",
         "features/file-pane",
         "features/extension-ui",

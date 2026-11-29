@@ -17,6 +17,8 @@
       />
     </AppLayout>
 
+    <Onboarding v-if="preferencesReady && !userPreferences.onboarded" />
+
     <SettingsDialog
       v-if="settingsMounted || settingsOpen"
       :open="settingsOpen"
@@ -55,7 +57,7 @@ import { Toaster } from "@pig/ui/toast"
 
 import { useLocalWorkspaces } from "@client/local-cwd.js"
 import { useGatewayClient } from "@client/gateway-connection.js"
-import { hydratePreferences } from "@client/preferences.js"
+import { hydratePreferences, userPreferences } from "@client/preferences.js"
 import { hydrateSessionArchives } from "@client/session-archives.js"
 
 import { useI18n } from "@i18n/index.js"
@@ -69,6 +71,7 @@ import { viewShortcut } from "@features/panel-host/lib/view-shortcut.js"
 import SessionNav from "@features/session-nav/index.vue"
 import { provideNav } from "@features/session-nav/index.js"
 import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
+import Onboarding from "@features/onboarding/index.vue"
 import { notifySystem, type ArchiveController } from "@features/settings/index.js"
 import Startup from "@features/startup/index.vue"
 import {
@@ -273,8 +276,14 @@ useEventListener(window, "keydown", (event: KeyboardEvent) => {
   else if ("step" in view) host.stepView(view.step)
 })
 
+const preferencesReady = shallowRef(false)
+
 function initialize() {
-  return Promise.all([session.initialize(), hydratePreferences(), hydrateSessionArchives()])
+  return Promise.all([
+    session.initialize(),
+    hydratePreferences().then(() => (preferencesReady.value = true)),
+    hydrateSessionArchives(),
+  ])
 }
 
 onBeforeUnmount(() => {

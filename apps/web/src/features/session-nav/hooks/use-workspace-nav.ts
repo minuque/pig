@@ -220,8 +220,8 @@ export function useWorkspaceNav(
     return true
   }
 
-  async function addWorkspace() {
-    if (addingWorkspace.value) return
+  async function addWorkspace(): Promise<string | undefined> {
+    if (addingWorkspace.value) return undefined
     addingWorkspace.value = true
     error.value = ""
 
@@ -231,7 +231,7 @@ export function useWorkspaceNav(
       if (result.requiresManualInput) {
         const path = window.prompt(t("errors.localDirPrompt"))
 
-        if (!path) return
+        if (!path) return undefined
         result = await selectDirectory(path)
       }
 
@@ -239,8 +239,11 @@ export function useWorkspaceNav(
         local.add(result.path)
         local.selectCwd(result.path)
       }
+
+      return result.path ?? undefined
     } catch (cause) {
       error.value = errorMessage(cause)
+      return undefined
     } finally {
       addingWorkspace.value = false
     }

@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
@@ -15,6 +15,7 @@ test.skip(process.platform === "darwin", "macOS 用原生红绿灯，不渲染�
 
 test("自画窗控经 IPC 操作真实窗口", async () => {
   const sessionDir = await mkdtemp(join(tmpdir(), "pig-window-controls-"))
+  await writeFile(join(sessionDir, "preferences.json"), JSON.stringify({ onboarded: true }))
   const app = await electron.launch({
     executablePath: desktopRequire("electron") as string,
     args: [".", "--", "--dev", `--port=${VITE_PORT}`],

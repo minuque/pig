@@ -42,6 +42,36 @@
   --language-purple: #a631be;
   --language-pink: #d32a61;
   --minimap-marker: color-mix(in srgb, var(--fg-secondary) 35%, transparent);
+  --duration-morph: 780ms;
+  --onboarding-window-shadow:
+    0 0 0 1px var(--border-strong), 0 2px 6px rgb(24 24 27 / 6%),
+    0 32px 72px -34px rgb(24 24 27 / 30%);
+  --onboarding-lift-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 10px 24px -14px rgb(0 0 0 / 50%);
+  --onboarding-avatar-shadow: 0 0 0 1px var(--border), 0 16px 32px -18px rgb(0 0 0 / 60%);
+  --onboarding-flyer-shadow: drop-shadow(0 10px 14px rgb(0 0 0 / 26%));
+  --onboarding-primary-hover: color-mix(in srgb, var(--fg) 88%, var(--bg));
+  --onboarding-kbd: color-mix(in srgb, currentColor 12%, transparent);
+  --onboarding-kbd-pressed: color-mix(in srgb, currentColor 24%, transparent);
+  --onboarding-field-focus: color-mix(in srgb, var(--fg) 40%, var(--border-input));
+  --onboarding-field-ring: color-mix(in srgb, var(--fg) 9%, transparent);
+  --onboarding-frame-line: color-mix(in oklab, var(--fg) 16%, transparent);
+  --onboarding-frame-line-hover: color-mix(in oklab, var(--fg) 32%, transparent);
+  --onboarding-pick-dim: color-mix(in srgb, var(--fg-muted) 55%, transparent);
+  --onboarding-socket-line: color-mix(in srgb, var(--fg-muted) 75%, transparent);
+  --preview-bg: var(--bg);
+  --preview-rail: var(--sidebar);
+  --preview-raised: var(--bg-raised);
+  --preview-hover: var(--bg-hover);
+  --preview-fg: var(--fg);
+  --preview-fg-secondary: var(--fg-secondary);
+  --preview-fg-muted: var(--fg-muted);
+  --preview-border: var(--border);
+  --preview-border-strong: var(--border-strong);
+  --preview-success: var(--success-text);
+  --preview-danger: var(--danger-text);
+  --preview-diff-added: color-mix(in srgb, var(--success-text) 12%, transparent);
+  --preview-diff-removed: color-mix(in srgb, var(--danger-text) 11%, transparent);
+  --preview-composer-shadow: 0 12px 30px -18px rgb(24 24 27 / 18%);
   --quote-border-width: 2px;
   --rail-width: 280px;
   --rail-pane-width: 480px;
@@ -83,4 +113,39 @@ html.dark {
 
   /* --- 浅色里冻结成字面值、深色取值不同的 token --- */
   --chart-other: color-mix(in oklab, var(--bg), white 37%);
+  --onboarding-window-shadow:
+    0 0 0 1px var(--border-strong), 0 2px 4px rgb(0 0 0 / 18%), 0 32px 80px -32px rgb(0 0 0 / 72%);
+  --preview-composer-shadow: 0 14px 34px -26px rgb(0 0 0 / 70%);
+}
+
+[data-preview-scheme="light"] {
+  --preview-bg: #ffffff;
+  --preview-rail: color-mix(in oklab, #ffffff, black 2.5%);
+  --preview-raised: color-mix(in oklab, #ffffff, black 1.25%);
+  --preview-hover: rgb(40 42 48 / 6%);
+  --preview-fg: #282a30;
+  --preview-fg-secondary: #4c5159;
+  --preview-fg-muted: #6a707c;
+  --preview-border: rgb(0 0 0 / 10%);
+  --preview-border-strong: rgb(0 0 0 / 15%);
+  --preview-success: #218358;
+  --preview-danger: #ae2e38;
+  --preview-diff-added: rgb(33 131 88 / 12%);
+  --preview-diff-removed: rgb(174 46 56 / 11%);
+}
+
+[data-preview-scheme="dark"] {
+  --preview-bg: #121216;
+  --preview-rail: color-mix(in oklab, #121216, black 8%);
+  --preview-raised: color-mix(in oklab, #121216, white 9%);
+  --preview-hover: rgb(255 255 255 / 6%);
+  --preview-fg: #e9e9ed;
+  --preview-fg-secondary: #a2a2ae;
+  --preview-fg-muted: #828290;
+  --preview-border: rgb(255 255 255 / 7%);
+  --preview-border-strong: rgb(255 255 255 / 13%);
+  --preview-success: #3dd68c;
+  --preview-danger: #e05c59;
+  --preview-diff-added: rgb(61 214 140 / 12%);
+  --preview-diff-removed: rgb(224 92 89 / 11%);
 }

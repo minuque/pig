@@ -16,6 +16,14 @@ import {
 } from "./prebuild-session.js"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
+
+async function seedPigHome(temp: string): Promise<string> {
+  const pigHome = join(temp, "pig-home")
+
+  await mkdir(pigHome)
+  await writeFile(join(pigHome, "preferences.json"), JSON.stringify({ onboarded: true }))
+  return pigHome
+}
 const webRoot = join(root, "apps/web/dist")
 
 export function canonicalizeWorkspacePath(path: string): string {
@@ -127,10 +135,9 @@ export async function withGateway(
   const temp = await mkdtemp(join(tmpdir(), "pig-e2e-"))
   const workspaceDir = join(temp, "workspace")
   const sessionDir = join(temp, "sessions")
-  const pigHome = join(temp, "pig-home")
   await mkdir(workspaceDir)
   await mkdir(sessionDir)
-  await mkdir(pigHome)
+  const pigHome = await seedPigHome(temp)
   await writeFile(join(workspaceDir, ".keep"), "")
   seed(sessionDir, workspaceDir)
   const agentDir = join(temp, "agent")
@@ -188,6 +195,7 @@ async function withTwoWorkspaces(use: (gateway: MultiE2eGateway) => Promise<void
   await mkdir(agentDir)
   await writeOfflineModel(agentDir)
 
+  const pigHome = await seedPigHome(temp)
   const platformPort: DirectoryPort = {
     async selectDirectory() {
       return firstDir
@@ -199,7 +207,7 @@ async function withTwoWorkspaces(use: (gateway: MultiE2eGateway) => Promise<void
   const { gateway, port, stop } = await startGateway({
     webRoot,
     sessionDir,
-    pigHome: join(temp, "pig-home"),
+    pigHome,
     cwd: firstDir,
     platformPort,
     port: 0,
@@ -213,7 +221,7 @@ async function withTwoWorkspaces(use: (gateway: MultiE2eGateway) => Promise<void
       workspaceDir: firstDir,
       workspaceId: canonicalizeWorkspacePath(firstDir),
       secondWorkspaceId: canonicalizeWorkspacePath(secondDir),
-      pigHome: join(temp, "pig-home"),
+      pigHome,
     })
   } finally {
     await stop()
@@ -326,6 +334,7 @@ async function withModelsGateway(use: (gateway: E2eGateway) => Promise<void>) {
       },
     },
   )
+  const pigHome = await seedPigHome(temp)
   const platformPort: DirectoryPort = {
     async selectDirectory() {
       return workspaceDir
@@ -337,7 +346,7 @@ async function withModelsGateway(use: (gateway: E2eGateway) => Promise<void>) {
   const { gateway, port, stop } = await startGateway({
     webRoot,
     sessionDir,
-    pigHome: join(temp, "pig-home"),
+    pigHome,
     cwd: workspaceDir,
     platformPort,
     port: 0,
@@ -351,7 +360,7 @@ async function withModelsGateway(use: (gateway: E2eGateway) => Promise<void>) {
       entryUrl: gateway.authenticatedUrl(`http://127.0.0.1:${port}`),
       workspaceDir,
       workspaceId: canonicalizeWorkspacePath(workspaceDir),
-      pigHome: join(temp, "pig-home"),
+      pigHome,
     })
   } finally {
     await stop()

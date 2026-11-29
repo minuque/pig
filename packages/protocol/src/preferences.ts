@@ -45,6 +45,8 @@ export interface UserPreferences {
   notifyInput: boolean
   notifyError: boolean
   userName: string
+  userAvatar: string
+  onboarded: boolean
   clickSound: boolean
   favoriteModels: string[]
   railLayout: UserRailLayout

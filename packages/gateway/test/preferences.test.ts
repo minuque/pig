@@ -36,6 +36,8 @@ const DEFAULT_BODY = {
   notifyInput: true,
   notifyError: true,
   userName: "",
+  userAvatar: "",
+  onboarded: false,
   clickSound: true,
   favoriteModels: [],
   railLayout: { closed: [], hidden: [] },
@@ -191,11 +193,15 @@ describe("preferences 接口", () => {
     const preferences = await patchPreferences(base, {
       locale: "en",
       userName: "  小猪  ",
+      userAvatar: "data:image/png;base64,iVBORw0KGgo=",
+      onboarded: true,
       favoriteModels: ["anthropic/claude", "invalid", "anthropic/claude"],
     })
 
     expect(preferences.locale).toBe("en")
     expect(preferences.userName).toBe("小猪")
+    expect(preferences.userAvatar).toBe("data:image/png;base64,iVBORw0KGgo=")
+    expect(preferences.onboarded).toBe(true)
     expect(preferences.favoriteModels).toEqual(["anthropic/claude"])
     expect(preferences.theme).toBe("dark")
 
@@ -225,6 +231,16 @@ describe("preferences 接口", () => {
     expect(
       (await request(base, "/api/v1/platform/preferences", "PATCH", { contrast: 42 })).status,
     ).toBe(400)
+
+    for (const userAvatar of [
+      "https://example.com/a.png",
+      "data:image/svg+xml;base64,PHN2Zz4=",
+      `data:image/png;base64,${"A".repeat(256 * 1024)}`,
+    ]) {
+      expect(
+        (await request(base, "/api/v1/platform/preferences", "PATCH", { userAvatar })).status,
+      ).toBe(400)
+    }
     await expect(readFile(file, "utf8")).rejects.toMatchObject({ code: "ENOENT" })
   })
 

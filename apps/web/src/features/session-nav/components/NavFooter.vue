@@ -15,7 +15,7 @@
             <span class="footer-logo-wrap">
               <img
                 class="footer-logo"
-                src="/icon-192.png"
+                :src="avatar"
                 width="22"
                 height="22"
                 alt=""
@@ -97,6 +97,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@pig/ui/dropdown-menu"
+import { userPreferences } from "@client/preferences.js"
 import { useI18n } from "@i18n/index.js"
 import {
   ArrowUpRightIcon,
@@ -117,6 +118,7 @@ const { t } = useI18n()
 const { isDark, toggle } = useColorScheme()
 const { locale, userName, setLocale } = useGeneralPrefs()
 const displayName = computed(() => userName.value.trim() || "Pig")
+const avatar = computed(() => userPreferences.value.userAvatar || "/icon-192.png")
 const currentScheme = computed(() =>
   isDark.value
     ? { label: t("settings.schemeDark"), icon: MoonIcon }
@@ -198,7 +200,8 @@ function toggleLocale() {
   flex: none;
   width: calc(var(--control-xs) - 2px);
   height: calc(var(--control-xs) - 2px);
-  object-fit: contain;
+  border-radius: calc((var(--control-xs) - 2px) * 0.22);
+  object-fit: cover;
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
