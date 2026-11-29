@@ -37,15 +37,13 @@ const props = withDefaults(
   position: relative;
   top: -0.03em;
   min-width: 1.75em;
-  padding-left: 0.5em;
-  padding-right: 0.5em;
   padding-bottom: 0.05em;
   border: 0;
   border-radius: var(--radius-min);
   font-family: var(--font-sans);
   font-weight: var(--font-weight-normal);
-  font-size: 0.75em;
-  line-height: 1.7em;
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
   vertical-align: text-top;
   white-space: nowrap;
   word-spacing: -0.1em;
@@ -54,11 +52,12 @@ const props = withDefaults(
 }
 
 :where([data-slot="kbd"][data-size="s"]) {
-  font-size: calc(var(--text-meta) * 0.8);
+  padding-inline: var(--space-2xs);
 }
 
 :where([data-slot="kbd"][data-size="m"]) {
-  font-size: calc(var(--text-body) * 0.8);
+  padding-inline: calc(var(--space-2xs) * 1.5);
+  line-height: calc(1em * var(--text-meta--line-height) + var(--space-2xs));
 }
 
 :where([data-slot="kbd"][data-variant="surface"]) {

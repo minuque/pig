@@ -149,11 +149,11 @@
     monospace;
   --font-mono: var(--font-mono-default);
   --text-meta: 12px;
-  --text-meta--line-height: 1.4;
+  --text-meta--line-height: 1.5;
   --text-ui: 13px;
   --text-ui--line-height: 1.5;
   --text-body: 14px;
-  --text-body--line-height: 1.5;
+  --text-body--line-height: 1.6;
   --text-title: 16px;
   --text-title--line-height: 1.4;
   --text-heading: 24px;
@@ -319,8 +319,8 @@ html.dark {
   /* --- 表面 --- */
   --bg: #121216;
   --sidebar: color-mix(in oklab, var(--bg), black 8%);
-  --bg-surface: color-mix(in oklab, var(--bg), white 4%);
-  --bg-raised: color-mix(in oklab, var(--bg), white 6.5%);
+  --bg-surface: color-mix(in oklab, var(--bg), white 5%);
+  --bg-raised: color-mix(in oklab, var(--bg), white 9%);
   --bg-inverse: #a2a2ae;
   --bg-inverse-hover: #bcbcc5;
 
