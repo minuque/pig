@@ -18,9 +18,7 @@
     </CommandPaletteEmpty>
 
     <CommandPaletteList>
-      <CommandPaletteGroup v-if="picking">
-        <CommandPaletteGroupLabel>{{ t("nav.newSessionIn") }}</CommandPaletteGroupLabel>
-
+      <template v-if="picking">
         <CommandPaletteItem
           v-for="project in projects"
           :key="project.path"
@@ -31,7 +29,7 @@
           {{ project.name }}
           <template #description>{{ project.path }}</template>
         </CommandPaletteItem>
-      </CommandPaletteGroup>
+      </template>
 
       <template v-else>
         <CommandPaletteGroup v-if="actions.length">
