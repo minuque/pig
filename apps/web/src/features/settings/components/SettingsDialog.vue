@@ -126,7 +126,7 @@
           >
             <div class="settings-scroll-content">
               <div ref="body" class="settings-body">
-                <GeneralPane v-if="active === 'general'" />
+                <GeneralPane v-if="active === 'general'" :refresh-models="refreshModels" />
                 <AppearancePane v-else-if="active === 'appearance'" />
                 <NotificationsPane v-else-if="active === 'notifications'" />
                 <ArchivePane v-else-if="active === 'archive' && archive" :controller="archive" />
@@ -241,6 +241,18 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     pane: "general",
     title: t("settings.language"),
     section: t("settings.interface"),
+  },
+  {
+    id: "setting-default-model",
+    pane: "general",
+    title: t("settings.models.defaultModel"),
+    section: t("settings.models.title"),
+  },
+  {
+    id: "setting-default-thinking",
+    pane: "general",
+    title: t("settings.models.defaultThinking"),
+    section: t("settings.models.title"),
   },
   {
     id: "setting-theme",

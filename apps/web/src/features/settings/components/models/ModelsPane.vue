@@ -13,46 +13,38 @@
       <template #actions><RetryButton :action="refresh" /></template>
     </EmptyState>
 
-    <div v-else class="models-shell">
-      <ProviderDefaultBar
+    <div v-else class="split">
+      <ProviderRail
         :providers="providers"
-        :default-model="defaultModel"
-        @update="onDefaultModel"
+        :active-id="creating ? undefined : selected?.id"
+        :adding="creating"
+        @select="onSelect"
+        @add="startCreate"
       />
 
-      <div class="split">
-        <ProviderRail
-          :providers="providers"
-          :active-id="creating ? undefined : selected?.id"
-          :adding="creating"
-          @select="onSelect"
-          @add="startCreate"
+      <div class="inspector">
+        <p v-if="error" class="pane-error">{{ error }}</p>
+
+        <CustomProviderForm v-if="creating" @saved="onCreated" @cancel="creating = false" />
+
+        <CustomProviderForm
+          v-else-if="selected && selected.kind === 'custom' && editing === selected.id"
+          :key="selected.id"
+          :provider="selected"
+          @saved="onSaved"
+          @deleted="onDeleted"
+          @cancel="editing = undefined"
         />
 
-        <div class="inspector">
-          <p v-if="error" class="pane-error">{{ error }}</p>
-
-          <CustomProviderForm v-if="creating" @saved="onCreated" @cancel="creating = false" />
-
-          <CustomProviderForm
-            v-else-if="selected && selected.kind === 'custom' && editing === selected.id"
-            :key="selected.id"
-            :provider="selected"
-            @saved="onSaved"
-            @deleted="onDeleted"
-            @cancel="editing = undefined"
-          />
-
-          <ProviderDetail
-            v-else-if="selected"
-            :key="selected.id"
-            :provider="selected"
-            :editable="selected.kind === 'custom'"
-            :refresh-models="reloadModels"
-            @changed="onChanged"
-            @edit="editing = selected.id"
-          />
-        </div>
+        <ProviderDetail
+          v-else-if="selected"
+          :key="selected.id"
+          :provider="selected"
+          :editable="selected.kind === 'custom'"
+          :refresh-models="reloadModels"
+          @changed="onChanged"
+          @edit="editing = selected.id"
+        />
       </div>
     </div>
   </section>
@@ -63,29 +55,15 @@ import { ref } from "vue"
 
 import HairlineArt from "@components/empty/HairlineArt.vue"
 import RetryButton from "@components/empty/RetryButton.vue"
-import { errorMessage } from "@client/http.js"
 import CustomProviderForm from "@features/settings/components/models/CustomProviderForm.vue"
-import ProviderDefaultBar from "@features/settings/components/models/ProviderDefaultBar.vue"
 import ProviderDetail from "@features/settings/components/models/ProviderDetail.vue"
 import ProviderRail from "@features/settings/components/models/ProviderRail.vue"
 import { useProviders } from "@features/settings/hooks/use-providers.js"
 import { useI18n } from "@i18n/index.js"
 import { EmptyState } from "@pig/ui/empty-state"
-import { toastStatus } from "@pig/ui/toast"
-import type { DefaultModelPatch } from "@/types/common-type.js"
 
 const props = defineProps<{ refreshModels?: (() => Promise<void>) | undefined }>()
-const {
-  providers,
-  defaultModel,
-  loading,
-  error,
-  selected,
-  select,
-  refresh,
-  refreshCatalog,
-  updateDefaultModel,
-} = useProviders()
+const { providers, loading, error, selected, select, refresh, refreshCatalog } = useProviders()
 const { t } = useI18n()
 const creating = ref(false)
 const editing = ref<string>()
@@ -99,15 +77,6 @@ function onSelect(id: string) {
 function startCreate() {
   editing.value = undefined
   creating.value = true
-}
-
-async function onDefaultModel(patch: DefaultModelPatch) {
-  try {
-    await updateDefaultModel(patch)
-    await props.refreshModels?.()
-  } catch (cause) {
-    toastStatus(errorMessage(cause), { tone: "error" })
-  }
 }
 
 async function reloadModels() {
@@ -141,16 +110,11 @@ async function onDeleted() {
 </script>
 
 <style scoped>
-.pane,
-.models-shell {
+.pane {
   display: flex;
   min-height: 0;
   flex: 1;
   flex-direction: column;
-}
-
-.models-shell {
-  gap: var(--space-md);
 }
 
 .split {
