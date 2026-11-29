@@ -40,16 +40,13 @@ test(
     await checkpoint(page, "2-profile", "填名字、换头像，点继续后飞进预览的头像栏")
 
     await page.getByRole("button", { name: "继续" }).click()
-    await page
-      .locator(".onboarding-theme")
-      .filter({ has: page.getByRole("radio", { name: /^深色/ }) })
-      .click()
+    await page.getByRole("radio", { name: "深色" }).click()
     await expect(page.locator("html")).toHaveClass(/dark/)
-    await checkpoint(page, "3-appearance", "选深色立即生效，卡片是对应配色的缩小工作台")
+    await checkpoint(page, "3-appearance", "选深色立即生效，右侧预览跟着换色")
 
     await page.getByRole("button", { name: "继续" }).click()
-    await page.locator('.onboarding-pick-row[data-pick="local/e2e-model"] label').click()
-    await expect(page.getByText("已收藏 1 个。输入框里随时能换。")).toBeVisible()
+    await page.locator('[data-pick="local/e2e-model"] label').click()
+    await expect(page.getByText("已选 1 个，之后在输入框里随时可改。")).toBeVisible()
     await expect(page.locator(".onboarding-flyer")).toHaveCount(0)
     await checkpoint(page, "4-models", "列出已连接供应商的模型，选中的写进收藏模型")
 

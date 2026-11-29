@@ -1,6 +1,10 @@
-const TRAVEL = "cubic-bezier(0.32, 0.72, 0, 1)"
+import { t } from "@i18n/index.js"
+
 const ARC_SAMPLES = 18
-const MORPH_DURATION = 780
+
+function token(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
 
 export function prefersReducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
@@ -67,7 +71,11 @@ function throwGhost(
   }
 
   const duration = flight.duration ?? 760
-  const animation = ghost.animate(frames, { duration, easing: TRAVEL, fill: "forwards" })
+  const animation = ghost.animate(frames, {
+    duration,
+    easing: token("--ease-smooth"),
+    fill: "forwards",
+  })
   return settled(animation, duration).then(() => {
     window.setTimeout(() => ghost.remove(), 34)
   })
@@ -118,7 +126,6 @@ export function flyText(
 
 export function catchIn(target: Element | null | undefined): void {
   if (!onScreen(target) || prefersReducedMotion()) return
-  const ink = getComputedStyle(target).color
   target.animate(
     [
       { transform: "scale(1)" },
@@ -128,22 +135,15 @@ export function catchIn(target: Element | null | undefined): void {
     ],
     { duration: 520, easing: "ease-out" },
   )
-  target.animate(
-    [
-      { boxShadow: `0 0 0 0 color-mix(in srgb, ${ink} 34%, transparent)` },
-      { boxShadow: `0 0 0 0.7em color-mix(in srgb, ${ink} 0%, transparent)` },
-    ],
-    { duration: 700, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-  )
 }
 
-const COUNTERPARTS = {
+const counterparts = () => ({
   window: ".shell",
   rail: ".sidebar",
   "sidebar-toggle": ".nav-titlebar .nav-btn",
   "new-chat": ".nav-primary",
-  filter: '.nav-tool[aria-label="按项目筛选会话"]',
-  "add-project": '.nav-tool[aria-label="添加目录"]',
+  filter: `.nav-tool[aria-label="${t("session.filterByWorkspace")}"]`,
+  "add-project": `.nav-tool[aria-label="${t("session.addFolder")}"]`,
   search: '.nav-tool[aria-label="搜索"]',
   session: ".session-row .session-card",
   profile: ".footer-profile",
@@ -152,8 +152,8 @@ const COUNTERPARTS = {
   composer: ".composer-card",
   model: ".composer-card .selector",
   send: ".composer-card .send",
-} as const
-type Part = keyof typeof COUNTERPARTS
+})
+type Part = keyof ReturnType<typeof counterparts>
 
 const ANCHORS = {
   window: "corner",
@@ -242,10 +242,11 @@ export function morphInto(
     if (onScreen(element)) name(element, part)
   }
 
+  const targets = counterparts()
   const from = new Map<Part, Measure>()
   const to = new Map<Part, Measure>()
 
-  for (const part of Object.keys(COUNTERPARTS) as Part[]) {
+  for (const part of Object.keys(targets) as Part[]) {
     const element = preview.querySelector(`[data-morph="${part}"]`)
 
     if (!onScreen(element)) continue
@@ -258,7 +259,7 @@ export function morphInto(
     await leave()
 
     for (const part of from.keys()) {
-      const element = document.querySelector(COUNTERPARTS[part])
+      const element = document.querySelector(targets[part])
 
       if (!onScreen(element)) continue
       name(element, part)
@@ -267,7 +268,11 @@ export function morphInto(
   })
   void transition.ready.then(
     () => {
-      const timing = { duration: MORPH_DURATION, easing: TRAVEL, fill: "both" } as const
+      const timing = {
+        duration: Number.parseFloat(token("--duration-slower")),
+        easing: token("--ease-smooth"),
+        fill: "both",
+      } as const
       const move = (pseudo: string, transforms: [string, string]) =>
         root.animate({ transform: transforms }, { ...timing, pseudoElement: pseudo })
 
@@ -309,34 +314,4 @@ export function morphInto(
   }
 
   return transition.finished.then(clear, clear)
-}
-
-export function revealTheme(origin: { x: number; y: number }, apply: () => Promise<void>) {
-  const root = document.documentElement
-
-  if (typeof document.startViewTransition !== "function" || prefersReducedMotion()) {
-    void apply()
-    return
-  }
-
-  const width = window.innerWidth
-  const height = window.innerHeight
-  const radius = Math.hypot(
-    Math.max(origin.x, width - origin.x),
-    Math.max(origin.y, height - origin.y),
-  )
-  root.style.setProperty("--theme-reveal-x", `${(origin.x / width) * 100}%`)
-  root.style.setProperty("--theme-reveal-y", `${(origin.y / height) * 100}%`)
-  root.style.setProperty(
-    "--theme-reveal-r",
-    `${(radius / (Math.hypot(width, height) / Math.SQRT2)) * 100}%`,
-  )
-  root.dataset.themeReveal = ""
-  const transition = document.startViewTransition(apply)
-  void transition.finished.finally(() => {
-    delete root.dataset.themeReveal
-    root.style.removeProperty("--theme-reveal-x")
-    root.style.removeProperty("--theme-reveal-y")
-    root.style.removeProperty("--theme-reveal-r")
-  })
 }

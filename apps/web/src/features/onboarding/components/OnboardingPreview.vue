@@ -1,10 +1,5 @@
 <template>
-  <span
-    class="pv"
-    :data-preview-scheme="scheme"
-    :data-still="still || undefined"
-    aria-hidden="true"
-  >
+  <span class="pv" aria-hidden="true">
     <span class="pv-window" data-morph="window">
       <span class="pv-rail" data-morph="rail">
         <span class="pv-rail-top">
@@ -101,20 +96,12 @@
               :key="index"
               class="pv-diff-line"
               :class="`is-${line.kind}`"
-              :style="{ '--line': index }"
             >
               <b v-text="line.kind === 'added' ? '+' : '−'" />
               <code v-text="line.code" />
             </span>
           </span>
-          <span class="pv-answer">
-            <span
-              v-for="(word, index) in answer"
-              :key="index"
-              :style="{ '--word': index }"
-              v-text="word"
-            />
-          </span>
+          <span class="pv-answer">{{ t("onboarding.preview.answer") }}</span>
         </span>
 
         <span class="pv-composer" data-morph="composer">
@@ -192,12 +179,10 @@ const props = defineProps<{
   avatar: string
   models: PreviewModel[]
   hint?: "profile" | "model" | undefined
-  scheme?: "light" | "dark" | undefined
-  still?: boolean
   newProject?: "open" | "ready" | undefined
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const cards = computed(() => [
   { mono: "MA", project: "my-app", title: t("onboarding.preview.title"), time: "" },
   {
@@ -222,13 +207,6 @@ const diff = computed(() => [
     code: `  <RadioCard value="auto">${t("onboarding.preview.autoOption")}</RadioCard>`,
   },
 ])
-const answer = computed(() =>
-  [
-    ...new Intl.Segmenter(locale.value, { granularity: "word" }).segment(
-      t("onboarding.preview.answer"),
-    ),
-  ].map((part) => part.segment),
-)
 const shownName = computed(() => props.name.trim() || "Pig")
 const lead = computed(() => props.models[0])
 </script>

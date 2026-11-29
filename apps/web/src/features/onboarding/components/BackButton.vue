@@ -1,6 +1,6 @@
 <template>
-  <Button class="onboarding-ghost" variant="ghost" color="neutral" @click="emit('click')">
-    <ArrowLeftIcon :size="14" aria-hidden="true" />
+  <Button variant="ghost" color="neutral" @click="emit('click')">
+    <ArrowLeftIcon class="size-icon" aria-hidden="true" />
     {{ t("onboarding.back") }}
   </Button>
 </template>

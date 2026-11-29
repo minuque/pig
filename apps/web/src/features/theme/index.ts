@@ -12,6 +12,7 @@ type Theme = {
   codeTheme: ComputedRef<UserCodeTheme>
   codeBlockProps: ComputedRef<{ theme: CodeBlockTheme }>
   setScheme: (next: ColorScheme) => void
+  switchScheme: (next: ColorScheme) => void
   setPalette: (next: UserPalette) => void
   setCodeTheme: (next: UserCodeTheme) => void
   toggle: () => void
@@ -79,8 +80,7 @@ function createTheme(): Theme {
     updatePreferences({ codeTheme: next })
   }
 
-  function toggle() {
-    const next: ColorScheme = isDark.value ? "light" : "dark"
+  function switchScheme(next: ColorScheme) {
     const reduce =
       typeof document !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -99,6 +99,10 @@ function createTheme(): Theme {
     transition.finished.catch(() => {})
   }
 
+  function toggle() {
+    switchScheme(isDark.value ? "light" : "dark")
+  }
+
   return {
     isDark,
     scheme,
@@ -106,6 +110,7 @@ function createTheme(): Theme {
     codeTheme,
     codeBlockProps,
     setScheme,
+    switchScheme,
     setPalette,
     setCodeTheme,
     toggle,

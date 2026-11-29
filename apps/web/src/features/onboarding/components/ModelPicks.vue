@@ -6,12 +6,9 @@
       role="status"
       :aria-label="t('onboarding.modelsLoading')"
     >
-      <span v-for="row in 4" :key="row" class="onboarding-pick-line" aria-hidden="true">
+      <span v-for="row in 4" :key="row" class="onboarding-pick-row" aria-hidden="true">
         <Skeleton loading width="16px" height="16px" />
         <Skeleton loading :width="`${[88, 52, 72][row % 3]}px`" height="12px" />
-        <span class="onboarding-pick-wire" />
-        <span />
-        <span class="onboarding-pick-socket" />
       </span>
     </div>
     <p v-else-if="error" class="onboarding-pick-note" role="alert">{{ error }}</p>
@@ -22,29 +19,20 @@
         {{ group.name }} · {{ t(`onboarding.sources.${group.source}`) }}
       </h2>
       <ul class="onboarding-picks">
-        <li
-          v-for="pick in group.picks"
-          :key="pick.key"
-          class="onboarding-pick-row"
-          :data-pick="pick.key"
-          :data-added="picked.includes(pick.key) || undefined"
-        >
-          <label>
-            <input
-              class="sr-only"
-              type="checkbox"
-              :checked="picked.includes(pick.key)"
-              @change="emit('toggle', pick.key)"
+        <li v-for="pick in group.picks" :key="pick.key" :data-pick="pick.key">
+          <label class="onboarding-pick-row">
+            <Checkbox
+              size="s"
+              :model-value="picked.includes(pick.key)"
+              @update:model-value="emit('toggle', pick.key)"
             />
             <span class="onboarding-pick-mark">
               <VendorMark :vendor="pick.provider" :size="16" />
             </span>
             <span class="onboarding-pick-name">{{ pick.name }}</span>
-            <span class="onboarding-pick-wire" aria-hidden="true" />
-            <span class="onboarding-pick-state">
-              {{ pick.isDefault ? t("onboarding.defaultModel") : "" }}
-            </span>
-            <span class="onboarding-pick-socket" aria-hidden="true" />
+            <Badge v-if="pick.isDefault" size="s" variant="soft" color="neutral">
+              {{ t("onboarding.defaultModel") }}
+            </Badge>
           </label>
         </li>
       </ul>
@@ -53,6 +41,8 @@
 </template>
 
 <script setup lang="ts">
+import { Badge } from "@pig/ui/badge"
+import { Checkbox } from "@pig/ui/checkbox"
 import { Skeleton } from "@pig/ui/skeleton"
 import VendorMark from "@components/icons/VendorMark.vue"
 import { useI18n } from "@i18n/index.js"

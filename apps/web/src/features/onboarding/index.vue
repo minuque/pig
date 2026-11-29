@@ -7,11 +7,8 @@
     aria-labelledby="onboarding-title"
     tabindex="-1"
     :data-step="step"
-    :data-intro="introSkipped ? 'skipped' : undefined"
     :data-closing="closing || undefined"
     :data-exit="exit"
-    @pointerdown.capture="introSkipped = true"
-    @keydown.capture="introSkipped = true"
     @keydown="onKeyDown"
     @animationend="onRootAnimationEnd"
   >
@@ -30,25 +27,24 @@
           :class="{ 'is-done': position <= index }"
           :aria-current="position === index ? 'step' : undefined"
         >
-          <button
-            v-if="position !== index && position <= reached"
-            type="button"
-            :data-label="t(`onboarding.steps.${entry.id}`)"
-            @click="go(position)"
-          >
-            <span class="sr-only">{{ t(`onboarding.steps.${entry.id}`) }}</span>
-          </button>
+          <Tooltip v-if="position !== index && position <= reached">
+            <TooltipTrigger>
+              <template #render="{ props: part }">
+                <button
+                  v-bind="part"
+                  type="button"
+                  :aria-label="t(`onboarding.steps.${entry.id}`)"
+                  @click="go(position)"
+                />
+              </template>
+            </TooltipTrigger>
+            <TooltipContent>{{ t(`onboarding.steps.${entry.id}`) }}</TooltipContent>
+          </Tooltip>
           <span v-else class="sr-only">{{ t(`onboarding.steps.${entry.id}`) }}</span>
         </li>
       </ol>
       <div class="onboarding-bar-end">
-        <Button
-          v-if="step !== 'project'"
-          class="onboarding-skip"
-          variant="ghost"
-          color="neutral"
-          @click="dismiss()"
-        >
+        <Button v-if="step !== 'project'" variant="ghost" color="neutral" @click="dismiss()">
           {{ t("onboarding.skip") }}
         </Button>
       </div>
@@ -66,25 +62,12 @@
         >
           <template v-if="step === 'welcome'">
             <img class="onboarding-mark" src="/logo.png" width="112" height="112" alt="" />
-            <h1
-              id="onboarding-title"
-              data-focus
-              class="onboarding-title onboarding-title-display"
-              tabindex="-1"
-            >
-              <span
-                v-for="(word, position) in welcomeWords"
-                :key="position"
-                class="onboarding-word"
-                :style="{ '--word': position }"
-                v-text="word"
-              />
+            <h1 id="onboarding-title" data-focus class="onboarding-title" tabindex="-1">
+              {{ t("onboarding.welcomeTitle") }}
             </h1>
             <p class="onboarding-lead">{{ t("onboarding.welcomeLead") }}</p>
             <footer class="onboarding-actions">
-              <PrimaryButton :pressed="enterHeld" @click="advance">
-                {{ t("onboarding.start") }}
-              </PrimaryButton>
+              <Button variant="solid" @click="advance">{{ t("onboarding.start") }}</Button>
             </footer>
           </template>
 
@@ -96,17 +79,10 @@
                   <img :src="layer.src" alt="" />
                 </span>
                 <span class="onboarding-avatar-edit" aria-hidden="true">
-                  <ImageUpIcon :size="14" />
+                  <ImageUpIcon class="size-icon" />
                 </span>
               </label>
-              <Button
-                v-if="avatar"
-                class="onboarding-ghost"
-                variant="ghost"
-                color="neutral"
-                size="s"
-                @click="setAvatar('')"
-              >
+              <Button v-if="avatar" variant="ghost" color="neutral" size="s" @click="setAvatar('')">
                 {{ t("onboarding.resetAvatar") }}
               </Button>
             </div>
@@ -114,19 +90,17 @@
               {{ t("onboarding.profileTitle") }}
             </h1>
             <p class="onboarding-lead">{{ avatarError || t("onboarding.profileLead") }}</p>
-            <div class="onboarding-field">
-              <label class="sr-only" for="onboarding-name">{{ t("onboarding.nameLabel") }}</label>
-              <input
-                id="onboarding-name"
-                v-model="name"
-                data-focus
-                autocomplete="nickname"
-                spellcheck="false"
-                maxlength="64"
-                :placeholder="t('onboarding.namePlaceholder')"
-              />
-            </div>
-            <StepActions :pressed="enterHeld" @back="go(index - 1)" @next="advance" />
+            <TextFieldRoot
+              id="onboarding-name"
+              v-model="name"
+              class="onboarding-field"
+              data-focus
+              autocomplete="nickname"
+              maxlength="64"
+              :aria-label="t('onboarding.nameLabel')"
+              :placeholder="t('onboarding.namePlaceholder')"
+            />
+            <StepActions @back="go(index - 1)" @next="advance" />
           </template>
 
           <template v-else-if="step === 'appearance'">
@@ -134,8 +108,8 @@
               {{ t("onboarding.appearanceTitle") }}
             </h1>
             <p class="onboarding-lead">{{ t("onboarding.appearanceLead") }}</p>
-            <ThemeCards :preview="preview" />
-            <StepActions :pressed="enterHeld" @back="go(index - 1)" @next="advance" />
+            <ThemeCards />
+            <StepActions @back="go(index - 1)" @next="advance" />
           </template>
 
           <template v-else-if="step === 'models'">
@@ -156,10 +130,10 @@
               color="neutral"
               @click="openSettings('models')"
             >
-              <PlugIcon :size="14" aria-hidden="true" />
+              <PlugIcon class="size-icon" aria-hidden="true" />
               {{ t("onboarding.connectMore") }}
             </Button>
-            <StepActions :pressed="enterHeld" @back="go(index - 1)" @next="advance" />
+            <StepActions @back="go(index - 1)" @next="advance" />
           </template>
 
           <template v-else>
@@ -170,24 +144,27 @@
               {{ nav.navError.value || t("onboarding.projectLead") }}
             </p>
             <p class="onboarding-note">
-              <LockIcon :size="15" aria-hidden="true" />
+              <LockIcon class="size-icon" aria-hidden="true" />
               <span>{{ t("onboarding.privacy") }}</span>
             </p>
-            <footer class="onboarding-actions onboarding-actions-split">
+            <footer class="onboarding-actions">
               <BackButton @click="go(index - 1)" />
               <div class="onboarding-actions-end">
-                <Button class="onboarding-ghost" variant="ghost" color="neutral" @click="dismiss()">
+                <Button variant="ghost" color="neutral" @click="dismiss()">
                   {{ t("onboarding.skipForNow") }}
                 </Button>
-                <PrimaryButton
-                  :pressed="enterHeld"
+                <Button
+                  variant="solid"
                   :loading="choosing"
                   @click="chooseFolder"
-                  @point="pointingFolder = $event"
+                  @pointerenter="pointingFolder = true"
+                  @pointerleave="pointingFolder = false"
+                  @focus="pointingFolder = true"
+                  @blur="pointingFolder = false"
                 >
-                  <FolderOpenIcon :size="15" aria-hidden="true" />
+                  <FolderOpenIcon class="size-icon" aria-hidden="true" />
                   {{ t("onboarding.chooseFolder") }}
-                </PrimaryButton>
+                </Button>
               </div>
             </footer>
           </template>
@@ -209,6 +186,8 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import { FolderOpenIcon, ImageUpIcon, LockIcon, PlugIcon } from "@lucide/vue"
 import { Button } from "@pig/ui/button"
+import { TextFieldRoot } from "@pig/ui/text-field"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 import { updatePreferences, userPreferences } from "@client/preferences.js"
 import WindowControls from "@components/layout/WindowControls.vue"
 import { useI18n } from "@i18n/index.js"
@@ -217,7 +196,6 @@ import { useGeneralPrefs, useSettingsDialog } from "@features/settings/index.js"
 import BackButton from "@features/onboarding/components/BackButton.vue"
 import ModelPicks from "@features/onboarding/components/ModelPicks.vue"
 import OnboardingPreview from "@features/onboarding/components/OnboardingPreview.vue"
-import PrimaryButton from "@features/onboarding/components/PrimaryButton.vue"
 import StepActions from "@features/onboarding/components/StepActions.vue"
 import ThemeCards from "@features/onboarding/components/ThemeCards.vue"
 import { useOnboardingModels } from "@features/onboarding/hooks/use-onboarding-models.js"
@@ -234,7 +212,7 @@ const STEPS = [
 ] as const
 const DEFAULT_AVATAR = "/icon-192.png"
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const nav = useNav()
 const { userName, setUserName } = useGeneralPrefs()
 const { openSettings } = useSettingsDialog()
@@ -247,8 +225,6 @@ const pending = ref<number>()
 const direction = ref<"forward" | "back">("forward")
 const closing = ref(false)
 const exit = ref<"morph" | "fade">()
-const enterHeld = ref(false)
-const introSkipped = ref(false)
 const name = ref(userName.value)
 const shownName = ref(name.value)
 const avatar = ref(userPreferences.value.userAvatar)
@@ -262,7 +238,6 @@ const pointingFolder = ref(false)
 const choosing = ref(false)
 const step = computed(() => STEPS[index.value]?.id ?? "welcome")
 const favorites = computed(() => userPreferences.value.favoriteModels)
-const welcomeWords = computed(() => t("onboarding.welcomeTitle").split(/(?<=\s)/))
 const modelsLead = computed(() => {
   if (favorites.value.length) return t("onboarding.modelsPicked", { count: favorites.value.length })
   return models.defaultModel.value ? t("onboarding.modelsLead") : t("onboarding.modelsLeadDefault")
@@ -284,9 +259,6 @@ const preview = computed(() => ({
   ],
 }))
 let pendingTimer = 0
-let enterTimer = 0
-
-watch(locale, () => (introSkipped.value = true))
 
 watch(
   step,
@@ -354,7 +326,7 @@ function handOverProfile(forward: boolean) {
     ),
     flyText(
       name.value.trim(),
-      host.querySelector<HTMLInputElement>(".onboarding-field input"),
+      host.querySelector<HTMLInputElement>("#onboarding-name"),
       target.querySelector('[data-land="name"]'),
       host,
     ),
@@ -401,9 +373,7 @@ async function sendModel(key: string) {
   arriving.value = [...arriving.value, key]
   await nextTick()
   await fly(
-    host?.querySelector(
-      `.onboarding-pick-row[data-pick="${CSS.escape(key)}"] .onboarding-pick-mark > *`,
-    ),
+    host?.querySelector(`[data-pick="${CSS.escape(key)}"] .onboarding-pick-mark > *`),
     host?.querySelector(`.onboarding-preview [data-land="model-${CSS.escape(key)}"] > *`),
     host,
     { duration: 820 },
@@ -449,17 +419,11 @@ function onRootAnimationEnd(event: AnimationEvent) {
 function onKeyDown(event: KeyboardEvent) {
   if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) return
   const target = event.target instanceof HTMLElement ? event.target : null
-  enterHeld.value = true
-  window.clearTimeout(enterTimer)
-  enterTimer = window.setTimeout(() => (enterHeld.value = false), 180)
 
-  if (target?.closest(".onboarding-primary, button, a, textarea, [type='file']")) return
+  if (target?.closest("button, a, textarea, [type='file']")) return
   event.preventDefault()
   advance()
 }
 
-onBeforeUnmount(() => {
-  window.clearTimeout(pendingTimer)
-  window.clearTimeout(enterTimer)
-})
+onBeforeUnmount(() => window.clearTimeout(pendingTimer))
 </script>
