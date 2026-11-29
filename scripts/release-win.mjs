@@ -82,6 +82,7 @@ async function assertDesktopGatewaySurface() {
 }
 
 const { version } = JSON.parse(await readFile(join(root, "package.json"), "utf8"))
+const publish = Boolean(process.env.GH_TOKEN)
 
 run("pnpm", ["--filter", "@pig/gateway", "build"], { cwd: root })
 
@@ -103,8 +104,14 @@ run(
     "--win",
     "--x64",
     "--publish",
-    "never",
+    publish ? "always" : "never",
     `-c.extraMetadata.version=${version}`,
   ],
   { cwd: desktop },
 )
+
+if (!publish) {
+  console.info(
+    `未设置 GH_TOKEN，没有上传。发版时把 release/Pig-${version}-x64-Setup.exe 与 release/latest.yml 一起传到 v${version} 的 Release，应用内更新靠 latest.yml 发现新版本。`,
+  )
+}
