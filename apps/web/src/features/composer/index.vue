@@ -206,7 +206,9 @@ const attachmentsFull = computed(() => attachmentFiles.value.length >= MAX_COMPO
 const hasAttachments = computed(() => attachmentFiles.value.length > 0)
 const hasPayload = computed(() => prompt.value.trim().length > 0 || hasAttachments.value)
 const steerHeld = computed(() => editor.value?.steerHeld ?? false)
-const insertMarkdown = (markdown: string) => editor.value?.insertMarkdown(markdown)
+const insertMarkdown = (markdown: string) => {
+  if (!props.disabled) editor.value?.insertMarkdown(markdown)
+}
 const insertReply = (request: ReplyInsertRequest) => editor.value?.insertReply(request)
 const mentionDrop = useMentionDrop(insertMarkdown)
 
@@ -289,8 +291,7 @@ watch(previewItem, (item, previous) => {
   background: transparent;
 }
 
-.prompt[data-mention-over] :deep(.composer-card),
-:global(.session-panel[data-session-drop-over]) .prompt :deep(.composer-card) {
+.prompt[data-mention-over] :deep(.composer-card) {
   box-shadow:
     0 0 0 var(--border-width) var(--accent-solid),
     var(--float-elevation);

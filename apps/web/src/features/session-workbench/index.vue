@@ -3,16 +3,21 @@
     ref="panel"
     class="session-panel"
     :class="{ 'is-drop-active': dropActive }"
-    v-bind="sessionDropTargetAttrs"
+    v-bind="archived ? {} : sessionDropTargetAttrs"
     @dragenter="onDragEnter"
     @dragover="onDragOver"
     @dragleave="onDragLeave"
     @drop="onDrop"
   >
     <div class="drop-guide" aria-hidden="true">
-      <span class="drop-guide-label">
+      <span class="drop-guide-label is-file">
         <FilePlusIcon class="drop-guide-icon" />
         {{ t("composer.dropGuide") }}
+      </span>
+
+      <span class="drop-guide-label is-session">
+        <AtSignIcon class="drop-guide-icon" />
+        {{ t("composer.sessionDropGuide") }}
       </span>
     </div>
 
@@ -157,7 +162,7 @@ import TranscriptView from "@features/transcript-view/index.vue"
 import SessionRail from "@features/session-rail/index.vue"
 import { useSessionRail } from "@features/session-rail/index.js"
 import { prefetchTranscriptView, TranscriptStatus } from "@features/transcript-view/index.js"
-import { FilePlusIcon } from "@components/icons/index.js"
+import { AtSignIcon, FilePlusIcon } from "@components/icons/index.js"
 import { usePanelHost } from "@features/panel-host/index.js"
 import { carry, fadeSwap, glide } from "@utils/motion.js"
 
@@ -366,6 +371,7 @@ function onAbort() {
 
 const { dropActive, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop(
   composerAttachments.addDropped,
+  () => !archived.value,
 )
 </script>
 
@@ -381,17 +387,30 @@ const { dropActive, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop
 
 .drop-guide {
   position: absolute;
-  inset: 0;
+  inset: var(--space-sm);
   z-index: var(--z-overlay);
   display: grid;
   place-items: center;
+  border: var(--border-width) dashed var(--accent-solid);
+  border-radius: var(--radius-card);
+  background: var(--bg-selected);
+  backdrop-filter: var(--glass-filter);
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
-.session-panel.is-drop-active .drop-guide {
+.session-panel:is(.is-drop-active, [data-session-drop-over]) .drop-guide {
   opacity: 1;
+}
+
+.drop-guide-label.is-session,
+.session-panel[data-session-drop-over] .drop-guide-label.is-file {
+  display: none;
+}
+
+.session-panel[data-session-drop-over] .drop-guide-label.is-session {
+  display: inline-flex;
 }
 
 .drop-guide-label {

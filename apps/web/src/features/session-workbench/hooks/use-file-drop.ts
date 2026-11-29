@@ -14,12 +14,12 @@ function looksLikeFileDrag(event: DragEvent): boolean {
   return types.length === 0
 }
 
-function claimFileDrag(event: DragEvent): boolean {
+function claimFileDrag(event: DragEvent, enabled: boolean): boolean {
   if (!looksLikeFileDrag(event)) return false
   event.preventDefault()
 
-  if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
-  return true
+  if (event.dataTransfer) event.dataTransfer.dropEffect = enabled ? "copy" : "none"
+  return enabled
 }
 
 // 外部：dragleave 在子元素之间穿梭时也会触发
@@ -38,16 +38,19 @@ function stillInside(event: DragEvent): boolean {
   return x > box.left && x < box.right && y > box.top && y < box.bottom
 }
 
-export function useFileDrop(addDropped: (data: DataTransfer | null) => void) {
+export function useFileDrop(
+  addDropped: (data: DataTransfer | null) => void,
+  enabled: () => boolean = () => true,
+) {
   const dropActive = ref(false)
 
   function onDragEnter(event: DragEvent) {
-    if (!claimFileDrag(event)) return
+    if (!claimFileDrag(event, enabled())) return
     dropActive.value = true
   }
 
   function onDragOver(event: DragEvent) {
-    if (!claimFileDrag(event)) return
+    if (!claimFileDrag(event, enabled())) return
     dropActive.value = true
   }
 
@@ -59,11 +62,12 @@ export function useFileDrop(addDropped: (data: DataTransfer | null) => void) {
   function onDrop(event: DragEvent) {
     dropActive.value = false
     event.preventDefault()
-    addDropped(event.dataTransfer)
+
+    if (enabled()) addDropped(event.dataTransfer)
   }
 
   function onWindowFileDrag(event: DragEvent) {
-    claimFileDrag(event)
+    claimFileDrag(event, enabled())
   }
 
   function onWindowFileDrop(event: DragEvent) {
