@@ -28,6 +28,33 @@
           <template #icon><ProjectIcon :path="project.path" class="size-icon-lg" /></template>
           {{ project.name }}
           <template #description>{{ project.path }}</template>
+
+          <template #trailing>
+            <span class="pin-slot" @click.stop @pointerdown.prevent>
+              <Tooltip>
+                <TooltipTrigger>
+                  <template #render="{ props: part }">
+                    <IconButton
+                      v-bind="part"
+                      class="pin-action"
+                      :data-pinned="project.pinned || undefined"
+                      type="button"
+                      size="m"
+                      variant="ghost"
+                      color="neutral"
+                      tabindex="-1"
+                      :aria-label="pinLabel(project)"
+                      @click="togglePinned(project.path)"
+                    >
+                      <PinIcon />
+                    </IconButton>
+                  </template>
+                </TooltipTrigger>
+
+                <TooltipContent>{{ pinLabel(project) }}</TooltipContent>
+              </Tooltip>
+            </span>
+          </template>
         </CommandPaletteItem>
       </template>
 
@@ -67,6 +94,10 @@ import {
 } from "@features/session-nav/lib/session-list.js"
 import { formatRelativeTime, workspaceName } from "@features/session-nav/lib/format.js"
 import type { SessionGroup } from "@features/session-nav/type.js"
+import { useProjectPrefs } from "@features/session-nav/hooks/use-project-prefs.js"
+import { orderPinnedFirst } from "@features/session-nav/lib/project-prefs.js"
+import { IconButton } from "@pig/ui/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 import {
   CommandPalette,
   CommandPaletteEmpty,
@@ -74,7 +105,7 @@ import {
   CommandPaletteItem,
   CommandPaletteList,
 } from "@pig/ui/command-palette"
-import { MessageSquareIcon } from "@components/icons/index.js"
+import { MessageSquareIcon, PinIcon } from "@components/icons/index.js"
 
 const props = defineProps<{
   open: boolean
@@ -88,6 +119,7 @@ const emit = defineEmits<{
 }>()
 const picking = defineModel<boolean>("picking", { default: false })
 const { t } = useI18n()
+const { prefs, isPinned, togglePinned } = useProjectPrefs()
 const query = shallowRef("")
 const needle = computed(() => query.value.trim().toLowerCase())
 const rows = computed(() => {
@@ -102,10 +134,20 @@ const rows = computed(() => {
     }))
 })
 const projects = computed(() =>
-  props.groups
-    .map((group) => ({ path: group.canonicalPath, name: workspaceName(group.canonicalPath) }))
+  orderPinnedFirst(props.groups, prefs.value.pinned)
+    .map((group) => ({
+      path: group.canonicalPath,
+      name: workspaceName(group.canonicalPath),
+      pinned: isPinned(group.canonicalPath),
+    }))
     .filter((project) => project.path.toLowerCase().includes(needle.value)),
 )
+
+function pinLabel(project: { name: string; pinned: boolean }) {
+  return project.pinned
+    ? t("session.unpinProject", { name: project.name })
+    : t("session.pinProject", { name: project.name })
+}
 
 watch(
   () => props.open,
@@ -136,6 +178,18 @@ function create(cwd: string) {
 </script>
 
 <style scoped>
+.pin-slot {
+  display: flex;
+}
+
+.pin-action:not([data-pinned]) {
+  visibility: hidden;
+}
+
+[data-slot="command-item"]:is(:hover, [data-highlighted]) .pin-action {
+  visibility: visible;
+}
+
 .row-project {
   display: inline-flex;
   align-items: center;
