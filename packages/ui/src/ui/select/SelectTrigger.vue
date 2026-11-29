@@ -109,7 +109,7 @@ const size = useSelectSize()
 }
 
 :where([data-slot="select-trigger"][data-variant="surface"]) {
-  border-color: var(--control-border);
+  border-color: var(--border-input);
   background-color: var(--control-bg);
   background-clip: padding-box;
   box-shadow: var(--control-shadow);

@@ -92,8 +92,8 @@ function onKeydown(event: KeyboardEvent) {
   align-items: center;
   gap: var(--space-2xs) var(--space-sm);
   padding: calc(var(--spacing) * 2.5) var(--space-md);
-  border-block-start: var(--border-width) solid var(--glass-footer-border);
-  background: var(--glass-footer-bg);
+  border-block-start: var(--border-width) solid var(--border-subtle);
+  background: var(--bg-muted);
   color: var(--fg-secondary);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -110,7 +110,7 @@ function onKeydown(event: KeyboardEvent) {
   height: var(--control-2xs);
   padding-inline: var(--space-2xs);
   border-radius: var(--radius-min);
-  background: var(--glass-kbd-bg);
+  background: var(--bg-hover);
   box-shadow: none;
   color: var(--fg);
   font-family: var(--font-sans);

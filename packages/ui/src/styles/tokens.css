@@ -37,7 +37,6 @@
   --border-subtle-base: rgba(0, 0, 0, 0.05);
   --border-strong-base: rgba(0, 0, 0, 0.15);
   --border-input-base: rgba(0, 0, 0, 0.19);
-  --control-border-base: rgba(0, 0, 0, 0.19);
 
   /* ====== 语义层：全站共用，组件只读这一层与下面的组件层 ====== */
 
@@ -117,14 +116,8 @@
   --button-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   --button-pressed: inset 0 1px 0 rgba(0, 0, 0, 0.08);
   --control-bg: var(--bg-raised);
-  --control-border: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--control-border-base) var(--contrast-base), transparent),
-    var(--fg-base) calc(var(--contrast-boost) * 0.25)
-  );
   --control-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   --outline-ring: color-mix(in srgb, currentColor 24%, transparent);
-  --thumb-shadow: rgba(0, 0, 0, 0.1);
   --drag-hint: color-mix(in srgb, var(--fg) 15%, transparent);
 
   /* --- 状态 --- */
@@ -268,14 +261,9 @@
   --empty-art: #7a869d;
   --glass-bg: color-mix(in srgb, var(--bg) 80%, transparent);
   --glass-filter: blur(12px) saturate(1.14);
-  --glass-shadow: 0 0 0 var(--border-width) var(--border), 0 24px 64px -24px rgba(0, 0, 0, 0.65);
   --glass-backdrop: color-mix(in srgb, var(--bg) 60%, transparent);
   --glass-backdrop-filter: blur(4px);
-  --glass-footer-bg: color-mix(in srgb, var(--fg-base) 2.5%, transparent);
-  --glass-footer-border: color-mix(in srgb, var(--fg-base) 7%, transparent);
-  --glass-kbd-bg: color-mix(in srgb, var(--fg-base) 8%, transparent);
   --float-bg: var(--bg-raised);
-  --inline-code-bg: color-mix(in srgb, var(--fg-base) 7%, transparent);
   --inline-code-fg: #3d5a99;
   --float-ring: rgba(0, 0, 0, 0.1);
   --float-elevation: 0 4px 12px -4px rgba(0, 0, 0, 0.08);
@@ -285,14 +273,12 @@
   --slider-badge-fg: var(--fg-inverse);
   --slider-grip: color-mix(in srgb, var(--fg-base) 28%, transparent);
   --slider-range-bg: var(--bg);
-  --slider-range-shadow: 0 0 0 var(--border-width) var(--border), 0 1px 2px rgba(0, 0, 0, 0.06);
   --slider-track-bg: var(--bg-surface);
   --slider-track-ring: inset 0 0 0 var(--border-width) var(--border);
   --switch-thumb-unchecked: var(--bg);
   --toast-pill-height: 40px;
   --toast-radius: 16px;
   --toast-max-width: 520px;
-  --toast-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
   --toast-sheen: linear-gradient(
     105deg,
     transparent 22%,
@@ -338,8 +324,7 @@ html.dark {
   --border-base: rgba(255, 255, 255, 0.07);
   --border-subtle-base: rgba(255, 255, 255, 0.045);
   --border-strong-base: rgba(255, 255, 255, 0.13);
-  --border-input-base: rgba(255, 255, 255, 0.23);
-  --control-border-base: rgba(255, 255, 255, 0.11);
+  --border-input-base: rgba(255, 255, 255, 0.16);
   --control-bg: rgba(255, 255, 255, 0.035);
   --outline-ring: color-mix(in srgb, currentColor 16%, transparent);
   --overlay: rgba(0, 0, 0, 0.6);
@@ -365,9 +350,6 @@ html.dark {
   /* ====== 组件层：按组件前缀排列，只给单个组件或一类内容用 ====== */
   --empty-art: #9aa4b8;
   --glass-filter: blur(16px) saturate(1.08);
-  --glass-shadow:
-    0 0 0 var(--border-width) var(--border), inset 0 1px rgba(255, 255, 255, 0.05),
-    0 24px 72px -20px rgba(0, 0, 0, 0.9);
   --glass-backdrop: color-mix(in srgb, var(--bg) 64%, transparent);
   --float-ring: rgba(255, 255, 255, 0.12);
   --inline-code-fg: #a9c2f0;
@@ -377,12 +359,9 @@ html.dark {
   --slider-badge-fg: var(--fg-inverse);
   --slider-grip: color-mix(in srgb, var(--fg-base) 32%, transparent);
   --slider-range-bg: color-mix(in srgb, var(--white) 10%, var(--bg-raised));
-  --slider-range-shadow:
-    0 0 0 var(--border-width) var(--border-strong), 0 1px 2px rgba(0, 0, 0, 0.28);
   --slider-track-bg: var(--sidebar);
   --slider-track-ring: inset 0 0 0 var(--border-width) var(--border-strong);
   --switch-thumb-unchecked: var(--fg-muted);
-  --toast-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.24);
   --toast-sheen: linear-gradient(
     105deg,
     transparent 22%,

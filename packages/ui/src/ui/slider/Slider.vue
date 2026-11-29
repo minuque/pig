@@ -184,7 +184,9 @@ function thumbAriaLabel(index: number, total: number) {
   margin-inline-start: calc(var(--space-xs) * -1);
   padding-inline-end: var(--space-md);
   background: var(--slider-range-bg);
-  box-shadow: var(--slider-range-shadow);
+  box-shadow:
+    0 0 0 var(--border-width) var(--border),
+    var(--control-shadow);
 }
 
 :where([data-slot="slider-field"][data-tone]) :where([data-slot="slider-indicator"]) {

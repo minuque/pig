@@ -106,7 +106,7 @@ defineExpose({
 }
 
 :where([data-slot="textarea"][data-variant="surface"]) {
-  border-color: var(--control-border);
+  border-color: var(--border-input);
   background-color: var(--control-bg);
   color: var(--fg);
 }

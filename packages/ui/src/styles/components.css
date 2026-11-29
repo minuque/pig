@@ -64,7 +64,7 @@
 .glass-panel {
   border-radius: var(--radius-dialog);
   background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow-dialog);
   backdrop-filter: var(--glass-filter);
   color: var(--fg);
   outline: none;

@@ -376,7 +376,7 @@ onBeforeUnmount(() => {
 }
 
 :where([data-slot="notification-region"]:not([data-expanded])) .notif-slot.is-front .notif-card {
-  box-shadow: var(--toast-shadow);
+  box-shadow: var(--float-elevation);
 }
 
 :where([data-slot="notification-region"][data-expanded]) .notif-slot {

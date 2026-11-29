@@ -216,7 +216,7 @@ html:is([data-pig-desktop-platform="win32"], [data-pig-desktop-platform="linux"]
   block-size: var(--control-md);
   overflow: hidden;
   margin-inline: var(--nav-inline);
-  border: var(--border-width) solid var(--control-border);
+  border: var(--border-width) solid var(--border-input);
   border-radius: var(--radius-control);
   background-color: var(--control-bg);
   background-clip: padding-box;

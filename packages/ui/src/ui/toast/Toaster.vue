@@ -233,7 +233,7 @@ watch(
   border-radius: var(--toast-radius);
   background-color: var(--bg-raised);
   background-clip: padding-box;
-  box-shadow: var(--toast-shadow);
+  box-shadow: var(--float-elevation);
   color: var(--fg);
   font-size: var(--text-ui);
   line-height: var(--text-ui--line-height);
@@ -248,7 +248,7 @@ watch(
 }
 
 :where([data-slot="toast"]:focus-visible) {
-  box-shadow: var(--focus-ring), var(--toast-shadow);
+  box-shadow: var(--focus-ring), var(--float-elevation);
 }
 
 .toast-sheen {

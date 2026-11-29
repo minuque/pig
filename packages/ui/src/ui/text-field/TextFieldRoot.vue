@@ -173,7 +173,7 @@ defineExpose({ focus: () => input.value?.$el.focus() })
 }
 
 :where([data-text-field][data-variant="surface"]) {
-  border-color: var(--control-border);
+  border-color: var(--border-input);
   background-color: var(--control-bg);
   color: var(--fg);
 }

@@ -86,7 +86,7 @@ function onSelect(value: unknown) {
   box-sizing: border-box;
   inline-size: 100%;
   padding: var(--space-xs) var(--space-sm);
-  border: var(--border-width) solid var(--control-border);
+  border: var(--border-width) solid var(--border-input);
   border-radius: var(--radius-control);
   background: var(--control-bg);
   background-clip: padding-box;
