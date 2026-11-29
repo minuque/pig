@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
@@ -15,6 +15,7 @@ test.skip(process.platform === "darwin", "macOS 用原生红绿灯，不渲染�
 
 test("自画窗控经 IPC 操作真实窗口", async () => {
   const sessionDir = await mkdtemp(join(tmpdir(), "pig-window-controls-"))
+  await writeFile(join(sessionDir, "preferences.json"), JSON.stringify({ onboarded: true }))
   const app = await electron.launch({
     executablePath: desktopRequire("electron") as string,
     args: [".", "--", "--dev", `--port=${VITE_PORT}`],
@@ -43,13 +44,6 @@ test("自画窗控经 IPC 操作真实窗口", async () => {
     await page.locator('[data-window-control="close"]').hover()
     await expect(page.locator('[data-slot="tooltip-content"][data-open]')).toContainText("关闭")
 
-    await page.locator('[data-window-control="close"]').click()
-    const dialog = page.getByRole("alertdialog")
-    await expect(dialog).toContainText("关闭 Pig？")
-    await dialog.getByRole("button", { name: "取消" }).click()
-    await expect(dialog).toBeHidden()
-    expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
-
     const before = await isMaximized()
 
     await (before ? restore : maximize).click()
@@ -57,6 +51,10 @@ test("自画窗控经 IPC 操作真实窗口", async () => {
 
     await (before ? maximize : restore).click()
     await expect.poll(isMaximized).toBe(before)
+
+    const closed = page.waitForEvent("close")
+    await page.locator('[data-window-control="close"]').click()
+    await closed
   } finally {
     await app.close()
     await rm(sessionDir, { recursive: true, force: true })

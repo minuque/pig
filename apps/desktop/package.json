@@ -1,6 +1,6 @@
 {
   "name": "@pig/desktop",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@pig/environment": "workspace:*",
-    "@pig/gateway": "workspace:*"
+    "@pig/gateway": "workspace:*",
+    "electron-updater": "6.8.11"
   },
   "dependenciesMeta": {
     "@pig/gateway": {

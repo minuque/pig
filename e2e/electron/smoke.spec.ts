@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
@@ -15,6 +15,7 @@ type PreloadBridge = { setThemeColor?: unknown }
 
 test("桌面壳启动：preload、网关与渲染进程都就位", async () => {
   const sessionDir = await mkdtemp(join(tmpdir(), "pig-desktop-smoke-"))
+  await writeFile(join(sessionDir, "preferences.json"), JSON.stringify({ onboarded: true }))
   const app = await electron.launch({
     executablePath: desktopRequire("electron") as string,
     args: [".", "--", "--dev", `--port=${VITE_PORT}`],

@@ -54,6 +54,8 @@ const KEYS = {
   notifyInput: "pig.notifyInput",
   notifyError: "pig.notifyError",
   userName: "pig.userName",
+  userAvatar: "pig.userAvatar",
+  onboarded: "pig.onboarded",
   clickSound: "pig.clickSound",
   favoriteModels: "pig.favoriteModels",
   railLayout: "pig.rail.layout",
@@ -72,6 +74,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   notifyInput: true,
   notifyError: true,
   userName: "",
+  userAvatar: "",
+  onboarded: false,
   clickSound: true,
   favoriteModels: [],
   railLayout: { closed: [], hidden: [] },
@@ -144,6 +148,8 @@ function readStored(): UserPreferences {
     notifyInput: readPref(KEYS.notifyInput) !== "off",
     notifyError: readPref(KEYS.notifyError) !== "off",
     userName: readPref(KEYS.userName) ?? "",
+    userAvatar: readPref(KEYS.userAvatar) ?? "",
+    onboarded: readPref(KEYS.onboarded) === "on",
     clickSound: readPref(KEYS.clickSound) !== "off",
     favoriteModels: uniqueModels(readStringArray(KEYS.favoriteModels)),
     railLayout: readRailLayout(),
@@ -199,6 +205,8 @@ function writeMirror(preferences: UserPreferences): void {
   writePref(KEYS.notifyInput, preferences.notifyInput ? "on" : "off")
   writePref(KEYS.notifyError, preferences.notifyError ? "on" : "off")
   writePref(KEYS.userName, preferences.userName)
+  writePref(KEYS.userAvatar, preferences.userAvatar)
+  writePref(KEYS.onboarded, preferences.onboarded ? "on" : "off")
   writePref(KEYS.clickSound, preferences.clickSound ? "on" : "off")
   writeJson(KEYS.favoriteModels, preferences.favoriteModels)
   writeJson(KEYS.railLayout, preferences.railLayout)
@@ -264,7 +272,8 @@ async function hydrate(): Promise<void> {
     } else {
       const patch = legacyPatch()
 
-      if (Object.keys(patch).length > 0) applyFromServer(await patchPreferences(patch))
+      if (Object.keys(patch).length > 0)
+        applyFromServer(await patchPreferences({ ...patch, onboarded: true }))
     }
 
     synced = true

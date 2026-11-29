@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const evidence = process.env.PIG_EVIDENCE === "1"
 
 export default defineConfig({
   testDir: dirname(fileURLToPath(import.meta.url)),
@@ -15,7 +16,7 @@ export default defineConfig({
   },
   fullyParallel: true,
   workers: 4,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI && !evidence ? 2 : 0,
   forbidOnly: true,
   globalSetup: resolve(root, "e2e/global-setup.ts"),
   reporter: [
@@ -27,14 +28,15 @@ export default defineConfig({
         outputFolder: resolve(root, "playwright-report"),
       },
     ],
+    ...(evidence ? [["json", { outputFile: resolve(root, "evidence/report.json") }] as const] : []),
   ],
   use: {
     ...devices["Desktop Chrome"],
     viewport: { width: 1280, height: 800 },
-    reducedMotion: "reduce",
+    reducedMotion: evidence ? "no-preference" : "reduce",
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
-    video: "off",
+    video: evidence ? "on" : "off",
   },
   projects: [{ name: "chromium" }],
 })

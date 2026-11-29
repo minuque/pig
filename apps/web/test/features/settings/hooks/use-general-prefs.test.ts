@@ -22,6 +22,8 @@ const DEFAULTS: UserPreferences = {
   notifyInput: true,
   notifyError: true,
   userName: "",
+  userAvatar: "",
+  onboarded: false,
   clickSound: true,
   favoriteModels: [],
   railLayout: { closed: [], hidden: [] },

@@ -146,6 +146,7 @@ vite.config.ts.timestamp-*
 # Browser e2e artifacts
 playwright-report/
 test-results/
+evidence/
 .smoke-ui/
 .playwright-mcp/
 .probe*/

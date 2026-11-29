@@ -56,6 +56,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   notifyInput: true,
   notifyError: true,
   userName: "",
+  userAvatar: "",
+  onboarded: false,
   clickSound: true,
   favoriteModels: [],
   railLayout: { closed: [], hidden: [] },
@@ -89,6 +91,16 @@ function flag(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback
 }
 
+const AVATAR_MAX = 256 * 1024
+const AVATAR_PATTERN = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/
+
+function avatar(value: unknown): string | undefined {
+  if (value === "") return ""
+  return typeof value === "string" && value.length <= AVATAR_MAX && AVATAR_PATTERN.test(value)
+    ? value
+    : undefined
+}
+
 function modelKeys(value: unknown): string[] {
   if (!Array.isArray(value)) return []
   return [
@@ -114,6 +126,8 @@ function railLayout(value: unknown): UserRailLayout {
   return { closed: railSections(raw.closed), hidden: railSections(raw.hidden) }
 }
 
+const FIRST_RUN = { onboarded: false }
+
 function normalizePreferences(raw: Record<string, unknown>): UserPreferences {
   const codeSize = CODE_SIZES.find((size) => size === raw.codeSize)
   const contrast = CONTRASTS.find((value) => value === raw.contrast)
@@ -131,6 +145,8 @@ function normalizePreferences(raw: Record<string, unknown>): UserPreferences {
     notifyInput: flag(raw.notifyInput, DEFAULT_PREFERENCES.notifyInput),
     notifyError: flag(raw.notifyError, DEFAULT_PREFERENCES.notifyError),
     userName: text(raw.userName, DEFAULT_PREFERENCES.userName),
+    userAvatar: avatar(raw.userAvatar) ?? DEFAULT_PREFERENCES.userAvatar,
+    onboarded: flag(raw.onboarded, true),
     clickSound: flag(raw.clickSound, DEFAULT_PREFERENCES.clickSound),
     favoriteModels: modelKeys(raw.favoriteModels),
     railLayout: railLayout(raw.railLayout),
@@ -188,6 +204,16 @@ function pickPatch(input: Record<string, unknown>): UserPreferencesPatch {
 
   if (patchEntry(input, "userName"))
     patch.userName = requiredText("userName", input.userName).trim()
+
+  if (patchEntry(input, "userAvatar")) {
+    const value = avatar(input.userAvatar)
+
+    if (value === undefined)
+      throw new PreferencesError("userAvatar 必须是空串或不超过 256KB 的图片 data URL")
+    patch.userAvatar = value
+  }
+
+  if (patchEntry(input, "onboarded")) patch.onboarded = requiredFlag("onboarded", input.onboarded)
 
   if (patchEntry(input, "clickSound"))
     patch.clickSound = requiredFlag("clickSound", input.clickSound)
@@ -250,7 +276,8 @@ export class PreferencesStore {
       return { state: "missing" }
     })
 
-    if (loaded.state === "missing") return { preferences: normalizePreferences({}), exists: false }
+    if (loaded.state === "missing")
+      return { preferences: normalizePreferences(FIRST_RUN), exists: false }
 
     if (loaded.state === "corrupt") {
       // 外部：用户手改出语法错误时保留原文件，界面回退默认值
@@ -270,7 +297,7 @@ export class PreferencesStore {
       const loaded = await this.load()
 
       if (loaded.state === "corrupt") throw new PreferencesCorruptedError()
-      const merged = { ...(loaded.state === "ok" ? loaded.raw : {}), ...change }
+      const merged = { ...(loaded.state === "ok" ? loaded.raw : FIRST_RUN), ...change }
 
       await this.write(merged)
       return this.commit(normalizePreferences(merged))

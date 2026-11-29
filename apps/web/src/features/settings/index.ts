@@ -12,3 +12,7 @@ export { useAppearancePrefs } from "@features/settings/hooks/use-appearance-pref
 export { CODE_SIZES, CONTRAST_RANGE } from "@features/settings/hooks/use-appearance-prefs.js"
 
 export type { ArchiveController, ArchiveProjectView } from "@features/settings/lib/archive-view.js"
+
+export { useAppUpdate } from "@features/settings/hooks/use-app-update.js"
+
+export { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"

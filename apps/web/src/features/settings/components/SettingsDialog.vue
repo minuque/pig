@@ -78,6 +78,11 @@
               <component :is="item.icon" class="size-icon-lg" />
               <span class="nav-label">{{ item.label }}</span>
               <span v-if="item.count" class="nav-count">{{ item.count }}</span>
+              <span
+                v-else-if="item.id === 'about' && updatePending"
+                class="nav-dot"
+                :aria-label="t('update.newVersion')"
+              />
             </button>
           </template>
         </nav>
@@ -139,6 +144,7 @@
                 <AppearancePane v-else-if="active === 'appearance'" />
                 <NotificationsPane v-else-if="active === 'notifications'" />
                 <ArchivePane v-else-if="active === 'archive' && archive" :controller="archive" />
+                <AboutPane v-else-if="active === 'about'" />
                 <McpPane v-else-if="active === 'mcp'" :workspace="workspace" />
                 <SkillsPane v-else-if="active === 'skills'" :workspace="workspace" />
                 <ModelsPane v-else :refresh-models="refreshModels" />
@@ -160,6 +166,7 @@ import {
   BellIcon,
   XIcon,
   HammerIcon,
+  InfoIcon,
   LayersIcon,
   ZapIcon,
   SearchIcon,
@@ -172,6 +179,7 @@ import { Kbd } from "@pig/ui/kbd"
 import { Link } from "@pig/ui/link"
 import { IconButton } from "@pig/ui/button"
 import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
+import AboutPane from "./AboutPane.vue"
 import AppearancePane from "./AppearancePane.vue"
 import ArchivePane from "./ArchivePane.vue"
 import GeneralPane from "./GeneralPane.vue"
@@ -188,6 +196,7 @@ import type {
 } from "@features/settings/hooks/use-settings-dialog.js"
 import { SETTINGS_TRAIL } from "@features/settings/hooks/use-settings-dialog.js"
 import { fadeSwap } from "@utils/motion.js"
+import { useAppUpdate } from "@features/settings/hooks/use-app-update.js"
 
 const props = defineProps<{
   open: boolean
@@ -198,6 +207,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ "update:open": [open: boolean] }>()
 const { t } = useI18n()
+const { pending: updatePending } = useAppUpdate()
 const active = ref<Pane>(props.initialPane ?? "general")
 const scroller = useTemplateRef<HTMLElement>("scroller")
 const trail = ref<SettingsCrumb[]>([])
@@ -229,6 +239,7 @@ const tabs = computed<
         },
       ]
     : []),
+  { id: "about", label: t("settings.about"), icon: InfoIcon },
 ])
 const crumbs = computed<SettingsCrumb[]>(() => {
   const base: SettingsCrumb[] = [{ label: t("settings.title") }]
@@ -353,6 +364,24 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     pane: "notifications",
     title: t("settings.notifySound"),
     section: t("settings.notifications"),
+  },
+  {
+    id: "setting-auto-update",
+    pane: "about",
+    title: t("update.auto"),
+    section: t("settings.about"),
+  },
+  {
+    id: "",
+    pane: "about",
+    title: t("update.checkForUpdates"),
+    section: t("settings.about"),
+  },
+  {
+    id: "setting-changelog",
+    pane: "about",
+    title: t("update.changelog"),
+    section: t("settings.about"),
   },
   ...(props.archive
     ? [
@@ -513,6 +542,15 @@ watch(active, async () => {
   color: var(--fg-muted);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
+}
+
+.settings-dialog .nav-dot {
+  inline-size: var(--space-xs);
+  block-size: var(--space-xs);
+  margin-inline-start: auto;
+  border-radius: var(--radius-pill);
+  corner-shape: round;
+  background: var(--accent-solid);
 }
 
 .settings-dialog .nav-item:hover {

@@ -22,6 +22,8 @@ const DEFAULTS: UserPreferences = {
   notifyInput: true,
   notifyError: true,
   userName: "",
+  userAvatar: "",
+  onboarded: false,
   clickSound: true,
   favoriteModels: [],
   railLayout: { closed: [], hidden: [] },
@@ -39,7 +41,7 @@ beforeEach(() => {
 })
 
 describe("preferences 首屏镜像与迁移", () => {
-  it("服务端没有文件时把 localStorage 里的旧键一次性迁过去", async () => {
+  it("服务端没有文件时把 localStorage 里的旧键一次性迁过去，并视为已完成引导", async () => {
     localStorage.setItem("npg-theme", "dark")
     localStorage.setItem("pig.locale", "en")
     localStorage.setItem("pig.favoriteModels", '["openai/gpt-5","bad","openai/gpt-5"]')
@@ -58,6 +60,7 @@ describe("preferences 首屏镜像与迁移", () => {
       theme: "dark",
       locale: "en",
       favoriteModels: ["openai/gpt-5"],
+      onboarded: true,
     })
     expect(userPreferences.value.theme).toBe("dark")
     expect(userPreferences.value.favoriteModels).toEqual(["openai/gpt-5"])
@@ -241,7 +244,7 @@ describe("preferences 同步", () => {
     updatePreferences({ locale: "en" })
     await vi.waitFor(() => expect(api.patchPreferences).toHaveBeenCalledTimes(2))
 
-    expect(api.patchPreferences.mock.calls[0]?.[0]).toEqual({ theme: "dark" })
+    expect(api.patchPreferences.mock.calls[0]?.[0]).toEqual({ theme: "dark", onboarded: true })
     expect(api.patchPreferences.mock.calls[1]?.[0]).toEqual({ locale: "en" })
     expect(userPreferences.value.theme).toBe("dark")
     expect(userPreferences.value.locale).toBe("en")
