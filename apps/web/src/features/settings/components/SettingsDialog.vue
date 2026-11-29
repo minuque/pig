@@ -12,7 +12,13 @@
       <div class="settings-shell">
         <nav class="settings-nav" :aria-label="t('settings.title')">
           <Command v-model:query="query" :filter="false" @action="openResultByKey">
-            <TextFieldRoot size="m" variant="soft" color="neutral" class="settings-search">
+            <TextFieldRoot
+              size="m"
+              variant="soft"
+              color="neutral"
+              radius="small"
+              class="settings-search"
+            >
               <template #input="{ props: field }">
                 <CommandInput
                   ref="searchInput"
@@ -473,7 +479,7 @@ watch(active, async () => {
   width: 100%;
   height: 2rem;
   padding-inline: var(--space-xs);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-min);
   color: var(--fg-secondary);
   font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
@@ -522,7 +528,7 @@ watch(active, async () => {
   width: 100%;
   padding: var(--space-xs);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-min);
   background: transparent;
   text-align: start;
   cursor: default;
@@ -621,10 +627,18 @@ watch(active, async () => {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: transparent transparent;
+}
+
+.settings-dialog .settings-scroll:hover,
+.settings-dialog .settings-scroll:focus-within {
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .settings-dialog .settings-scroll.is-fixed-pane {
   overflow: hidden;
+  scrollbar-gutter: auto;
 }
 
 .settings-dialog .settings-scroll-content {

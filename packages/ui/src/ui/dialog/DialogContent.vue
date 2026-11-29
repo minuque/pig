@@ -110,6 +110,11 @@ const widthStyle = computed(() =>
   margin-block-end: var(--space-sm);
 }
 
+:where([data-slot="dialog-content"]:not([data-bleed]))
+  [data-button]:not([data-dialog-close], [data-radius]) {
+  border-radius: var(--radius-min);
+}
+
 :where([data-slot="dialog-content"] > [data-dialog-close]) {
   position: absolute;
   inset-block-start: calc(var(--space-sm) - (var(--control-xs) - var(--icon-md)) / 2);
