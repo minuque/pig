@@ -5,7 +5,7 @@
       class="drag-ghost"
       :style="{ transform: `translate(${ghost.x + 12}px, ${ghost.y + 12}px)` }"
     >
-      <MessageSquareIcon class="size-icon" />
+      <MessageSquareIcon class="size-icon-lg" />
       <span class="drag-ghost-title">{{ ghost.title }}</span>
     </div>
   </Teleport>
@@ -34,8 +34,9 @@ defineProps<{ ghost: DragGhost | null }>()
   background: var(--bg-raised);
   box-shadow: var(--shadow-popover);
   color: var(--fg);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-body--line-height);
   pointer-events: none;
 }
 
