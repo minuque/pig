@@ -40,7 +40,7 @@
       <div class="demo-cards">
         <NotificationCard
           :item="FLOATING_CARD"
-          @action="(action) => action.run()"
+          @action="FLOATING_CARD.action?.run()"
           @close="toastStatus('Closed card', { tone: 'info' })"
         >
           <template #avatar="{ item }">
@@ -58,7 +58,7 @@
             :key="card.id"
             :item="card"
             flat
-            @action="(action) => action.run()"
+            @action="FLOATING_CARD.action?.run()"
           >
             <template #avatar="{ item }">
               <ProjectIcon
@@ -120,10 +120,7 @@ const FLOATING_CARD: NotificationItem = {
   tone: "warning",
   createdAt: NOW - 45_000,
   avatar: { kind: "project", cwd: "G:/AICode/pig" },
-  actions: [
-    { label: "忽略", run: () => toastStatus("已忽略", { tone: "info" }) },
-    { label: "查看", primary: true, run: () => toastStatus("已跳转到确认页", { tone: "info" }) },
-  ],
+  action: { label: "查看", run: () => toastStatus("已跳转到确认页", { tone: "info" }) },
   keepUntilResolved: true,
   onScreen: true,
   read: false,
@@ -149,7 +146,7 @@ const HISTORY_CARDS: NotificationItem[] = [
     tone: "warning",
     createdAt: NOW - 300_000,
     avatar: { kind: "project", cwd: "G:/AICode/kumo" },
-    actions: [{ label: "打开", primary: true, run: () => toastStatus("已打开", { tone: "info" }) }],
+    action: { label: "打开", run: () => toastStatus("已打开", { tone: "info" }) },
     keepUntilResolved: true,
     onScreen: false,
     read: false,
@@ -178,15 +175,12 @@ function pushDone() {
     body: "这一轮已完成",
     tone: "success",
     avatar: { kind: "project", cwd: "G:/AICode/pig" },
-    actions: [
-      {
-        label: "打开",
-        primary: true,
-        run: () => {
-          toastStatus("已跳转到会话", { tone: "info" })
-        },
+    action: {
+      label: "打开",
+      run: () => {
+        toastStatus("已跳转到会话", { tone: "info" })
       },
-    ],
+    },
   })
 }
 
@@ -198,20 +192,13 @@ function pushWaiting() {
     tone: "warning",
     keepUntilResolved: true,
     avatar: { kind: "project", cwd: "G:/AICode/kumo" },
-    actions: [
-      {
-        label: "忽略",
-        run: () => resolveNotification("demo-waiting"),
+    action: {
+      label: "打开",
+      run: () => {
+        resolveNotification("demo-waiting")
+        toastStatus("已打开待确认会话", { tone: "info" })
       },
-      {
-        label: "打开",
-        primary: true,
-        run: () => {
-          resolveNotification("demo-waiting")
-          toastStatus("已打开待确认会话", { tone: "info" })
-        },
-      },
-    ],
+    },
   })
 }
 
@@ -223,16 +210,13 @@ function pushFailure() {
     tone: "error",
     keepUntilResolved: true,
     avatar: { kind: "project", cwd: "G:/AICode/pig" },
-    actions: [
-      {
-        label: "查看",
-        primary: true,
-        run: () => {
-          resolveNotification("demo-error")
-          toastStatus("已定位到失败任务", { tone: "info" })
-        },
+    action: {
+      label: "查看",
+      run: () => {
+        resolveNotification("demo-error")
+        toastStatus("已定位到失败任务", { tone: "info" })
       },
-    ],
+    },
   })
 }
 

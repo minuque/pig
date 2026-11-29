@@ -29,26 +29,21 @@
     <div class="notif-content">
       <header class="notif-head">
         <span class="notif-title">{{ item.title }}</span>
-        <span class="notif-time">{{ timeLabel }}</span>
+        <span v-if="flat" class="notif-time">{{ timeLabel }}</span>
       </header>
 
       <p v-if="item.body" class="notif-body">{{ item.body }}</p>
-
-      <div v-if="orderedActions.length" class="notif-actions">
-        <Button
-          v-for="action in orderedActions"
-          :key="action.label"
-          type="button"
-          size="s"
-          :variant="action.primary ? 'solid' : 'secondary'"
-          :color="action.primary ? 'accent' : 'neutral'"
-          class="notif-action-btn"
-          @click.stop="emit('action', action)"
-        >
-          {{ action.label }}
-        </Button>
-      </div>
     </div>
+
+    <Button
+      v-if="item.action"
+      type="button"
+      size="s"
+      class="notif-action"
+      @click.stop="emit('action')"
+    >
+      {{ item.action.label }}
+    </Button>
   </article>
 </template>
 
@@ -65,7 +60,7 @@ import {
 import { useUiLabels } from "../../core/config.js"
 import type { Tone } from "../../core/types.js"
 import { Button, IconButton } from "../button/index.js"
-import type { NotificationAction, NotificationItem, NotificationTone } from "./store.js"
+import type { NotificationItem, NotificationTone } from "./store.js"
 
 const CARD_TONE: Record<NotificationTone, Tone> = {
   neutral: "neutral",
@@ -91,7 +86,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<{
   close: []
-  action: [action: NotificationAction]
+  action: []
 }>()
 
 const labels = useUiLabels()
@@ -99,6 +94,7 @@ const now = shallowRef(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
 
 onMounted(() => {
+  if (!props.flat) return
   timer = setInterval(() => {
     now.value = Date.now()
   }, 30_000)
@@ -106,13 +102,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (timer !== undefined) clearInterval(timer)
-})
-
-const orderedActions = computed(() => {
-  const list = props.item.actions ?? []
-  const secondary = list.filter((action) => !action.primary)
-  const primary = list.filter((action) => action.primary)
-  return [...secondary, ...primary].slice(0, 2)
 })
 
 const timeLabel = computed(() => {
@@ -139,14 +128,13 @@ const timeLabel = computed(() => {
   position: relative;
   box-sizing: border-box;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-xs);
   padding: var(--space-sm);
   border-radius: var(--radius-card);
   background-color: var(--bg-raised);
-  background-clip: padding-box;
-  border: var(--border-width) solid var(--border);
-  box-shadow: var(--float-elevation);
+  box-shadow: var(--float-shadow);
+  backdrop-filter: var(--glass-filter);
   color: var(--fg);
   font-size: var(--text-ui);
   line-height: var(--text-ui--line-height);
@@ -155,8 +143,12 @@ const timeLabel = computed(() => {
 }
 
 .notif-card.is-flat {
+  border: var(--border-width) solid var(--border);
   background-color: var(--bg-surface);
+  background-clip: padding-box;
   box-shadow: none;
+  backdrop-filter: none;
+  padding-inline-end: calc(var(--space-xs) + var(--control-xs) + var(--space-2xs));
 }
 
 .notif-card.is-flat.is-unread {
@@ -165,7 +157,7 @@ const timeLabel = computed(() => {
 }
 
 .notif-card:focus-visible {
-  box-shadow: var(--focus-ring), var(--float-elevation);
+  box-shadow: var(--focus-ring), var(--float-shadow);
 }
 
 .notif-close {
@@ -208,6 +200,7 @@ const timeLabel = computed(() => {
 
 .notif-avatar {
   display: grid;
+  align-self: flex-start;
   flex-shrink: 0;
   place-items: center;
   inline-size: var(--icon-lg);
@@ -241,10 +234,6 @@ const timeLabel = computed(() => {
   min-inline-size: 0;
 }
 
-.notif-card.is-flat .notif-head {
-  padding-inline-end: var(--control-xs);
-}
-
 .notif-title {
   flex: 1;
   min-inline-size: 0;
@@ -275,16 +264,8 @@ const timeLabel = computed(() => {
   user-select: text;
 }
 
-.notif-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: calc(var(--space-2xs) * 1.5);
-  margin-block-start: var(--space-xs);
-}
-
-.notif-action-btn {
-  border-radius: var(--radius-control);
+.notif-action {
+  flex-shrink: 0;
 }
 
 @media (pointer: coarse) {

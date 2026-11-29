@@ -108,13 +108,10 @@ onMounted(() => {
     keepUntilResolved: true,
     sessionId: "page-unread",
     avatar: { kind: "project", cwd: "G:/AICode/kumo" },
-    actions: [
-      {
-        label: "打开",
-        primary: true,
-        run: () => nav.openSession("page-unread"),
-      },
-    ],
+    action: {
+      label: "打开",
+      run: () => nav.openSession("page-unread"),
+    },
   })
   pushNotification({
     id: "lab-bg-done",
@@ -123,13 +120,10 @@ onMounted(() => {
     tone: "success",
     sessionId: "page-running",
     avatar: { kind: "project", cwd: "G:/AICode/pig" },
-    actions: [
-      {
-        label: "打开",
-        primary: true,
-        run: () => nav.openSession("page-running"),
-      },
-    ],
+    action: {
+      label: "打开",
+      run: () => nav.openSession("page-running"),
+    },
   })
 })
 

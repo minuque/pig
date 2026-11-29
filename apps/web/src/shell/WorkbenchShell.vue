@@ -146,7 +146,7 @@ const backgroundPump = createBackgroundPump({
       keepUntilResolved: failed,
       sessionId: id,
       avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
-      actions: [{ label: t("session.openSession"), primary: true, run: () => nav.openSession(id) }],
+      action: { label: t("session.openSession"), run: () => nav.openSession(id) },
     })
 
     void notifySystem({
@@ -174,7 +174,7 @@ hub.setBackgroundSendError((id, message) => {
     keepUntilResolved: true,
     sessionId: id,
     avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
-    actions: [{ label: t("session.openSession"), primary: true, run: () => nav.openSession(id) }],
+    action: { label: t("session.openSession"), run: () => nav.openSession(id) },
   })
 
   void notifySystem({

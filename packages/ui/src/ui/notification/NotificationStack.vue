@@ -34,11 +34,7 @@
         @pointerup="onCardPointerEnd"
         @pointercancel="onCardPointerEnd"
       >
-        <NotificationCard
-          :item="item"
-          @close="dismissCard(item.id)"
-          @action="runAction(item.id, $event)"
-        >
+        <NotificationCard :item="item" @close="dismissCard(item.id)" @action="runAction(item)">
           <template #avatar="slotProps">
             <slot name="avatar" v-bind="slotProps" />
           </template>
@@ -79,7 +75,7 @@ import {
   dismissNotificationScreen,
   notificationAnnouncement,
   screenNotifications,
-  type NotificationAction,
+  type NotificationItem,
 } from "./store.js"
 
 const MAX_VISIBLE = 3
@@ -263,9 +259,9 @@ function dismissCard(id: string) {
   dismissTimers.set(id, timer)
 }
 
-function runAction(id: string, action: NotificationAction) {
-  action.run()
-  dismissNotificationScreen(id)
+function runAction(item: NotificationItem) {
+  item.action?.run()
+  dismissNotificationScreen(item.id)
 }
 
 function clearAll() {
@@ -355,7 +351,7 @@ onBeforeUnmount(() => {
     opacity var(--duration-fast) var(--ease-out);
 }
 
-.notif-slot :is(.notif-content, .notif-avatar) {
+.notif-slot :is(.notif-content, .notif-avatar, .notif-action) {
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
@@ -371,12 +367,12 @@ onBeforeUnmount(() => {
 
 :where([data-slot="notification-region"]:not([data-expanded]))
   .notif-slot:not(.is-front, .is-covered-pending)
-  :is(.notif-content, .notif-avatar, .notif-close) {
+  :is(.notif-content, .notif-avatar, .notif-action, .notif-close) {
   opacity: 0;
 }
 
 :where([data-slot="notification-region"]:not([data-expanded])) .notif-slot.is-front .notif-card {
-  box-shadow: var(--float-elevation);
+  box-shadow: var(--float-shadow);
 }
 
 :where([data-slot="notification-region"][data-expanded]) .notif-slot {
@@ -417,7 +413,7 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .notif-slot,
-  .notif-slot :is(.notif-content, .notif-avatar) {
+  .notif-slot :is(.notif-content, .notif-avatar, .notif-action) {
     transition: opacity var(--duration-fast) linear;
   }
 

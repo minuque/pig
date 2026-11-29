@@ -32,16 +32,13 @@ export function useTurnAnnounce(deps: TurnAnnounceDeps) {
         keepUntilResolved: failed,
         sessionId: id,
         avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
-        actions: [
-          {
-            label: t("session.openSession"),
-            primary: true,
-            run: () => {
-              if (deps.sessionId.value === id) deps.host.showView("chat")
-              else deps.openSession(id)
-            },
+        action: {
+          label: t("session.openSession"),
+          run: () => {
+            if (deps.sessionId.value === id) deps.host.showView("chat")
+            else deps.openSession(id)
           },
-        ],
+        },
       })
     }
 

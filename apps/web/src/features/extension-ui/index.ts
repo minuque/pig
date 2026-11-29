@@ -69,13 +69,10 @@ function useExtensionUiState(
           avatar: meta?.cwd ? { kind: "project", cwd: meta.cwd } : { kind: "brand" },
           ...(options.openSession
             ? {
-                actions: [
-                  {
-                    label: t("session.openSession"),
-                    primary: true,
-                    run: () => options.openSession?.(sessionId),
-                  },
-                ],
+                action: {
+                  label: t("session.openSession"),
+                  run: () => options.openSession?.(sessionId),
+                },
               }
             : {}),
         })

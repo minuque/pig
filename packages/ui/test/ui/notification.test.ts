@@ -28,7 +28,7 @@ describe("notification store", () => {
       body: "这一轮已完成",
       tone: "success",
       sessionId: "s1",
-      actions: [{ label: "打开", primary: true, run }],
+      action: { label: "打开", run },
     })
 
     expect(screenNotifications.value.map((item) => item.id)).toEqual([id])
