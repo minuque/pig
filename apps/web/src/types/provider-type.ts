@@ -28,8 +28,3 @@ export interface DefaultModelOption {
   provider: ProviderView
   model: ProviderModelView
 }
-
-export interface ModelTestResult {
-  ok: boolean
-  text: string
-}

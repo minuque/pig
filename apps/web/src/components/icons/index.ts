@@ -65,7 +65,7 @@ export {
   PenIcon,
   PinIcon,
   PinOffIcon,
-  PlayIcon,
+  PlugIcon,
   PuzzleIcon,
   PlusIcon,
   QuoteIcon,
