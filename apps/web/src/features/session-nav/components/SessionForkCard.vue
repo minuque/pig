@@ -5,7 +5,7 @@
         type="button"
         class="fork-row"
         :aria-label="t('session.forkedFrom', { title: parent.title })"
-        @click="emit('open', parent.id)"
+        @click="openParent"
       >
         <ProjectIcon v-if="parent.cwd" class="fork-mono" :path="parent.cwd" fallback="monogram" />
         <span class="fork-title">{{ parent.title }}</span>
@@ -22,10 +22,15 @@ import ProjectIcon from "@features/session-nav/components/ProjectIcon.vue"
 import { formatRelativeTime } from "@features/session-nav/lib/format.js"
 import type { SidebarParentSession } from "@features/session-nav/type.js"
 
-defineProps<{ parent: SidebarParentSession; controller: HoverCardController }>()
+const props = defineProps<{ parent: SidebarParentSession; controller: HoverCardController }>()
 
 const emit = defineEmits<{ open: [id: string] }>()
 const { t } = useI18n()
+
+function openParent() {
+  props.controller.close()
+  emit("open", props.parent.id)
+}
 </script>
 
 <style scoped>
