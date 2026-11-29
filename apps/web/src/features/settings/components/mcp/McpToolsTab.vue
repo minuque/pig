@@ -17,7 +17,13 @@
           :model-value="ruleOf(tool.name) ?? DEFAULT"
           @update:model-value="setRule(tool.name, $event)"
         >
-          <SelectTrigger variant="ghost" :aria-label="`${tool.name} ${t('settings.mcp.exposure')}`">
+          <SelectTrigger
+            class="tool-exposure"
+            variant="ghost"
+            :data-default="!ruleOf(tool.name) ? '' : undefined"
+            :data-overridden="ruleOf(tool.name) ? '' : undefined"
+            :aria-label="`${tool.name} ${t('settings.mcp.exposure')}`"
+          >
             {{ ruleOf(tool.name) ?? t("settings.mcp.toolFollowDefault") }}
           </SelectTrigger>
 
@@ -45,7 +51,12 @@
           <span class="tool-name tool-pattern">{{ pattern }}</span>
 
           <Select size="s" :model-value="value" @update:model-value="setRule(pattern, $event)">
-            <SelectTrigger variant="ghost" :aria-label="`${pattern} ${t('settings.mcp.exposure')}`">
+            <SelectTrigger
+              class="tool-exposure"
+              variant="ghost"
+              data-overridden
+              :aria-label="`${pattern} ${t('settings.mcp.exposure')}`"
+            >
               {{ value }}
             </SelectTrigger>
 
@@ -61,6 +72,7 @@
             size="s"
             variant="ghost"
             color="neutral"
+            class="remove-rule"
             :aria-label="t('settings.mcp.form.removeRow')"
             @click="state.setToolExposure(server, pattern, null)"
           >
@@ -131,27 +143,51 @@ function setRule(name: string, value: unknown) {
   color: var(--fg-secondary);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-meta--line-height);
+}
+
+.tool-list + .tools-title {
+  margin-block-start: var(--space-sm);
 }
 
 .tool-list {
   display: flex;
   flex-direction: column;
-  max-block-size: 20rem;
+  max-block-size: 22rem;
   margin: 0;
   padding: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block-start: var(--border-width) solid var(--border-subtle);
   list-style: none;
+  scrollbar-gutter: stable;
+  scrollbar-color: transparent transparent;
+}
+
+.tool-list:hover,
+.tool-list:focus-within {
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .tool-row {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-sm);
-  min-block-size: var(--control-md);
+  gap: var(--space-md);
+  min-block-size: var(--control-lg);
+  padding-inline: var(--space-xs) var(--space-2xs);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .tool-row + .tool-row {
-  box-shadow: var(--separator-top);
+  border-block-start: var(--border-width) solid var(--border-subtle);
+}
+
+@media (hover: hover) {
+  .tool-row:hover {
+    background-color: var(--bg-hover);
+  }
 }
 
 .tool-open {
@@ -159,9 +195,10 @@ function setRule(name: string, value: unknown) {
   flex: 1;
   min-inline-size: 0;
   flex-direction: column;
-  gap: 2px;
-  padding: var(--space-xs) 0;
+  gap: var(--space-2xs);
+  padding-block: var(--space-xs);
   border: 0;
+  border-radius: var(--radius-min);
   background: none;
   color: inherit;
   font: inherit;
@@ -169,20 +206,27 @@ function setRule(name: string, value: unknown) {
   cursor: pointer;
 }
 
+.tool-open:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: -2px;
+}
+
 .tool-name {
-  color: var(--fg-secondary);
+  overflow: hidden;
+  max-inline-size: 100%;
+  color: var(--fg);
   font-family: var(--font-mono);
   font-size: var(--text-meta);
-  transition: color var(--duration-fast) var(--ease-out);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-meta--line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tool-pattern {
   flex: 1;
   min-inline-size: 0;
-}
-
-.tool-open:hover .tool-name {
-  color: var(--fg);
+  padding-block: var(--space-xs);
 }
 
 .tool-desc {
@@ -190,8 +234,37 @@ function setRule(name: string, value: unknown) {
   inline-size: 100%;
   color: var(--fg-muted);
   font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.tool-exposure {
+  flex: none;
+}
+
+.tool-exposure[data-default] {
+  color: var(--fg-muted);
+}
+
+@media (hover: hover) {
+  .tool-exposure[data-default]:hover {
+    color: var(--fg);
+  }
+}
+
+.tool-exposure[data-default][data-open] {
+  color: var(--fg);
+}
+
+.tool-exposure[data-overridden] {
+  color: var(--fg);
+  font-weight: var(--font-weight-medium);
+}
+
+.remove-rule:hover,
+.remove-rule:focus-visible {
+  color: var(--danger-text);
 }
 
 .tools-empty {
