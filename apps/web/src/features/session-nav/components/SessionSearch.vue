@@ -32,38 +32,25 @@
       </template>
 
       <template v-else>
-        <CommandPaletteGroup v-if="actions.length">
-          <CommandPaletteGroupLabel>{{ t("nav.actions") }}</CommandPaletteGroupLabel>
+        <CommandPaletteItem
+          v-for="row in rows"
+          :key="row.id"
+          :value="row.id"
+          @select="activate(row.id)"
+        >
+          <template #icon><MessageSquareIcon class="size-icon-lg" /></template>
+          {{ row.title }}
+          <template v-if="row.cwd" #description>
+            <span class="row-project">
+              <ProjectIcon class="row-project-icon" :path="row.cwd" fallback="monogram" />
+              {{ workspaceName(row.cwd) }}
+            </span>
+          </template>
 
-          <CommandPaletteItem
-            v-for="action in actions"
-            :key="action.id"
-            :value="action.id"
-            @select="action.run"
-          >
-            <template #icon><component :is="action.icon" class="size-icon-lg" /></template>
-            {{ action.title }}
-          </CommandPaletteItem>
-        </CommandPaletteGroup>
-
-        <CommandPaletteGroup v-if="rows.length">
-          <CommandPaletteGroupLabel>{{ t("session.title") }}</CommandPaletteGroupLabel>
-
-          <CommandPaletteItem
-            v-for="row in rows"
-            :key="row.id"
-            :value="row.id"
-            @select="activate(row.id)"
-          >
-            <template #icon><MessageSquareIcon class="size-icon-lg" /></template>
-            {{ row.title }}
-            <template v-if="row.project" #description>{{ row.project }}</template>
-
-            <template #trailing>
-              <span class="row-time">{{ row.time }}</span>
-            </template>
-          </CommandPaletteItem>
-        </CommandPaletteGroup>
+          <template #trailing>
+            <span class="row-time">{{ row.time }}</span>
+          </template>
+        </CommandPaletteItem>
       </template>
     </CommandPaletteList>
   </CommandPalette>
@@ -83,29 +70,21 @@ import type { SessionGroup } from "@features/session-nav/type.js"
 import {
   CommandPalette,
   CommandPaletteEmpty,
-  CommandPaletteGroup,
-  CommandPaletteGroupLabel,
   CommandPaletteInput,
   CommandPaletteItem,
   CommandPaletteList,
 } from "@pig/ui/command-palette"
-import {
-  FolderPlusIcon,
-  MessageCirclePlusIcon,
-  MessageSquareIcon,
-} from "@components/icons/index.js"
+import { MessageSquareIcon } from "@components/icons/index.js"
 
 const props = defineProps<{
   open: boolean
   sessions: readonly SessionMetadata[]
   groups: readonly SessionGroup[]
-  currentCwd: string | undefined
 }>()
 const emit = defineEmits<{
   "update:open": [open: boolean]
   open: [id: string]
   create: [cwd: string]
-  addProject: []
 }>()
 const picking = defineModel<boolean>("picking", { default: false })
 const { t } = useI18n()
@@ -118,37 +97,9 @@ const rows = computed(() => {
     .map((session) => ({
       id: session.id,
       title: session.sessionName?.trim() || t("session.untitled"),
-      project: session.cwd ? workspaceName(session.cwd) : undefined,
+      cwd: session.cwd,
       time: formatRelativeTime(session.updatedAt ?? session.createdAt),
     }))
-})
-const actions = computed(() => {
-  const current = props.currentCwd
-  const all = [
-    ...(current
-      ? [
-          {
-            id: "action:new-session",
-            icon: MessageCirclePlusIcon,
-            title: t("nav.newSessionInProject", { project: workspaceName(current) }),
-            run: () => create(current),
-          },
-        ]
-      : []),
-    {
-      id: "action:new-session-in",
-      icon: MessageCirclePlusIcon,
-      title: t("nav.newSessionIn"),
-      run: startPicking,
-    },
-    {
-      id: "action:add-folder",
-      icon: FolderPlusIcon,
-      title: t("session.addFolder"),
-      run: addProject,
-    },
-  ]
-  return all.filter((action) => action.title.toLowerCase().includes(needle.value))
 })
 const projects = computed(() =>
   props.groups
@@ -164,11 +115,6 @@ watch(
     picking.value = false
   },
 )
-
-function startPicking() {
-  query.value = ""
-  picking.value = true
-}
 
 function onBackspace() {
   if (picking.value && !query.value) picking.value = false
@@ -187,14 +133,30 @@ function create(cwd: string) {
   close()
   emit("create", cwd)
 }
-
-function addProject() {
-  close()
-  emit("addProject")
-}
 </script>
 
 <style scoped>
+.row-project {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.row-project-icon {
+  flex: none;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+}
+
+.row-project-icon[data-tone] {
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--radius-min);
+  font-size: calc(var(--text-body) - 6px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
 .row-time {
   min-width: 3rem;
   flex: none;

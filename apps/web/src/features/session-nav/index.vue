@@ -16,10 +16,8 @@
       v-model:picking="pickingProject"
       :sessions="listedSessions"
       :groups="groups"
-      :current-cwd="currentCwd()"
       @open="openSession"
       @create="onCreateInDir"
-      @add-project="onAddProject"
     />
 
     <SessionList
