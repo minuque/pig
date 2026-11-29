@@ -131,7 +131,7 @@
 
         <TooltipContent>
           {{ t("session.newSession") }}
-          <span v-if="groups.length > 1" class="tooltip-hint">{{ t("nav.newSessionHint") }}</span>
+          <template v-if="groups.length > 1" #hint>{{ t("nav.newSessionHint") }}</template>
         </TooltipContent>
       </Tooltip>
     </Toolbar>
@@ -263,11 +263,6 @@ html:is([data-pig-desktop-platform="win32"], [data-pig-desktop-platform="linux"]
   inline-size: var(--control-md);
   color: var(--fg-secondary);
   transition: color var(--duration-fast) var(--ease-out);
-}
-
-.tooltip-hint {
-  display: block;
-  color: var(--tooltip-fg-muted);
 }
 
 .nav-tool[data-slot]:hover,
