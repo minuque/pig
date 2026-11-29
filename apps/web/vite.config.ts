@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import vue from "@vitejs/plugin-vue"
 import { defineConfig } from "vite"
 
@@ -5,9 +6,15 @@ import { webAliases } from "./vitest.shared.ts"
 
 const gatewayTarget = process.env.GATEWAY_TARGET
 const gatewayToken = process.env.GATEWAY_TOKEN
+const { version } = JSON.parse(
+  readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
+) as { version: string }
 
 export default defineConfig({
   plugins: [vue()],
+  define: {
+    __PIG_VERSION__: JSON.stringify(version),
+  },
   resolve: {
     alias: webAliases,
   },

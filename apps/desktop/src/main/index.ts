@@ -29,6 +29,7 @@ import { createMainWindow } from "./window.js"
 import { loadWithRetry } from "./load-retry.js"
 import { parseThemeColor } from "./theme-color.js"
 import { registerWindowControls } from "./window-controls.js"
+import { registerUpdater } from "./updater.js"
 import { resolveWebRoot } from "./paths.js"
 import {
   readWindowStateFile,
@@ -192,6 +193,7 @@ void app.whenReady().then(async () => {
       mainWindow?.setBackgroundColor(color)
     })
     registerWindowControls(() => mainWindow)
+    registerUpdater(() => mainWindow)
     mainWindow = createMainWindow(preloadPath, {
       ...(isDev ? {} : { gatewayOrigin: httpOrigin }),
       frame,

@@ -36,6 +36,29 @@ contextBridge.exposeInMainWorld("pigDesktop", {
   setThemeColor(color) {
     ipcRenderer.send("pig:theme-color", color)
   },
+  update: {
+    getState() {
+      return ipcRenderer.invoke("pig:update:state")
+    },
+    check() {
+      return ipcRenderer.invoke("pig:update:check")
+    },
+    download() {
+      return ipcRenderer.invoke("pig:update:download")
+    },
+    install() {
+      return ipcRenderer.invoke("pig:update:install")
+    },
+    setAuto(value) {
+      return ipcRenderer.invoke("pig:update:set-auto", Boolean(value))
+    },
+    onChange(listener) {
+      const handler = (_event, state) => listener(state)
+
+      ipcRenderer.on("pig:update:changed", handler)
+      return () => ipcRenderer.removeListener("pig:update:changed", handler)
+    },
+  },
   window: {
     minimize() {
       ipcRenderer.send("pig:window:minimize")

@@ -15,9 +15,34 @@ interface ScrollIntoViewOptions {
   container?: "all" | "nearest"
 }
 
+declare const __PIG_VERSION__: string
+
+type DesktopUpdatePhase =
+  "idle" | "checking" | "latest" | "available" | "downloading" | "ready" | "error"
+
+interface DesktopUpdateState {
+  supported: boolean
+  manual: boolean
+  auto: boolean
+  phase: DesktopUpdatePhase
+  version: string
+  latest?: string
+  progress: number
+  checkedAt?: number
+  updatedFrom?: string
+}
+
 interface Window {
   pigDesktop?: {
     setThemeColor(color: string): void
+    update?: {
+      getState(): Promise<DesktopUpdateState | undefined>
+      check(): Promise<void>
+      download(): Promise<void>
+      install(): Promise<void>
+      setAuto(value: boolean): Promise<void>
+      onChange(listener: (state: DesktopUpdateState) => void): () => void
+    }
     window: {
       minimize(): void
       toggleMaximize(): void

@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@pig/environment": "workspace:*",
-    "@pig/gateway": "workspace:*"
+    "@pig/gateway": "workspace:*",
+    "electron-updater": "6.8.11"
   },
   "dependenciesMeta": {
     "@pig/gateway": {

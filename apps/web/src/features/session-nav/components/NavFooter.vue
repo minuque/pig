@@ -12,14 +12,18 @@
             color="neutral"
             :aria-label="t('nav.profileMenu')"
           >
-            <img
-              class="footer-logo"
-              src="/icon-192.png"
-              width="22"
-              height="22"
-              alt=""
-              aria-hidden="true"
-            />
+            <span class="footer-logo-wrap">
+              <img
+                class="footer-logo"
+                src="/icon-192.png"
+                width="22"
+                height="22"
+                alt=""
+                aria-hidden="true"
+              />
+
+              <span v-if="pending" class="footer-dot" :aria-label="t('update.newVersion')" />
+            </span>
 
             <span class="footer-name">{{ displayName }}</span>
           </Button>
@@ -38,6 +42,35 @@
           {{ t("settings.language") }}
           <span class="profile-value">{{ currentLocale }}</span>
         </DropdownMenuItem>
+
+        <template v-if="supported">
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem v-if="phase === 'ready'" @select="install()">
+            <RotateCwIcon />
+            {{ t("update.restartTo", { version: state?.latest ?? "" }) }}
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            v-else-if="state?.manual && phase === 'available'"
+            @select="openRelease"
+          >
+            <ArrowUpRightIcon />
+            {{ t("update.downloadVersion", { version: state.latest ?? "" }) }}
+          </DropdownMenuItem>
+
+          <DropdownMenuItem v-else :disabled="busy" @select.prevent="check()">
+            <RotateCwIcon :class="{ 'footer-spin': phase === 'checking' }" />
+            {{ t("update.checkForUpdates") }}
+            <span class="profile-value">{{ checkValue }}</span>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem @select="openSettings('about')">
+            <InfoIcon />
+            {{ t("update.about") }}
+            <span class="profile-value">v{{ state?.version }}</span>
+          </DropdownMenuItem>
+        </template>
       </DropdownMenuContent>
     </DropdownMenu>
 
@@ -61,11 +94,20 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@pig/ui/dropdown-menu"
 import { useI18n } from "@i18n/index.js"
-import { GlobeIcon, MoonIcon, SettingsIcon, SunIcon } from "@components/icons/index.js"
-import { useGeneralPrefs } from "@features/settings/index.js"
+import {
+  ArrowUpRightIcon,
+  GlobeIcon,
+  InfoIcon,
+  MoonIcon,
+  RotateCwIcon,
+  SettingsIcon,
+  SunIcon,
+} from "@components/icons/index.js"
+import { useAppUpdate, useGeneralPrefs, useSettingsDialog } from "@features/settings/index.js"
 import { useColorScheme } from "@features/theme/index.js"
 
 const emit = defineEmits<{
@@ -81,6 +123,20 @@ const currentScheme = computed(() =>
     : { label: t("settings.schemeLight"), icon: SunIcon },
 )
 const currentLocale = computed(() => (locale.value === "en" ? "English" : "中文"))
+const { openSettings } = useSettingsDialog()
+const { state, supported, phase, busy, pending, releaseUrl, check, install } = useAppUpdate()
+const checkValue = computed(() => {
+  if (phase.value === "checking") return t("update.menuChecking")
+
+  if (phase.value === "downloading") return `${Math.floor(state.value?.progress ?? 0)}%`
+
+  if (phase.value === "latest") return t("update.menuLatest")
+  return phase.value === "error" ? t("update.menuFailed") : ""
+})
+
+function openRelease() {
+  window.open(releaseUrl.value, "_blank", "noopener")
+}
 
 function toggleLocale() {
   setLocale(locale.value === "en" ? "zh-CN" : "en")
@@ -114,6 +170,29 @@ function toggleLocale() {
   color: var(--fg);
 }
 
+.footer-logo-wrap {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+.footer-dot {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-end: -1px;
+  inline-size: 8px;
+  block-size: 8px;
+  border: 2px solid var(--sidebar);
+  border-radius: var(--radius-pill);
+  corner-shape: round;
+  background: var(--accent-solid);
+  animation: empty-state-fade var(--duration-normal) var(--ease-out) both;
+}
+
+.footer-spin {
+  animation: spin 0.8s linear infinite;
+}
+
 .footer-logo {
   display: block;
   flex: none;
@@ -145,6 +224,11 @@ function toggleLocale() {
   .footer-profile:hover .footer-logo,
   .footer-profile:focus-visible .footer-logo {
     transform: none;
+  }
+
+  .footer-dot,
+  .footer-spin {
+    animation: none;
   }
 }
 </style>
