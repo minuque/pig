@@ -65,13 +65,13 @@ export interface ModelParamsPatch {
 
 export interface CustomModelInput {
   id: string
-  name?: string
+  name?: string | null
   input?: string[]
   reasoning?: boolean
-  contextWindow?: number
-  maxTokens?: number
+  contextWindow?: number | null
+  maxTokens?: number | null
   samplingParams?: Record<string, unknown>
-  cost?: { input?: number; output?: number; cacheRead?: number; cacheWrite?: number }
+  cost?: { input?: number; output?: number; cacheRead?: number; cacheWrite?: number } | null
 }
 
 export interface CustomProviderInput {

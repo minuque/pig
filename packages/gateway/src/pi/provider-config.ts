@@ -114,7 +114,7 @@ export function applyRequestConfig(
   else if (input.authHeader === false) delete provider.authHeader
 
   if (input.compat !== undefined) {
-    const compat = objectOf(existing.compat)
+    const compat = { ...objectOf(existing.compat) }
     const format = input.compat?.thinkingFormat
 
     if (typeof format === "string" && format) compat.thinkingFormat = format

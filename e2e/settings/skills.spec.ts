@@ -17,7 +17,7 @@ test("Skills：新建后编辑正文，预览看到改动，删除后从列表�
   await createDialog.getByRole("button", { name: "创建并编辑" }).click()
 
   const row = dialog.locator(".skill-row").filter({ hasText: "release-notes" })
-  const editor = row.getByRole("textbox", { name: "SKILL.md" })
+  const editor = row.getByRole("textbox", { name: "正文" })
 
   await expect(row).toBeVisible()
   await expect(editor).toHaveValue(/# release-notes/)

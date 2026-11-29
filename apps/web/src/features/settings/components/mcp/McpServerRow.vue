@@ -142,6 +142,7 @@
         :state="state"
         :scope="scope"
         :server="server"
+        inline
         @saved="onSaved"
         @cancel="tab = 'tools'"
       />
@@ -252,6 +253,7 @@ async function onSignedIn() {
 .mcp-row {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
 }
 
 .row-head {

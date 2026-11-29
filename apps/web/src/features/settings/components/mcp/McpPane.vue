@@ -93,7 +93,7 @@
           @jump-global="jumpGlobal(server.name)"
         />
 
-        <CardRow v-for="entry in invalid" :key="`invalid-${entry.name}`" class="mcp-row">
+        <CardRow v-for="entry in invalid" :key="`invalid-${entry.name}`" class="mcp-static-row">
           <span class="row-main">
             <span class="row-name">
               {{ entry.name }}
@@ -136,7 +136,7 @@
       </h3>
 
       <CardList>
-        <CardRow v-for="server in inherited" :key="server.name" class="mcp-row">
+        <CardRow v-for="server in inherited" :key="server.name" class="mcp-static-row">
           <span class="row-main">
             <span class="row-name">{{ server.name }}</span>
 
@@ -280,7 +280,7 @@ onUnmounted(() => {
   font-family: var(--font-mono);
 }
 
-.mcp-row {
+.mcp-static-row {
   display: flex;
   align-items: center;
   gap: var(--space-sm);

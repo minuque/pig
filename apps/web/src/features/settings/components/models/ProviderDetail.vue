@@ -162,7 +162,7 @@
 
           <Button
             size="s"
-            :variant="hasPrimaryAction ? 'outline' : 'solid'"
+            variant="outline"
             :loading="testing"
             :disabled="!canTest"
             @click="runTest"
@@ -221,13 +221,13 @@
       <TextFieldRoot
         v-if="provider.models.length > MODEL_SEARCH_MIN"
         v-model="modelQuery"
-        size="s"
+        size="m"
         class="model-search"
         :placeholder="t('settings.models.searchModels')"
         :aria-label="t('settings.models.searchModels')"
       >
         <TextFieldSlot side="left">
-          <SearchIcon class="size-icon-sm" />
+          <SearchIcon class="size-icon" />
         </TextFieldSlot>
       </TextFieldRoot>
 
@@ -351,9 +351,6 @@ const canLogout = computed(() => {
   return props.provider.status.configured && (source === "stored" || source === "runtime")
 })
 const canTest = computed(() => props.provider.status.configured && props.provider.models.length > 0)
-const hasPrimaryAction = computed(
-  () => showKeyInput.value || (method.value === "oauth" && !props.provider.status.configured),
-)
 const showStoredKey = computed(
   () => method.value === "apiKey" && Boolean(props.provider.status.hint) && !editing.value,
 )

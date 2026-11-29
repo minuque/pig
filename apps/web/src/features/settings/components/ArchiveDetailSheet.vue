@@ -1,6 +1,6 @@
 <template>
   <Drawer :open="row !== null" side="right" @update:open="onOpenChange">
-    <DrawerContent v-if="shown" :backdrop="true" class="archive-sheet" initial-focus="content">
+    <DrawerContent v-if="shown" :backdrop="false" class="archive-sheet" initial-focus="content">
       <header class="sheet-head">
         <div class="sheet-heading">
           <DrawerTitle class="sheet-title">{{ shown.title }}</DrawerTitle>
@@ -39,10 +39,7 @@
         <dl class="sheet-meta">
           <dt>{{ t("settings.archive.colProject") }}</dt>
           <dd>
-            <span class="meta-inline">
-              <ArchiveProjectMark :project="project" />
-              <span>{{ project.name }}</span>
-            </span>
+            <span>{{ project.name }}</span>
             <span v-if="shown.cwd" class="meta-path">{{ shown.cwd }}</span>
           </dd>
 
@@ -75,36 +72,38 @@
           <p v-if="shown.firstMessage" class="preview-text">{{ shown.firstMessage }}</p>
           <p v-else class="preview-text muted">{{ t("settings.archive.noFirstMessage") }}</p>
         </section>
+
+        <section class="sheet-export">
+          <Button
+            size="s"
+            variant="outline"
+            color="neutral"
+            :loading="exportingFormat === 'html'"
+            :disabled="exportingFormat !== null"
+            @click="emit('export', shown.id, 'html')"
+          >
+            <DownloadIcon />
+            {{ t("settings.archive.exportHtml") }}
+          </Button>
+
+          <Button
+            size="s"
+            variant="outline"
+            color="neutral"
+            :loading="exportingFormat === 'jsonl'"
+            :disabled="exportingFormat !== null"
+            @click="emit('export', shown.id, 'jsonl')"
+          >
+            <DownloadIcon />
+            {{ t("settings.archive.exportJsonl") }}
+          </Button>
+        </section>
       </div>
 
       <footer class="sheet-actions">
         <Button size="s" @click="emit('open', shown.id)">
           <ArrowUpRightIcon />
           {{ t("settings.archive.openSession") }}
-        </Button>
-
-        <Button
-          size="s"
-          variant="outline"
-          color="neutral"
-          :loading="exportingFormat === 'html'"
-          :disabled="exportingFormat !== null"
-          @click="emit('export', shown.id, 'html')"
-        >
-          <DownloadIcon />
-          {{ t("settings.archive.exportHtml") }}
-        </Button>
-
-        <Button
-          size="s"
-          variant="outline"
-          color="neutral"
-          :loading="exportingFormat === 'jsonl'"
-          :disabled="exportingFormat !== null"
-          @click="emit('export', shown.id, 'jsonl')"
-        >
-          <DownloadIcon />
-          {{ t("settings.archive.exportJsonl") }}
         </Button>
 
         <span class="sheet-actions-end">
@@ -155,7 +154,6 @@ import { Badge } from "@pig/ui/badge"
 import { Button, IconButton } from "@pig/ui/button"
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "@pig/ui/drawer"
 import { StatusIndicator } from "@pig/ui/status-indicator"
-import ArchiveProjectMark from "@features/settings/components/ArchiveProjectMark.vue"
 import SettingTip from "@features/settings/components/SettingTip.vue"
 import type { ArchiveExportFormat } from "@features/settings/hooks/use-archive-pane.js"
 import {
@@ -214,14 +212,6 @@ function onOpenChange(open: boolean): void {
 </script>
 
 <style scoped>
-.archive-sheet {
-  inline-size: min(92vw, 27rem);
-  padding: var(--space-lg);
-  gap: var(--space-md);
-  border-inline-start: var(--border-width) solid var(--border);
-  background-clip: padding-box;
-}
-
 .sheet-head {
   display: flex;
   align-items: flex-start;
@@ -266,6 +256,13 @@ function onOpenChange(open: boolean): void {
   gap: var(--space-md);
   min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: transparent transparent;
+}
+
+.sheet-body:hover,
+.sheet-body:focus-within {
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .sheet-meta {
@@ -319,12 +316,20 @@ function onOpenChange(open: boolean): void {
 .preview-text {
   margin: 0;
   padding: var(--space-sm);
+  border: var(--border-width) solid var(--border-subtle);
   border-radius: var(--radius-control);
   background-color: var(--bg-surface);
+  background-clip: padding-box;
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.sheet-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
 .muted {
@@ -340,6 +345,8 @@ function onOpenChange(open: boolean): void {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs);
+  padding-block-start: var(--space-md);
+  border-block-start: var(--border-width) solid var(--border-subtle);
 }
 
 .sheet-actions-end {
@@ -347,5 +354,15 @@ function onOpenChange(open: boolean): void {
   align-items: center;
   gap: var(--space-xs);
   margin-inline-start: auto;
+}
+</style>
+
+<style>
+.archive-sheet[data-slot="drawer-content"] {
+  inline-size: min(92vw, 28rem);
+  padding: var(--space-lg);
+  gap: var(--space-md);
+  border-inline-start: var(--border-width) solid var(--border);
+  background-clip: padding-box;
 }
 </style>

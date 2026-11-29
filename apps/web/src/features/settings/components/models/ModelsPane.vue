@@ -13,44 +13,46 @@
       <template #actions><RetryButton :action="refresh" /></template>
     </EmptyState>
 
-    <div v-else class="split">
-      <ProviderRail
+    <div v-else class="models-shell">
+      <ProviderDefaultBar
         :providers="providers"
-        :active-id="creating ? undefined : selected?.id"
-        :adding="creating"
-        @select="onSelect"
-        @add="startCreate"
+        :default-model="defaultModel"
+        @update="onDefaultModel"
       />
 
-      <div class="inspector">
-        <ProviderDefaultBar
+      <div class="split">
+        <ProviderRail
           :providers="providers"
-          :default-model="defaultModel"
-          @update="onDefaultModel"
+          :active-id="creating ? undefined : selected?.id"
+          :adding="creating"
+          @select="onSelect"
+          @add="startCreate"
         />
 
-        <p v-if="error" class="pane-error">{{ error }}</p>
+        <div class="inspector">
+          <p v-if="error" class="pane-error">{{ error }}</p>
 
-        <CustomProviderForm v-if="creating" @saved="onCreated" @cancel="creating = false" />
+          <CustomProviderForm v-if="creating" @saved="onCreated" @cancel="creating = false" />
 
-        <CustomProviderForm
-          v-else-if="selected && selected.kind === 'custom' && editing === selected.id"
-          :key="selected.id"
-          :provider="selected"
-          @saved="onSaved"
-          @deleted="onDeleted"
-          @cancel="editing = undefined"
-        />
+          <CustomProviderForm
+            v-else-if="selected && selected.kind === 'custom' && editing === selected.id"
+            :key="selected.id"
+            :provider="selected"
+            @saved="onSaved"
+            @deleted="onDeleted"
+            @cancel="editing = undefined"
+          />
 
-        <ProviderDetail
-          v-else-if="selected"
-          :key="selected.id"
-          :provider="selected"
-          :editable="selected.kind === 'custom'"
-          :refresh-models="reloadModels"
-          @changed="onChanged"
-          @edit="editing = selected.id"
-        />
+          <ProviderDetail
+            v-else-if="selected"
+            :key="selected.id"
+            :provider="selected"
+            :editable="selected.kind === 'custom'"
+            :refresh-models="reloadModels"
+            @changed="onChanged"
+            @edit="editing = selected.id"
+          />
+        </div>
       </div>
     </div>
   </section>
@@ -139,11 +141,16 @@ async function onDeleted() {
 </script>
 
 <style scoped>
-.pane {
+.pane,
+.models-shell {
   display: flex;
   min-height: 0;
   flex: 1;
   flex-direction: column;
+}
+
+.models-shell {
+  gap: var(--space-md);
 }
 
 .split {
@@ -160,6 +167,14 @@ async function onDeleted() {
   flex-direction: column;
   overflow-y: auto;
   padding-inline-end: var(--space-2xs);
+  padding-block-end: var(--space-lg);
+  scrollbar-gutter: stable;
+  scrollbar-color: transparent transparent;
+}
+
+.inspector:hover,
+.inspector:focus-within {
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .pane-state {
@@ -179,7 +194,7 @@ async function onDeleted() {
 @media (max-width: 720px) {
   .split {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 12rem) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 14rem) minmax(0, 1fr);
   }
 }
 </style>

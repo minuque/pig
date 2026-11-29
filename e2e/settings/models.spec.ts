@@ -90,7 +90,7 @@ test("模型参数保存后重开仍在，恢复默认回到模型默认", async
   await row.click()
   await expect(maxTokens).toHaveValue("32000")
 
-  const high = page.getByRole("tab", { name: "high", exact: true })
+  const high = page.getByRole("tab", { name: "High", exact: true })
 
   await maxTokens.fill("8192")
   await high.click()

@@ -45,7 +45,11 @@
         </DialogClose>
 
         <Button type="button" size="s" :disabled="!selected.length" :loading="busy" @click="apply">
-          {{ t("settings.mcp.import.confirm", { count: selected.length }) }}
+          {{
+            selected.length
+              ? t("settings.mcp.import.confirm", { count: selected.length })
+              : t("settings.mcp.import.confirmEmpty")
+          }}
         </Button>
       </div>
     </DialogContent>

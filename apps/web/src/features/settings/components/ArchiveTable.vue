@@ -1,61 +1,49 @@
 <template>
-  <TableRoot variant="surface" size="s" class="archive-table">
-    <TableHeader>
-      <TableRow>
-        <TableCell kind="column-header" class="col-check">
+  <div class="archive-table" role="table" :aria-label="t('settings.archive.title')">
+    <div class="table-head" role="rowgroup">
+      <div class="table-head-row table-grid" role="row">
+        <span role="columnheader" class="col-check">
           <Checkbox
             :model-value="masterCheckState"
             :disabled="!hasSelectable"
             :aria-label="t('settings.archive.selectAll')"
             @update:model-value="emit('toggleSelectAll')"
           />
-        </TableCell>
+        </span>
 
-        <TableCell kind="column-header" class="col-session">
-          {{ t("settings.archive.colSession") }}
-        </TableCell>
-
-        <TableCell kind="column-header" class="col-project">
-          {{ t("settings.archive.colProject") }}
-        </TableCell>
-
-        <TableCell kind="column-header" class="col-model">
-          {{ t("settings.archive.colModel") }}
-        </TableCell>
-
-        <TableCell kind="column-header" class="col-messages">
+        <span role="columnheader" class="col-session">{{ t("settings.archive.colSession") }}</span>
+        <span role="columnheader" class="col-project">{{ t("settings.archive.colProject") }}</span>
+        <span role="columnheader" class="col-model">{{ t("settings.archive.colModel") }}</span>
+        <span role="columnheader" class="col-messages">
           {{ t("settings.archive.colMessages") }}
-        </TableCell>
+        </span>
+        <span role="columnheader" class="col-time">{{ t("settings.archive.colTime") }}</span>
+        <span role="columnheader" class="col-actions" aria-hidden="true" />
+      </div>
+    </div>
 
-        <TableCell kind="column-header" class="col-time">
-          {{ t("settings.archive.colTime") }}
-        </TableCell>
+    <div v-bind="containerProps" class="table-body" role="rowgroup">
+      <div v-bind="wrapperProps">
+        <div
+          v-for="{ data: row } in list"
+          :key="row.id"
+          role="row"
+          class="archive-row table-grid"
+          :data-selected="selectedIds.has(row.id) ? '' : undefined"
+          :data-inspected="inspectedId === row.id ? '' : undefined"
+          :data-disabled="row.running ? '' : undefined"
+          @click="emit('inspect', row.id)"
+        >
+          <span role="cell" class="cell-check" @click.stop>
+            <Checkbox
+              :model-value="selectedIds.has(row.id)"
+              :disabled="row.running"
+              :aria-label="t('settings.archive.selectSession', { title: row.title })"
+              @update:model-value="emit('toggleSelect', row.id)"
+            />
+          </span>
 
-        <TableCell kind="column-header" class="col-actions" />
-      </TableRow>
-    </TableHeader>
-
-    <TableBody>
-      <TableRow
-        v-for="row in rows"
-        :key="row.id"
-        class="archive-row"
-        :data-selected="selectedIds.has(row.id) ? '' : undefined"
-        :data-inspected="inspectedId === row.id ? '' : undefined"
-        :data-disabled="row.running ? '' : undefined"
-        @click="emit('inspect', row.id)"
-      >
-        <TableCell @click.stop>
-          <Checkbox
-            :model-value="selectedIds.has(row.id)"
-            :disabled="row.running"
-            :aria-label="t('settings.archive.selectSession', { title: row.title })"
-            @update:model-value="emit('toggleSelect', row.id)"
-          />
-        </TableCell>
-
-        <TableCell kind="row-header">
-          <div class="cell-session">
+          <span role="rowheader" class="cell-session">
             <span class="cell-text row-title">{{ row.title }}</span>
             <StatusIndicator v-if="row.running" status="running" size="s" />
             <Badge v-else-if="row.errored" color="danger" variant="soft">
@@ -67,38 +55,33 @@
             <Badge v-else-if="row.stale && !archived" color="neutral" variant="soft">
               {{ t("settings.archive.statusStale") }}
             </Badge>
-          </div>
-        </TableCell>
+          </span>
 
-        <TableCell>
-          <div class="cell-inline">
-            <ArchiveProjectMark :project="projectViewOf(row.cwd, projectByCwd)" />
+          <span role="cell" class="cell-inline">
             <span class="cell-text">{{ projectViewOf(row.cwd, projectByCwd).name }}</span>
-          </div>
-        </TableCell>
+          </span>
 
-        <TableCell>
-          <div v-if="row.model || row.provider" class="cell-inline muted">
+          <span role="cell" class="cell-inline muted">
             <VendorMark v-if="row.provider" :vendor="row.provider" :size="12" />
-            <span class="cell-text">{{ row.model || row.provider }}</span>
-          </div>
-          <span v-else class="muted">—</span>
-        </TableCell>
+            <span v-if="row.model || row.provider" class="cell-text">
+              {{ row.model || row.provider }}
+            </span>
+            <span v-else class="muted">—</span>
+          </span>
 
-        <TableCell class="numeric muted">{{ row.messageCount }}</TableCell>
+          <span role="cell" class="col-messages numeric muted">{{ row.messageCount }}</span>
 
-        <TableCell class="muted tabular">
-          {{
-            formatRelativeAge(
-              archived ? (row.archivedAt ?? row.lastActiveAt) : row.lastActiveAt,
-              now,
-              t,
-            )
-          }}
-        </TableCell>
+          <span role="cell" class="col-time muted tabular">
+            {{
+              formatRelativeAge(
+                archived ? (row.archivedAt ?? row.lastActiveAt) : row.lastActiveAt,
+                now,
+                t,
+              )
+            }}
+          </span>
 
-        <TableCell @click.stop>
-          <div class="cell-actions">
+          <span role="cell" class="cell-actions" @click.stop>
             <IconButton
               size="s"
               variant="ghost"
@@ -114,29 +97,30 @@
             <IconButton
               size="s"
               variant="ghost"
-              color="danger"
+              color="neutral"
+              class="action-delete"
               :disabled="row.running"
               :aria-label="t('settings.archive.deleteOne')"
               @click="emit('delete', row)"
             >
               <TrashIcon />
             </IconButton>
-          </div>
-        </TableCell>
-      </TableRow>
-    </TableBody>
-  </TableRoot>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
+import { useVirtualList } from "@vueuse/core"
+import { computed, nextTick, watch } from "vue"
 import { ArchiveIcon, ArchiveRestoreIcon, TrashIcon } from "@components/icons/index.js"
 import VendorMark from "@components/icons/VendorMark.vue"
 import { Badge } from "@pig/ui/badge"
 import { IconButton } from "@pig/ui/button"
 import { Checkbox } from "@pig/ui/checkbox"
 import { StatusIndicator } from "@pig/ui/status-indicator"
-import { TableBody, TableCell, TableHeader, TableRoot, TableRow } from "@pig/ui/table"
-import ArchiveProjectMark from "@features/settings/components/ArchiveProjectMark.vue"
 import {
   formatRelativeAge,
   projectViewOf,
@@ -145,7 +129,8 @@ import {
 } from "@features/settings/lib/archive-view.js"
 import { useI18n } from "@i18n/index.js"
 
-defineProps<{
+const ROW_HEIGHT = 40
+const props = defineProps<{
   rows: readonly ArchiveSessionRow[]
   archived: boolean
   selectedIds: ReadonlySet<string>
@@ -164,6 +149,19 @@ const emit = defineEmits<{
   delete: [row: ArchiveSessionRow]
 }>()
 const { t } = useI18n()
+const items = computed(() => [...props.rows])
+const { list, containerProps, wrapperProps, scrollTo } = useVirtualList(items, {
+  itemHeight: ROW_HEIGHT,
+  overscan: 8,
+})
+
+watch(
+  () => props.archived,
+  async () => {
+    await nextTick()
+    scrollTo(0)
+  },
+)
 </script>
 
 <style scoped>
@@ -172,55 +170,61 @@ const { t } = useI18n()
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--card-surface);
+  background-clip: padding-box;
 }
 
-.archive-table :deep([data-slot="table-scroll"]) {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
+.table-grid {
+  display: grid;
+  grid-template-columns:
+    2rem minmax(0, 1fr) minmax(6rem, 8.5rem) minmax(7rem, 10rem)
+    4.25rem 4.75rem 4.25rem;
+  column-gap: var(--space-sm);
+  align-items: center;
+  padding-inline: var(--space-sm);
 }
 
-.archive-table :deep([data-slot="table-element"]) {
-  table-layout: fixed;
+.table-head {
+  flex: none;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: transparent transparent;
+  border-block-end: var(--border-width) solid var(--border);
+  background-color: var(--card-surface);
 }
 
-.archive-table :deep([data-slot="table-header"] [data-slot="table-cell"]) {
-  position: sticky;
-  top: 0;
+.table-head-row {
+  height: var(--control-lg);
   color: var(--fg-muted);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
 }
 
-.col-check {
-  width: 2.5rem;
+.table-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: transparent transparent;
 }
 
-.col-project {
-  width: 22%;
-}
-
-.col-model {
-  width: 20%;
-}
-
-.col-messages {
-  width: 4.5rem;
-  text-align: end;
-}
-
-.col-time {
-  width: 6.5rem;
-}
-
-.col-actions {
-  width: 4.75rem;
+.table-body:hover,
+.table-body:focus-within {
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .archive-row {
+  box-sizing: border-box;
+  height: 40px;
+  border-block-end: var(--border-width) solid var(--border-subtle);
+  color: var(--fg);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
@@ -229,11 +233,40 @@ const { t } = useI18n()
   .archive-row:hover {
     background-color: var(--bg-hover);
   }
+
+  .cell-actions {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .archive-row:hover .cell-actions,
+  .archive-row:focus-within .cell-actions,
+  .archive-row[data-selected] .cell-actions,
+  .archive-row[data-inspected] .cell-actions {
+    opacity: 1;
+  }
 }
 
 .archive-row[data-selected],
 .archive-row[data-inspected] {
   background-color: var(--bg-selected);
+}
+
+.col-check,
+.cell-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.col-messages {
+  justify-self: end;
+  padding-inline-end: var(--space-xs);
+  text-align: end;
+}
+
+.col-time {
+  justify-self: start;
 }
 
 .cell-session,
@@ -254,10 +287,7 @@ const { t } = useI18n()
   font-weight: var(--font-weight-medium);
 }
 
-.cell-session > :not(.row-title) {
-  flex-shrink: 0;
-}
-
+.cell-session > :not(.row-title),
 .cell-inline > :not(.cell-text) {
   flex-shrink: 0;
 }
@@ -267,12 +297,8 @@ const { t } = useI18n()
   font-size: var(--text-meta);
 }
 
-.numeric {
-  text-align: end;
-}
-
-.tabular,
-.numeric {
+.numeric,
+.tabular {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -283,8 +309,14 @@ const { t } = useI18n()
   gap: var(--space-2xs);
 }
 
+.action-delete:hover,
+.action-delete:focus-visible {
+  color: var(--danger-text);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .archive-row {
+  .archive-row,
+  .cell-actions {
     transition: none;
   }
 }

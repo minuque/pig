@@ -1,11 +1,7 @@
 <template>
   <section class="tools-tab">
-    <h4 class="tools-title">
-      {{
-        tools.length
-          ? t("settings.mcp.toolsCount", { count: tools.length })
-          : t("settings.mcp.tools")
-      }}
+    <h4 v-if="tools.length" class="tools-title">
+      {{ t("settings.mcp.toolsCount", { count: tools.length }) }}
       <SettingTip :text="t('settings.mcp.toolOverrideTip')" />
     </h4>
 
@@ -36,7 +32,10 @@
       </li>
     </ul>
 
-    <p v-else class="tools-empty">{{ t("settings.mcp.toolsEmpty") }}</p>
+    <div v-else class="tools-empty">
+      <span>{{ t("settings.mcp.toolsEmpty") }}</span>
+      <SettingTip :text="t('settings.mcp.toolOverrideTip')" />
+    </div>
 
     <template v-if="extraRules.length">
       <h4 class="tools-title">{{ t("settings.mcp.rules") }}</h4>
@@ -196,6 +195,9 @@ function setRule(name: string, value: unknown) {
 }
 
 .tools-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
   margin: 0;
   color: var(--fg-muted);
   font-size: var(--text-meta);

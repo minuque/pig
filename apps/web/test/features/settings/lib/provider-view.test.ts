@@ -165,10 +165,12 @@ describe("customProviderPayload", () => {
         models: [
           {
             id: "llama3",
+            name: null,
             input: ["text"],
             contextWindow: 128000,
             maxTokens: 8192,
             reasoning: true,
+            cost: null,
           },
         ],
       },
@@ -191,7 +193,17 @@ describe("customProviderPayload", () => {
 
     if (!result.ok) return
     expect(result.payload.apiKey).toBe("key")
-    expect(result.payload.models).toEqual([{ id: "a", name: "A", input: ["text", "image"] }])
+    expect(result.payload.models).toEqual([
+      {
+        id: "a",
+        name: "A",
+        input: ["text", "image"],
+        reasoning: false,
+        contextWindow: null,
+        maxTokens: null,
+        cost: null,
+      },
+    ])
   })
 
   it("请求头去掉空名称，连同 authHeader 与思考格式一起发送", () => {
@@ -222,7 +234,7 @@ describe("customProviderPayload", () => {
 
     expect(costs("3", "15")).toEqual({ input: 3, output: 15 })
     expect(costs("0.5", "")).toEqual({ input: 0.5, output: 0 })
-    expect(costs("", "")).toBeUndefined()
+    expect(costs("", "")).toBeNull()
     expect(costs("-1", "2")).toBeUndefined()
     expect(costs("abc", "2")).toBeUndefined()
   })

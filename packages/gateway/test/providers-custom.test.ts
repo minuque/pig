@@ -141,7 +141,14 @@ describe("ProviderService custom providers", () => {
         headers: { "x-team": "pig" },
         authHeader: true,
         compat: { thinkingFormat: "qwen" },
-        models: [{ id: "llama3.1:8b", cost: { input: 3, output: 4 } }],
+        models: [
+          {
+            id: "llama3.1:8b",
+            reasoning: true,
+            contextWindow: 128_000,
+            cost: { input: 3, output: 4 },
+          },
+        ],
       }),
     )
 
@@ -156,7 +163,14 @@ describe("ProviderService custom providers", () => {
       headers: { "x-team": "pig" },
       authHeader: true,
       compat: { supportsStore: false, thinkingFormat: "qwen" },
-      models: [{ id: "llama3.1:8b", cost: { input: 3, output: 4, cacheRead: 0.5, cacheWrite: 0 } }],
+      models: [
+        {
+          id: "llama3.1:8b",
+          reasoning: true,
+          contextWindow: 128_000,
+          cost: { input: 3, output: 4, cacheRead: 0.5, cacheWrite: 0 },
+        },
+      ],
     })
 
     const { providers: views } = await providers.listProviders()
@@ -168,13 +182,26 @@ describe("ProviderService custom providers", () => {
     })
 
     await providers.saveCustom(
-      input({ headers: null, authHeader: false, compat: { thinkingFormat: null } }),
+      input({
+        headers: null,
+        authHeader: false,
+        compat: { thinkingFormat: null },
+        models: [
+          {
+            id: "llama3.1:8b",
+            cost: null,
+            reasoning: false,
+            contextWindow: null,
+          },
+        ],
+      }),
     )
     const cleared = await read()
 
     expect(cleared?.headers).toBeUndefined()
     expect(cleared?.authHeader).toBeUndefined()
     expect(cleared?.compat).toEqual({ supportsStore: false })
+    expect(cleared?.models).toEqual([{ id: "llama3.1:8b" }])
   })
 
   it("设置默认模型与思考档位，未知模型 404，缺字段 400", async () => {

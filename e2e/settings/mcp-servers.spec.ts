@@ -18,7 +18,7 @@ test("MCP：新增 stdio server，停用后仍在列表，删除后清空", asyn
 
   await createDialog.getByLabel("名称").fill("files")
   await createDialog.getByLabel("命令").fill("npx")
-  await createDialog.getByLabel("参数").fill("-y server-files .")
+  await createDialog.getByRole("textbox", { name: "参数" }).fill("-y server-files .")
   await createDialog.getByRole("button", { name: "保存" }).click()
 
   const row = dialog.locator(".mcp-row").filter({ hasText: "files" })
@@ -84,7 +84,7 @@ test("MCP：测试连接列出工具，点击工具可在弹窗查看明细与 S
 
   await createDialog.getByLabel("名称").fill("echo")
   await createDialog.getByLabel("命令").fill(process.execPath.replaceAll("\\", "/"))
-  await createDialog.getByLabel("参数").fill(serverScript.replaceAll("\\", "/"))
+  await createDialog.getByRole("textbox", { name: "参数" }).fill(serverScript.replaceAll("\\", "/"))
   await createDialog.getByRole("button", { name: "保存" }).click()
 
   await dialog.locator(".mcp-row").getByRole("button", { name: "测试连接" }).click()

@@ -173,6 +173,7 @@ button.row-open {
 }
 
 .row-panel {
-  padding-block: var(--space-xs) var(--space-sm);
+  padding-block: var(--space-sm) var(--space-md);
+  box-shadow: var(--separator-top);
 }
 </style>

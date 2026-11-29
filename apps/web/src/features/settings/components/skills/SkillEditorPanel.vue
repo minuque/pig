@@ -23,7 +23,7 @@
         v-else
         type="button"
         size="s"
-        variant="ghost"
+        variant="outline"
         color="danger"
         class="head-action"
         @click="confirming = true"
@@ -86,7 +86,6 @@
           class="skill-source"
           spellcheck="false"
           :invalid="Boolean(invalid)"
-          aria-label="SKILL.md"
         />
       </Field>
 
@@ -104,7 +103,14 @@
           {{ t("settings.skills.discard") }}
         </Button>
 
-        <Button type="submit" size="s" :disabled="!dirty || Boolean(check.error)" :loading="saving">
+        <Button
+          type="submit"
+          size="s"
+          variant="secondary"
+          color="accent"
+          :disabled="!dirty || Boolean(check.error)"
+          :loading="saving"
+        >
           {{ t("common.save") }}
         </Button>
       </div>
@@ -289,6 +295,7 @@ async function remove() {
 }
 
 .when-input {
+  min-block-size: 4.5rem;
   max-block-size: 10rem;
 }
 

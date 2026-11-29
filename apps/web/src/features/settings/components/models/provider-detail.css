@@ -71,9 +71,11 @@
 
 .kvlabel {
   flex: none;
-  width: 72px;
+  width: auto;
+  min-width: 5.5rem;
   color: var(--fg-secondary);
   font-size: var(--text-meta);
+  white-space: nowrap;
 }
 
 .kvvalue {

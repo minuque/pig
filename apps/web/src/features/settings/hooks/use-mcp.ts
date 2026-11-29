@@ -25,6 +25,8 @@ export function useMcp(scope: Ref<string>) {
   const error = ref<string>()
   const connectedProviders = ref<Array<{ id: string; name: string }>>([])
 
+  let probeSeq = 0
+
   async function refresh(options?: { preserveError?: boolean }) {
     if (!options?.preserveError) error.value = undefined
 
@@ -42,18 +44,23 @@ export function useMcp(scope: Ref<string>) {
   }
 
   async function probe(options?: { preserveError?: boolean }) {
+    const seq = ++probeSeq
+    const current = scope.value
+
     if (!options?.preserveError) error.value = undefined
     probing.value = true
 
     try {
-      const report = await probeMcp(scope.value)
+      const report = await probeMcp(current)
 
+      if (seq !== probeSeq || current !== scope.value) return
       probes.value = report.probes
       note.value = report.note
     } catch (cause) {
+      if (seq !== probeSeq || current !== scope.value) return
       error.value = errorMessage(cause)
     } finally {
-      probing.value = false
+      if (seq === probeSeq && current === scope.value) probing.value = false
     }
   }
 
@@ -164,7 +171,15 @@ export function useMcp(scope: Ref<string>) {
     await probe({ preserveError: failed })
   }
 
-  watch(scope, () => void refresh(), { immediate: true })
+  watch(
+    scope,
+    () => {
+      probeSeq += 1
+      probing.value = false
+      void refresh()
+    },
+    { immediate: true },
+  )
   return {
     view,
     probes,

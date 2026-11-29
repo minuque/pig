@@ -265,9 +265,15 @@ export class ProviderService {
       provider.models = input.models.map((model) => {
         const before = previous.get(model.id)
         const merged: Record<string, unknown> = { ...before, ...model }
+
+        if (model.name === null) delete merged.name
+        if (model.contextWindow === null) delete merged.contextWindow
+        if (model.maxTokens === null) delete merged.maxTokens
+        if (model.reasoning === false) delete merged.reasoning
         const cost = costInputOf(model.cost, objectOf(before?.cost))
 
-        if (cost) merged.cost = cost
+        if (model.cost === null) delete merged.cost
+        else if (cost) merged.cost = cost
         else if (before && "cost" in before) merged.cost = before.cost
         else delete merged.cost
         return merged

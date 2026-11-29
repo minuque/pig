@@ -34,13 +34,10 @@
           </span>
 
           <StatusIndicator
+            v-if="provider.status.configured"
             size="s"
-            :status="provider.status.configured ? 'success' : 'idle'"
-            :aria-label="
-              t(
-                `settings.models.status.${provider.status.configured ? 'connected' : 'disconnected'}`,
-              )
-            "
+            status="success"
+            :aria-label="t('settings.models.status.connected')"
           />
         </button>
       </section>
@@ -50,18 +47,20 @@
       </p>
     </div>
 
-    <Button
-      type="button"
-      size="s"
-      variant="ghost"
-      color="neutral"
-      class="rail-add"
-      :data-active="adding ? '' : undefined"
-      @click="emit('add')"
-    >
-      <PlusIcon class="size-icon-sm" />
-      {{ t("settings.models.addProvider") }}
-    </Button>
+    <div class="rail-foot">
+      <Button
+        type="button"
+        size="s"
+        variant="ghost"
+        color="neutral"
+        class="rail-add"
+        :data-active="adding ? '' : undefined"
+        @click="emit('add')"
+      >
+        <PlusIcon class="size-icon-sm" />
+        {{ t("settings.models.addProvider") }}
+      </Button>
+    </div>
   </nav>
 </template>
 
@@ -105,6 +104,13 @@ const groups = computed(() => groupProviders(props.providers, query.value))
   min-height: 0;
   flex: 1;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: transparent transparent;
+}
+
+.rail-scroll:hover,
+.rail-scroll:focus-within {
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .rail-group + .rail-group {
@@ -173,7 +179,13 @@ const groups = computed(() => groupProviders(props.providers, query.value))
   font-size: var(--text-meta);
 }
 
+.rail-foot {
+  padding-block-start: var(--space-xs);
+  border-block-start: var(--border-width) solid var(--border-subtle);
+}
+
 .rail-add {
+  width: 100%;
   justify-content: flex-start;
 }
 

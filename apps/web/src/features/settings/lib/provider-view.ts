@@ -164,13 +164,13 @@ export function customProviderPayload(draft: CustomProviderDraft): CustomProvide
     const cost = costOf(model)
     models.push({
       id: modelId,
-      ...(model.name.trim() ? { name: model.name.trim() } : {}),
+      name: model.name.trim() || null,
       input: model.image ? ["text", "image"] : ["text"],
-      ...(model.reasoning ? { reasoning: true } : {}),
+      reasoning: model.reasoning,
       ...(model.samplingParams ? { samplingParams: model.samplingParams } : {}),
-      ...(contextWindow ? { contextWindow } : {}),
-      ...(maxTokens ? { maxTokens } : {}),
-      ...(cost ? { cost } : {}),
+      contextWindow: contextWindow ?? null,
+      maxTokens: maxTokens ?? null,
+      ...(cost !== undefined ? { cost } : {}),
     })
   }
 
@@ -198,8 +198,8 @@ export function customProviderPayload(draft: CustomProviderDraft): CustomProvide
   }
 }
 
-function costOf(model: CustomModelDraft): { input: number; output: number } | undefined {
-  if (!model.costInput.trim() && !model.costOutput.trim()) return undefined
+function costOf(model: CustomModelDraft): { input: number; output: number } | null | undefined {
+  if (!model.costInput.trim() && !model.costOutput.trim()) return null
 
   const input = nonNegative(model.costInput)
   const output = nonNegative(model.costOutput)

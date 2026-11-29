@@ -58,21 +58,19 @@
         class="field-input"
         :placeholder="t('settings.models.headerValue')"
         :aria-label="t('settings.models.headerValue')"
+      />
+
+      <IconButton
+        type="button"
+        size="s"
+        variant="ghost"
+        color="neutral"
+        class="remove-header"
+        :aria-label="t('settings.models.removeParam')"
+        @click="draft.headers.splice(index, 1)"
       >
-        <TextFieldSlot side="right">
-          <IconButton
-            type="button"
-            size="s"
-            variant="ghost"
-            color="danger"
-            class="remove-header"
-            :aria-label="t('settings.models.removeParam')"
-            @click="draft.headers.splice(index, 1)"
-          >
-            <TrashIcon class="size-icon-sm" />
-          </IconButton>
-        </TextFieldSlot>
-      </TextFieldRoot>
+        <TrashIcon class="size-icon-sm" />
+      </IconButton>
     </div>
   </section>
 </template>
@@ -86,7 +84,7 @@ import { Button, IconButton } from "@pig/ui/button"
 import { Field, FieldLabel } from "@pig/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@pig/ui/select"
 import { Switch } from "@pig/ui/switch"
-import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
+import { TextFieldRoot } from "@pig/ui/text-field"
 
 const draft = defineModel<CustomProviderDraft>({ required: true })
 const { t } = useI18n()
@@ -117,11 +115,17 @@ function addHeader() {
   line-height: var(--text-body--line-height);
 }
 
-.form-grid,
-.header-line {
+.form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-sm);
+}
+
+.header-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
 }
 
 .field {
@@ -135,7 +139,7 @@ function addHeader() {
   align-items: center;
   justify-content: space-between;
   align-self: end;
-  min-height: var(--control-sm);
+  height: var(--control-sm);
 }
 
 .field-label {
@@ -162,13 +166,16 @@ function addHeader() {
 }
 
 .remove-header {
-  inline-size: 20px;
-  block-size: 20px;
+  color: var(--fg-secondary);
+}
+
+.remove-header:hover,
+.remove-header:focus-visible {
+  color: var(--danger-text);
 }
 
 @media (max-width: 560px) {
-  .form-grid,
-  .header-line {
+  .form-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

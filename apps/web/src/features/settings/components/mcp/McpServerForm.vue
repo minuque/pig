@@ -55,7 +55,7 @@
           :model-value="draft.authProvider || NONE"
           @update:model-value="draft.authProvider = $event === NONE ? '' : String($event)"
         >
-          <SelectTrigger :aria-label="t('settings.mcp.form.authProvider')">
+          <SelectTrigger class="form-select" :aria-label="t('settings.mcp.form.authProvider')">
             {{ providerLabel }}
           </SelectTrigger>
 
@@ -96,12 +96,17 @@
                 :model-value="draft.oauthClientRegistration || UNSET"
                 @update:model-value="onRegistration"
               >
-                <SelectTrigger :aria-label="t('settings.mcp.form.oauthClientRegistration')">
+                <SelectTrigger
+                  class="form-select"
+                  :aria-label="t('settings.mcp.form.oauthClientRegistration')"
+                >
                   {{ registrationLabel(draft.oauthClientRegistration) }}
                 </SelectTrigger>
 
                 <SelectContent>
-                  <SelectItem :value="UNSET">—</SelectItem>
+                  <SelectItem :value="UNSET">
+                    {{ t("settings.mcp.form.oauthRegistrationUnset") }}
+                  </SelectItem>
 
                   <SelectItem v-for="option in REGISTRATIONS" :key="option" :value="option">
                     {{ registrationLabel(option) }}
@@ -151,7 +156,9 @@
       </span>
 
       <Select v-model="draft.exposure" size="m">
-        <SelectTrigger :aria-label="t('settings.mcp.exposure')">{{ draft.exposure }}</SelectTrigger>
+        <SelectTrigger class="form-select" :aria-label="t('settings.mcp.exposure')">
+          {{ draft.exposure }}
+        </SelectTrigger>
 
         <SelectContent>
           <SelectItem v-for="option in EXPOSURES" :key="option" :value="option">
@@ -198,7 +205,15 @@
         {{ t("common.cancel") }}
       </Button>
 
-      <Button type="submit" size="s" :loading="saving">{{ t("common.save") }}</Button>
+      <Button
+        type="submit"
+        size="s"
+        :variant="inline ? 'secondary' : 'solid'"
+        color="accent"
+        :loading="saving"
+      >
+        {{ t("common.save") }}
+      </Button>
     </div>
   </form>
 </template>
@@ -235,7 +250,12 @@ const REGISTRATION_KEYS = {
   dcr: "settings.mcp.form.oauthRegistrationDcr",
   cimd: "settings.mcp.form.oauthRegistrationCimd",
 } as const
-const props = defineProps<{ state: McpState; scope: string; server?: McpServerView | undefined }>()
+const props = defineProps<{
+  state: McpState
+  scope: string
+  server?: McpServerView | undefined
+  inline?: boolean | undefined
+}>()
 const emit = defineEmits<{ saved: [name: string]; cancel: [] }>()
 const { t } = useI18n()
 const draft = reactive(draftFromConfig(props.server?.name ?? "", props.server?.config ?? {}))
@@ -263,7 +283,7 @@ const providerLabel = computed(
 )
 
 function registrationLabel(value: OAuthRegistration) {
-  return value ? t(REGISTRATION_KEYS[value]) : "—"
+  return value ? t(REGISTRATION_KEYS[value]) : t("settings.mcp.form.oauthRegistrationUnset")
 }
 
 function onRegistration(value: unknown) {
@@ -322,6 +342,11 @@ onMounted(() => void props.state.loadProviders())
 
 .field-stack {
   align-items: flex-start;
+}
+
+.form-select {
+  width: min(100%, 20rem);
+  min-width: 14rem;
 }
 
 .field-inline {

@@ -6,43 +6,39 @@
         <SettingTip :text="t('settings.models.defaultModelTip')" />
       </span>
 
-      <span class="bar-control">
-        <VendorMark
-          v-if="current"
-          :vendor="current.provider.id"
-          :name="current.provider.name"
-          :size="16"
-        />
-
-        <Select
-          size="s"
-          :model-value="current?.key ?? null"
-          :disabled="!options.length"
-          @update:model-value="onModel"
+      <Select
+        size="s"
+        :model-value="current?.key ?? null"
+        :disabled="!options.length"
+        @update:model-value="onModel"
+      >
+        <SelectTrigger
+          class="bar-select model-select"
+          :placeholder="t('settings.models.defaultModelPlaceholder')"
+          :aria-label="t('settings.models.defaultModel')"
         >
-          <SelectTrigger
-            class="bar-select"
-            :placeholder="t('settings.models.defaultModelPlaceholder')"
-            :aria-label="t('settings.models.defaultModel')"
-          />
+          <span v-if="current" class="selected-model">
+            <VendorMark :vendor="current.provider.id" :name="current.provider.name" :size="14" />
+            <span class="selected-model-name">{{ current.model.name }}</span>
+          </span>
+        </SelectTrigger>
 
-          <SelectContent>
-            <SelectGroup v-for="group in grouped" :key="group.provider.id">
-              <SelectLabel>{{ group.provider.name }}</SelectLabel>
+        <SelectContent>
+          <SelectGroup v-for="group in grouped" :key="group.provider.id">
+            <SelectLabel>{{ group.provider.name }}</SelectLabel>
 
-              <SelectItem
-                v-for="option in group.options"
-                :key="option.key"
-                :value="option.key"
-                :label="option.model.name"
-              >
-                <VendorMark :vendor="option.provider.id" :name="option.provider.name" :size="14" />
-                {{ option.model.name }}
-              </SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </span>
+            <SelectItem
+              v-for="option in group.options"
+              :key="option.key"
+              :value="option.key"
+              :label="option.model.name"
+            >
+              <VendorMark :vendor="option.provider.id" :name="option.provider.name" :size="14" />
+              {{ option.model.name }}
+            </SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>
     </div>
 
     <div class="bar-field">
@@ -63,7 +59,11 @@
         <SelectTrigger
           class="bar-select thinking-select"
           :aria-label="t('settings.models.defaultThinking')"
-        />
+        >
+          <template v-if="defaultModel?.thinkingLevel">
+            {{ formatThinkingLevel(defaultModel.thinkingLevel) }}
+          </template>
+        </SelectTrigger>
 
         <SelectContent>
           <SelectItem
@@ -72,7 +72,7 @@
             :value="level"
             :disabled="level !== 'off' && current?.model.reasoning === false"
           >
-            {{ level }}
+            {{ formatThinkingLevel(level) }}
           </SelectItem>
         </SelectContent>
       </Select>
@@ -99,6 +99,7 @@ import {
   SelectLabel,
   SelectTrigger,
 } from "@pig/ui/select"
+import { formatThinkingLevel } from "@utils/thinking-level.js"
 import type {
   DefaultModelPatch,
   DefaultModelView,
@@ -174,6 +175,7 @@ function onThinking(value: unknown) {
 
 .bar-model {
   flex: 1;
+  min-width: 14rem;
 }
 
 .bar-label {
@@ -185,18 +187,28 @@ function onThinking(value: unknown) {
   line-height: var(--text-meta--line-height);
 }
 
-.bar-control {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.bar-select {
-  min-width: 0;
-  flex: 1;
+.model-select {
+  width: 100%;
 }
 
 .thinking-select {
-  width: 8rem;
+  width: 8.5rem;
+}
+
+.selected-model {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.selected-model > :first-child {
+  flex: none;
+}
+
+.selected-model-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

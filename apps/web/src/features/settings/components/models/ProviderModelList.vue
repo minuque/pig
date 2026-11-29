@@ -176,12 +176,15 @@ async function toggleEnabled(model: ProviderModelView, enabled: boolean) {
 
 .model-copy {
   display: flex;
+  flex: 1;
   min-width: 0;
   align-items: baseline;
   gap: var(--space-xs);
 }
 
 .model-name {
+  flex: 0 1 auto;
+  min-width: 5rem;
   overflow: hidden;
   color: var(--fg);
   font-size: var(--text-body);
@@ -191,10 +194,14 @@ async function toggleEnabled(model: ProviderModelView, enabled: boolean) {
 }
 
 .model-meta {
-  flex: none;
+  flex: 0 2 auto;
+  min-width: 0;
+  overflow: hidden;
   color: var(--fg-secondary);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .model-test {

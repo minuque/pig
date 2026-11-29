@@ -271,12 +271,16 @@ export function useArchivePane(controller: () => ArchiveController) {
   async function archiveIds(ids: readonly string[]): Promise<void> {
     if (ids.length === 0) return
     removeFromSelection(ids)
+
+    if (inspectedId.value && ids.includes(inspectedId.value)) inspectedId.value = null
     await controller().archiveSessions(ids)
   }
 
   async function unarchiveIds(ids: readonly string[]): Promise<void> {
     if (ids.length === 0) return
     removeFromSelection(ids)
+
+    if (inspectedId.value && ids.includes(inspectedId.value)) inspectedId.value = null
     await controller().unarchiveSessions(ids)
   }
 

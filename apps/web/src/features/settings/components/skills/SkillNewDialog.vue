@@ -1,7 +1,7 @@
 <template>
   <Dialog v-model:open="open">
     <DialogContent class="new-dialog">
-      <DialogTitle>{{ t("settings.skills.newSkill") }}</DialogTitle>
+      <DialogTitle>{{ t("settings.skills.newSkillTitle") }}</DialogTitle>
 
       <form class="new-form" @submit.prevent="submit">
         <Field :invalid="Boolean(nameError)">
@@ -117,6 +117,7 @@ async function submit() {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+  margin-block-start: var(--space-md);
 }
 
 .label-row {
@@ -131,6 +132,7 @@ async function submit() {
 }
 
 .when-input {
+  min-block-size: 4.5rem;
   max-block-size: 10rem;
 }
 

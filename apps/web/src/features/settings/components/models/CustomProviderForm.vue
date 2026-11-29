@@ -9,7 +9,7 @@
         <h2 class="provider-detail-title">{{ displayName }}</h2>
 
         <div class="detail-sub">
-          <span class="detail-id">{{ draft.id || t("settings.models.newProvider") }}</span>
+          <span v-if="draft.id" class="detail-id">{{ draft.id }}</span>
 
           <Badge variant="soft" color="neutral">
             {{ t("settings.models.group.custom") }}
