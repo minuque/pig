@@ -88,9 +88,18 @@
               <template v-for="(crumb, index) in crumbs" :key="`${index}-${crumb.label}`">
                 <span v-if="index > 0" class="crumb-sep" aria-hidden="true">/</span>
 
-                <button v-if="crumb.action" type="button" class="crumb" @click="crumb.action()">
-                  {{ crumb.label }}
-                </button>
+                <Link
+                  v-if="crumb.action"
+                  type="button"
+                  color="neutral"
+                  underline="none"
+                  class="crumb"
+                  @click="crumb.action()"
+                >
+                  <template #render="{ props: part }">
+                    <button v-bind="part">{{ crumb.label }}</button>
+                  </template>
+                </Link>
 
                 <span
                   v-else
@@ -160,6 +169,7 @@ import {
 import { sessionArchives } from "@client/session-archives.js"
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@pig/ui/command"
 import { Kbd } from "@pig/ui/kbd"
+import { Link } from "@pig/ui/link"
 import { IconButton } from "@pig/ui/button"
 import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 import AppearancePane from "./AppearancePane.vue"
