@@ -19,6 +19,7 @@ defineProps<{ placeholder: string }>()
   align-items: center;
   gap: var(--space-xs);
   padding: calc(var(--spacing) * 1.5) calc(var(--space-xs) * 2);
+  border-block-end: var(--border-width) solid var(--glass-footer-border);
 }
 
 :where([data-slot="command-palette-input"] > [data-slot="command-palette-lead"]) {
