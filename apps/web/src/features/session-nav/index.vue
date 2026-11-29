@@ -1,5 +1,5 @@
 <template>
-  <div class="session-nav">
+  <div ref="rootEl" class="session-nav">
     <div class="titlebar-drag" aria-hidden="true"></div>
 
     <NavHeader
@@ -14,9 +14,9 @@
     <SessionSearch
       v-model:open="searchOpen"
       v-model:picking="pickingProject"
-      :sessions="listedSessions"
+      :sessions="searchable"
       :groups="groups"
-      @open="openSession"
+      @open="onSearchOpen"
       @create="onCreateInDir"
     />
 
@@ -53,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, watch } from "vue"
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue"
 import { useEventListener } from "@vueuse/core"
 import { useRouter } from "vue-router"
 import { useI18n } from "@i18n/index.js"
@@ -82,7 +82,8 @@ const {
   navError: workspaceError,
   addWorkspace,
   setDraftSession,
-  listedSessions,
+  searchSessions,
+  revealSession,
   openSession,
   primeSession,
   sectionsFor,
@@ -114,6 +115,21 @@ const include = computed(
     sessionInProjects(session.cwd, scopeFilter.value),
 )
 const sections = sectionsFor(include)
+const searchable = computed(() => searchSessions.value.filter(include.value))
+const rootEl = useTemplateRef<HTMLElement>("rootEl")
+const pendingReveal = shallowRef<string>()
+
+watch([pendingReveal, sections], async ([id]) => {
+  if (!id || !revealSession(id, include.value)) return
+  pendingReveal.value = undefined
+  await nextTick()
+  rootEl.value?.querySelector(`a[href$="/sessions/${id}"]`)?.scrollIntoView({ block: "nearest" })
+})
+
+function onSearchOpen(id: string): void {
+  pendingReveal.value = id
+  openSession(id)
+}
 
 function highlightedCwd(): string | undefined {
   const id = highlightedSessionId.value

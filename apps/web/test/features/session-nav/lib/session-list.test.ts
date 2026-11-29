@@ -4,6 +4,7 @@ import {
   conversationItemCount,
   filterSessionsForSearch,
   groupSessionsByProject,
+  locateSession,
   moveSessionId,
   sessionCardFoot,
   sessionOutcome,
@@ -156,6 +157,41 @@ describe("sidebarSections", () => {
     })
 
     expect(more[0]?.sessions).toHaveLength(35)
+  })
+
+  it("打开中的已归档会话排在已完成段首并带归档标记，不进置顶", () => {
+    const sections = sidebarSections({
+      ...base,
+      pinnedOrder: ["arc"],
+      placement: (id: string) => ({ running: false, settled: id === "done" }),
+      archivedId: "arc",
+      sessions: [
+        { id: "done", createdAt: 1, updatedAt: now - 100, cwd: "/a" },
+        { id: "arc", createdAt: 2, updatedAt: now - 9000, cwd: "/a" },
+      ],
+    })
+
+    expect(sections.map((section) => section.key)).toEqual(["settled"])
+    expect(sections[0]?.sessions.map((session) => [session.id, session.archived])).toEqual([
+      ["arc", true],
+      ["done", undefined],
+    ])
+  })
+})
+
+describe("locateSession", () => {
+  it("返回会话所在分段与需要展开的页数", () => {
+    const sessions = Array.from({ length: 40 }, (_, index) => ({
+      id: `s${index}`,
+      createdAt: index,
+      updatedAt: index,
+      cwd: "/a",
+    }))
+    const input = { sessions, placement: () => ({ running: false, settled: true }) }
+
+    expect(locateSession(input, "s30")).toEqual({ key: "settled", more: 0 })
+    expect(locateSession(input, "s0")).toEqual({ key: "settled", more: 2 })
+    expect(locateSession(input, "missing")).toBeUndefined()
   })
 })
 

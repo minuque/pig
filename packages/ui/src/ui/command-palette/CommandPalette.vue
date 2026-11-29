@@ -9,7 +9,7 @@
         v-model:query="query"
         :controller="controller"
         data-command-palette-body
-        :filter="false"
+        :filter="filter"
         @keydown.capture="onKeydown"
       >
         <slot />
@@ -39,13 +39,15 @@
 <script setup lang="ts">
 import { ArrowDownIcon, ArrowUpIcon } from "@lucide/vue"
 import { provide } from "vue"
-import { Command, createCommandController } from "@ui-sdk/vue/command"
+import { Command, createCommandController, type SearchFilter } from "@ui-sdk/vue/command"
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "@ui-sdk/vue/dialog"
 import { useUiLabels } from "../../core/config.js"
 import { Kbd } from "../kbd/index.js"
 import { commandPaletteKey } from "./context.js"
 
-defineProps<{ open: boolean; title: string }>()
+withDefaults(defineProps<{ open: boolean; title: string; filter?: SearchFilter<string> }>(), {
+  filter: false,
+})
 
 const emit = defineEmits<{ "update:open": [open: boolean] }>()
 const query = defineModel<string>("query", { default: "" })

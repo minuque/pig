@@ -1,9 +1,17 @@
 <template>
-  <CommandItem :value="value" :disabled="disabled" @select="emit('select')">
+  <CommandItem
+    :value="value"
+    v-bind="{ ...(label !== undefined && { label }), ...(keywords && { keywords }) }"
+    :disabled="disabled"
+    @select="emit('select')"
+  >
     <span v-if="$slots.icon" data-slot="command-palette-item-icon"><slot name="icon" /></span>
 
     <span data-slot="command-palette-item-main">
-      <span data-slot="command-palette-item-title"><slot /></span>
+      <span data-slot="command-palette-item-title">
+        <CommandItemText v-if="label">{{ label }}</CommandItemText>
+        <slot v-else />
+      </span>
 
       <span v-if="$slots.description" data-slot="command-palette-item-description">
         <slot name="description" />
@@ -15,9 +23,9 @@
 </template>
 
 <script setup lang="ts">
-import { CommandItem } from "@ui-sdk/vue/command"
+import { CommandItem, CommandItemText } from "@ui-sdk/vue/command"
 
-defineProps<{ value: string; disabled?: boolean }>()
+defineProps<{ value: string; label?: string; keywords?: string[]; disabled?: boolean }>()
 
 const emit = defineEmits<{ select: [] }>()
 </script>
@@ -71,6 +79,12 @@ const emit = defineEmits<{ select: [] }>()
 
 :where([data-slot="command-palette-item-title"]) {
   line-height: var(--control-2xs);
+}
+
+:where([data-slot="command-item-text"] mark) {
+  background: none;
+  color: inherit;
+  font-weight: var(--font-weight-semibold);
 }
 
 :where([data-slot="command-palette-item-description"]) {

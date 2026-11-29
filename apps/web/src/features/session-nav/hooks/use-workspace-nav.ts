@@ -28,6 +28,7 @@ import {
   draftSessionId,
   groupSessionsByProject,
   listSessionsForSidebar,
+  locateSession,
   sidebarSections,
 } from "@features/session-nav/lib/session-list.js"
 import type { SidebarPlacement, SidebarSection } from "@features/session-nav/type.js"
@@ -75,10 +76,18 @@ export function useWorkspaceNav(
   const allSessions = computed(() =>
     sessions.value.filter((session) => !deletingIds.value.has(session.id)),
   )
+  const openArchivedId = computed(() => {
+    const id = admin.sessionId.value
+    return id && archivedSessionIds.value.has(id) ? id : undefined
+  })
   const visibleSessions = computed(() => {
     const all = allSessions.value
     const archived = archivedSessionIds.value
-    const list = archived.size === 0 ? all : all.filter((session) => !archived.has(session.id))
+    const open = openArchivedId.value
+    const list =
+      archived.size === 0
+        ? all
+        : all.filter((session) => !archived.has(session.id) || session.id === open)
     const draft = draftSession.value
     return draft && !list.some((session) => session.id === draft.id) ? [draft, ...list] : list
   })
@@ -97,6 +106,7 @@ export function useWorkspaceNav(
     })),
   )
   const listedSessions = computed(() => applyTitles(listSessionsForSidebar(visibleSessions.value)))
+  const searchSessions = computed(() => applyTitles(listSessionsForSidebar(allSessions.value)))
   const moreBySection = shallowRef<Record<string, number>>({})
 
   function applyTitles(list: readonly SessionMetadata[]): SessionMetadata[] {
@@ -183,8 +193,31 @@ export function useWorkspaceNav(
         pinnedOrder: toValue(pinnedOrder),
         placement,
         moreBySection: moreBySection.value,
+        archivedId: openArchivedId.value,
       })
     })
+  }
+
+  function revealSession(
+    id: string,
+    pinnedOrder: readonly string[],
+    placement: (id: string) => SidebarPlacement,
+    include?: (session: SessionMetadata) => boolean,
+  ): boolean {
+    const sessions = include ? listedSessions.value.filter(include) : listedSessions.value
+    const spot = locateSession(
+      { sessions, pinnedOrder, placement, archivedId: openArchivedId.value },
+      id,
+    )
+
+    if (!spot) return false
+    expandSection(spot.key)
+
+    if (spot.more > (moreBySection.value[spot.key] ?? 0)) {
+      moreBySection.value = { ...moreBySection.value, [spot.key]: spot.more }
+    }
+
+    return true
   }
 
   async function addWorkspace() {
@@ -393,6 +426,8 @@ export function useWorkspaceNav(
     groups,
     allSessions,
     listedSessions,
+    searchSessions,
+    revealSession,
     moreBySection,
     revealMore,
     collapseGroup,

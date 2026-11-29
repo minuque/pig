@@ -22,6 +22,16 @@
     </div>
   </Banner>
 
+  <Banner v-if="archived" class="workbench-banner" size="s">
+    <div class="workbench-banner-row">
+      <span>{{ t("session.archivedNotice") }}</span>
+
+      <Button type="button" size="s" variant="secondary" @click="restore">
+        {{ t("session.unarchive") }}
+      </Button>
+    </div>
+  </Banner>
+
   <Banner v-if="historyError && sessionId" class="workbench-banner" color="danger" size="s">
     <div class="workbench-banner-row">
       <span>{{ t("session.historyRefreshFailed") }}</span>
@@ -38,10 +48,17 @@ import { useI18n } from "@i18n/index.js"
 import { Banner } from "@pig/ui/banner"
 import { Button } from "@pig/ui/button"
 import { useSession } from "@features/session/index.js"
+import { archivedSessionIds, unarchiveSessions } from "@client/session-archives.js"
+import { computed } from "vue"
 
 const { t } = useI18n()
 const { sessionId, reconnecting, reconnectFailed, reconnectNow, historyError, retryHistory } =
   useSession()
+const archived = computed(() => !!sessionId.value && archivedSessionIds.value.has(sessionId.value))
+
+function restore(): void {
+  if (sessionId.value) void unarchiveSessions([sessionId.value])
+}
 </script>
 
 <style scoped>

@@ -13,6 +13,7 @@ export interface SidebarSession {
   updatedAt: number
   sortKey: number
   draft?: boolean
+  archived?: boolean
 }
 
 export type SidebarSessionState = "waiting" | "running" | "unread" | "error"

@@ -96,7 +96,10 @@
 
                     <template v-else>
                       <span class="title">{{ session.title }}</span>
-                      <SessionStateSlot v-bind="slotProps" v-on="slotEvents" />
+                      <Badge v-if="session.archived" variant="soft" color="neutral">
+                        {{ t("session.archived") }}
+                      </Badge>
+                      <SessionStateSlot v-else v-bind="slotProps" v-on="slotEvents" />
                     </template>
                   </template>
                 </component>
@@ -150,6 +153,8 @@ import SessionPinToggle from "@features/session-nav/components/SessionPinToggle.
 import SessionRenameInput from "@features/session-nav/components/SessionRenameInput.vue"
 import SessionStateSlot from "@features/session-nav/components/SessionStateSlot.vue"
 import ProjectIcon from "@features/session-nav/components/ProjectIcon.vue"
+import { Badge } from "@pig/ui/badge"
+import { useI18n } from "@i18n/index.js"
 import { hoverBlocked } from "@features/session-nav/lib/hover-gate.js"
 import { workspaceName } from "@features/session-nav/lib/format.js"
 import type { SidebarRowFoot, SidebarSession } from "@features/session-nav/type.js"
@@ -187,6 +192,7 @@ const emit = defineEmits<{
   archive: [id: string]
   sweepStart: [event: PointerEvent]
 }>()
+const { t } = useI18n()
 const forkHover = shallowRef(false)
 const menuOpen = shallowRef(false)
 const hoverOpen = shallowRef(false)

@@ -3,6 +3,7 @@
     v-model:query="query"
     :open="open"
     :title="t('nav.search')"
+    filter="contains"
     @update:open="emit('update:open', $event)"
   >
     <CommandPaletteInput
@@ -23,10 +24,11 @@
           v-for="project in projects"
           :key="project.path"
           :value="`project:${project.path}`"
+          :label="project.name"
+          :keywords="[project.path]"
           @select="create(project.path)"
         >
           <template #icon><ProjectIcon :path="project.path" class="size-icon-lg" /></template>
-          {{ project.name }}
           <template #description>{{ project.path }}</template>
 
           <template #trailing>
@@ -63,10 +65,11 @@
           v-for="row in rows"
           :key="row.id"
           :value="row.id"
+          :label="row.title"
+          :keywords="row.cwd ? [workspaceName(row.cwd)] : []"
           @select="activate(row.id)"
         >
           <template #icon><MessageSquareIcon class="size-icon-lg" /></template>
-          {{ row.title }}
           <template v-if="row.cwd" #description>
             <span class="row-project">
               <ProjectIcon class="row-project-icon" :path="row.cwd" fallback="monogram" />
@@ -75,6 +78,9 @@
           </template>
 
           <template #trailing>
+            <Badge v-if="row.archived" variant="soft" color="neutral">
+              {{ t("session.archived") }}
+            </Badge>
             <span class="row-time">{{ row.time }}</span>
           </template>
         </CommandPaletteItem>
@@ -88,14 +94,13 @@ import { computed, shallowRef, watch } from "vue"
 import type { SessionMetadata } from "@/types/common-type.js"
 import { useI18n } from "@i18n/index.js"
 import ProjectIcon from "@features/session-nav/components/ProjectIcon.vue"
-import {
-  filterSessionsForSearch,
-  sortSessionsForSidebar,
-} from "@features/session-nav/lib/session-list.js"
+import { archivedSessionIds } from "@client/session-archives.js"
+import { filterSessionsForSearch } from "@features/session-nav/lib/session-list.js"
 import { formatRelativeTime, workspaceName } from "@features/session-nav/lib/format.js"
 import type { SessionGroup } from "@features/session-nav/type.js"
 import { useProjectPrefs } from "@features/session-nav/hooks/use-project-prefs.js"
 import { orderPinnedFirst } from "@features/session-nav/lib/project-prefs.js"
+import { Badge } from "@pig/ui/badge"
 import { IconButton } from "@pig/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 import {
@@ -121,26 +126,23 @@ const picking = defineModel<boolean>("picking", { default: false })
 const { t } = useI18n()
 const { prefs, isPinned, togglePinned } = useProjectPrefs()
 const query = shallowRef("")
-const needle = computed(() => query.value.trim().toLowerCase())
-const rows = computed(() => {
-  const filtered = filterSessionsForSearch(props.sessions, query.value)
-  return sortSessionsForSidebar(filtered)
+const rows = computed(() =>
+  filterSessionsForSearch(props.sessions, query.value)
     .slice(0, 50)
     .map((session) => ({
       id: session.id,
       title: session.sessionName?.trim() || t("session.untitled"),
       cwd: session.cwd,
+      archived: archivedSessionIds.value.has(session.id),
       time: formatRelativeTime(session.updatedAt ?? session.createdAt),
-    }))
-})
+    })),
+)
 const projects = computed(() =>
-  orderPinnedFirst(props.groups, prefs.value.pinned)
-    .map((group) => ({
-      path: group.canonicalPath,
-      name: workspaceName(group.canonicalPath),
-      pinned: isPinned(group.canonicalPath),
-    }))
-    .filter((project) => project.path.toLowerCase().includes(needle.value)),
+  orderPinnedFirst(props.groups, prefs.value.pinned).map((group) => ({
+    path: group.canonicalPath,
+    name: workspaceName(group.canonicalPath),
+    pinned: isPinned(group.canonicalPath),
+  })),
 )
 
 function pinLabel(project: { name: string; pinned: boolean }) {

@@ -231,6 +231,8 @@ export function createPageNav(session: SessionContext): NavContext {
     groups: computed(() => PAGE_GROUPS),
     allSessions,
     listedSessions: allSessions,
+    searchSessions: allSessions,
+    revealSession: () => true,
     projectByCwd: computed(() => new Map()),
     runningIds: computed(() => new Set(Object.keys(PAGE_RUNNING_SINCE))),
     cardFootById: computed(() => PAGE_FOOTS),

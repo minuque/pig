@@ -101,7 +101,7 @@ export function groupSessionsByProject(
   ]
 }
 
-export function toSidebarSession(session: SessionMetadata): SidebarSession {
+export function toSidebarSession(session: SessionMetadata, archivedId?: string): SidebarSession {
   return {
     id: session.id,
     title: sessionTitle(session),
@@ -110,6 +110,7 @@ export function toSidebarSession(session: SessionMetadata): SidebarSession {
     ...(session.cwd !== undefined ? { cwd: session.cwd } : {}),
     updatedAt: sessionRecency(session),
     ...(isDraftSessionId(session.id) ? { draft: true } : {}),
+    ...(session.id === archivedId ? { archived: true } : {}),
   }
 }
 
@@ -119,6 +120,7 @@ function toSection(
   sessions: readonly SessionMetadata[],
   moreBySection: Readonly<Record<string, number>>,
   initial?: number,
+  archivedId?: string,
 ): SidebarSection {
   const extra = moreBySection[kind] ?? 0
   const shown =
@@ -129,28 +131,35 @@ function toSection(
     key: kind,
     kind,
     label,
-    sessions: sessions.slice(0, shown).map((session) => toSidebarSession(session)),
+    sessions: sessions.slice(0, shown).map((session) => toSidebarSession(session, archivedId)),
     total: sessions.length,
     shown,
   }
 }
 
-export function sidebarSections(input: {
+interface SectionsInput {
   sessions: readonly SessionMetadata[]
   pinnedOrder?: readonly string[]
   placement: (id: string) => SidebarPlacement
   moreBySection: Readonly<Record<string, number>>
-}): SidebarSection[] {
+  archivedId?: string | undefined
+}
+
+export function sidebarSections(input: SectionsInput): SidebarSection[] {
   const list = listSessionsForSidebar(input.sessions)
   const buckets: Record<"active" | "working" | "settled", SessionMetadata[]> = {
     active: [],
     working: [],
     settled: [],
   }
+  const archived = list.find((session) => session.id === input.archivedId)
+
+  if (archived) buckets.settled.push(archived)
 
   for (const session of list) {
     const place = input.placement(session.id)
 
+    if (session === archived) continue
     if (place.settled) buckets.settled.push(session)
     else if (place.running) buckets.working.push(session)
     else buckets.active.push(session)
@@ -160,7 +169,7 @@ export function sidebarSections(input: {
   const pinned = (input.pinnedOrder ?? []).flatMap((id) => {
     const session = byId.get(id)
 
-    if (!session) return []
+    if (!session || session === archived) return []
     const place = input.placement(id)
     return place.settled ? [] : [session]
   })
@@ -194,6 +203,7 @@ export function sidebarSections(input: {
             buckets.settled,
             input.moreBySection,
             SECTION_PAGE,
+            input.archivedId,
           ),
         ]
       : []),
@@ -267,6 +277,30 @@ export function sessionOutcome(items: readonly TranscriptItem[]): "complete" | "
 
     if (item?.role !== "assistant") continue
     return item.status === "error" ? "error" : "complete"
+  }
+
+  return undefined
+}
+
+export function locateSession(
+  input: Omit<SectionsInput, "moreBySection">,
+  id: string,
+): { key: string; more: number } | undefined {
+  const sections = sidebarSections({
+    ...input,
+    moreBySection: { active: Infinity, settled: Infinity },
+  })
+
+  for (const section of sections) {
+    const index = section.sessions.findIndex((session) => session.id === id)
+
+    if (index < 0) continue
+    const initial = section.kind === "active" ? ACTIVE_PAGE : SECTION_PAGE
+    const more =
+      section.kind === "active" || section.kind === "settled"
+        ? Math.max(0, Math.ceil((index + 1 - initial) / SECTION_STEP))
+        : 0
+    return { key: section.key, more }
   }
 
   return undefined

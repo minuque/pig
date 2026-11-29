@@ -280,6 +280,9 @@ function createNav(
     collapseGroup: nav.collapseGroup,
     sectionsFor: (include?: Parameters<typeof nav.sectionsFor>[2]) =>
       nav.sectionsFor(markers.pinnedOrder, placementOf, include),
+    searchSessions: nav.searchSessions,
+    revealSession: (id: string, include?: Parameters<typeof nav.revealSession>[3]) =>
+      nav.revealSession(id, markers.pinnedOrder.value, placementOf, include),
     moreBySection: nav.moreBySection,
     runningSince,
     settledIds: markers.settledIds,
