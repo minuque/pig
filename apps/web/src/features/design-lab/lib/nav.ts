@@ -91,7 +91,10 @@ function demo(name: string, title = same(name)): NavItem[] {
   return load ? [{ path, title, view: defineAsyncComponent(load) }] : []
 }
 
+const DEMO_GROUPS = demoGroups()
+
 export const NAV: NavGroup[] = [
+  ...DEMO_GROUPS.filter((group) => group.id === "business"),
   {
     id: "tokens",
     title: { zh: "设计变量", en: "Tokens" },
@@ -101,7 +104,7 @@ export const NAV: NavGroup[] = [
       view: () => h(TokenCategory, { category }),
     })),
   },
-  ...demoGroups(),
+  ...DEMO_GROUPS.filter((group) => group.id !== "business"),
 ]
 
 function demoGroups(): NavGroup[] {
