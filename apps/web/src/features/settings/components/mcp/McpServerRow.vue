@@ -6,7 +6,7 @@
           <span class="row-name">
             {{ server.name }}
 
-            <Badge v-if="server.override" variant="soft" color="info">
+            <Badge v-if="server.override" size="s" variant="soft" color="info">
               {{ t("settings.mcp.override") }}
             </Badge>
 

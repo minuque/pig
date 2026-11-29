@@ -15,7 +15,7 @@
             <Tooltip v-if="manualOnly">
               <TooltipTrigger>
                 <template #render="{ props: part }">
-                  <Badge v-bind="part" variant="soft" color="neutral">
+                  <Badge v-bind="part" size="s" variant="soft" color="neutral">
                     {{ t("settings.skills.manualOnly") }}
                   </Badge>
                 </template>
@@ -24,7 +24,7 @@
               <TooltipContent>{{ t("settings.skills.manualOnlyTip") }}</TooltipContent>
             </Tooltip>
 
-            <Badge v-if="warning" variant="soft" color="warning" :title="warningTitle">
+            <Badge v-if="warning" size="s" variant="soft" color="warning" :title="warningTitle">
               {{ warning }}
             </Badge>
           </span>

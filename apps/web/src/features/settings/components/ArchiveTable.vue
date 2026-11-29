@@ -46,13 +46,13 @@
           <span role="rowheader" class="cell-session">
             <span class="cell-text row-title">{{ row.title }}</span>
             <StatusIndicator v-if="row.running" status="running" size="s" />
-            <Badge v-else-if="row.errored" color="danger" variant="soft">
+            <Badge v-else-if="row.errored" size="s" color="danger" variant="soft">
               {{ t("settings.archive.statusError") }}
             </Badge>
-            <Badge v-else-if="row.settled" color="success" variant="soft">
+            <Badge v-else-if="row.settled" size="s" color="success" variant="soft">
               {{ t("settings.archive.statusSettled") }}
             </Badge>
-            <Badge v-else-if="row.stale && !archived" color="neutral" variant="soft">
+            <Badge v-else-if="row.stale && !archived" size="s" color="neutral" variant="soft">
               {{ t("settings.archive.statusStale") }}
             </Badge>
           </span>

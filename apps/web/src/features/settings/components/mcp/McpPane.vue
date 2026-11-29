@@ -97,7 +97,7 @@
           <span class="row-main">
             <span class="row-name">
               {{ entry.name }}
-              <Badge variant="soft" color="warning">{{ t("settings.mcp.invalid") }}</Badge>
+              <Badge size="s" variant="soft" color="warning">{{ t("settings.mcp.invalid") }}</Badge>
             </span>
 
             <span class="row-sub">{{ entry.message }}</span>

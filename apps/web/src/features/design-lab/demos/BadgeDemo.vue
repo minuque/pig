@@ -17,6 +17,13 @@
         <Badge color="danger">Red</Badge>
       </div>
     </Variant>
+
+    <Variant title="Sizes">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <Badge size="s">Small</Badge>
+        <Badge size="m">Medium</Badge>
+      </div>
+    </Variant>
   </Story>
 </template>
 

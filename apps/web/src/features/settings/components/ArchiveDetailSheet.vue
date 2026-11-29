@@ -13,10 +13,10 @@
           <StatusIndicator status="running" size="s" />
           <span>{{ t("settings.archive.statusRunning") }}</span>
         </span>
-        <Badge v-else-if="shown.errored" color="danger" variant="soft">
+        <Badge v-else-if="shown.errored" size="s" color="danger" variant="soft">
           {{ t("settings.archive.statusError") }}
         </Badge>
-        <Badge v-else-if="shown.settled" color="success" variant="soft">
+        <Badge v-else-if="shown.settled" size="s" color="success" variant="soft">
           {{ t("settings.archive.statusSettled") }}
         </Badge>
 

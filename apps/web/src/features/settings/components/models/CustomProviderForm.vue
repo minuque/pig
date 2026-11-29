@@ -11,7 +11,7 @@
         <div class="detail-sub">
           <span v-if="draft.id" class="detail-id">{{ draft.id }}</span>
 
-          <Badge variant="soft" color="neutral">
+          <Badge size="s" variant="soft" color="neutral">
             {{ t("settings.models.group.custom") }}
           </Badge>
         </div>
