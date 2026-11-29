@@ -1,23 +1,17 @@
 <template>
   <NodeViewWrapper as="span" class="chip-node" contenteditable="false" spellcheck="false">
-    <Tooltip v-if="reference.kind === 'session'">
-      <TooltipTrigger>
-        <template #render="{ props: part }">
-          <span
-            v-bind="part"
-            class="chip inline-chip"
-            data-tone="success"
-            :data-context-reference="source"
-            data-context-kind="session"
-          >
-            <MessageSquareIcon class="inline-chip-icon" aria-hidden="true" />
-            <span class="inline-chip-label">{{ reference.label }}</span>
-          </span>
-        </template>
-      </TooltipTrigger>
-
-      <TooltipContent side="top">{{ reference.label }}</TooltipContent>
-    </Tooltip>
+    <InlineChip
+      v-if="reference.kind === 'session'"
+      tone="success"
+      :label="reference.label"
+      :tip="reference.label"
+      :data-context-reference="source"
+      data-context-kind="session"
+    >
+      <template #icon>
+        <MessageSquareIcon class="inline-chip-icon" aria-hidden="true" />
+      </template>
+    </InlineChip>
 
     <HoverCard v-else :disabled="isEditing">
       <HoverCardTrigger>
@@ -82,6 +76,7 @@ import { useI18n } from "@i18n/index.js"
 import { MessageSquareIcon, PenIcon, QuoteIcon } from "@components/icons/index.js"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@pig/ui/hover-card"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
+import InlineChip from "@features/composer/components/InlineChip.vue"
 import { composerChipActionsKey } from "@features/composer/lib/editor/chip-actions.js"
 import { contextReferenceAttrs } from "@features/composer/lib/editor/chip-tokens.js"
 import { nextCiteId } from "@features/composer/lib/editor/reply-citation.js"
