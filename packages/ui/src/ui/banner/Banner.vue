@@ -79,7 +79,6 @@ const ariaRole = computed(() => {
 <style>
 :where([data-slot="banner"]) {
   box-sizing: border-box;
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -90,6 +89,14 @@ const ariaRole = computed(() => {
 
 :where([data-slot="banner"][data-has-icon]) {
   grid-template-columns: auto minmax(0, 1fr);
+}
+
+:where([data-slot="banner"][data-dismissible]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+:where([data-slot="banner"][data-has-icon][data-dismissible]) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
 :where([data-slot="banner"][data-size="s"]) {
@@ -142,10 +149,6 @@ const ariaRole = computed(() => {
   min-inline-size: 0;
 }
 
-:where([data-slot="banner"][data-dismissible] [data-slot="banner-content"]) {
-  padding-inline-end: var(--space-lg);
-}
-
 :where([data-slot="banner-title"]) {
   font-weight: var(--font-weight-medium);
   text-wrap: balance;
@@ -162,8 +165,7 @@ const ariaRole = computed(() => {
 }
 
 :where([data-slot="banner-action"]) {
-  position: absolute;
-  inset-block-start: var(--space-xs);
-  inset-inline-end: var(--space-xs);
+  margin-block: calc((var(--text-body) * var(--text-body--line-height) - var(--control-xs)) / 2);
+  margin-inline-end: calc(var(--space-2xs) * -1);
 }
 </style>
