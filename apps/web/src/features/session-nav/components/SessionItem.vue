@@ -70,6 +70,7 @@
                         <SessionForkMark
                           v-if="foot?.parent"
                           :parent="foot.parent"
+                          :controller="forkCard"
                           @open="emit('open', $event)"
                           @hover="forkHover = $event"
                         />
@@ -116,6 +117,13 @@
         />
       </HoverCard>
 
+      <SessionForkCard
+        v-if="foot?.parent"
+        :parent="foot.parent"
+        :controller="forkCard"
+        @open="emit('open', $event)"
+      />
+
       <SessionItemMenu
         v-if="!placeholder"
         :session-id="session.id"
@@ -144,7 +152,8 @@
 import { computed, shallowRef, watch } from "vue"
 import { RouterLink } from "vue-router"
 import { ContextMenu, ContextMenuTrigger } from "@pig/ui/context-menu"
-import { HoverCard, HoverCardTrigger } from "@pig/ui/hover-card"
+import { HoverCard, HoverCardTrigger, createHoverCardController } from "@pig/ui/hover-card"
+import SessionForkCard from "@features/session-nav/components/SessionForkCard.vue"
 import SessionForkMark from "@features/session-nav/components/SessionForkMark.vue"
 import SessionHoverCard from "@features/session-nav/components/SessionHoverCard.vue"
 import SessionItemDelete from "@features/session-nav/components/SessionItemDelete.vue"
@@ -194,6 +203,7 @@ const emit = defineEmits<{
 }>()
 const { t } = useI18n()
 const forkHover = shallowRef(false)
+const forkCard = createHoverCardController()
 const menuOpen = shallowRef(false)
 const hoverOpen = shallowRef(false)
 const blocked = computed(() => hoverBlocked.value)
