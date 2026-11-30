@@ -42,6 +42,7 @@ const LAYOUT: { id: string; title: Label; items: (string | [string, Label])[] }[
       "Badge",
       "StatusIndicator",
       "RollText",
+      "FlowNumber",
       "Spinner",
       "Meter",
       "Progress",
