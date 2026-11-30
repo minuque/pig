@@ -73,6 +73,11 @@ const { t } = useI18n()
   block-size: var(--icon-lg);
 }
 
+.slot > :deep(.project-monogram) {
+  inline-size: calc(var(--icon-lg) * 1.25);
+  block-size: calc(var(--icon-lg) * 1.25);
+}
+
 .path {
   overflow: hidden;
   text-overflow: ellipsis;
