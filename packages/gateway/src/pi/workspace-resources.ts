@@ -1,6 +1,7 @@
 import type { DefaultResourceLoader, EventBus } from "@earendil-works/pi-coding-agent"
 
 import { canonicalizePath } from "../system/directory.js"
+import type { ExtensionAllowlist } from "../system/extension-allowlist.js"
 import { createResourceLoader } from "./resource-loader.js"
 
 export type ResourceSlot = { loader: DefaultResourceLoader; taken: boolean }
@@ -9,6 +10,7 @@ const MAX_RESOURCE_SLOTS = 2
 
 export interface WorkspaceResourcesOptions {
   agentDir?: string
+  allowlist?: ExtensionAllowlist
   disabled: boolean
 }
 

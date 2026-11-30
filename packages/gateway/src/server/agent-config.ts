@@ -3,6 +3,9 @@ import type { AgentConfigScope, LoginEvent, McpExposure } from "@pig/protocol"
 import { mcpConfigFile, readMcpScope, validateServer } from "../pi/mcp-config.js"
 import { patchMcpServer, putMcpServer, removeMcpServer } from "../pi/mcp-config-write.js"
 import type { PiHostService } from "../pi/service.js"
+import { readExtensionDetail, readExtensionFile } from "../pi/extension-detail.js"
+import { extensionSources, listExtensions } from "../pi/user-extensions.js"
+import { extensionKey } from "../system/extension-allowlist.js"
 import {
   createSkill,
   deleteSkill,
@@ -43,6 +46,18 @@ function ownServer(deps: AgentConfigDeps, scope: AgentConfigScope, name: string)
 
   if (!server) throw new HttpError(404, "NOT_FOUND")
   return server
+}
+
+async function knownExtension(deps: AgentConfigDeps, scope: AgentConfigScope, path: string) {
+  const sources = await extensionSources(
+    deps.hostService.agentDir,
+    scope,
+    deps.hostService.extensionAllowlist.read(),
+  )
+  const source = sources.find((item) => item.view.path === path)
+
+  if (!source) throw new HttpError(403, "FORBIDDEN")
+  return source
 }
 
 async function knownSkill(deps: AgentConfigDeps, scope: AgentConfigScope, path: string) {
@@ -209,6 +224,53 @@ const agentConfigRoutes = {
       scope !== "global" && own !== undefined && !own.override,
     )
     return { ok: true }
+  },
+
+  "GET /api/v1/platform/extensions": async ({ url, deps }) =>
+    listExtensions(
+      deps.hostService.agentDir,
+      await scopeOf(url.searchParams.get("scope"), deps),
+      deps.hostService.extensionAllowlist.read(),
+    ),
+
+  "GET /api/v1/platform/extensions/detail": async ({ url, deps }) => {
+    const scope = await scopeOf(url.searchParams.get("scope"), deps)
+    const source = await knownExtension(deps, scope, text(url.searchParams.get("path")))
+    const loaded = await deps.hostService.extensionCapabilities(
+      scope === "global" ? deps.hostService.agentDir : scope,
+    )
+    return readExtensionDetail(
+      source,
+      text(url.searchParams.get("locale")),
+      loaded.get(extensionKey(source.view.path)),
+    )
+  },
+
+  "GET /api/v1/platform/extensions/file": async ({ url, deps }) => {
+    const scope = await scopeOf(url.searchParams.get("scope"), deps)
+    const source = await knownExtension(deps, scope, text(url.searchParams.get("path")))
+    const result = await readExtensionFile(source, url.searchParams.get("file") ?? "")
+
+    if (result.status !== 200)
+      throw new HttpError(result.status, result.status === 403 ? "FORBIDDEN" : "NOT_FOUND")
+    return result.data
+  },
+
+  "PATCH /api/v1/platform/extensions/enabled": async (ctx) => {
+    const payload = await ctx.json()
+    const scope = await scopeOf(payload.scope, ctx.deps)
+    const path = text(payload.path)
+
+    if (typeof payload.enabled !== "boolean") throw new HttpError(400, "INVALID_REQUEST")
+    const allowlist = ctx.deps.hostService.extensionAllowlist
+    const view = await listExtensions(ctx.deps.hostService.agentDir, scope, allowlist.read())
+
+    const item = [...view.extensions, ...view.builtin].find((entry) => entry.path === path)
+
+    if (!item) throw new HttpError(403, "FORBIDDEN")
+    await allowlist.set(path, payload.enabled, item.scope === "builtin")
+    changed(ctx.deps, scope)
+    return { ok: true as const }
   },
 
   "GET /api/v1/platform/skill-settings": async ({ url, deps }) =>

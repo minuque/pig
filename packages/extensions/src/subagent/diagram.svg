@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 180" width="560" height="180" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b90a0"/></marker></defs>
+<rect x="20" y="65" width="120" height="50" rx="10" fill="rgba(110,121,214,0.12)" stroke="#6e79d6" stroke-width="1.5"/>
+<text x="80.0" y="95.0" text-anchor="middle" fill="#6e79d6">main agent</text>
+<line x1="145" y1="90" x2="230" y2="35" stroke="#8b90a0" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="145" y1="90" x2="230" y2="90" stroke="#8b90a0" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="145" y1="90" x2="230" y2="145" stroke="#8b90a0" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="235" y="15" width="120" height="40" rx="10" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/>
+<text x="295.0" y="40.0" text-anchor="middle" fill="#8b90a0">scout</text>
+<rect x="235" y="70" width="120" height="40" rx="10" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/>
+<text x="295.0" y="95.0" text-anchor="middle" fill="#8b90a0">planner</text>
+<rect x="235" y="125" width="120" height="40" rx="10" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/>
+<text x="295.0" y="150.0" text-anchor="middle" fill="#8b90a0">worker</text>
+<line x1="360" y1="35" x2="435" y2="85" stroke="#8b90a0" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<line x1="360" y1="90" x2="435" y2="90" stroke="#8b90a0" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<line x1="360" y1="145" x2="435" y2="95" stroke="#8b90a0" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<rect x="440" y="65" width="100" height="50" rx="10" fill="rgba(110,121,214,0.12)" stroke="#6e79d6" stroke-width="1.5"/>
+<text x="490.0" y="95.0" text-anchor="middle" fill="#6e79d6">results</text>
+</svg>

@@ -4,6 +4,8 @@ import type { useLocalWorkspaces } from "@client/local-cwd.js"
 import type { useGatewayClient } from "@client/gateway-connection.js"
 import type { SessionContext } from "@features/session/index.js"
 import type { ArchiveProjectView } from "@features/settings/index.js"
+import ProjectIcon from "@features/session-nav/components/ProjectIcon.vue"
+import { useWorkspaceAdmin } from "@features/session-nav/hooks/use-workspace-admin.js"
 import { useProjectPrefs } from "@features/session-nav/hooks/use-project-prefs.js"
 import { useSessionCards } from "@features/session-nav/hooks/use-session-cards.js"
 import { useSessionMarkers } from "@features/session-nav/hooks/use-session-markers.js"
@@ -23,7 +25,7 @@ import type {
 
 export { workspaceName } from "@features/session-nav/lib/format.js"
 
-export { default as ProjectIcon } from "@features/session-nav/components/ProjectIcon.vue"
+export { ProjectIcon }
 
 export {
   SESSION_DROP_EVENT,
@@ -287,7 +289,6 @@ function createNav(
     markFinished: markers.markFinished,
     reorderPinned: markers.reorderPinned,
     pinAt: markers.pinAt,
-    addingWorkspace: nav.addingWorkspace,
     connected: pi.connected,
     navError,
     lastCwd: cwd.lastCwd,
@@ -298,7 +299,16 @@ function createNav(
     closeSession,
     cancelPendingOpen,
     setDraftSession: nav.setDraftSession,
-    addWorkspace: nav.addWorkspace,
+    ...useWorkspaceAdmin({
+      local: cwd,
+      groups: nav.groups,
+      allSessions: nav.allSessions,
+      runningIds,
+      addWorkspace: nav.addWorkspace,
+      addingWorkspace: nav.addingWorkspace,
+      deleteSessions: nav.deleteSessions,
+      dropDraftSession: nav.dropDraftSession,
+    }),
     renameSession: nav.renameSession,
     deleteSession: nav.deleteSession,
     deleteSessions: nav.deleteSessions,

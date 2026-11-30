@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 180" width="560" height="180" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b90a0"/></marker></defs>
+<rect x="20" y="60" width="150" height="60" rx="10" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/>
+<text x="95.0" y="86.0" text-anchor="middle" fill="#8b90a0">@src/app.ts</text>
+<text x="95.0" y="104.0" text-anchor="middle" fill="#8b90a0" font-size="11">you type</text>
+<line x1="175" y1="90" x2="215" y2="90" stroke="#8b90a0" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M225 55h60l20 20v70h-80z" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/><path d="M285 55v20h20" fill="none" stroke="#8b90a0" stroke-width="1.5"/>
+<line x1="237" y1="92" x2="292" y2="92" stroke="#8b90a0" stroke-width="1.5"/><line x1="237" y1="104" x2="292" y2="104" stroke="#8b90a0" stroke-width="1.5"/><line x1="237" y1="116" x2="292" y2="116" stroke="#8b90a0" stroke-width="1.5"/><line x1="237" y1="128" x2="292" y2="128" stroke="#8b90a0" stroke-width="1.5"/>
+<line x1="315" y1="90" x2="355" y2="90" stroke="#8b90a0" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="360" y="50" width="180" height="80" rx="10" fill="rgba(110,121,214,0.12)" stroke="#6e79d6" stroke-width="1.5"/>
+<text x="450.0" y="86.0" text-anchor="middle" fill="#6e79d6">&lt;file name=</text>
+<text x="450.0" y="104.0" text-anchor="middle" fill="#8b90a0" font-size="11">src/app.ts …&gt;</text>
+</svg>
