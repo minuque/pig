@@ -41,7 +41,10 @@ function devFeed(): string | undefined {
   return app.isPackaged ? undefined : process.env["PIG_UPDATE_FEED"]?.trim() || undefined
 }
 
-export function registerUpdater(getWindow: () => BrowserWindow | undefined): void {
+export function registerUpdater(
+  getWindow: () => BrowserWindow | undefined,
+  stopChildren: () => Promise<void>,
+): void {
   const { autoUpdater } = updaterModule
   const file = join(app.getPath("userData"), "update.json")
   const stored = readStoredUpdate(file)
@@ -149,11 +152,14 @@ export function registerUpdater(getWindow: () => BrowserWindow | undefined): voi
     owned(event) && supported && state.phase === "available" ? download() : undefined,
   )
 
-  ipcMain.handle("pig:update:install", (event) => {
+  ipcMain.handle("pig:update:install", async (event) => {
     if (!owned(event) || state.phase !== "ready") return
 
     if (!feed) {
-      autoUpdater.quitAndInstall()
+      getWindow()?.hide()
+      await stopChildren()
+      autoUpdater.quitAndInstall(true, true)
+      app.quit()
       return
     }
 

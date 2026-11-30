@@ -112,6 +112,6 @@ run(
 
 if (!publish) {
   console.info(
-    `未设置 GH_TOKEN，没有上传。发版时把 release/Pig-${version}-x64-Setup.exe 与 release/latest.yml 一起传到 v${version} 的 Release，应用内更新靠 latest.yml 发现新版本。`,
+    `未设置 GH_TOKEN，没有上传。发版时把 release/Pig-${version}-x64-Setup.exe、同名 .blockmap 与 release/latest.yml 一起传到 v${version} 的 Release，应用内更新靠 latest.yml 发现新版本。`,
   )
 }

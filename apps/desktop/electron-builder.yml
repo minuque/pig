@@ -67,4 +67,3 @@ nsis:
   license: ../../LICENSE
   include: installer.nsh
   runAfterFinish: true
-  differentialPackage: false

@@ -70,7 +70,8 @@ function trustLoopback(port: number, token: string): void {
 let gateway: GatewayProcess | undefined
 let vite: ChildProcess | undefined
 let mainWindow: BrowserWindow | undefined
-let stopping = false
+let stopping: Promise<void> | undefined
+let stopped = false
 
 async function pickDirectory(): Promise<string | undefined> {
   const result = mainWindow
@@ -102,17 +103,25 @@ function startGateway(isPackaged: boolean, webRoot: string | undefined): Promise
   })
 }
 
+function stopChildren(): Promise<void> {
+  stopping ??= (async () => {
+    if (vite) killVite(vite)
+    vite = undefined
+
+    try {
+      await gateway?.stop()
+    } finally {
+      gateway = undefined
+      stopped = true
+    }
+  })()
+  return stopping
+}
+
 async function shutdown(): Promise<void> {
-  if (stopping) return
-  stopping = true
-
-  if (vite) killVite(vite)
-  vite = undefined
-
   try {
-    await gateway?.stop()
+    await stopChildren()
   } finally {
-    gateway = undefined
     app.quit()
   }
 }
@@ -141,7 +150,7 @@ app.on("window-all-closed", () => {
 })
 
 app.on("before-quit", (event) => {
-  if (stopping) return
+  if (stopped) return
   event.preventDefault()
   void shutdown()
 })
@@ -193,7 +202,7 @@ void app.whenReady().then(async () => {
       mainWindow?.setBackgroundColor(color)
     })
     registerWindowControls(() => mainWindow)
-    registerUpdater(() => mainWindow)
+    registerUpdater(() => mainWindow, stopChildren)
     mainWindow = createMainWindow(preloadPath, {
       ...(isDev ? {} : { gatewayOrigin: httpOrigin }),
       frame,
