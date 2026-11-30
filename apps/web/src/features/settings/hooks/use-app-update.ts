@@ -1,14 +1,13 @@
 import { computed, shallowRef } from "vue"
 import { toastAction } from "@pig/ui/toast"
 import { useI18n } from "@i18n/index.js"
-import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
 
 const state = shallowRef<DesktopUpdateState>()
+const changelogOpen = shallowRef(false)
 let started = false
 
 export function useAppUpdate() {
   const { t } = useI18n()
-  const { openSettings } = useSettingsDialog()
   const bridge = typeof window === "undefined" ? undefined : window.pigDesktop?.update
 
   if (bridge && !started) {
@@ -22,7 +21,7 @@ export function useAppUpdate() {
         toastAction(t("update.updated", { version: initial.version }), {
           label: t("update.viewNotes"),
           icon: "open",
-          run: () => openSettings("about"),
+          run: () => (changelogOpen.value = true),
         })
     })
   }
@@ -57,6 +56,7 @@ export function useAppUpdate() {
 
   return {
     state,
+    changelogOpen,
     supported,
     phase,
     busy,

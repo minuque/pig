@@ -48,6 +48,22 @@
           />
         </CardRow>
 
+        <CardRow id="setting-changelog" class="row">
+          <div class="copy">
+            <h3 class="label">{{ t("update.changelog") }}</h3>
+          </div>
+
+          <Button
+            type="button"
+            variant="secondary"
+            color="neutral"
+            size="m"
+            @click="changelogOpen = true"
+          >
+            {{ t("update.viewChangelog") }}
+          </Button>
+        </CardRow>
+
         <CardRow id="setting-onboarding" class="row">
           <div class="copy">
             <h3 class="label">{{ t("onboarding.reopen") }}</h3>
@@ -58,52 +74,7 @@
             {{ t("onboarding.reopenAction") }}
           </Button>
         </CardRow>
-      </CardList>
-    </section>
 
-    <section v-if="entries.length" id="setting-changelog" class="group">
-      <h2 class="group-title">{{ t("update.changelog") }}</h2>
-
-      <CardList>
-        <Collapsible
-          v-for="(entry, index) in entries"
-          :key="entry.version"
-          :default-open="entry.version === version || (index === 0 && !hasCurrent)"
-        >
-          <CardRow class="row log-row">
-            <CollapsibleTrigger>
-              <template #render="{ props: part }">
-                <button v-bind="part" type="button" class="log-trigger">
-                  <span class="label">v{{ entry.version }}</span>
-                  <Badge v-if="entry.version === version" color="accent">
-                    {{ t("update.current") }}
-                  </Badge>
-                  <span class="log-date">{{ entry.date }}</span>
-                  <ChevronDownIcon class="size-icon-sm log-chevron" />
-                </button>
-              </template>
-            </CollapsibleTrigger>
-
-            <CollapsibleContent>
-              <div class="log-body">
-                <section v-for="section in entry.sections" :key="section.title" class="log-section">
-                  <h4 class="log-kind">{{ section.title }}</h4>
-
-                  <ul class="log-items">
-                    <li v-for="item in section.items" :key="item">{{ item }}</li>
-                  </ul>
-                </section>
-              </div>
-            </CollapsibleContent>
-          </CardRow>
-        </Collapsible>
-      </CardList>
-    </section>
-
-    <section class="group">
-      <h2 class="group-title">{{ t("update.feedback") }}</h2>
-
-      <CardList>
         <CardRow class="row">
           <div class="copy">
             <h3 class="label">GitHub</h3>
@@ -117,35 +88,31 @@
         </CardRow>
       </CardList>
     </section>
+
+    <ChangelogDialog v-model:open="changelogOpen" />
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, shallowRef } from "vue"
 import { Badge } from "@pig/ui/badge"
 import { Button } from "@pig/ui/button"
 import { CardList, CardRow } from "@pig/ui/card"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
 import { Link } from "@pig/ui/link"
 import { Spinner } from "@pig/ui/spinner"
 import { Switch } from "@pig/ui/switch"
-import { ChevronDownIcon, RotateCwIcon } from "@components/icons/index.js"
+import { RotateCwIcon } from "@components/icons/index.js"
 import { useI18n } from "@i18n/index.js"
 import { useAppUpdate } from "@features/settings/hooks/use-app-update.js"
 import { updatePreferences } from "@client/preferences.js"
-import { useGeneralPrefs } from "@features/settings/hooks/use-general-prefs.js"
 import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
-import { parseChangelog } from "@features/settings/lib/changelog.js"
-import changelogZh from "../../../../../../CHANGELOG.md?raw"
-import changelogEn from "../../../../../../CHANGELOG.en.md?raw"
+import ChangelogDialog from "@features/settings/components/ChangelogDialog.vue"
 
 const REPO = "https://github.com/minuque/pig"
 const { t } = useI18n()
-const { locale } = useGeneralPrefs()
 const { state, supported, phase, busy, status, check, download, install, setAuto } = useAppUpdate()
 const version = computed(() => state.value?.version ?? __PIG_VERSION__)
-const entries = computed(() => parseChangelog(locale.value === "en" ? changelogEn : changelogZh))
-const hasCurrent = computed(() => entries.value.some((entry) => entry.version === version.value))
+const changelogOpen = shallowRef(false)
 const actionLabel = computed(() => {
   const latest = state.value?.latest ?? ""
 
@@ -199,82 +166,9 @@ function act() {
   color: var(--danger-text);
 }
 
-.log-row {
-  display: block;
-  padding-block: 0;
-}
-
-.log-trigger {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  inline-size: 100%;
-  padding-block: var(--space-sm);
-  text-align: start;
-}
-
-.log-date {
-  margin-inline-start: auto;
-  color: var(--fg-muted);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-}
-
-.log-chevron {
-  color: var(--fg-muted);
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-.log-trigger[data-panel-open] .log-chevron {
-  transform: rotate(180deg);
-}
-
-.log-trigger:hover .log-chevron {
-  color: var(--fg);
-}
-
-.log-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding-block-end: var(--space-md);
-}
-
-.log-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-}
-
-.log-kind {
-  margin: 0;
-  color: var(--fg-secondary);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--text-meta--line-height);
-}
-
-.log-items {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  margin: 0;
-  padding-inline-start: var(--space-md);
-  color: var(--fg);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-  list-style: disc;
-}
-
 .links {
   display: flex;
   gap: var(--space-md);
   font-size: var(--text-body);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .log-chevron {
-    transition: none;
-  }
 }
 </style>

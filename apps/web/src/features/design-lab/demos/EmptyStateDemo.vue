@@ -59,7 +59,7 @@
         </div>
 
         <div class="frame">
-          <EmptyState title="还没有 Skill">
+          <EmptyState title="还没有技能">
             <template #art><HairlineArt figure="stack" /></template>
           </EmptyState>
         </div>

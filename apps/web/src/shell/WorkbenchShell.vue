@@ -29,6 +29,8 @@
       :workspace="cwd.lastCwd.value"
       @update:open="onSettingsToggle"
     />
+
+    <ChangelogDialog v-if="changelogMounted || changelogOpen" v-model:open="changelogOpen" />
   </Startup>
 
   <Toaster />
@@ -72,7 +74,7 @@ import { viewShortcut } from "@features/panel-host/lib/view-shortcut.js"
 import SessionNav from "@features/session-nav/index.vue"
 import { provideNav } from "@features/session-nav/index.js"
 import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
-import { notifySystem, type ArchiveController } from "@features/settings/index.js"
+import { notifySystem, useAppUpdate, type ArchiveController } from "@features/settings/index.js"
 import Startup from "@features/startup/index.vue"
 import {
   createSessionHub,
@@ -91,6 +93,10 @@ const Onboarding = defineAsyncComponent(() => import("@features/onboarding/index
 
 const SettingsDialog = defineAsyncComponent(
   () => import("@features/settings/components/SettingsDialog.vue"),
+)
+
+const ChangelogDialog = defineAsyncComponent(
+  () => import("@features/settings/components/ChangelogDialog.vue"),
 )
 
 const { t } = useI18n()
@@ -188,6 +194,13 @@ watch(
   },
   { immediate: true },
 )
+
+const { changelogOpen } = useAppUpdate()
+const changelogMounted = shallowRef(false)
+
+watch(changelogOpen, (open) => {
+  if (open) changelogMounted.value = true
+})
 const host = providePanelHost(session.sessionId)
 const extensionUi = provideExtensionUi(pi, session, host, {
   setTitle: setDocumentBaseTitle,

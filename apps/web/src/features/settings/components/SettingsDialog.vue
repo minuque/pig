@@ -12,7 +12,7 @@
       <div class="settings-shell">
         <nav class="settings-nav" :aria-label="t('settings.title')">
           <Command v-model:query="query" :filter="false" @action="openResultByKey">
-            <TextFieldRoot size="m" variant="soft" color="neutral" class="settings-search">
+            <TextFieldRoot size="m" class="settings-search">
               <template #input="{ props: field }">
                 <CommandInput
                   ref="searchInput"
@@ -77,9 +77,8 @@
             >
               <component :is="item.icon" class="size-icon-lg" />
               <span class="nav-label">{{ item.label }}</span>
-              <span v-if="item.count" class="nav-count">{{ item.count }}</span>
               <span
-                v-else-if="item.id === 'about' && updatePending"
+                v-if="item.id === 'about' && updatePending"
                 class="nav-dot"
                 :aria-label="t('update.newVersion')"
               />
@@ -191,7 +190,6 @@ import {
   PuzzleIcon,
   SlidersHorizontalIcon,
 } from "@components/icons/index.js"
-import { sessionArchives } from "@client/session-archives.js"
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@pig/ui/command"
 import { Kbd } from "@pig/ui/kbd"
 import { Link } from "@pig/ui/link"
@@ -221,7 +219,7 @@ const NotificationsPane = defineAsyncComponent(paneLoaders.notifications)
 const ShortcutsPane = defineAsyncComponent(paneLoaders.shortcuts)
 const SkillsPane = defineAsyncComponent(paneLoaders.skills)
 const WorkspacesPane = defineAsyncComponent(paneLoaders.workspaces)
-import { countArchiveTabs, type ArchiveController } from "@features/settings/lib/archive-view.js"
+import type { ArchiveController } from "@features/settings/lib/archive-view.js"
 import type { WorkspacesController } from "@features/settings/lib/workspaces-view.js"
 import { matchSettings, type SettingsSearchEntry } from "@features/settings/lib/settings-search.js"
 import { shortcutSearchEntries } from "@features/settings/lib/shortcut-view.js"
@@ -251,9 +249,7 @@ const trail = ref<SettingsCrumb[]>([])
 
 provide(SETTINGS_TRAIL, trail)
 
-const tabs = computed<
-  { id: Pane; label: string; icon: typeof SlidersHorizontalIcon; count?: number | undefined }[]
->(() => [
+const tabs = computed<{ id: Pane; label: string; icon: typeof SlidersHorizontalIcon }[]>(() => [
   {
     id: "general",
     label: t("settings.general"),
@@ -270,16 +266,7 @@ const tabs = computed<
   { id: "extensions", label: t("settings.extensions.title"), icon: PuzzleIcon },
   { id: "notifications", label: t("settings.notifications"), icon: BellIcon },
   ...(props.archive
-    ? [
-        {
-          id: "archive" as const,
-          label: t("settings.archive.title"),
-          icon: ArchiveIcon,
-          count:
-            countArchiveTabs(props.archive.allSessions.value, sessionArchives.value).archived ||
-            undefined,
-        },
-      ]
+    ? [{ id: "archive" as const, label: t("settings.archive.title"), icon: ArchiveIcon }]
     : []),
   { id: "about", label: t("settings.about"), icon: InfoIcon },
 ])
@@ -604,13 +591,6 @@ watch(active, async () => {
     color var(--duration-fast) var(--ease-out);
 }
 
-.settings-dialog .nav-count {
-  margin-inline-start: auto;
-  color: var(--fg-muted);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-}
-
 .settings-dialog .nav-dot {
   inline-size: var(--space-xs);
   block-size: var(--space-xs);
@@ -628,6 +608,14 @@ watch(active, async () => {
 .settings-dialog .nav-item.on {
   background: var(--bg-selected);
   color: var(--fg);
+}
+
+.settings-dialog .settings-search {
+  box-shadow: var(--control-shadow);
+}
+
+.settings-dialog .settings-search ::placeholder {
+  color: var(--fg-secondary);
 }
 
 .settings-dialog .search-clear {
@@ -792,8 +780,7 @@ watch(active, async () => {
     padding-inline: var(--space-2xs);
   }
 
-  .settings-dialog .nav-label,
-  .settings-dialog .nav-count {
+  .settings-dialog .nav-label {
     display: none;
   }
 

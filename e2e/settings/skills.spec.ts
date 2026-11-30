@@ -1,12 +1,12 @@
 import { expect, seedWorkspace, test } from "../support/fixtures.js"
 
-test("Skills：新建后编辑正文，预览看到改动，删除后从列表消失", async ({ page, gateway }) => {
+test("技能：新建后编辑正文，预览看到改动，删除后从列表消失", async ({ page, gateway }) => {
   await seedWorkspace(page, gateway.workspaceId)
   await page.goto(gateway.entryUrl)
   await expect(page.locator("nav.session-list")).toBeVisible({ timeout: 30_000 })
 
   await page.locator(".nav-footer").getByRole("button", { name: "设置" }).click()
-  await page.locator(".settings-nav").getByRole("button", { name: "Skills" }).click()
+  await page.locator(".settings-nav").getByRole("button", { name: "技能" }).click()
   const dialog = page.locator(".settings-dialog")
 
   await dialog.getByRole("button", { name: "新建" }).click()
