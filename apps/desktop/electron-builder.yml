@@ -34,7 +34,7 @@ files:
   - "!**/docs{,/**/*}"
   - "!**/examples{,/**/*}"
   - "!**/CHANGELOG.md"
-  - "!**/README.md"
+  - "!node_modules/!(@pig)/**/README.md"
 
 extraResources:
   - from: ../web/dist
