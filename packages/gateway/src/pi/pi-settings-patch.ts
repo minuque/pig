@@ -36,6 +36,7 @@ const TOP_KEYS = new Set([
   "thinkingBudgets",
   "defaultTools",
   "codemode",
+  "hideThinkingBlock",
 ])
 const COMPACTION_KEYS = new Set(["enabled", "reserveTokens", "keepRecentTokens"])
 const IMAGES_KEYS = new Set(["autoResize", "blockImages"])
@@ -232,6 +233,7 @@ export function validatePiSettingsPatch(raw: unknown): PiSettingsPatch {
           inlineBudget: assertIntOrNull(codemodeRaw.inlineBudget),
         })
       : undefined,
+    hideThinkingBlock: assertBoolOrNull(raw.hideThinkingBlock),
   })
 }
 
@@ -283,5 +285,27 @@ export function applyPiSettingsPatch(
   applyNested(next, "thinkingBudgets", patch.thinkingBudgets)
   applyEntry(next, "defaultTools", patch.defaultTools)
   applyNested(next, "codemode", patch.codemode)
+  applyEntry(next, "hideThinkingBlock", patch.hideThinkingBlock)
+  return next
+}
+
+export function applyModelCompactionOverride(
+  current: Record<string, unknown>,
+  modelKey: string,
+  patch: { reserveTokens?: number | null; keepRecentTokens?: number | null },
+): Record<string, unknown> {
+  const next = { ...current }
+  const entryPatch = defined({
+    reserveTokens: patch.reserveTokens,
+    keepRecentTokens: patch.keepRecentTokens,
+  })
+
+  if (Object.keys(entryPatch).length === 0) return next
+
+  applyNested(next, "compaction", {}, (compaction) => {
+    applyNested(compaction, "modelOverrides", {}, (overrides) => {
+      applyNested(overrides, modelKey, entryPatch)
+    })
+  })
   return next
 }

@@ -1,86 +1,110 @@
 <template>
   <section class="detail-sec">
-    <h3 class="sec-title">{{ t("settings.models.advanced") }}</h3>
+    <Collapsible v-model:open="open">
+      <CollapsibleTrigger>
+        <template #render="{ props: part }">
+          <button v-bind="part" type="button" class="fold-trigger">
+            <span>{{ t("settings.models.advanced") }}</span>
+            <ChevronRightIcon class="fold-chevron" :data-open="open ? '' : undefined" />
+          </button>
+        </template>
+      </CollapsibleTrigger>
 
-    <div class="form-grid">
-      <Field class="field">
-        <FieldLabel class="field-label">
-          {{ t("settings.models.thinkingFormat") }}
-          <SettingTip :text="t('settings.models.thinkingFormatTip')" />
-        </FieldLabel>
+      <CollapsibleContent>
+        <div class="advanced-body">
+          <div class="form-grid">
+            <Field class="field">
+              <FieldLabel class="field-label">
+                {{ t("settings.models.thinkingFormat") }}
+                <SettingTip :text="t('settings.models.thinkingFormatTip')" />
+              </FieldLabel>
 
-        <Select size="s" :model-value="draft.thinkingFormat || AUTO" @update:model-value="onFormat">
-          <SelectTrigger class="full-select" :aria-label="t('settings.models.thinkingFormat')" />
+              <Select
+                size="s"
+                :model-value="draft.thinkingFormat || AUTO"
+                @update:model-value="onFormat"
+              >
+                <SelectTrigger
+                  class="full-select"
+                  :aria-label="t('settings.models.thinkingFormat')"
+                />
 
-          <SelectContent>
-            <SelectItem :value="AUTO">{{ t("settings.models.thinkingFormatDefault") }}</SelectItem>
+                <SelectContent>
+                  <SelectItem :value="AUTO">
+                    {{ t("settings.models.thinkingFormatDefault") }}
+                  </SelectItem>
 
-            <SelectItem v-for="format in THINKING_FORMATS" :key="format" :value="format">
-              {{ format }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </Field>
+                  <SelectItem v-for="format in THINKING_FORMATS" :key="format" :value="format">
+                    {{ format }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
 
-      <Field class="field field-inline">
-        <FieldLabel class="field-label">
-          {{ t("settings.models.authHeader") }}
-          <SettingTip :text="t('settings.models.authHeaderTip')" />
-        </FieldLabel>
+            <Field class="field field-inline">
+              <FieldLabel class="field-label">
+                {{ t("settings.models.authHeader") }}
+                <SettingTip :text="t('settings.models.authHeaderTip')" />
+              </FieldLabel>
 
-        <Switch v-model="draft.authHeader" size="s" />
-      </Field>
-    </div>
+              <Switch v-model="draft.authHeader" size="s" />
+            </Field>
+          </div>
 
-    <div class="header-head">
-      <span class="field-label">
-        {{ t("settings.models.headers") }}
-        <SettingTip :text="t('settings.models.headersTip')" />
-      </span>
+          <div class="header-head">
+            <span class="field-label">
+              {{ t("settings.models.headers") }}
+              <SettingTip :text="t('settings.models.headersTip')" />
+            </span>
 
-      <Button type="button" size="s" variant="ghost" color="accent" @click="addHeader">
-        + {{ t("settings.models.addHeader") }}
-      </Button>
-    </div>
+            <Button type="button" size="s" variant="ghost" color="accent" @click="addHeader">
+              + {{ t("settings.models.addHeader") }}
+            </Button>
+          </div>
 
-    <div v-for="(row, index) in draft.headers" :key="index" class="header-line">
-      <TextFieldRoot
-        v-model="row.key"
-        size="s"
-        class="field-input"
-        :placeholder="t('settings.models.headerKey')"
-        :aria-label="t('settings.models.headerKey')"
-      />
+          <div v-for="(row, index) in draft.headers" :key="index" class="header-line">
+            <TextFieldRoot
+              v-model="row.key"
+              size="s"
+              class="field-input"
+              :placeholder="t('settings.models.headerKey')"
+              :aria-label="t('settings.models.headerKey')"
+            />
 
-      <TextFieldRoot
-        v-model="row.value"
-        size="s"
-        class="field-input"
-        :placeholder="t('settings.models.headerValue')"
-        :aria-label="t('settings.models.headerValue')"
-      />
+            <TextFieldRoot
+              v-model="row.value"
+              size="s"
+              class="field-input"
+              :placeholder="t('settings.models.headerValue')"
+              :aria-label="t('settings.models.headerValue')"
+            />
 
-      <IconButton
-        type="button"
-        size="s"
-        variant="ghost"
-        color="neutral"
-        class="remove-header"
-        :aria-label="t('settings.models.removeParam')"
-        @click="draft.headers.splice(index, 1)"
-      >
-        <TrashIcon class="size-icon-sm" />
-      </IconButton>
-    </div>
+            <IconButton
+              type="button"
+              size="s"
+              variant="ghost"
+              color="neutral"
+              class="remove-header"
+              :aria-label="t('settings.models.removeParam')"
+              @click="draft.headers.splice(index, 1)"
+            >
+              <TrashIcon class="size-icon-sm" />
+            </IconButton>
+          </div>
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   </section>
 </template>
 
 <script setup lang="ts">
-import { TrashIcon } from "@components/icons/index.js"
+import { ref } from "vue"
+import { ChevronRightIcon, TrashIcon } from "@components/icons/index.js"
 import SettingTip from "@features/settings/components/SettingTip.vue"
 import { THINKING_FORMATS, type CustomProviderDraft } from "@features/settings/lib/provider-view.js"
 import { useI18n } from "@i18n/index.js"
 import { Button, IconButton } from "@pig/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
 import { Field, FieldLabel } from "@pig/ui/field"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@pig/ui/select"
 import { Switch } from "@pig/ui/switch"
@@ -89,6 +113,9 @@ import { TextFieldRoot } from "@pig/ui/text-field"
 const draft = defineModel<CustomProviderDraft>({ required: true })
 const { t } = useI18n()
 const AUTO = "auto"
+const open = ref(
+  Boolean(draft.value.thinkingFormat || draft.value.authHeader || draft.value.headers.length),
+)
 
 function onFormat(value: unknown) {
   draft.value.thinkingFormat = value === AUTO ? "" : String(value)
@@ -107,12 +134,52 @@ function addHeader() {
   padding-block-start: var(--space-md);
 }
 
-.sec-title {
-  margin: 0;
+.fold-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-xs);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
   color: var(--fg-secondary);
+  font: inherit;
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
   line-height: var(--text-body--line-height);
+  cursor: pointer;
+}
+
+.fold-trigger:hover,
+.fold-trigger[aria-expanded="true"] {
+  color: var(--fg);
+}
+
+.fold-trigger:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.fold-chevron {
+  flex: none;
+  color: var(--fg-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.fold-trigger:hover .fold-chevron,
+.fold-trigger[aria-expanded="true"] .fold-chevron {
+  color: var(--fg);
+}
+
+.fold-chevron[data-open] {
+  transform: rotate(90deg);
+}
+
+.advanced-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-block-start: var(--space-sm);
 }
 
 .form-grid {

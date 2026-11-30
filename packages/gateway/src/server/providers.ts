@@ -6,6 +6,7 @@ import type {
   ModelParamsPatch,
   ThinkingLevel,
 } from "@pig/protocol"
+import { PiSettingsError } from "../pi/pi-settings.js"
 import { ProviderServiceError, type ProviderService } from "../pi/provider-service.js"
 import {
   HttpError,
@@ -210,6 +211,7 @@ function requestConfigOf(
 
 const providerError: MapError = (error, route) => {
   if (error instanceof ProviderServiceError) return new HttpError(error.status, error.code)
+  if (error instanceof PiSettingsError) return new HttpError(error.status, error.code)
   return defaultMapError(error, route)
 }
 const providerRouter = new HttpRouter<ProviderRequestDeps>(providerRoutes, providerError)

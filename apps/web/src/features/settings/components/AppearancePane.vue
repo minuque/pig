@@ -30,8 +30,8 @@
           </div>
 
           <Select :items="paletteItems" :model-value="palette" @update:model-value="onPalette">
-            <SelectTrigger class="setting-select" :aria-label="t('settings.palette')">
-              {{ PALETTE_LABELS[palette] }}
+            <SelectTrigger class="setting-control" :aria-label="t('settings.palette')">
+              <OverflowTooltip class="select-overflow" :text="PALETTE_LABELS[palette]" />
             </SelectTrigger>
 
             <SelectContent>
@@ -72,8 +72,11 @@
             :model-value="codeTheme"
             @update:model-value="onCodeTheme"
           >
-            <SelectTrigger class="setting-select" :aria-label="t('settings.codeTheme')">
-              {{ CODE_THEME_OPTIONS[codeTheme].label }}
+            <SelectTrigger class="setting-control" :aria-label="t('settings.codeTheme')">
+              <OverflowTooltip
+                class="select-overflow"
+                :text="CODE_THEME_OPTIONS[codeTheme].label"
+              />
             </SelectTrigger>
 
             <SelectContent>
@@ -121,9 +124,12 @@
               (_value: unknown, details: { index: number }) => revealFont(uiFontList, details.index)
             "
           >
-            <SelectTrigger class="setting-select" :aria-label="t('settings.uiFont')">
-              <span class="font-name" :style="{ fontFamily: 'var(--font-sans)' }">
-                {{ uiFont || t("settings.fontDefault") }}
+            <SelectTrigger class="setting-control" :aria-label="t('settings.uiFont')">
+              <span class="select-overflow font-name" :style="{ fontFamily: 'var(--font-sans)' }">
+                <OverflowTooltip
+                  class="select-overflow"
+                  :text="uiFont || t('settings.uiFontDefault')"
+                />
               </span>
             </SelectTrigger>
 
@@ -194,9 +200,12 @@
                 revealFont(codeFontList, details.index)
             "
           >
-            <SelectTrigger class="setting-select" :aria-label="t('settings.codeFont')">
-              <span class="font-name" :style="{ fontFamily: 'var(--font-mono)' }">
-                {{ codeFont || t("settings.fontDefault") }}
+            <SelectTrigger class="setting-control" :aria-label="t('settings.codeFont')">
+              <span class="select-overflow font-name" :style="{ fontFamily: 'var(--font-mono)' }">
+                <OverflowTooltip
+                  class="select-overflow"
+                  :text="codeFont || t('settings.codeFontDefault')"
+                />
               </span>
             </SelectTrigger>
 
@@ -228,8 +237,8 @@
           </div>
 
           <Select :model-value="String(codeSize)" @update:model-value="onCodeSize">
-            <SelectTrigger class="setting-select" :aria-label="t('settings.codeSize')">
-              {{ codeSizeLabel }}
+            <SelectTrigger class="setting-control" :aria-label="t('settings.codeSize')">
+              <OverflowTooltip class="select-overflow" :text="codeSizeLabel" />
             </SelectTrigger>
 
             <SelectContent>
@@ -255,8 +264,8 @@
           </div>
 
           <Select :model-value="chatWidth" @update:model-value="onChatWidth">
-            <SelectTrigger class="setting-select" :aria-label="t('settings.chatWidth')">
-              {{ widthLabel }}
+            <SelectTrigger class="setting-control" :aria-label="t('settings.chatWidth')">
+              <OverflowTooltip class="select-overflow" :text="widthLabel" />
             </SelectTrigger>
 
             <SelectContent>
@@ -266,6 +275,24 @@
             </SelectContent>
           </Select>
         </CardRow>
+
+        <CardRow id="setting-hide-thinking" class="row">
+          <div class="copy">
+            <div class="title">
+              <h3 class="label">{{ t("settings.hideThinking") }}</h3>
+
+              <SettingReset v-if="hideThinkingBlock" @reset="onHideThinking(false)" />
+            </div>
+
+            <p class="desc">{{ t("settings.hideThinkingHint") }}</p>
+          </div>
+
+          <Switch
+            :model-value="hideThinkingBlock"
+            :aria-label="t('settings.hideThinking')"
+            @update:model-value="onHideThinking"
+          />
+        </CardRow>
       </CardList>
     </section>
   </section>
@@ -273,6 +300,7 @@
 
 <script setup lang="ts">
 import { computed, shallowRef } from "vue"
+import { hideThinkingBlock, updateHideThinkingBlock } from "@client/pi-settings.js"
 import { useI18n } from "@i18n/index.js"
 import { CODE_THEMES, DEFAULT_PREFERENCES as DEFAULTS, PALETTES } from "@client/preferences.js"
 import type { UserCodeTheme, UserPalette } from "@/types/common-type.js"
@@ -299,6 +327,9 @@ import {
 } from "@pig/ui/select"
 import { CardList, CardRow } from "@pig/ui/card"
 import { Slider } from "@pig/ui/slider"
+import { Switch } from "@pig/ui/switch"
+import { toastStatus } from "@pig/ui/toast"
+import { OverflowTooltip } from "@pig/ui/tooltip"
 import FontOptionList from "./FontOptionList.vue"
 import SettingReset from "./SettingReset.vue"
 import SchemeTabs from "./SchemeTabs.vue"
@@ -314,13 +345,19 @@ const { families, mono, load } = useLocalFonts()
 const uiFontList = shallowRef<InstanceType<typeof FontOptionList>>()
 const codeFontList = shallowRef<InstanceType<typeof FontOptionList>>()
 const uiFontItems = computed<FontOption[]>(() => [
-  { value: DEFAULT, label: t("settings.fontDefault") },
+  { value: DEFAULT, label: t("settings.uiFontDefault") },
   ...fontOptions(families.value, uiFont.value),
 ])
 const codeFontItems = computed<FontOption[]>(() => [
-  { value: DEFAULT, label: t("settings.fontDefault") },
+  { value: DEFAULT, label: t("settings.codeFontDefault") },
   ...fontOptions(mono.value, codeFont.value),
 ])
+
+async function onHideThinking(value: boolean) {
+  if (!(await updateHideThinkingBlock(value))) {
+    toastStatus(t("settings.hideThinkingFailed"), { tone: "error" })
+  }
+}
 
 function onUiFont(value: string) {
   setUiFont(value === DEFAULT ? "" : value)
@@ -386,15 +423,12 @@ const codeSizeLabel = computed(() => `${codeSize.value}px`)
 <style scoped src="./pane.css"></style>
 
 <style scoped>
-.setting-select {
-  inline-size: 12rem;
-}
-
 .contrast {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  inline-size: 12rem;
+  inline-size: 14rem;
+  max-inline-size: 100%;
 }
 
 .contrast-value {

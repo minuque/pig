@@ -40,6 +40,7 @@
           v-else-if="selected"
           :key="selected.id"
           :provider="selected"
+          :compaction-defaults="compactionDefaults"
           :editable="selected.kind === 'custom'"
           :refresh-models="reloadModels"
           @changed="onChanged"
@@ -63,7 +64,8 @@ import { useI18n } from "@i18n/index.js"
 import { EmptyState } from "@pig/ui/empty-state"
 
 const props = defineProps<{ refreshModels?: (() => Promise<void>) | undefined }>()
-const { providers, loading, error, selected, select, refresh, refreshCatalog } = useProviders()
+const { providers, compactionDefaults, loading, error, selected, select, refresh, refreshCatalog } =
+  useProviders()
 const { t } = useI18n()
 const creating = ref(false)
 const editing = ref<string>()

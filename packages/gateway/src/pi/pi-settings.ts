@@ -6,6 +6,7 @@ import type { PiSettingsView, PiTimeoutSetting } from "@pig/protocol"
 
 import { writeTextAtomic } from "../system/pig-file.js"
 import {
+  applyModelCompactionOverride,
   applyPiSettingsPatch,
   CACHE_WARMING_MODES,
   CODEMODE_MODES,
@@ -58,6 +59,7 @@ export const PI_SETTINGS_DEFAULTS: Omit<PiSettingsView, "file" | "defaultShellPa
     mode: "on",
     inlineBudget: 3_000,
   },
+  hideThinkingBlock: false,
 }
 
 let cachedDefaultShellPath: string | null | undefined
@@ -174,6 +176,7 @@ function projectPiSettings(file: string, raw: Record<string, unknown>): PiSettin
       mode: enumOf(codemode.mode, CODEMODE_MODES, defaults.codemode.mode),
       inlineBudget: nonNegIntOrDefault(codemode.inlineBudget, defaults.codemode.inlineBudget),
     },
+    hideThinkingBlock: boolOf(raw.hideThinkingBlock, defaults.hideThinkingBlock),
   }
 }
 
@@ -234,5 +237,21 @@ export async function patchPiSettings(
 
     await writeTextAtomic(file, `${JSON.stringify(next, null, indent)}\n`)
     return projectPiSettings(file, next)
+  })
+}
+
+export async function patchModelCompactionOverride(
+  agentDir: string,
+  modelKey: string,
+  patch: { reserveTokens?: number | null; keepRecentTokens?: number | null },
+): Promise<void> {
+  const file = piSettingsFile(agentDir)
+
+  await enqueueWrite(file, async () => {
+    const { parsed, indent } = await readRawSettings(file)
+    const next = applyModelCompactionOverride(parsed, modelKey, patch)
+
+    if (!existsSync(file) && Object.keys(next).length === 0) return
+    await writeTextAtomic(file, `${JSON.stringify(next, null, indent)}\n`)
   })
 }

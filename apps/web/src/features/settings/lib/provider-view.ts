@@ -231,19 +231,27 @@ export function parseSamplingParam(value: string): unknown {
   }
 }
 
+export type ParamsField =
+  "maxTokens" | "contextWindow" | "compactionReserveTokens" | "compactionKeepRecentTokens"
+
 export type ParamsPatchResult =
-  | { ok: true; patch: ModelParamsPatch }
-  | { ok: false; fields: Array<"maxTokens" | "contextWindow"> }
+  { ok: true; patch: ModelParamsPatch } | { ok: false; fields: ParamsField[] }
 
 export function paramsPatchFrom(form: ModelParamsFormState): ParamsPatchResult {
-  const fields: Array<"maxTokens" | "contextWindow"> = []
+  const fields: ParamsField[] = []
   const maxTokens = limitValue(form.maxTokens, 1, 1_000_000)
   const contextWindow = limitValue(form.contextWindow, 1_000, 10_000_000)
+  const compactionReserveTokens = limitValue(form.compactionReserveTokens, 0, 10_000_000)
+  const compactionKeepRecentTokens = limitValue(form.compactionKeepRecentTokens, 0, 10_000_000)
   const samplingParams: Record<string, unknown> = {}
 
   if (maxTokens === undefined) fields.push("maxTokens")
 
   if (contextWindow === undefined) fields.push("contextWindow")
+
+  if (compactionReserveTokens === undefined) fields.push("compactionReserveTokens")
+
+  if (compactionKeepRecentTokens === undefined) fields.push("compactionKeepRecentTokens")
 
   for (const row of form.samplingParams) {
     const key = row.key.trim()
@@ -263,6 +271,8 @@ export function paramsPatchFrom(form: ModelParamsFormState): ParamsPatchResult {
       thinkingLevel: form.thinkingLevel,
       maxTokens: maxTokens ?? null,
       contextWindow: contextWindow ?? null,
+      compactionReserveTokens: compactionReserveTokens ?? null,
+      compactionKeepRecentTokens: compactionKeepRecentTokens ?? null,
       samplingParams: Object.keys(samplingParams).length ? samplingParams : null,
     },
   }

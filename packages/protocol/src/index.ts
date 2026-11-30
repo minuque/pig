@@ -79,12 +79,14 @@ export type {
 } from "./preferences.js"
 
 export type {
+  CompactionDefaultsView,
   CustomModelInput,
   CustomProviderInput,
   DefaultModelPatch,
   DefaultModelView,
   LoginEvent,
   LoginPrompt,
+  ModelCompactionOverride,
   ModelCostView,
   ModelParamsPatch,
   ProviderListResponse,

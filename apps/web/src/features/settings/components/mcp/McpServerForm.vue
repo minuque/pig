@@ -44,38 +44,13 @@
 
       <McpKvRows v-model="draft.headers" :label="t('settings.mcp.form.headers')" />
 
-      <Field v-if="scope === 'global'" class="field-stack">
-        <span class="label-row">
-          <FieldLabel>{{ t("settings.mcp.form.authProvider") }}</FieldLabel>
-          <SettingTip :text="t('settings.mcp.form.authProviderTip')" />
-        </span>
-
-        <Select
-          size="m"
-          :model-value="draft.authProvider || NONE"
-          @update:model-value="draft.authProvider = $event === NONE ? '' : String($event)"
-        >
-          <SelectTrigger class="form-select" :aria-label="t('settings.mcp.form.authProvider')">
-            {{ providerLabel }}
-          </SelectTrigger>
-
-          <SelectContent>
-            <SelectItem :value="NONE">{{ t("settings.mcp.form.authProviderNone") }}</SelectItem>
-
-            <SelectItem v-for="provider in providers" :key="provider.id" :value="provider.id">
-              {{ provider.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </Field>
-
       <Collapsible v-model:open="oauthOpen">
         <span class="label-row">
           <CollapsibleTrigger>
             <template #render="{ props: part }">
               <button v-bind="part" type="button" class="fold-trigger">
+                <span>{{ t("settings.mcp.form.oauthSection") }}</span>
                 <ChevronRightIcon class="fold-chevron" :data-open="oauthOpen ? '' : undefined" />
-                {{ t("settings.mcp.form.oauthSection") }}
               </button>
             </template>
           </CollapsibleTrigger>
@@ -137,7 +112,12 @@
 
             <Field>
               <FieldLabel>{{ t("settings.mcp.form.oauthCallbackPort") }}</FieldLabel>
-              <TextFieldRoot v-model="draft.oauthCallbackPort" size="m" inputmode="numeric" />
+              <TextFieldRoot
+                v-model="draft.oauthCallbackPort"
+                size="m"
+                inputmode="numeric"
+                :placeholder="t('settings.mcp.form.oauthCallbackPortPlaceholder')"
+              />
             </Field>
           </div>
         </CollapsibleContent>
@@ -149,25 +129,6 @@
       <TextFieldRoot v-model="draft.description" size="m" />
     </Field>
 
-    <Field class="field-stack">
-      <span class="label-row">
-        <FieldLabel>{{ t("settings.mcp.exposure") }}</FieldLabel>
-        <SettingTip :text="t('settings.mcp.form.exposureTip')" />
-      </span>
-
-      <Select v-model="draft.exposure" size="m">
-        <SelectTrigger class="form-select" :aria-label="t('settings.mcp.exposure')">
-          {{ draft.exposure }}
-        </SelectTrigger>
-
-        <SelectContent>
-          <SelectItem v-for="option in EXPOSURES" :key="option" :value="option">
-            {{ option }} · {{ t(`settings.mcp.exposureHint.${option}`) }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </Field>
-
     <Field class="field-inline">
       <FieldLabel>{{ t("settings.mcp.form.enabled") }}</FieldLabel>
       <Switch v-model="draft.enabled" size="s" />
@@ -177,22 +138,71 @@
       <CollapsibleTrigger>
         <template #render="{ props: part }">
           <button v-bind="part" type="button" class="fold-trigger">
+            <span>{{ t("settings.mcp.form.advanced") }}</span>
             <ChevronRightIcon class="fold-chevron" :data-open="advanced ? '' : undefined" />
-            {{ t("settings.mcp.form.advanced") }}
           </button>
         </template>
       </CollapsibleTrigger>
 
       <CollapsibleContent>
         <div class="advanced">
+          <Field v-if="draft.transport === 'http' && scope === 'global'" class="field-stack">
+            <span class="label-row">
+              <FieldLabel>{{ t("settings.mcp.form.authProvider") }}</FieldLabel>
+              <SettingTip :text="t('settings.mcp.form.authProviderTip')" />
+            </span>
+
+            <Select
+              size="m"
+              :model-value="draft.authProvider || NONE"
+              @update:model-value="draft.authProvider = $event === NONE ? '' : String($event)"
+            >
+              <SelectTrigger class="form-select" :aria-label="t('settings.mcp.form.authProvider')">
+                {{ providerLabel }}
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem :value="NONE">{{ t("settings.mcp.form.authProviderNone") }}</SelectItem>
+
+                <SelectItem v-for="provider in providers" :key="provider.id" :value="provider.id">
+                  {{ provider.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+
+          <Field class="field-stack">
+            <span class="label-row">
+              <FieldLabel>{{ t("settings.mcp.exposure") }}</FieldLabel>
+              <SettingTip :text="t('settings.mcp.form.exposureTip')" />
+            </span>
+
+            <Select v-model="draft.exposure" size="m">
+              <SelectTrigger class="form-select" :aria-label="t('settings.mcp.exposure')">
+                {{ draft.exposure }}
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem v-for="option in EXPOSURES" :key="option" :value="option">
+                  {{ option }} · {{ t(`settings.mcp.exposureHint.${option}`) }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+
           <Field>
             <FieldLabel>{{ t("settings.mcp.form.timeout") }}</FieldLabel>
-            <TextFieldRoot v-model="draft.timeout" size="m" inputmode="numeric" />
+            <TextFieldRoot v-model="draft.timeout" size="m" inputmode="numeric" placeholder="30" />
           </Field>
 
           <Field v-if="draft.transport === 'stdio'">
             <FieldLabel>{{ t("settings.mcp.form.cwd") }}</FieldLabel>
-            <TextFieldRoot v-model="draft.cwd" size="m" class="mono" />
+            <TextFieldRoot
+              v-model="draft.cwd"
+              size="m"
+              class="mono"
+              :placeholder="t('settings.mcp.form.cwdPlaceholder')"
+            />
           </Field>
         </div>
       </CollapsibleContent>
@@ -259,7 +269,12 @@ const props = defineProps<{
 const emit = defineEmits<{ saved: [name: string]; cancel: [] }>()
 const { t } = useI18n()
 const draft = reactive(draftFromConfig(props.server?.name ?? "", props.server?.config ?? {}))
-const advanced = ref(false)
+const advanced = ref(
+  Boolean(
+    props.server &&
+    (draft.exposure !== "codemode" || draft.timeout || draft.cwd || draft.authProvider),
+  ),
+)
 const oauthOpen = ref(false)
 const saving = ref(false)
 const saveError = ref<string>()
@@ -357,11 +372,12 @@ onMounted(() => void props.state.loadProviders())
 }
 
 .fold-trigger {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: 0;
+  padding: var(--space-2xs) var(--space-xs);
   border: 0;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--fg-secondary);
   font: inherit;
@@ -369,13 +385,25 @@ onMounted(() => void props.state.loadProviders())
   cursor: pointer;
 }
 
-.fold-trigger:hover {
+.fold-trigger:hover,
+.fold-trigger[aria-expanded="true"] {
   color: var(--fg);
 }
 
+.fold-trigger:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
 .fold-chevron {
+  flex: none;
   color: var(--fg-muted);
   transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.fold-trigger:hover .fold-chevron,
+.fold-trigger[aria-expanded="true"] .fold-chevron {
+  color: var(--fg);
 }
 
 .fold-chevron[data-open] {

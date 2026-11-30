@@ -61,6 +61,7 @@ import { setToastAnchorX, Toaster } from "@pig/ui/toast"
 import { useLocalWorkspaces } from "@client/local-cwd.js"
 import { useGatewayClient } from "@client/gateway-connection.js"
 import { hydratePreferences, userPreferences } from "@client/preferences.js"
+import { hydratePiDisplaySettings } from "@client/pi-settings.js"
 import { hydrateSessionArchives } from "@client/session-archives.js"
 
 import { useI18n } from "@i18n/index.js"
@@ -296,6 +297,7 @@ function initialize() {
   return Promise.all([
     session.initialize(),
     hydratePreferences().then(() => (preferencesReady.value = true)),
+    hydratePiDisplaySettings(),
     hydrateSessionArchives(),
   ])
 }

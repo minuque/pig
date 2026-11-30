@@ -1,6 +1,7 @@
 import { onMounted, ref } from "vue"
 
 import { getPiSettings, patchPiSettings } from "@client/agent-config.js"
+import { syncPiSettingsDisplay } from "@client/pi-settings.js"
 import { errorMessage } from "@client/http.js"
 import { t } from "@i18n/index.js"
 import { toastStatus } from "@pig/ui/toast"
@@ -17,7 +18,9 @@ export function usePiSettings() {
     error.value = undefined
 
     try {
-      settings.value = await getPiSettings()
+      const next = await getPiSettings()
+      settings.value = next
+      syncPiSettingsDisplay(next)
     } catch (cause) {
       error.value = errorMessage(cause)
     } finally {
@@ -29,7 +32,9 @@ export function usePiSettings() {
     saving.value = true
 
     try {
-      settings.value = await patchPiSettings(patch)
+      const next = await patchPiSettings(patch)
+      settings.value = next
+      syncPiSettingsDisplay(next)
       toastStatus(t("settings.pi.saved"), { tone: "success" })
       return true
     } catch (cause) {

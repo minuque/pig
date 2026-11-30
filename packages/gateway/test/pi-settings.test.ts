@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
   PI_SETTINGS_DEFAULTS,
   PiSettingsError,
+  patchModelCompactionOverride,
   patchPiSettings,
   piSettingsFile,
   readPiSettings,
@@ -203,5 +204,64 @@ describe("resolveProviderHttpConfig", () => {
       "utf8",
     )
     expect(resolveProviderHttpConfig({ agentDir })).toEqual({ timeoutMs: 300_000 })
+  })
+})
+
+describe("hideThinkingBlock & modelOverrides", () => {
+  it("读取和更新 hideThinkingBlock，并以 null 清回默认", async () => {
+    expect((await readPiSettings(agentDir)).hideThinkingBlock).toBe(false)
+
+    const hidden = await patchPiSettings(agentDir, { hideThinkingBlock: true })
+
+    expect(hidden.hideThinkingBlock).toBe(true)
+    expect(JSON.parse(await readFile(piSettingsFile(agentDir), "utf8")).hideThinkingBlock).toBe(
+      true,
+    )
+
+    const reset = await patchPiSettings(agentDir, { hideThinkingBlock: null })
+
+    expect(reset.hideThinkingBlock).toBe(false)
+    expect(JSON.parse(await readFile(piSettingsFile(agentDir), "utf8"))).toEqual({})
+
+    await expect(patchPiSettings(agentDir, { hideThinkingBlock: "yes" })).rejects.toMatchObject({
+      status: 400,
+      code: "INVALID_REQUEST",
+    })
+  })
+
+  it("按模型写入、合并并清空 compaction.modelOverrides，保留全局压缩设置", async () => {
+    await patchPiSettings(agentDir, {
+      compaction: { enabled: false, reserveTokens: 12_000 },
+    })
+
+    await patchModelCompactionOverride(agentDir, "anthropic/claude-sonnet", {
+      reserveTokens: 8_000,
+      keepRecentTokens: 10_000,
+    })
+    await patchModelCompactionOverride(agentDir, "anthropic/claude-sonnet", {
+      reserveTokens: null,
+    })
+
+    const saved = JSON.parse(await readFile(piSettingsFile(agentDir), "utf8")) as {
+      compaction?: Record<string, unknown>
+    }
+
+    expect(saved.compaction).toEqual({
+      enabled: false,
+      reserveTokens: 12_000,
+      modelOverrides: {
+        "anthropic/claude-sonnet": { keepRecentTokens: 10_000 },
+      },
+    })
+
+    await patchModelCompactionOverride(agentDir, "anthropic/claude-sonnet", {
+      keepRecentTokens: null,
+    })
+
+    const cleared = JSON.parse(await readFile(piSettingsFile(agentDir), "utf8")) as {
+      compaction?: Record<string, unknown>
+    }
+
+    expect(cleared.compaction).toEqual({ enabled: false, reserveTokens: 12_000 })
   })
 })

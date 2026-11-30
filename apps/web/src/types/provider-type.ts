@@ -9,6 +9,8 @@ export interface ModelParamsFormState {
   thinkingLevel: ThinkingLevel | null
   maxTokens: string
   contextWindow: string
+  compactionReserveTokens: string
+  compactionKeepRecentTokens: string
   samplingParams: SamplingParamRow[]
 }
 

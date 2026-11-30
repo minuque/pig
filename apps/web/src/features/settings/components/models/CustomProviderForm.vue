@@ -39,7 +39,12 @@
 
         <Field class="field">
           <FieldLabel class="field-label">{{ t("settings.models.displayName") }}</FieldLabel>
-          <TextFieldRoot v-model="draft.name" size="s" class="field-input" />
+          <TextFieldRoot
+            v-model="draft.name"
+            size="s"
+            class="field-input"
+            :placeholder="t('settings.models.displayNameOptional')"
+          />
         </Field>
 
         <Field class="field">

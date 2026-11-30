@@ -77,6 +77,7 @@ export interface PiSettingsView {
   thinkingBudgets: PiThinkingBudgetsView
   defaultTools: string[] | null
   codemode: PiCodemodeSettingsView
+  hideThinkingBlock: boolean
 }
 
 export interface PiSettingsPatch {
@@ -119,4 +120,5 @@ export interface PiSettingsPatch {
     mode?: PiCodemodeMode | null
     inlineBudget?: number | null
   }
+  hideThinkingBlock?: boolean | null
 }

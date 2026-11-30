@@ -95,8 +95,8 @@
       <CollapsibleTrigger>
         <template #render="{ props: part }">
           <button v-bind="part" type="button" class="fold-trigger">
+            <span>{{ t("settings.skills.inheritedMore", { count: inherited.length }) }}</span>
             <ChevronRightIcon class="fold-chevron" :data-open="inheritedOpen ? '' : undefined" />
-            {{ t("settings.skills.inheritedMore", { count: inherited.length }) }}
           </button>
         </template>
       </CollapsibleTrigger>
@@ -264,11 +264,12 @@ onUnmounted(() => {
 }
 
 .fold-trigger {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-md);
   border: 0;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--fg-secondary);
   font: inherit;
@@ -276,7 +277,18 @@ onUnmounted(() => {
   cursor: pointer;
 }
 
-.fold-trigger:hover {
+.fold-trigger:hover,
+.fold-trigger[aria-expanded="true"] {
+  color: var(--fg);
+}
+
+.fold-trigger:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.fold-trigger:hover .fold-chevron,
+.fold-trigger[aria-expanded="true"] .fold-chevron {
   color: var(--fg);
 }
 

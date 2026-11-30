@@ -20,7 +20,12 @@ export function validatePatch(patch: ModelParamsPatch): void {
     value === null ||
     (Number.isInteger(value) && value >= min && value <= max)
 
-  if (!inRange(patch.maxTokens, 1, 1_000_000) || !inRange(patch.contextWindow, 1_000, 10_000_000)) {
+  if (
+    !inRange(patch.maxTokens, 1, 1_000_000) ||
+    !inRange(patch.contextWindow, 1_000, 10_000_000) ||
+    !inRange(patch.compactionReserveTokens, 0, Number.MAX_SAFE_INTEGER) ||
+    !inRange(patch.compactionKeepRecentTokens, 0, Number.MAX_SAFE_INTEGER)
+  ) {
     throw new ProviderServiceError(400, "INVALID_REQUEST")
   }
 

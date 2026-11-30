@@ -70,6 +70,7 @@
             :key="model.id"
             :provider-id="provider.id"
             :model="model"
+            :compaction-defaults="compactionDefaults"
             @saved="emit('changed')"
           />
         </CollapsibleContent>
@@ -90,12 +91,20 @@ import { errorMessage } from "@client/http.js"
 import { setModelEnabled, testProvider } from "@client/platform.js"
 import { modelMeta } from "@features/settings/lib/provider-view.js"
 import { useI18n } from "@i18n/index.js"
-import type { ProviderModelView, ProviderView } from "@/types/common-type.js"
+import type {
+  CompactionDefaultsView,
+  ProviderModelView,
+  ProviderView,
+} from "@/types/common-type.js"
 import { CardList, CardRow } from "@pig/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
 import { toastStatus } from "@pig/ui/toast"
 
-const props = defineProps<{ provider: ProviderView; models: ProviderModelView[] }>()
+const props = defineProps<{
+  provider: ProviderView
+  models: ProviderModelView[]
+  compactionDefaults?: CompactionDefaultsView | undefined
+}>()
 const emit = defineEmits<{ changed: [] }>()
 const { t } = useI18n()
 const expanded = ref<string>()

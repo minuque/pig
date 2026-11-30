@@ -359,6 +359,13 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     section: t("settings.appearance"),
   },
   {
+    id: "setting-hide-thinking",
+    pane: "appearance",
+    title: t("settings.hideThinking"),
+    section: t("settings.appearance"),
+    keywords: t("settings.hideThinkingSearchKeywords"),
+  },
+  {
     id: "",
     pane: "workspaces",
     title: t("settings.workspaces.title"),
@@ -370,18 +377,21 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     pane: "models",
     title: t("settings.models.providers"),
     section: t("settings.models.title"),
+    keywords: t("settings.models.searchKeywords"),
   },
   {
     id: "",
     pane: "mcp",
     title: t("settings.mcp.title"),
     section: t("settings.mcp.title"),
+    keywords: t("settings.mcp.searchKeywords"),
   },
   {
     id: "",
     pane: "skills",
     title: t("settings.skills.title"),
     section: t("settings.skills.title"),
+    keywords: t("settings.skills.searchKeywords"),
   },
   {
     id: "",

@@ -237,7 +237,12 @@
         size="row"
         :title="t('settings.models.noModels')"
       />
-      <ProviderModelList :provider="provider" :models="visibleModels" @changed="emit('changed')" />
+      <ProviderModelList
+        :provider="provider"
+        :models="visibleModels"
+        :compaction-defaults="compactionDefaults"
+        @changed="emit('changed')"
+      />
     </section>
 
     <AlertDialog v-model:open="confirmLogout">
@@ -298,13 +303,14 @@ import { errorMessage } from "@client/http.js"
 import { copyProviderKey, logoutProvider, testProvider } from "@client/platform.js"
 import { filterModels, providerStatusBadge } from "@features/settings/lib/provider-view.js"
 import { useI18n } from "@i18n/index.js"
-import type { ProviderView } from "@/types/common-type.js"
+import type { CompactionDefaultsView, ProviderView } from "@/types/common-type.js"
 import { CardList, CardRow } from "@pig/ui/card"
 
 type AuthMethod = "apiKey" | "oauth" | "ambient"
 
 const props = defineProps<{
   provider: ProviderView
+  compactionDefaults?: CompactionDefaultsView | undefined
   editable?: boolean | undefined
   refreshModels?: (() => Promise<void>) | undefined
 }>()

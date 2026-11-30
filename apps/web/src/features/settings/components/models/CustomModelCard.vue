@@ -41,17 +41,34 @@
 
             <Field class="field">
               <FieldLabel class="field-label">{{ t("settings.models.displayName") }}</FieldLabel>
-              <TextFieldRoot v-model="model.name" size="s" class="field-input" />
+              <TextFieldRoot
+                v-model="model.name"
+                size="s"
+                class="field-input"
+                :placeholder="t('settings.models.modelDisplayNameOptional')"
+              />
             </Field>
 
             <Field class="field">
               <FieldLabel class="field-label">{{ t("settings.models.contextWindow") }}</FieldLabel>
-              <TextFieldRoot v-model="model.contextWindow" size="s" class="field-input" />
+              <TextFieldRoot
+                v-model="model.contextWindow"
+                size="s"
+                inputmode="numeric"
+                class="field-input"
+                placeholder="128000"
+              />
             </Field>
 
             <Field class="field">
               <FieldLabel class="field-label">{{ t("settings.models.maxTokens") }}</FieldLabel>
-              <TextFieldRoot v-model="model.maxTokens" size="s" class="field-input" />
+              <TextFieldRoot
+                v-model="model.maxTokens"
+                size="s"
+                inputmode="numeric"
+                class="field-input"
+                placeholder="16384"
+              />
             </Field>
           </div>
 

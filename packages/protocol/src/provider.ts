@@ -10,6 +10,16 @@ export interface ModelCostView {
   cacheWrite?: number
 }
 
+export interface ModelCompactionOverride {
+  reserveTokens?: number
+  keepRecentTokens?: number
+}
+
+export interface CompactionDefaultsView {
+  reserveTokens: number
+  keepRecentTokens: number
+}
+
 export interface ProviderModelView {
   id: string
   name: string
@@ -19,6 +29,7 @@ export interface ProviderModelView {
   maxTokens: number
   samplingParams?: Record<string, unknown>
   thinkingLevel?: ThinkingLevel
+  compactionOverride?: ModelCompactionOverride
   cost?: ModelCostView
   /** 是否在 enabledModels 开放列表内；未配置表示全部开放，空列表表示全部关闭。 */
   enabled: boolean
@@ -48,6 +59,7 @@ export interface DefaultModelView {
 export interface ProviderListResponse {
   providers: ProviderView[]
   defaultModel: DefaultModelView | null
+  compactionDefaults?: CompactionDefaultsView
 }
 
 export interface ProviderTestResult {
@@ -61,6 +73,8 @@ export interface ModelParamsPatch {
   maxTokens?: number | null
   contextWindow?: number | null
   samplingParams?: Record<string, unknown> | null
+  compactionReserveTokens?: number | null
+  compactionKeepRecentTokens?: number | null
 }
 
 export interface CustomModelInput {

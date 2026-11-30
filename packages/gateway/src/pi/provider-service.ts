@@ -7,13 +7,14 @@ import type {
   DefaultModelView,
   ModelMetadata,
   ModelParamsPatch,
+  ProviderListResponse,
   ProviderTestResult,
-  ProviderView,
   ThinkingLevel,
 } from "@pig/protocol"
 
 import { toModelMetadata } from "./model-metadata.js"
 import { ModelsConfigError, ProviderConfigStore } from "./models-config.js"
+import { patchModelCompactionOverride, PI_SETTINGS_DEFAULTS } from "./pi-settings.js"
 import {
   applyRequestConfig,
   applyToCustomModel,
@@ -30,6 +31,7 @@ import {
 import { ProviderServiceError } from "./provider-error.js"
 import { LoginSessions, type LoginEventView } from "./provider-login.js"
 import {
+  compactionContextOf,
   isModelEnabled,
   isThinkingLevel,
   projectProvider,
@@ -64,10 +66,7 @@ export class ProviderService {
     this.customStore = new ProviderConfigStore(this.modelsPath)
   }
 
-  async listProviders(): Promise<{
-    providers: ProviderView[]
-    defaultModel: DefaultModelView | null
-  }> {
+  async listProviders(): Promise<ProviderListResponse> {
     const runtime = await this.runtime()
     const settings = await this.settings()
     const thinkingLevels = settings.getAllModelThinkingLevels()
@@ -77,6 +76,11 @@ export class ProviderService {
     const providersConfig = objectOf(
       (await this.customStore.read().catch(() => ({}))) as Record<string, unknown>,
     ).providers
+    const { overrides: compactionOverrides, defaults: compactionDefaults } = compactionContextOf(
+      settings,
+      PI_SETTINGS_DEFAULTS.compaction,
+    )
+
     const providers = runtime
       .getProviders()
       .map((provider) =>
@@ -89,15 +93,13 @@ export class ProviderService {
           keyHint(credentials[provider.id]),
           enabledModels,
           objectOf(objectOf(providersConfig)[provider.id]),
+          compactionOverrides,
         ),
       )
-    return { providers, defaultModel: defaultModelOf(settings) }
+    return { providers, defaultModel: defaultModelOf(settings), compactionDefaults }
   }
 
-  async refreshAll(): Promise<{
-    providers: ProviderView[]
-    defaultModel: DefaultModelView | null
-  }> {
+  async refreshAll(): Promise<ProviderListResponse> {
     const runtime = await this.runtime()
 
     await runtime.refresh({ allowNetwork: true })
@@ -208,6 +210,21 @@ export class ProviderService {
         providers[providerId] = provider
         config.providers = providers
       })
+    }
+
+    if (
+      patch.compactionReserveTokens !== undefined ||
+      patch.compactionKeepRecentTokens !== undefined
+    ) {
+      await patchModelCompactionOverride(this.agentDir, `${providerId}/${modelId}`, {
+        ...(patch.compactionReserveTokens !== undefined
+          ? { reserveTokens: patch.compactionReserveTokens }
+          : {}),
+        ...(patch.compactionKeepRecentTokens !== undefined
+          ? { keepRecentTokens: patch.compactionKeepRecentTokens }
+          : {}),
+      })
+      await this.reloadSettings()
     }
 
     await this.refreshProvider(providerId)
@@ -372,9 +389,9 @@ export class ProviderService {
   }
 
   async reloadSettings(): Promise<void> {
-    if (!this.settingsPromise) return
-    const settings = await this.settingsPromise
-    await settings.reload()
+    if (!this.settingsPromise && !this.options.settings) return
+    const settings = await this.settings()
+    await settings.reload?.()
   }
 
   protected runtime(): Promise<ModelRuntimeLike> {

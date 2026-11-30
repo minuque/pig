@@ -1,5 +1,11 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent"
-import type { ModelCostView, ProviderView, ThinkingLevel } from "@pig/protocol"
+import type {
+  CompactionDefaultsView,
+  ModelCompactionOverride,
+  ModelCostView,
+  ProviderView,
+  ThinkingLevel,
+} from "@pig/protocol"
 
 export type ModelRuntimeLike = Awaited<ReturnType<typeof ModelRuntime.create>>
 
@@ -28,6 +34,7 @@ export function projectProvider(
   hint: string | null = null,
   enabledModels?: readonly string[],
   storedConfig: Record<string, unknown> = {},
+  compactionOverrides: Readonly<Record<string, ModelCompactionOverride>> = {},
 ): ProviderView {
   const apiKey = Boolean(provider.auth.apiKey?.login)
   const oauth = Boolean(provider.auth.oauth)
@@ -57,7 +64,9 @@ export function projectProvider(
       hint: status.configured ? hint : null,
     },
     models: models.map((model) => {
-      const level = thinkingLevels[`${provider.id}/${model.id}`]
+      const modelKey = `${provider.id}/${model.id}`
+      const level = thinkingLevels[modelKey]
+      const compactionOverride = compactionOverrides[modelKey]
       const cost =
         costOf(model.cost) ?? costOf(storedModels.find((item) => item.id === model.id)?.cost)
       return {
@@ -69,10 +78,69 @@ export function projectProvider(
         maxTokens: model.maxTokens,
         ...(model.samplingParams ? { samplingParams: { ...model.samplingParams } } : {}),
         ...(isThinkingLevel(level) ? { thinkingLevel: level } : {}),
+        ...(compactionOverride ? { compactionOverride } : {}),
         ...(cost ? { cost } : {}),
         enabled: isModelEnabled(enabledModels, provider.id, model.id),
       }
     }),
+  }
+}
+
+export function extractCompactionOverrides(raw: unknown): Record<string, ModelCompactionOverride> {
+  const result: Record<string, ModelCompactionOverride> = {}
+
+  for (const [modelKey, value] of Object.entries(recordOf(raw))) {
+    const entry = recordOf(value)
+    const next: ModelCompactionOverride = {}
+
+    if (
+      typeof entry.reserveTokens === "number" &&
+      Number.isSafeInteger(entry.reserveTokens) &&
+      entry.reserveTokens >= 0
+    ) {
+      next.reserveTokens = entry.reserveTokens
+    }
+
+    if (
+      typeof entry.keepRecentTokens === "number" &&
+      Number.isSafeInteger(entry.keepRecentTokens) &&
+      entry.keepRecentTokens >= 0
+    ) {
+      next.keepRecentTokens = entry.keepRecentTokens
+    }
+
+    if (next.reserveTokens !== undefined || next.keepRecentTokens !== undefined) {
+      result[modelKey] = next
+    }
+  }
+
+  return result
+}
+
+export function compactionContextOf(
+  settings: {
+    getGlobalSettings?: () => unknown
+    getCompactionSettings?: () => CompactionDefaultsView
+  },
+  defaults: CompactionDefaultsView,
+): { overrides: Record<string, ModelCompactionOverride>; defaults: CompactionDefaultsView } {
+  const globalCompaction = recordOf(recordOf(settings.getGlobalSettings?.()).compaction)
+  let resolvedDefaults = defaults
+
+  try {
+    const resolved = settings.getCompactionSettings?.()
+
+    if (resolved) {
+      resolvedDefaults = {
+        reserveTokens: resolved.reserveTokens,
+        keepRecentTokens: resolved.keepRecentTokens,
+      }
+    }
+  } catch {}
+
+  return {
+    overrides: extractCompactionOverrides(globalCompaction.modelOverrides),
+    defaults: resolvedDefaults,
   }
 }
 

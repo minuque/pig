@@ -5,6 +5,7 @@ import { listProviders, refreshProviderCatalog, setDefaultModel } from "@client/
 import { useI18n } from "@i18n/index.js"
 import { toastStatus } from "@pig/ui/toast"
 import type {
+  CompactionDefaultsView,
   DefaultModelPatch,
   DefaultModelView,
   ProviderListResponse,
@@ -15,6 +16,10 @@ export function useProviders() {
   const { t } = useI18n()
   const providers = ref<ProviderView[]>([])
   const defaultModel = ref<DefaultModelView | null>(null)
+  const compactionDefaults = ref<CompactionDefaultsView>({
+    reserveTokens: 16_384,
+    keepRecentTokens: 20_000,
+  })
   const loading = ref(false)
   const error = ref<string>()
   const selectedId = ref<string>()
@@ -23,6 +28,8 @@ export function useProviders() {
   function apply(result: ProviderListResponse) {
     providers.value = result.providers
     defaultModel.value = result.defaultModel
+
+    if (result.compactionDefaults) compactionDefaults.value = result.compactionDefaults
 
     if (selected.value) return
 
@@ -64,6 +71,7 @@ export function useProviders() {
   return {
     providers,
     defaultModel,
+    compactionDefaults,
     loading,
     error,
     selected,

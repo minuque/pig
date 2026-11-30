@@ -10,6 +10,7 @@ import type { TurnTiming } from "@/types/common-type.js"
 import {
   createTimelineRowsBuilder,
   isToolRow,
+  visibleTimelineRows,
 } from "@features/transcript-view/lib/transcript-rows.js"
 import { reuseTimelineRows } from "@features/transcript-view/lib/transcript-row-reuse.js"
 import { thoughtStepLabel } from "@features/transcript-view/lib/transcript-row-label.js"
@@ -358,5 +359,33 @@ describe("已回答的 ask → 决策表", () => {
 
     expect(rows.map((row) => row.role)).toEqual(["user", "ask", "assistant"])
     expect(rows[1]).toMatchObject({ lines: expected })
+  })
+})
+
+describe("visibleTimelineRows", () => {
+  it("隐藏思考块时保留工具步骤并丢弃纯思考工具行，不改变原始 rows", () => {
+    const raw = buildRows(
+      [
+        user,
+        assistant(1, [{ type: "thinking", thinking: "只思考" }]),
+        text(2, "第一段"),
+        assistant(3, [
+          { type: "thinking", thinking: "先查文件" },
+          { type: "toolCall", toolCallId: "t1", toolName: "read", input: { path: "a.ts" } },
+        ]),
+        tool("t1"),
+        text(4, "完成"),
+      ],
+      false,
+    )
+
+    expect(visibleTimelineRows(raw, false)).toEqual(raw)
+
+    const filtered = visibleTimelineRows(raw, true)
+
+    expect(filtered.map((row) => row.role)).toEqual(["user", "assistant", "tools", "assistant"])
+    const toolRow = filtered.find(isToolRow)
+    expect(toolRow?.steps.map((step) => step.type)).toEqual(["tools"])
+    expect(raw.filter(isToolRow)[0]?.steps.map((step) => step.type)).toEqual(["thought"])
   })
 })

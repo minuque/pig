@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { SettingsManager } from "@earendil-works/pi-coding-agent"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import Gateway from "../src/index.js"
 import { ProviderService } from "../src/pi/provider-service.js"
@@ -224,5 +225,99 @@ describe("params route", () => {
 
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ ok: true })
+  })
+})
+
+describe("model compactionOverride", () => {
+  it("updateModelParams 写入与清空 settings.json 单模型压缩覆盖，listProviders 暴露默认值与覆盖", async () => {
+    tempDir = await mkdtemp(join(tmpdir(), "pig-compaction-override-"))
+    const agentDir = join(tempDir, "agent")
+
+    await mkdir(agentDir, { recursive: true })
+    await writeFile(join(agentDir, "models.json"), JSON.stringify({ providers: {} }))
+    await writeFile(
+      join(agentDir, "settings.json"),
+      JSON.stringify({ compaction: { reserveTokens: 12_000, keepRecentTokens: 18_000 } }),
+    )
+
+    const settings = SettingsManager.create(tempDir, agentDir)
+    const model = {
+      id: "claude-sonnet",
+      name: "Claude Sonnet",
+      provider: "anthropic",
+      api: "anthropic-messages",
+      reasoning: true,
+      input: ["text"],
+      contextWindow: 200_000,
+      maxTokens: 8192,
+      cost: { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 },
+    }
+    const providersList = [
+      {
+        id: "anthropic",
+        name: "Anthropic",
+        baseUrl: "https://api.anthropic.com",
+        auth: { apiKey: { login: async () => undefined } },
+        getModels: () => [model],
+      },
+    ]
+    const runtime = {
+      refresh: vi.fn(async () => ({ aborted: false, errors: new Map() })),
+      getAvailable: async () => [model],
+      getProvider: (id: string) => providersList.find((provider) => provider.id === id),
+      getProviders: () => providersList,
+      getProviderAuthStatus: () => ({ configured: true, source: "environment" }),
+      hasConfiguredAuth: () => true,
+    }
+    const service = new ProviderService({
+      runtime: async () => runtime as never,
+      agentDir,
+      settings: settings as never,
+    })
+
+    await expect(
+      service.updateModelParams("anthropic", "claude-sonnet", {
+        compactionReserveTokens: -1,
+      }),
+    ).rejects.toMatchObject({ status: 400 })
+    await expect(
+      service.updateModelParams("anthropic", "claude-sonnet", {
+        compactionKeepRecentTokens: 1.5,
+      }),
+    ).rejects.toMatchObject({ status: 400 })
+
+    await service.updateModelParams("anthropic", "claude-sonnet", {
+      compactionReserveTokens: 9_000,
+      compactionKeepRecentTokens: 14_000,
+    })
+
+    const savedSettings = JSON.parse(await readFile(join(agentDir, "settings.json"), "utf8")) as {
+      compaction?: Record<string, unknown>
+    }
+
+    expect(savedSettings.compaction).toEqual({
+      reserveTokens: 12_000,
+      keepRecentTokens: 18_000,
+      modelOverrides: {
+        "anthropic/claude-sonnet": { reserveTokens: 9_000, keepRecentTokens: 14_000 },
+      },
+    })
+
+    const catalog = await service.listProviders()
+
+    expect(catalog.compactionDefaults).toEqual({ reserveTokens: 12_000, keepRecentTokens: 18_000 })
+    expect(catalog.providers[0]?.models[0]?.compactionOverride).toEqual({
+      reserveTokens: 9_000,
+      keepRecentTokens: 14_000,
+    })
+
+    await service.updateModelParams("anthropic", "claude-sonnet", {
+      compactionReserveTokens: null,
+      compactionKeepRecentTokens: null,
+    })
+
+    const resetCatalog = await service.listProviders()
+
+    expect(resetCatalog.providers[0]?.models[0]?.compactionOverride).toBeUndefined()
   })
 })

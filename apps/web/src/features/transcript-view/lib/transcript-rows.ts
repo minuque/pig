@@ -39,6 +39,27 @@ export function isToolRow(row: TimelineRow): row is ToolRow {
   return row.role === "tools"
 }
 
+export function visibleTimelineRows(
+  rows: readonly TimelineRow[],
+  hideThinking: boolean,
+): TimelineRow[] {
+  if (!hideThinking) return [...rows]
+  const visible: TimelineRow[] = []
+
+  for (const row of rows) {
+    if (!isToolRow(row)) {
+      visible.push(row)
+      continue
+    }
+
+    const steps = row.steps.filter((step) => step.type !== "thought")
+
+    if (steps.length > 0) visible.push({ ...row, steps })
+  }
+
+  return visible
+}
+
 function toolStartedAt(item: ToolTranscriptItem | undefined): number | undefined {
   if (!item) return undefined
   const value = (item as ToolTranscriptItem & { startedAt?: unknown }).startedAt

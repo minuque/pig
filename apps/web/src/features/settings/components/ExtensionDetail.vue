@@ -33,29 +33,40 @@
       </section>
 
       <section class="group">
-        <h2 class="group-title">{{ t("settings.extensions.source") }}</h2>
+        <Collapsible v-model:open="sourceOpen">
+          <CollapsibleTrigger>
+            <template #render="{ props: part }">
+              <button v-bind="part" type="button" class="fold-trigger">
+                <span>{{ t("settings.extensions.source") }}</span>
+                <ChevronRightIcon class="fold-chevron" :data-open="sourceOpen ? '' : undefined" />
+              </button>
+            </template>
+          </CollapsibleTrigger>
 
-        <div class="source">
-          <nav class="files" :aria-label="t('settings.extensions.files')">
-            <button
-              v-for="file in detail.files"
-              :key="file"
-              type="button"
-              class="file"
-              :aria-current="file === current ? 'true' : undefined"
-              @click="current = file"
-            >
-              {{ file }}
-            </button>
-          </nav>
+          <CollapsibleContent>
+            <div class="source">
+              <nav class="files" :aria-label="t('settings.extensions.files')">
+                <button
+                  v-for="file in detail.files"
+                  :key="file"
+                  type="button"
+                  class="file"
+                  :aria-current="file === current ? 'true' : undefined"
+                  @click="current = file"
+                >
+                  {{ file }}
+                </button>
+              </nav>
 
-          <FileTextView
-            class="code"
-            :source="`${scope}:${item.path}`"
-            :file="current"
-            :read="(file) => readExtensionFile(scope, item.path, file)"
-          />
-        </div>
+              <FileTextView
+                class="code"
+                :source="`${scope}:${item.path}`"
+                :file="current"
+                :read="(file) => readExtensionFile(scope, item.path, file)"
+              />
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </section>
     </template>
   </section>
@@ -66,6 +77,7 @@ import { computed, ref, shallowRef, watch } from "vue"
 import type { ExtensionDetailView, ExtensionView } from "@pig/protocol"
 import { getExtensionDetail, readExtensionFile } from "@client/agent-config.js"
 import { errorMessage } from "@client/http.js"
+import { ChevronRightIcon } from "@components/icons/index.js"
 import FileTextView from "@features/settings/components/FileTextView.vue"
 import MarkdownContent from "@features/transcript-view/components/markdown/MarkdownContent.vue"
 import { useMarkdownNodes } from "@features/transcript-view/hooks/use-markdown-nodes.js"
@@ -73,6 +85,7 @@ import { useI18n } from "@i18n/index.js"
 import { Badge } from "@pig/ui/badge"
 import { Banner } from "@pig/ui/banner"
 import { CardList, CardRow } from "@pig/ui/card"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
 import { Spinner } from "@pig/ui/spinner"
 
 const props = defineProps<{ scope: string; item: ExtensionView }>()
@@ -81,6 +94,7 @@ const detail = shallowRef<ExtensionDetailView>()
 const loading = ref(false)
 const error = ref<string>()
 const current = ref<string>()
+const sourceOpen = ref(false)
 
 const nodes = useMarkdownNodes({
   text: () => detail.value?.readme ?? "",
@@ -103,6 +117,13 @@ const capabilities = computed(() => [
     description: command.description,
   })),
 ])
+
+watch(
+  () => props.item.path,
+  () => {
+    sourceOpen.value = false
+  },
+)
 
 watch(
   () => [props.scope, props.item.path, locale.value] as const,
@@ -147,10 +168,53 @@ watch(
   font-family: var(--font-mono);
 }
 
+.fold-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  align-self: flex-start;
+  padding: var(--space-xs) var(--space-md);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--fg-secondary);
+  font: inherit;
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-title--line-height);
+  cursor: pointer;
+}
+
+.fold-trigger:hover,
+.fold-trigger[aria-expanded="true"] {
+  color: var(--fg);
+}
+
+.fold-trigger:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.fold-chevron {
+  flex: none;
+  color: var(--fg-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.fold-trigger:hover .fold-chevron,
+.fold-trigger[aria-expanded="true"] .fold-chevron {
+  color: var(--fg);
+}
+
+.fold-chevron[data-open] {
+  transform: rotate(90deg);
+}
+
 .source {
   display: flex;
   gap: var(--space-sm);
   min-block-size: 0;
+  padding-block-start: var(--space-xs);
 }
 
 .files {

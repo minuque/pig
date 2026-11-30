@@ -81,12 +81,20 @@ import { useTranscriptMinimap } from "@features/transcript-view/hooks/use-transc
 import { useTranscriptPosition } from "@features/transcript-view/hooks/use-transcript-position.js"
 import { useTranscriptReveal } from "@features/transcript-view/hooks/use-transcript-edge.js"
 import { TRANSCRIPT_SESSION_ID } from "@features/transcript-view/hooks/use-full-tool-output.js"
+import { hideThinkingBlock } from "@client/pi-settings.js"
 import type { ReplyJumpTarget } from "@features/transcript-view/index.js"
 import type { SessionPhase, TranscriptItem } from "@/types/common-type.js"
 import type { TurnTiming } from "@/types/common-type.js"
 import { MINIMAP_MIN_ITEMS } from "@features/transcript-view/lib/transcript-minimap.js"
-import type { TimelineTurn, TranscriptMinimapItem } from "@features/transcript-view/type.js"
-import { createTimelineRowsBuilder } from "@features/transcript-view/lib/transcript-rows.js"
+import type {
+  TimelineRow,
+  TimelineTurn,
+  TranscriptMinimapItem,
+} from "@features/transcript-view/type.js"
+import {
+  createTimelineRowsBuilder,
+  visibleTimelineRows,
+} from "@features/transcript-view/lib/transcript-rows.js"
 import { EAGER_TURNS, turnHeightsOf } from "@features/transcript-view/lib/shown-turns.js"
 import { turnOutputTokens } from "@features/transcript-view/lib/transcript-activity.js"
 import {
@@ -126,6 +134,7 @@ const emit = defineEmits<{
 provide(TRANSCRIPT_SESSION_ID, toRef(props, "sessionId"))
 
 const turns = shallowRef<TimelineTurn[]>([])
+const allRows = shallowRef<TimelineRow[]>([])
 const turnHeights = computed(() => turnHeightsOf(props.sessionId))
 const rows = computed(() => turns.value.flatMap((turn) => turn.rows))
 const rowsBuilder = createTimelineRowsBuilder()
@@ -153,16 +162,23 @@ watch(
     sessionId: props.sessionId,
     transcript: props.transcript,
     next: rowsBuilder.build(props.transcript, props.running, props.timings),
+    hideThinking: hideThinkingBlock.value,
   }),
-  ({ sessionId, transcript, next }, prev) => {
-    const grouped = groupTimelineTurns(next)
+  ({ sessionId, transcript, next, hideThinking }, prev) => {
+    allRows.value = next
+    const grouped = groupTimelineTurns(visibleTimelineRows(next, hideThinking))
 
     if (prev && prev.sessionId !== sessionId) {
       turns.value = transcript === prev.transcript ? [] : grouped
       return
     }
 
-    if (grouped.length === 0 && turns.value.length > 0) return
+    if (
+      grouped.length === 0 &&
+      turns.value.length > 0 &&
+      (!prev || prev.hideThinking === hideThinking)
+    )
+      return
     turns.value = reuseTimelineTurns(turns.value, grouped)
   },
   { flush: "sync", immediate: true },
@@ -173,7 +189,7 @@ const statusProps = computed(() => ({
   sending: props.sending,
   stopping: props.stopping,
   startedAt: activeStartedAt.value,
-  rows: rows.value,
+  rows: allRows.value,
   outputTokens: activeOutputTokens.value,
 }))
 const { expandedTools, isExpand, toggleExpand, toggleTool } = useTranscriptExpand(

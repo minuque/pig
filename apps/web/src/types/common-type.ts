@@ -1,6 +1,7 @@
 export type {
   AskAnswer,
   AssistantTranscriptItem,
+  CompactionDefaultsView,
   ComposerCommand,
   ContextUsageEstimate,
   ContextUsagePreview,
@@ -20,6 +21,7 @@ export type {
   GitDiffFile,
   LoginEvent,
   LoginPrompt,
+  ModelCompactionOverride,
   ModelCostView,
   ModelMetadata,
   ModelParamsPatch,

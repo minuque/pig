@@ -295,6 +295,8 @@ describe("paramsPatchFrom", () => {
         thinkingLevel: null,
         maxTokens: "",
         contextWindow: " ",
+        compactionReserveTokens: "",
+        compactionKeepRecentTokens: "",
         samplingParams: [],
       }),
     ).toEqual({
@@ -303,6 +305,8 @@ describe("paramsPatchFrom", () => {
         thinkingLevel: null,
         maxTokens: null,
         contextWindow: null,
+        compactionReserveTokens: null,
+        compactionKeepRecentTokens: null,
         samplingParams: null,
       },
     })
@@ -312,6 +316,8 @@ describe("paramsPatchFrom", () => {
         thinkingLevel: "high",
         maxTokens: "8192",
         contextWindow: "200000",
+        compactionReserveTokens: "",
+        compactionKeepRecentTokens: "",
         samplingParams: [
           { key: "temperature", value: "0.3" },
           { key: "", value: "1" },
@@ -324,13 +330,41 @@ describe("paramsPatchFrom", () => {
         thinkingLevel: "high",
         maxTokens: 8192,
         contextWindow: 200000,
+        compactionReserveTokens: null,
+        compactionKeepRecentTokens: null,
         samplingParams: { temperature: 0.3 },
+      },
+    })
+
+    expect(
+      paramsPatchFrom({
+        thinkingLevel: null,
+        maxTokens: "",
+        contextWindow: "",
+        compactionReserveTokens: "0",
+        compactionKeepRecentTokens: "12000",
+        samplingParams: [],
+      }),
+    ).toEqual({
+      ok: true,
+      patch: {
+        thinkingLevel: null,
+        maxTokens: null,
+        contextWindow: null,
+        compactionReserveTokens: 0,
+        compactionKeepRecentTokens: 12000,
+        samplingParams: null,
       },
     })
   })
 
   it("非整数或超出规格范围时不出 patch", () => {
-    const base = { thinkingLevel: null, samplingParams: [] }
+    const base = {
+      thinkingLevel: null,
+      compactionReserveTokens: "",
+      compactionKeepRecentTokens: "",
+      samplingParams: [],
+    }
 
     expect(paramsPatchFrom({ ...base, maxTokens: "8,192", contextWindow: "200000" })).toEqual({
       ok: false,
@@ -347,6 +381,18 @@ describe("paramsPatchFrom", () => {
     expect(paramsPatchFrom({ ...base, maxTokens: "1000001", contextWindow: "200000" })).toEqual({
       ok: false,
       fields: ["maxTokens"],
+    })
+    expect(
+      paramsPatchFrom({
+        ...base,
+        maxTokens: "",
+        contextWindow: "",
+        compactionReserveTokens: "-1",
+        compactionKeepRecentTokens: "1.5",
+      }),
+    ).toEqual({
+      ok: false,
+      fields: ["compactionReserveTokens", "compactionKeepRecentTokens"],
     })
   })
 })
