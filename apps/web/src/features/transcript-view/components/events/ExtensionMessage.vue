@@ -21,12 +21,7 @@
         <MarkdownContent v-if="row.text" :nodes="nodes" :streaming="false" />
 
         <div v-if="row.images.length" class="extension-images">
-          <TranscriptImage
-            v-for="(image, index) in row.images"
-            :key="index"
-            :data="image.data"
-            :mime-type="image.mimeType"
-          />
+          <TranscriptImages :images="row.images" />
         </div>
       </div>
     </CollapsibleContent>
@@ -38,7 +33,7 @@ import { computed } from "vue"
 import { Collapsible, CollapsibleContent } from "@pig/ui/collapsible"
 import { OverflowTooltip } from "@pig/ui/tooltip"
 import { ChevronRightIcon, PuzzleIcon } from "@components/icons/index.js"
-import TranscriptImage from "@features/transcript-view/components/TranscriptImage.vue"
+import TranscriptImages from "@features/transcript-view/components/TranscriptImages.vue"
 import MarkdownContent from "@features/transcript-view/components/markdown/MarkdownContent.vue"
 import { useMarkdownNodes } from "@features/transcript-view/hooks/use-markdown-nodes.js"
 import type { ExtensionRow } from "@features/transcript-view/type.js"

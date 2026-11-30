@@ -42,12 +42,7 @@
       +{{ rest }}
     </button>
 
-    <PreviewDialog
-      v-model:open="open"
-      v-model:index="index"
-      :images="images"
-      :title="images[index]?.title ?? ''"
-    />
+    <ImageViewer v-model:open="open" v-model:index="index" :images="images" />
   </span>
 </template>
 
@@ -56,7 +51,7 @@ import { computed, ref } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { Card } from "@pig/ui/card"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
-import PreviewDialog, { type PreviewImage } from "@features/preview/index.vue"
+import ImageViewer, { type PreviewImage } from "@features/preview/ImageViewer.vue"
 
 const MAX = 3
 const props = defineProps<{ images: readonly PreviewImage[] }>()

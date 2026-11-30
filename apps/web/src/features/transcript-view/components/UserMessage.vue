@@ -39,12 +39,7 @@
     </div>
 
     <div v-if="item.images.length" class="images">
-      <TranscriptImage
-        v-for="(image, index) in item.images"
-        :key="index"
-        :data="image.data"
-        :mime-type="image.mimeType"
-      />
+      <TranscriptImages :images="item.images" />
     </div>
 
     <MessageTimestamp copy-before :timestamp="item.timestamp" :text="item.text" />
@@ -59,7 +54,7 @@ import type { ContextReference } from "@pig/protocol"
 import { Link } from "@pig/ui/link"
 import MessageTimestamp from "@features/transcript-view/components/MessageTimestamp.vue"
 import TranscriptContextChip from "@features/transcript-view/components/TranscriptContextChip.vue"
-import TranscriptImage from "@features/transcript-view/components/TranscriptImage.vue"
+import TranscriptImages from "@features/transcript-view/components/TranscriptImages.vue"
 import TranscriptLinkChip from "@features/transcript-view/components/TranscriptLinkChip.vue"
 import TranscriptReplyCard from "@features/transcript-view/components/TranscriptReplyCard.vue"
 import { splitLinkText, type LinkTextPart } from "@features/transcript-view/lib/link-chip.js"

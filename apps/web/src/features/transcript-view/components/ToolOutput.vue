@@ -31,12 +31,7 @@
     </template>
 
     <div v-if="images.length" class="images">
-      <TranscriptImage
-        v-for="(image, index) in images"
-        :key="index"
-        :data="image.data"
-        :mime-type="image.mimeType"
-      />
+      <TranscriptImages :images="images" />
     </div>
   </div>
 </template>
@@ -46,7 +41,7 @@ import { computed, shallowRef } from "vue"
 import { useI18n } from "@i18n/index.js"
 import CodeCard from "@features/transcript-view/components/CodeCard.vue"
 import StickyCopyButton from "@features/transcript-view/components/StickyCopyButton.vue"
-import TranscriptImage from "@features/transcript-view/components/TranscriptImage.vue"
+import TranscriptImages from "@features/transcript-view/components/TranscriptImages.vue"
 import { type CodeTokens, vTokenLine } from "@features/transcript-view/lib/code-highlight.js"
 import type { TranscriptImage as ToolImage } from "@features/transcript-view/type.js"
 

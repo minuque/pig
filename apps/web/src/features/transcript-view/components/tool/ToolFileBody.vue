@@ -1,13 +1,7 @@
 <template>
   <div class="tool-file-body">
     <div v-if="images.length" class="read-images">
-      <TranscriptImage
-        v-for="(image, index) in images"
-        :key="index"
-        :data="image.data"
-        :mime-type="image.mimeType"
-        :alt="target.text"
-      />
+      <TranscriptImages :images="images" :alt="target.text" />
     </div>
 
     <div v-else-if="variant === 'edit' && preview" class="edit-scroll">
@@ -55,7 +49,7 @@ import { OverflowTooltip } from "@pig/ui/tooltip"
 import CodeCard from "@features/transcript-view/components/CodeCard.vue"
 import CopyButton from "@features/transcript-view/components/CopyButton.vue"
 import ToolOutput from "@features/transcript-view/components/ToolOutput.vue"
-import TranscriptImage from "@features/transcript-view/components/TranscriptImage.vue"
+import TranscriptImages from "@features/transcript-view/components/TranscriptImages.vue"
 import {
   highlightCodeTokens,
   isHighlightable,

@@ -92,13 +92,7 @@
       </template>
     </PromptEditor>
 
-    <PreviewDialog
-      v-if="previewItem"
-      open
-      :src="previewItem.url"
-      :title="previewItem.name"
-      @update:open="previewItem = undefined"
-    />
+    <ImageViewer v-model:open="previewOpen" v-model:index="previewIndex" :images="previewImages" />
   </form>
 </template>
 
@@ -111,7 +105,7 @@ import ComposerPrimaryAction from "@features/composer/components/ComposerPrimary
 import ContextRing from "@features/composer/components/ContextRing.vue"
 import ModelPicker from "@features/composer/components/ModelPicker.vue"
 import PromptEditor from "@features/composer/components/PromptEditor.vue"
-import PreviewDialog from "@features/preview/index.vue"
+import ImageViewer from "@features/preview/ImageViewer.vue"
 import type { ComposerAttachment } from "@/types/attachment-type.js"
 import { useComposerAbortHotkey } from "@features/composer/hooks/use-composer-abort-hotkey.js"
 import { useMentionDrop } from "@features/composer/hooks/use-mention-drop.js"
@@ -194,10 +188,15 @@ const level = computed({
   },
 })
 const modelPickerOpen = ref(false)
-const previewItem = ref<ComposerAttachment>()
+const previewOpen = ref(false)
+const previewIndex = ref(0)
 const fileInput = useTemplateRef("fileInput")
 const editor = useTemplateRef("editor")
 const attachmentFiles = computed(() => props.attachments.files.value)
+const previewFiles = computed(() => attachmentFiles.value.filter((file) => file.url))
+const previewImages = computed(() =>
+  previewFiles.value.map((file) => ({ src: file.url, title: file.name })),
+)
 const attachmentStatus = computed(() => props.attachments.status.value)
 const attachmentProgress = computed(() => props.attachments.progress.value)
 const attachmentErrors = computed(() => props.attachments.errors.value)
@@ -225,7 +224,7 @@ useComposerAbortHotkey({
   running: () => props.running,
   stopping: () => props.stopPhase === "pending",
   blocked: () =>
-    Boolean(previewItem.value) ||
+    previewOpen.value ||
     modelPickerOpen.value ||
     props.editingQueue ||
     Boolean(editor.value?.replyCommentOpen),
@@ -271,11 +270,12 @@ function onFilesPicked(event: Event) {
 }
 
 function onPreview(item: ComposerAttachment) {
-  previewItem.value = item
+  previewIndex.value = Math.max(0, previewFiles.value.indexOf(item))
+  previewOpen.value = true
 }
 
-watch(previewItem, (item, previous) => {
-  if (previous && !item) editor.value?.focus()
+watch(previewOpen, (open, previous) => {
+  if (previous && !open) editor.value?.focus()
 })
 </script>
 
