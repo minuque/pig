@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+### Improved
+
+- On Windows, Restart to Update now installs silently and reopens the app on its own, with no installer window and a much faster restart
+- Later updates download only the parts that changed, so downloads are faster
+
 ## 0.1.2
 
 ### Added
