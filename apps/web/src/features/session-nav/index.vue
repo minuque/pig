@@ -12,6 +12,7 @@
     />
 
     <SessionSearch
+      v-if="searchMounted || searchOpen"
       v-model:open="searchOpen"
       v-model:picking="pickingProject"
       :sessions="searchable"
@@ -53,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, shallowRef, useTemplateRef, watch } from "vue"
+import { computed, defineAsyncComponent, nextTick, shallowRef, useTemplateRef, watch } from "vue"
 import { useEventListener } from "@vueuse/core"
 import { useRouter } from "vue-router"
 import { useI18n } from "@i18n/index.js"
@@ -65,7 +66,10 @@ import { sessionInProjects } from "@features/session-nav/lib/session-list.js"
 import NavFooter from "@features/session-nav/components/NavFooter.vue"
 import NavHeader from "@features/session-nav/components/NavHeader.vue"
 import SessionList from "@features/session-nav/components/SessionList.vue"
-import SessionSearch from "@features/session-nav/components/SessionSearch.vue"
+
+const SessionSearch = defineAsyncComponent(
+  () => import("@features/session-nav/components/SessionSearch.vue"),
+)
 
 const emit = defineEmits<{
   navigate: [canonicalPath: string]
@@ -108,7 +112,16 @@ const { t } = useI18n()
 const router = useRouter()
 const scopeFilter = shallowRef<ReadonlySet<string>>(new Set())
 const searchOpen = shallowRef(false)
+const searchMounted = shallowRef(false)
 const pickingProject = shallowRef(false)
+
+watch(
+  searchOpen,
+  (open) => {
+    if (open) searchMounted.value = true
+  },
+  { immediate: true },
+)
 const sbExpanded = computed(() => sbState.value !== "offcanvas")
 const include = computed(
   () => (session: { id: string; cwd?: string }) =>

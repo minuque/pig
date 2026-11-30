@@ -81,7 +81,11 @@
 
             <ExternalTurnNotice />
 
-            <QuestionBoard :prompt="prompt" :active="!welcome && host.view.value === 'chat'" />
+            <QuestionBoard
+              v-if="questionBoard.board.value"
+              :prompt="prompt"
+              :active="!welcome && host.view.value === 'chat'"
+            />
 
             <Composer
               ref="composer"
@@ -126,7 +130,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue"
+import { computed, defineAsyncComponent, nextTick, onMounted, useTemplateRef, watch } from "vue"
 import { useResizeObserver } from "@vueuse/core"
 import { useRoute } from "vue-router"
 import Composer from "@features/composer/index.vue"
@@ -142,8 +146,11 @@ import { useI18n } from "@i18n/index.js"
 import { archivedSessionIds } from "@client/session-archives.js"
 import { sessionDropTargetAttrs, useNav } from "@features/session-nav/index.js"
 import { useSession } from "@features/session/index.js"
-import QuestionBoard from "@features/extension-ui/components/QuestionBoard.vue"
 import { useQuestionBoard } from "@features/extension-ui/hooks/use-question-board.js"
+
+const QuestionBoard = defineAsyncComponent(
+  () => import("@features/extension-ui/components/QuestionBoard.vue"),
+)
 import ExternalTurnNotice from "@features/session-workbench/components/ExternalTurnNotice.vue"
 import StartupError from "@features/session-workbench/components/StartupError.vue"
 import WorkbenchBanners from "@features/session-workbench/components/WorkbenchBanners.vue"

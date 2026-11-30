@@ -14,7 +14,7 @@ let mounted: Figure | undefined
 let disposed = false
 
 onMounted(async () => {
-  const figures = await import("@lucasmarkes/hairline")
+  const figures = await import("./hairline-figures.js")
 
   if (disposed || !host.value) return
   mounted = figures[props.figure](host.value)

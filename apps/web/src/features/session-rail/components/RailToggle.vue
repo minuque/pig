@@ -72,15 +72,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, defineAsyncComponent, ref, watch } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { NotepadTextIcon } from "@components/icons/index.js"
 import { IconButton } from "@pig/ui/button"
 import { Drawer, DrawerContent } from "@pig/ui/drawer"
 import { Popover, PopoverContent, PopoverTrigger } from "@pig/ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
-import RailPane from "@features/session-rail/components/RailPane.vue"
 import RailSummary from "@features/session-rail/components/RailSummary.vue"
+
+const RailPane = defineAsyncComponent(
+  () => import("@features/session-rail/components/RailPane.vue"),
+)
 import { useRailCards } from "@features/session-rail/hooks/use-rail-cards.js"
 import { useSessionRail } from "@features/session-rail/index.js"
 
