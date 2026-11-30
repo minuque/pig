@@ -7,53 +7,28 @@
         </AlertDialogTitle>
 
         <AlertDialogDescription>
-          {{
-            withSessions || !shown?.count
-              ? t("settings.workspaces.deleteBody")
-              : t("settings.workspaces.hideBody")
-          }}
+          {{ description }}
         </AlertDialogDescription>
       </AlertDialogHeader>
-
-      <Field v-if="shown?.count" class="with-sessions">
-        <Checkbox v-model="withSessions" size="s" :disabled="shown.running" />
-
-        <div class="with-sessions-copy">
-          <FieldLabel>
-            {{
-              shown.archived
-                ? t("settings.workspaces.deleteSessionsArchived", {
-                    count: shown.count,
-                    archived: shown.archived,
-                  })
-                : t("settings.workspaces.deleteSessions", { count: shown.count })
-            }}
-          </FieldLabel>
-
-          <FieldDescription v-if="shown.running">
-            {{ t("settings.workspaces.deleteRunning") }}
-          </FieldDescription>
-        </div>
-      </Field>
 
       <AlertDialogFooter>
         <AlertDialogCancel>{{ t("common.cancel") }}</AlertDialogCancel>
 
-        <AlertDialogAction color="danger" @click="emit('confirm', withSessions)">
+        <Button ref="action" type="button" color="danger" class="hold-delete" @click="onClick">
           {{ t("settings.workspaces.delete") }}
-        </AlertDialogAction>
+        </Button>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef, watch } from "vue"
+import { computed, shallowRef, useTemplateRef, watch } from "vue"
+import { bindHold } from "@ui-sdk/core"
 import type { WorkspaceRow } from "@features/settings/lib/workspaces-view.js"
 import { useI18n } from "@i18n/index.js"
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -61,35 +36,85 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@pig/ui/alert-dialog"
-import { Checkbox } from "@pig/ui/checkbox"
-import { Field, FieldDescription, FieldLabel } from "@pig/ui/field"
+import { Button } from "@pig/ui/button"
 
+const HOLD_MS = 1500
 const props = defineProps<{ row: WorkspaceRow | undefined }>()
 const emit = defineEmits<{ close: []; confirm: [withSessions: boolean] }>()
 const { t } = useI18n()
-const withSessions = ref(false)
 const shown = shallowRef<WorkspaceRow>()
+const action = useTemplateRef<{ $el: HTMLElement }>("action")
+const holdable = computed(() => Boolean(shown.value?.count) && !shown.value?.running)
+let held = false
+
+const description = computed(() => {
+  const row = shown.value
+
+  if (!row?.count) return t("settings.workspaces.deleteBody")
+
+  if (row.running) return t("settings.workspaces.deleteRunning")
+  return row.archived
+    ? t("settings.workspaces.holdBodyArchived", { count: row.count, archived: row.archived })
+    : t("settings.workspaces.holdBody", { count: row.count })
+})
+
+function onClick() {
+  if (held) return
+  emit("confirm", false)
+}
 
 watch(
   () => props.row,
   (row) => {
-    if (!row) return
-    shown.value = row
-    withSessions.value = false
+    if (row) shown.value = row
+  },
+)
+
+watch(
+  () => action.value?.$el,
+  (el, _, onCleanup) => {
+    if (!el) return
+    const unbind = bindHold(el, {
+      delay: HOLD_MS,
+      disabled: () => !holdable.value,
+      onPress: () => {
+        held = false
+      },
+      onHold: () => {
+        held = true
+        emit("confirm", true)
+      },
+    })
+
+    onCleanup(unbind)
   },
 )
 </script>
 
 <style scoped>
-.with-sessions {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
+.hold-delete {
+  position: relative;
+  overflow: hidden;
 }
 
-.with-sessions-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
+.hold-delete::after {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-emphasis);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.hold-delete[data-holding]::after {
+  transform: scaleX(1);
+  transition: transform calc(var(--duration-slower) * 3) linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-delete[data-holding]::after {
+    transition: none;
+  }
 }
 </style>

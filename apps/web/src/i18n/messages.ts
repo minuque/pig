@@ -194,11 +194,12 @@ export const zh = {
       delete: "删除",
       deleteTitle: "删除「{name}」？",
       deleteBody: "从工作目录和侧栏移除。目录本身和里面的文件不会动。",
-      hideBody:
-        "从工作目录和侧栏移除，会话保留，可以在下方「已隐藏」里恢复。目录本身和里面的文件不会动。",
-      deleteSessions: "同时删除这个目录下的全部 {count} 个会话",
-      deleteSessionsArchived: "同时删除这个目录下的全部 {count} 个会话（其中 {archived} 个已归档）",
-      deleteRunning: "有会话正在运行，先停止它才能删除会话。",
+      holdBody:
+        "点按「删除」只移除目录，{count} 个会话保留在「已隐藏」里；长按「删除」连同这 {count} 个会话一起删除。目录里的文件不会动。",
+      holdBodyArchived:
+        "点按「删除」只移除目录，{count} 个会话保留在「已隐藏」里；长按「删除」连同这 {count} 个会话（含 {archived} 个已归档）一起删除。目录里的文件不会动。",
+      deleteRunning:
+        "点按「删除」只移除目录，会话保留在「已隐藏」里。有会话正在运行，停止后才能长按连同会话一起删除。",
       hiddenGroup: "已隐藏",
       restore: "恢复",
       searchKeywords: "项目 目录 文件夹 workspace project folder",
@@ -1222,12 +1223,12 @@ export const en: Messages = {
       deleteTitle: "Delete “{name}”?",
       deleteBody:
         "Removes it from Workspaces and the sidebar. The folder and its files stay untouched.",
-      hideBody:
-        "Removes it from Workspaces and the sidebar. Sessions are kept and you can restore it under Hidden. The folder and its files stay untouched.",
-      deleteSessions: "Also delete all {count} sessions in this folder",
-      deleteSessionsArchived:
-        "Also delete all {count} sessions in this folder ({archived} archived)",
-      deleteRunning: "A session is running. Stop it before deleting sessions.",
+      holdBody:
+        "Click Delete to remove the folder only; its {count} sessions stay under Hidden. Hold Delete to also delete those {count} sessions. Files in the folder are never touched.",
+      holdBodyArchived:
+        "Click Delete to remove the folder only; its {count} sessions stay under Hidden. Hold Delete to also delete those {count} sessions ({archived} archived). Files in the folder are never touched.",
+      deleteRunning:
+        "Click Delete to remove the folder only; sessions stay under Hidden. A session is running, so stop it before holding Delete to remove sessions too.",
       hiddenGroup: "Hidden",
       restore: "Restore",
       searchKeywords: "project folder directory workspace",
