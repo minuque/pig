@@ -9,7 +9,6 @@ import {
 import { piSettingsSearchEntries } from "@features/settings/lib/pi-settings-search.js"
 import {
   formatTimeoutInput,
-  hasAdvancedOverrides,
   isDefaultToolsCustom,
   parseCustomToolsInput,
   parseNonNegativeInt,
@@ -66,22 +65,6 @@ describe("pi-settings-view", () => {
 
     expect(parseCustomToolsInput("  ")).toBeNull()
     expect(parseCustomToolsInput("+codemode, -bash, +codemode")).toEqual(["+codemode", "-bash"])
-  })
-
-  it("检测高级设置是否有自定义覆写", () => {
-    expect(hasAdvancedOverrides(baseSettings)).toBe(false)
-    expect(
-      hasAdvancedOverrides({
-        ...baseSettings,
-        compaction: { ...baseSettings.compaction, reserveTokens: 8192 },
-      }),
-    ).toBe(true)
-    expect(
-      hasAdvancedOverrides({
-        ...baseSettings,
-        enableInstallTelemetry: false,
-      }),
-    ).toBe(true)
   })
 })
 

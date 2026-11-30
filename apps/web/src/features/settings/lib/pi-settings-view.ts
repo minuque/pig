@@ -157,30 +157,3 @@ export function parseCustomToolsInput(raw: string): string[] | null {
   if (entries.length === 0) return null
   return [...new Set(entries)]
 }
-
-export function hasAdvancedOverrides(settings: PiSettingsView): boolean {
-  const d = PI_SETTINGS_DEFAULTS
-  return (
-    settings.compaction.reserveTokens !== d.compaction.reserveTokens ||
-    settings.compaction.keepRecentTokens !== d.compaction.keepRecentTokens ||
-    settings.retry.enabled !== d.retry.enabled ||
-    settings.retry.maxRetries !== d.retry.maxRetries ||
-    settings.retry.baseDelayMs !== d.retry.baseDelayMs ||
-    settings.retry.maxAgentDelayMs !== d.retry.maxAgentDelayMs ||
-    settings.retry.provider.timeoutMs !== null ||
-    settings.retry.provider.maxRetries !== null ||
-    settings.retry.provider.maxRetryDelayMs !== d.retry.provider.maxRetryDelayMs ||
-    settings.httpIdleTimeoutMs !== d.httpIdleTimeoutMs ||
-    settings.websocketConnectTimeoutMs !== d.websocketConnectTimeoutMs ||
-    settings.shellPath !== d.shellPath ||
-    settings.shellCommandPrefix !== d.shellCommandPrefix ||
-    settings.thinkingBudgets.minimal !== null ||
-    settings.thinkingBudgets.low !== null ||
-    settings.thinkingBudgets.medium !== null ||
-    settings.thinkingBudgets.high !== null ||
-    settings.defaultTools !== null ||
-    settings.codemode.mode !== d.codemode.mode ||
-    settings.codemode.inlineBudget !== d.codemode.inlineBudget ||
-    settings.enableInstallTelemetry !== d.enableInstallTelemetry
-  )
-}

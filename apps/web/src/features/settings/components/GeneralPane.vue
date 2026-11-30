@@ -18,9 +18,9 @@
             <p class="desc">{{ t("settings.userNameHint") }}</p>
           </div>
 
-          <TextFieldRoot
+          <SettingTextField
             :model-value="userName"
-            class="setting-select"
+            class="setting-control"
             placeholder="Pig"
             :aria-label="t('settings.userName')"
             @update:model-value="setUserName"
@@ -34,8 +34,8 @@
           </div>
 
           <Select :model-value="locale" @update:model-value="onLocale">
-            <SelectTrigger class="setting-select" :aria-label="t('settings.language')">
-              {{ localeLabel }}
+            <SelectTrigger class="setting-control" :aria-label="t('settings.language')">
+              <OverflowTooltip class="select-overflow" :text="localeLabel" />
             </SelectTrigger>
 
             <SelectContent>
@@ -64,7 +64,7 @@
             @update:model-value="onModel"
           >
             <SelectTrigger
-              class="model-select"
+              class="setting-control"
               :placeholder="t('settings.models.defaultModelPlaceholder')"
               :aria-label="t('settings.models.defaultModel')"
             >
@@ -74,7 +74,7 @@
                   :name="current.provider.name"
                   :size="14"
                 />
-                <span class="selected-model-name">{{ current.model.name }}</span>
+                <OverflowTooltip class="selected-model-name" :text="current.model.name" />
               </span>
             </SelectTrigger>
 
@@ -119,12 +119,14 @@
             @update:model-value="onThinking"
           >
             <SelectTrigger
-              class="setting-select"
+              class="setting-control"
               :aria-label="t('settings.models.defaultThinking')"
             >
-              <template v-if="defaultModel?.thinkingLevel">
-                {{ formatThinkingLevel(defaultModel.thinkingLevel) }}
-              </template>
+              <OverflowTooltip
+                v-if="defaultModel?.thinkingLevel"
+                class="select-overflow"
+                :text="formatThinkingLevel(defaultModel.thinkingLevel)"
+              />
             </SelectTrigger>
 
             <SelectContent>
@@ -153,6 +155,7 @@
       <GeneralPiSection :settings="piSettings" :saving="piSaving" :update="updatePiSettings" />
 
       <GeneralAdvanced
+        ref="advancedSection"
         v-model:open="advancedOpen"
         :settings="piSettings"
         :saving="piSaving"
@@ -172,6 +175,7 @@ import VendorMark from "@components/icons/VendorMark.vue"
 import GeneralAdvanced from "@features/settings/components/GeneralAdvanced.vue"
 import GeneralPiSection from "@features/settings/components/GeneralPiSection.vue"
 import SettingReset from "@features/settings/components/SettingReset.vue"
+import SettingTextField from "@features/settings/components/SettingTextField.vue"
 import SettingTip from "@features/settings/components/SettingTip.vue"
 import { usePiSettings } from "@features/settings/hooks/use-pi-settings.js"
 import { useProviders } from "@features/settings/hooks/use-providers.js"
@@ -193,8 +197,8 @@ import {
   SelectLabel,
   SelectTrigger,
 } from "@pig/ui/select"
-import { TextFieldRoot } from "@pig/ui/text-field"
 import { toastStatus } from "@pig/ui/toast"
+import { OverflowTooltip } from "@pig/ui/tooltip"
 import { formatThinkingLevel } from "@utils/thinking-level.js"
 import type { DefaultModelPatch, ProviderView, ThinkingLevel } from "@/types/common-type.js"
 import type { DefaultModelOption } from "@/types/provider-type.js"
@@ -212,6 +216,7 @@ const {
 } = usePiSettings()
 const reveal = inject(SETTINGS_REVEAL, undefined)
 const paneRoot = useTemplateRef<HTMLElement>("paneRoot")
+const advancedRef = useTemplateRef("advancedSection")
 const advancedOpen = ref(false)
 const pendingRevealId = ref<string>()
 
@@ -225,25 +230,30 @@ function flashElement(el: HTMLElement) {
   })
 }
 
+async function revealElement(id: string) {
+  await nextTick()
+  await nextTick()
+  const el = paneRoot.value?.querySelector<HTMLElement>(`#${id}`)
+
+  if (el) flashElement(el)
+}
+
 watch(
   [() => reveal?.value, piSettings],
   async ([target, loaded]) => {
     if (!target || !loaded) return
-    const wasClosed = Boolean(target.advanced) && !advancedOpen.value
+    const needsExpand =
+      Boolean(target.advanced) && !advancedOpen.value && Boolean(advancedRef.value)
 
     if (target.advanced) {
-      pendingRevealId.value = wasClosed ? target.id : undefined
+      pendingRevealId.value = needsExpand ? target.id : undefined
       advancedOpen.value = true
     }
 
     if (reveal) reveal.value = undefined
 
-    if (wasClosed) return
-    await nextTick()
-    await nextTick()
-    const el = paneRoot.value?.querySelector<HTMLElement>(`#${target.id}`)
-
-    if (el) flashElement(el)
+    if (needsExpand) return
+    await revealElement(target.id)
   },
   { immediate: true },
 )
@@ -253,10 +263,7 @@ async function onAdvancedExpanded() {
 
   if (!id) return
   pendingRevealId.value = undefined
-  await nextTick()
-  const el = paneRoot.value?.querySelector<HTMLElement>(`#${id}`)
-
-  if (el) flashElement(el)
+  await revealElement(id)
 }
 
 function onLocale(value: string) {
@@ -327,10 +334,6 @@ function onThinking(value: unknown) {
 <style scoped src="./pane.css"></style>
 
 <style scoped>
-.setting-select {
-  inline-size: 10rem;
-}
-
 .pi-error-banner {
   display: flex;
   align-items: center;
@@ -338,16 +341,12 @@ function onThinking(value: unknown) {
   gap: var(--space-sm);
 }
 
-.model-select {
-  inline-size: 16rem;
-  max-inline-size: 100%;
-}
-
 .selected-model {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
   min-width: 0;
+  max-inline-size: 100%;
 }
 
 .selected-model > :first-child {
@@ -355,6 +354,7 @@ function onThinking(value: unknown) {
 }
 
 .selected-model-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

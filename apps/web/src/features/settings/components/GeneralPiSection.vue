@@ -1,10 +1,8 @@
 <template>
   <section class="group">
-    <div class="group-header">
+    <div class="group-heading">
       <h2 class="group-title">{{ t("settings.pi.sessionSection") }}</h2>
-      <span class="config-file">
-        {{ t("settings.pi.configFileHint", { path: settings.file }) }}
-      </span>
+      <SettingTip :text="t('settings.pi.configFileHint', { path: settings.file })" />
     </div>
 
     <CardList>
@@ -47,8 +45,8 @@
           :disabled="saving"
           @update:model-value="onSteeringMode"
         >
-          <SelectTrigger class="pi-select" :aria-label="t('settings.pi.steeringMode')">
-            {{ steeringLabel }}
+          <SelectTrigger class="setting-control" :aria-label="t('settings.pi.steeringMode')">
+            <OverflowTooltip class="select-overflow" :text="steeringLabel ?? ''" />
           </SelectTrigger>
 
           <SelectContent>
@@ -77,8 +75,8 @@
           :disabled="saving"
           @update:model-value="onCacheWarming"
         >
-          <SelectTrigger class="pi-select" :aria-label="t('settings.pi.cacheWarming')">
-            {{ cacheWarmingLabel }}
+          <SelectTrigger class="setting-control" :aria-label="t('settings.pi.cacheWarming')">
+            <OverflowTooltip class="select-overflow" :text="cacheWarmingLabel ?? ''" />
           </SelectTrigger>
 
           <SelectContent>
@@ -155,8 +153,8 @@
           :disabled="saving"
           @update:model-value="onTransport"
         >
-          <SelectTrigger class="pi-select" :aria-label="t('settings.pi.transport')">
-            {{ transportLabel }}
+          <SelectTrigger class="setting-control" :aria-label="t('settings.pi.transport')">
+            <OverflowTooltip class="select-overflow" :text="transportLabel ?? ''" />
           </SelectTrigger>
 
           <SelectContent>
@@ -178,9 +176,10 @@
         </div>
 
         <div class="field-control">
-          <TextFieldRoot
+          <SettingTextField
             :model-value="proxyDraft"
-            class="proxy-input"
+            class="setting-control"
+            mono
             placeholder="http://127.0.0.1:7890"
             :disabled="saving"
             :invalid="Boolean(proxyError)"
@@ -200,6 +199,8 @@
 import { computed, ref, watch } from "vue"
 
 import SettingReset from "@features/settings/components/SettingReset.vue"
+import SettingTextField from "@features/settings/components/SettingTextField.vue"
+import SettingTip from "@features/settings/components/SettingTip.vue"
 import {
   PI_SETTINGS_DEFAULTS as DEFAULTS,
   validateHttpProxy,
@@ -208,7 +209,7 @@ import { useI18n } from "@i18n/index.js"
 import { CardList, CardRow } from "@pig/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@pig/ui/select"
 import { Switch } from "@pig/ui/switch"
-import { TextFieldRoot } from "@pig/ui/text-field"
+import { OverflowTooltip } from "@pig/ui/tooltip"
 import type {
   PiCacheWarmingMode,
   PiSettingsPatch,
@@ -315,30 +316,15 @@ async function resetProxy() {
 <style scoped src="./pane.css"></style>
 
 <style scoped>
-.pi-select {
-  inline-size: 12rem;
-}
-
-.proxy-input {
-  inline-size: 16rem;
-  max-inline-size: 100%;
-  font-family: var(--font-mono);
-}
-
-.group-header {
+.group-heading {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-xs);
+  align-items: center;
+  gap: var(--space-2xs);
+  padding-inline: var(--space-md);
 }
 
-.config-file {
-  padding-inline: var(--space-md);
-  color: var(--fg-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
+.group-heading .group-title {
+  padding-inline: 0;
 }
 
 .field-control {

@@ -16,10 +16,11 @@
       </p>
     </div>
 
-    <TextFieldRoot
+    <SettingTextField
       v-if="customMode"
       v-model="draft"
-      class="full-input mono"
+      class="full-input"
+      mono
       :disabled="saving"
       :aria-label="t('settings.pi.defaultTools')"
       @blur="commitCustom"
@@ -45,6 +46,7 @@
 import { computed, ref, watch } from "vue"
 
 import SettingReset from "@features/settings/components/SettingReset.vue"
+import SettingTextField from "@features/settings/components/SettingTextField.vue"
 import {
   isDefaultToolsCustom,
   parseCustomToolsInput,
@@ -55,7 +57,6 @@ import {
 import { useI18n } from "@i18n/index.js"
 import { CardRow } from "@pig/ui/card"
 import { Checkbox } from "@pig/ui/checkbox"
-import { TextFieldRoot } from "@pig/ui/text-field"
 import type { PiSettingsPatch } from "@/types/common-type.js"
 
 const props = defineProps<{
@@ -99,18 +100,8 @@ function commitCustom() {
 <style scoped src="./pane.css"></style>
 
 <style scoped>
-.row-stack {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-sm);
-}
-
 .full-input {
   inline-size: 100%;
-}
-
-.mono {
-  font-family: var(--font-mono);
 }
 
 .tools-grid {

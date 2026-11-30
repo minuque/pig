@@ -673,7 +673,6 @@ export const en: Messages = {
       httpProxyHint: "Leave empty to follow environment variables. Applied immediately on save.",
       httpProxyInvalid: "Enter a valid http:// or https:// proxy URL",
       advancedTitle: "Advanced",
-      advancedCustomized: "Customized",
       compactionGroup: "Compaction thresholds",
       compactionReserve: "Reserve tokens",
       compactionReserveHint: "Free context tokens below which auto-compaction triggers.",

@@ -3,11 +3,8 @@
     <CollapsibleTrigger>
       <template #render="{ props: part }">
         <button v-bind="part" type="button" class="fold-trigger">
-          <ChevronRightIcon class="fold-chevron" :data-open="open ? '' : undefined" />
           <span>{{ t("settings.pi.advancedTitle") }}</span>
-          <Badge v-if="customized" size="s" variant="soft" color="neutral">
-            {{ t("settings.pi.advancedCustomized") }}
-          </Badge>
+          <ChevronRightIcon class="fold-chevron" :data-open="open ? '' : undefined" />
         </button>
       </template>
     </CollapsibleTrigger>
@@ -29,9 +26,10 @@
               </div>
 
               <div class="field-control">
-                <TextFieldRoot
+                <SettingTextField
                   :model-value="drafts[field.key]"
-                  class="setting-input mono"
+                  class="setting-control"
+                  mono
                   inputmode="numeric"
                   :disabled="saving"
                   :invalid="Boolean(errors[field.key])"
@@ -83,9 +81,10 @@
               </div>
 
               <div class="field-control">
-                <TextFieldRoot
+                <SettingTextField
                   :model-value="drafts[field.key]"
-                  class="setting-input mono"
+                  class="setting-control"
+                  mono
                   :inputmode="field.kind === 'timeout' ? 'text' : 'numeric'"
                   :disabled="saving"
                   :invalid="Boolean(errors[field.key])"
@@ -116,9 +115,10 @@
               </div>
 
               <div class="field-control">
-                <TextFieldRoot
+                <SettingTextField
                   :model-value="drafts[field.key]"
-                  class="wide-input mono"
+                  class="setting-control"
+                  mono
                   :disabled="saving"
                   :placeholder="field.placeholder"
                   :aria-label="field.title"
@@ -171,8 +171,8 @@
                 :disabled="saving"
                 @update:model-value="onCodemodeMode"
               >
-                <SelectTrigger class="setting-input" :aria-label="t('settings.pi.codemodeMode')">
-                  {{ codemodeModeLabel }}
+                <SelectTrigger class="setting-control" :aria-label="t('settings.pi.codemodeMode')">
+                  <OverflowTooltip class="select-overflow" :text="codemodeModeLabel ?? ''" />
                 </SelectTrigger>
 
                 <SelectContent>
@@ -197,9 +197,10 @@
               </div>
 
               <div class="field-control">
-                <TextFieldRoot
+                <SettingTextField
                   :model-value="drafts.codemodeBudget"
-                  class="setting-input mono"
+                  class="setting-control"
+                  mono
                   inputmode="numeric"
                   :disabled="saving"
                   :invalid="Boolean(errors.codemodeBudget)"
@@ -252,6 +253,7 @@ import { computed, reactive, watch } from "vue"
 import { ChevronRightIcon } from "@components/icons/index.js"
 import DefaultToolsRow from "@features/settings/components/DefaultToolsRow.vue"
 import SettingReset from "@features/settings/components/SettingReset.vue"
+import SettingTextField from "@features/settings/components/SettingTextField.vue"
 import ThinkingBudgetsRow from "@features/settings/components/ThinkingBudgetsRow.vue"
 import {
   buildAdvancedFields,
@@ -261,17 +263,13 @@ import {
   type AdvancedDraftKey,
   type AdvancedFieldSpec,
 } from "@features/settings/lib/pi-settings-advanced.js"
-import {
-  hasAdvancedOverrides,
-  PI_SETTINGS_DEFAULTS as DEFAULTS,
-} from "@features/settings/lib/pi-settings-view.js"
+import { PI_SETTINGS_DEFAULTS as DEFAULTS } from "@features/settings/lib/pi-settings-view.js"
 import { useI18n } from "@i18n/index.js"
-import { Badge } from "@pig/ui/badge"
 import { CardList, CardRow } from "@pig/ui/card"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@pig/ui/select"
 import { Switch } from "@pig/ui/switch"
-import { TextFieldRoot } from "@pig/ui/text-field"
+import { OverflowTooltip } from "@pig/ui/tooltip"
 import type { PiCodemodeMode, PiSettingsPatch, PiSettingsView } from "@/types/common-type.js"
 
 const open = defineModel<boolean>("open", { required: true })
@@ -283,7 +281,6 @@ const props = defineProps<{
 const emit = defineEmits<{ expanded: [] }>()
 
 const { t } = useI18n()
-const customized = computed(() => hasAdvancedOverrides(props.settings))
 const drafts = reactive(createEmptyDrafts())
 const errors = reactive<Partial<Record<AdvancedDraftKey, string>>>({})
 const fields = computed(() => buildAdvancedFields(() => props.settings, t))
@@ -364,22 +361,35 @@ function onOpenComplete(isOpen: boolean) {
   align-self: flex-start;
   padding: var(--space-xs) var(--space-md);
   border: 0;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--fg-secondary);
   font: inherit;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-title--line-height);
   cursor: pointer;
 }
 
-.fold-trigger:hover {
+.fold-trigger:hover,
+.fold-trigger[aria-expanded="true"] {
   color: var(--fg);
+}
+
+.fold-trigger:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
 }
 
 .fold-chevron {
   flex: none;
   color: var(--fg-muted);
   transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.fold-trigger:hover .fold-chevron,
+.fold-trigger[aria-expanded="true"] .fold-chevron {
+  color: var(--fg);
 }
 
 .fold-chevron[data-open] {
@@ -399,19 +409,6 @@ function onOpenComplete(isOpen: boolean) {
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
   line-height: var(--text-body--line-height);
-}
-
-.setting-input {
-  inline-size: 10rem;
-}
-
-.wide-input {
-  inline-size: 16rem;
-  max-inline-size: 100%;
-}
-
-.mono {
-  font-family: var(--font-mono);
 }
 
 .field-control {

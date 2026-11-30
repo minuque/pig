@@ -653,7 +653,6 @@ export const zh = {
       httpProxyHint: "留空则跟随系统环境变量；保存后立即应用到网关请求。",
       httpProxyInvalid: "请输入有效的 http:// 或 https:// 代理地址",
       advancedTitle: "高级",
-      advancedCustomized: "已自定义",
       compactionGroup: "上下文压缩阈值",
       compactionReserve: "压缩触发预留 Token",
       compactionReserveHint: "剩余可用上下文低于该值时触发自动压缩。",

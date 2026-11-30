@@ -12,10 +12,11 @@
     <div class="budget-grid">
       <label v-for="key in KEYS" :key="key" class="budget-item">
         <span class="budget-label">{{ key }}</span>
-        <TextFieldRoot
+        <SettingTextField
           :model-value="drafts[key]"
           size="s"
-          class="mono"
+          class="budget-input"
+          mono
           inputmode="numeric"
           :disabled="saving"
           :invalid="Boolean(errors[key])"
@@ -36,10 +37,10 @@
 import { computed, reactive, watch } from "vue"
 
 import SettingReset from "@features/settings/components/SettingReset.vue"
+import SettingTextField from "@features/settings/components/SettingTextField.vue"
 import { parseNonNegativeInt } from "@features/settings/lib/pi-settings-view.js"
 import { useI18n } from "@i18n/index.js"
 import { CardRow } from "@pig/ui/card"
-import { TextFieldRoot } from "@pig/ui/text-field"
 import type { PiSettingsPatch, PiThinkingBudgetsView } from "@/types/common-type.js"
 
 const KEYS = ["minimal", "low", "medium", "high"] as const
@@ -103,14 +104,8 @@ function resetBudgets() {
 <style scoped src="./pane.css"></style>
 
 <style scoped>
-.row-stack {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-sm);
-}
-
-.mono {
-  font-family: var(--font-mono);
+.budget-input {
+  inline-size: 100%;
 }
 
 .budget-grid {
