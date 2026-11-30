@@ -16,6 +16,8 @@ export type {
   FileSearchEntry,
   FileStatResponse,
   FileTextResponse,
+  GitDiff,
+  GitDiffFile,
   LoginEvent,
   LoginPrompt,
   ModelCostView,

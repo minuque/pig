@@ -17,7 +17,7 @@ export default defineComponent({
       type: String as PropType<"auto" | "always" | "hover" | "none">,
       default: "auto",
     },
-    underlineStyle: { type: String as PropType<"solid" | "dotted">, default: "solid" },
+    underlineStyle: { type: String as PropType<"solid" | "dotted" | "dashed">, default: "solid" },
     color: { type: String as PropType<ToneColor>, default: undefined },
     truncate: { type: Boolean, default: false },
   },
@@ -73,6 +73,10 @@ export default defineComponent({
 
 :where([data-slot="link"][data-underline="always"]) {
   text-decoration-line: underline;
+}
+
+:where([data-slot="link"][data-underline-style="dashed"]) {
+  text-decoration-style: dashed;
 }
 
 @media (hover: hover) {

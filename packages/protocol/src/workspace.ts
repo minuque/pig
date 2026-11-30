@@ -68,3 +68,20 @@ export function isPreviewLinkMessage(value: unknown): value is PreviewLinkMessag
     /^https?:\/\//i.test(candidate.href)
   )
 }
+
+/** 相对 origin/main 的一个变更文件；二进制与未跟踪文件没有行数。 */
+export interface GitDiffFile {
+  path: string
+  added: number | null
+  deleted: number | null
+  untracked: boolean
+}
+
+/** 工作区（含未提交改动）相对 origin/main 分叉点的差异。 */
+export interface GitDiff {
+  branch: string
+  base: string
+  ahead: number
+  behind: number
+  files: GitDiffFile[]
+}

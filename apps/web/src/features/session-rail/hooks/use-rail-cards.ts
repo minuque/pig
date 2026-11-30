@@ -29,6 +29,7 @@ export function useRailCards() {
     return {
       sessionId: id,
       cwd: session.sessionCwd.value,
+      running: session.running.value,
       model,
       usage: session.contextUsage.value,
       sections: sections.value,

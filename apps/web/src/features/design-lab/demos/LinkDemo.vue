@@ -26,6 +26,10 @@
           Dotted underline
         </Link>
 
+        <Link href="#" underline="always" underline-style="dashed" @click.prevent>
+          Dashed underline
+        </Link>
+
         <div style="max-width: 200px">
           <Link href="#" truncate @click.prevent>
             A long link label that should be truncated with an ellipsis

@@ -24,7 +24,7 @@ export type UserLocale = "en" | "zh-CN"
 
 export type UserChatWidth = "comfortable" | "wide" | "full"
 
-export type UserRailSection = "environment" | "context" | "tasks"
+export type UserRailSection = "environment" | "git" | "context" | "tasks"
 
 export interface UserRailLayout {
   closed: UserRailSection[]

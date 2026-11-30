@@ -36,6 +36,19 @@
                         <span class="rail-summary" :aria-hidden="isOpen(id) || undefined">
                           <template v-if="id === 'environment'">{{ t("rail.local") }}</template>
 
+                          <template v-else-if="id === 'git' && git">
+                            <template v-if="gitTotals.lines">
+                              <span class="rail-added">+{{ gitTotals.added }}</span>
+                              <span class="rail-deleted">−{{ gitTotals.deleted }}</span>
+                            </template>
+
+                            <template v-else-if="git.files.length">
+                              {{ t("rail.gitFiles", { count: git.files.length }) }}
+                            </template>
+
+                            <template v-else>{{ t("rail.gitClean") }}</template>
+                          </template>
+
                           <template v-else-if="id === 'context' && usage">
                             {{ usage.percent }}%
                             <span class="rail-battery" :data-severity="severity" aria-hidden="true">
@@ -60,7 +73,24 @@
 
                           <div v-if="cwd" class="rail-kv">
                             <span>{{ t("rail.cwd") }}</span>
-                            <OverflowTooltip class="rail-value" :text="cwd" />
+
+                            <Link
+                              v-if="openPath"
+                              class="rail-value rail-link"
+                              color="neutral"
+                              underline="always"
+                              underline-style="dashed"
+                              :title="t('rail.openCwd')"
+                              @click="openCwd(cwd)"
+                            >
+                              <template #render="{ props: part }">
+                                <button v-bind="part" type="button">
+                                  <OverflowTooltip class="rail-link-text" :text="cwd" />
+                                </button>
+                              </template>
+                            </Link>
+
+                            <OverflowTooltip v-else class="rail-value" :text="cwd" />
                           </div>
 
                           <div v-if="model" class="rail-kv">
@@ -71,6 +101,30 @@
                               <OverflowTooltip class="rail-model-id" :text="model.id" />
                             </span>
                           </div>
+                        </template>
+
+                        <template v-else-if="id === 'git' && git">
+                          <div class="rail-kv">
+                            <span>{{ t("rail.gitBranch") }}</span>
+                            <OverflowTooltip class="rail-value" :text="git.branch" />
+                          </div>
+
+                          <div class="rail-kv">
+                            <span>{{ t("rail.gitBase") }}</span>
+                            <span class="rail-value">{{ git.base }}</span>
+                          </div>
+
+                          <div class="rail-kv">
+                            <span>{{ t("rail.gitCommits") }}</span>
+
+                            <span class="rail-value">
+                              {{
+                                t("rail.gitAheadBehind", { ahead: git.ahead, behind: git.behind })
+                              }}
+                            </span>
+                          </div>
+
+                          <RailGit :files="git.files" />
                         </template>
 
                         <RailContext
@@ -144,12 +198,16 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@pig/ui/context-menu"
+import { Link } from "@pig/ui/link"
+import { toastStatus } from "@pig/ui/toast"
 import { OverflowTooltip } from "@pig/ui/tooltip"
 import type { ContextUsage } from "@features/composer/type.js"
 import { contextSeverity } from "@features/composer/lib/context-usage.js"
 import RailContext from "@features/session-rail/components/RailContext.vue"
+import RailGit from "@features/session-rail/components/RailGit.vue"
 import RailTaskRows from "@features/session-rail/components/RailTaskRows.vue"
 import { useSessionRail } from "@features/session-rail/index.js"
+import { useRailGit } from "@features/session-rail/hooks/use-rail-git.js"
 import { RAIL_SECTIONS, type RailSectionId } from "@features/session-rail/lib/sections.js"
 import type { TaskSections } from "@features/session-rail/lib/task-list.js"
 
@@ -158,6 +216,7 @@ const props = defineProps<{
   model: { provider: string; id: string } | undefined
   usage: ContextUsage | undefined
   sessionId: string | undefined
+  running: boolean
   sections: TaskSections
   stoppable: ReadonlySet<string>
   stopping: ReadonlySet<string>
@@ -168,8 +227,20 @@ const emit = defineEmits<{ stop: [taskId: string] }>()
 const { t } = useI18n()
 const rail = useSessionRail()!
 const uid = useId()
+const openPath = typeof window === "undefined" ? undefined : window.pigDesktop?.openPath
+const git = useRailGit(
+  () => props.cwd,
+  () => props.running,
+)
+const gitTotals = computed(() => {
+  const files = git.value?.files ?? []
+  const added = files.reduce((sum, file) => sum + (file.added ?? 0), 0)
+  const deleted = files.reduce((sum, file) => sum + (file.deleted ?? 0), 0)
+  return { added, deleted, lines: added + deleted }
+})
 const titles = computed<Record<RailSectionId, string>>(() => ({
   environment: t("rail.environment"),
+  git: t("rail.git"),
   context: t("rail.context"),
   tasks: t("rail.tasks"),
 }))
@@ -178,6 +249,8 @@ const statusLines = computed(() => [...(props.statuses?.values() ?? [])].filter(
 const shown = computed(() =>
   RAIL_SECTIONS.filter((id) => {
     if (rail.layout.value.hidden.includes(id)) return false
+
+    if (id === "git") return git.value !== null
 
     if (id === "context") return Boolean(props.usage)
 
@@ -190,6 +263,10 @@ const shown = computed(() =>
   }),
 )
 const isOpen = (id: RailSectionId) => !rail.layout.value.closed.includes(id)
+
+async function openCwd(path: string) {
+  if (!(await openPath?.(path))) toastStatus(t("rail.openCwdFailed"), { tone: "error" })
+}
 </script>
 
 <style scoped>
@@ -294,6 +371,25 @@ const isOpen = (id: RailSectionId) => !rail.layout.value.closed.includes(id)
   white-space: nowrap;
   text-autospace: no-autospace;
   text-spacing-trim: space-all;
+}
+
+.rail-link {
+  padding: 0;
+  cursor: pointer;
+}
+
+.rail-link-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rail-added {
+  color: var(--success-text);
+}
+
+.rail-deleted {
+  color: var(--danger-text);
 }
 
 .rail-model {

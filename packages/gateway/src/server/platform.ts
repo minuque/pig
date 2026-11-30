@@ -5,6 +5,7 @@ import { isContextPreviewKey } from "../pi/context-usage.js"
 import { GatewayError, SessionNotFoundError } from "../pi/runtime-types.js"
 import type { PiHostService } from "../pi/service.js"
 import type { DirectoryPort } from "../system/directory.js"
+import { readGitDiff } from "../system/git-diff.js"
 import {
   PreferencesCorruptedError,
   PreferencesError,
@@ -199,6 +200,14 @@ const platformRoutes = {
     if (!cwd || !(await deps.hostService.isKnownWorkspace(cwd)))
       throw new HttpError(403, "FORBIDDEN")
     return deps.hostService.workspaceCommands(cwd)
+  },
+
+  "GET /api/v1/platform/git/diff": async ({ url, deps }) => {
+    const cwd = url.searchParams.get("cwd")?.trim() ?? ""
+
+    if (!cwd || !(await deps.hostService.isKnownWorkspace(cwd)))
+      throw new HttpError(403, "FORBIDDEN")
+    return { diff: await readGitDiff(cwd) }
   },
 
   "POST /api/v1/platform/attachments/stage": async (ctx) => {

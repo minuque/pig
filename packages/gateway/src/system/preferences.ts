@@ -41,7 +41,7 @@ const LOCALES = ["en", "zh-CN"] as const
 const CHAT_WIDTHS = ["comfortable", "wide", "full"] as const
 export const CODE_SIZES = [10, 11, 12, 13, 14, 15, 16] as const
 export const CONTRASTS = Array.from({ length: 31 }, (_, index) => 50 + index * 5)
-export const RAIL_SECTIONS = ["environment", "context", "tasks"] as const
+export const RAIL_SECTIONS = ["environment", "git", "context", "tasks"] as const
 export const DEFAULT_PREFERENCES: UserPreferences = {
   theme: "auto",
   palette: "pig",

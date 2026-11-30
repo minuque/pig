@@ -39,7 +39,7 @@ export const CODE_SIZES = [10, 11, 12, 13, 14, 15, 16] as const
 export const CONTRAST_RANGE = { min: 50, max: 200, step: 5 } as const
 export const LOCALES = ["en", "zh-CN"] as const
 export const CHAT_WIDTHS = ["comfortable", "wide", "full"] as const
-export const RAIL_SECTIONS = ["environment", "context", "tasks"] as const
+export const RAIL_SECTIONS = ["environment", "git", "context", "tasks"] as const
 const KEYS = {
   theme: "npg-theme",
   palette: "pig.palette",

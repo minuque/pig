@@ -11,6 +11,7 @@ import type {
   FileSearchEntry,
   FileStatResponse,
   FileTextResponse,
+  GitDiff,
   LoginEvent,
   ModelMetadata,
   ModelParamsPatch,
@@ -452,6 +453,10 @@ export async function listWorkspaceCommands(
   cwd: string,
 ): Promise<{ ready: boolean; skills: ComposerCommand[]; prompts: ComposerCommand[] }> {
   return request("GET /api/v1/platform/skills", { query: { cwd } })
+}
+
+export async function readGitDiff(cwd: string): Promise<GitDiff | null> {
+  return (await request("GET /api/v1/platform/git/diff", { query: { cwd } })).diff
 }
 
 const fsQuery = (cwd: string, path: string) => ({ cwd, path })
