@@ -9,6 +9,7 @@ export type SettingsPane =
   | "models"
   | "mcp"
   | "skills"
+  | "extensions"
   | "archive"
   | "about"
 

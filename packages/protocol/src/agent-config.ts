@@ -79,3 +79,17 @@ export interface McpProbeReport {
   probes: Record<string, McpProbe>
   note?: string
 }
+
+export interface ExtensionView {
+  path: string
+  name: string
+  source: string
+  scope: "user" | "project"
+  piEnabled: boolean
+  enabled: boolean
+}
+
+export interface ExtensionScopeView {
+  extensions: ExtensionView[]
+  inherited: ExtensionView[]
+}

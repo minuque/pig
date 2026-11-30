@@ -152,6 +152,7 @@
                 <AboutPane v-else-if="active === 'about'" />
                 <McpPane v-else-if="active === 'mcp'" :workspace="workspace" />
                 <SkillsPane v-else-if="active === 'skills'" :workspace="workspace" />
+                <ExtensionsPane v-else-if="active === 'extensions'" :workspace="workspace" />
                 <ModelsPane v-else :refresh-models="refreshModels" />
               </div>
             </div>
@@ -178,6 +179,7 @@ import {
   ZapIcon,
   SearchIcon,
   PaletteIcon,
+  PuzzleIcon,
   SlidersHorizontalIcon,
 } from "@components/icons/index.js"
 import { sessionArchives } from "@client/session-archives.js"
@@ -189,6 +191,7 @@ import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 import AboutPane from "./AboutPane.vue"
 import AppearancePane from "./AppearancePane.vue"
 import ArchivePane from "./ArchivePane.vue"
+import ExtensionsPane from "./ExtensionsPane.vue"
 import GeneralPane from "./GeneralPane.vue"
 import McpPane from "./mcp/McpPane.vue"
 import ModelsPane from "./models/ModelsPane.vue"
@@ -240,6 +243,7 @@ const tabs = computed<
   { id: "models", label: t("settings.models.title"), icon: LayersIcon },
   { id: "mcp", label: t("settings.mcp.title"), icon: HammerIcon },
   { id: "skills", label: t("settings.skills.title"), icon: ZapIcon },
+  { id: "extensions", label: t("settings.extensions.title"), icon: PuzzleIcon },
   { id: "shortcuts", label: t("settings.shortcuts.title"), icon: KeyboardIcon },
   { id: "notifications", label: t("settings.notifications"), icon: BellIcon },
   ...(props.archive
@@ -362,6 +366,13 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     pane: "skills",
     title: t("settings.skills.title"),
     section: t("settings.skills.title"),
+  },
+  {
+    id: "",
+    pane: "extensions",
+    title: t("settings.extensions.title"),
+    section: t("settings.extensions.title"),
+    keywords: t("settings.extensions.searchKeywords"),
   },
   {
     id: "",

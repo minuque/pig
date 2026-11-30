@@ -11,6 +11,8 @@ import {
 import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join, resolve } from "node:path"
+import type { ExtensionAllowlist } from "../system/extension-allowlist.js"
+import { enabledExtensionPaths } from "./user-extensions.js"
 
 const BUILTIN_PACKAGE = dirname(
   createRequire(import.meta.url).resolve("@pig/extensions/package.json"),
@@ -18,6 +20,7 @@ const BUILTIN_PACKAGE = dirname(
 
 export interface ResourceLoaderOptions {
   agentDir?: string
+  allowlist?: ExtensionAllowlist
 }
 
 // 外部：同拼写下 SDK 复用扩展模块缓存，不重复转译
@@ -28,6 +31,9 @@ export async function createResourceLoader(
 ): Promise<DefaultResourceLoader> {
   const agentDir = options.agentDir ?? getAgentDir()
   const settingsManager = settingsWithoutPackages(cwd, agentDir)
+  const userExtensions = options.allowlist
+    ? await enabledExtensionPaths(cwd, agentDir, options.allowlist.read())
+    : []
   const loader = new DefaultResourceLoader({
     cwd,
     agentDir,
@@ -41,7 +47,9 @@ export async function createResourceLoader(
       "subagent",
       "tasks",
       "ask",
-    ].map((name) => join(BUILTIN_PACKAGE, "src", name, "index.ts")),
+    ]
+      .map((name) => join(BUILTIN_PACKAGE, "src", name, "index.ts"))
+      .concat(userExtensions),
     // 外部：CLI 内置的这三个扩展 SDK 不会自带；照 CLI 加上，启用与否仍由用户的 pi 设置决定
     extensionFactories: [
       createCodemodeExtension(),

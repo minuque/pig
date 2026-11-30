@@ -49,7 +49,7 @@
 
     <slot name="actions" />
 
-    <Button type="button" size="m" @click="emit('add')">
+    <Button v-if="addLabel" type="button" size="m" @click="emit('add')">
       <PlusIcon class="size-icon" />
       {{ addLabel }}
     </Button>
@@ -73,7 +73,7 @@ import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 
 const props = defineProps<{
   label: string
-  addLabel: string
+  addLabel?: string | undefined
   scope: string
   workspace: string | undefined
   query: string

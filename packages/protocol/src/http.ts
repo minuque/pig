@@ -5,6 +5,7 @@ import type {
   McpScopeView,
   SkillFileView,
   SkillScopeView,
+  ExtensionScopeView,
 } from "./agent-config.js"
 import type { ModelMetadata } from "./model.js"
 import type {
@@ -245,6 +246,11 @@ export interface PlatformHttpRoutes {
   }
   "POST /api/v1/platform/mcp/logout": {
     body: { scope: string; name: string }
+    response: { ok: true }
+  }
+  "GET /api/v1/platform/extensions": { query: { scope: string }; response: ExtensionScopeView }
+  "PATCH /api/v1/platform/extensions/enabled": {
+    body: { scope: string; path: string; enabled: boolean }
     response: { ok: true }
   }
   "GET /api/v1/platform/skill-settings": { query: { scope: string }; response: SkillScopeView }

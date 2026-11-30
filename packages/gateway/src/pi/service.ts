@@ -24,6 +24,7 @@ import type {
 import { GatewayError, SessionBusyError, SessionNotFoundError } from "./runtime-types.js"
 import type { CreateSessionOptions, SessionService, SessionRuntime } from "./runtime-types.js"
 import { canonicalizePath } from "../system/directory.js"
+import { ExtensionAllowlist } from "../system/extension-allowlist.js"
 import { pigHomeFile } from "../system/pig-file.js"
 import { loadAuthorizedWorkspaces, saveAuthorizedWorkspaces } from "./authorized-workspaces.js"
 import { AttachmentStore } from "./attachments.js"
@@ -65,6 +66,7 @@ export class PiHostService implements SessionService {
   readonly workspaceGit: WorkspaceGitStore
   readonly agentDir: string
   readonly mcpCli: McpCli
+  readonly extensionAllowlist: ExtensionAllowlist
   private readonly sessionPaths = new Map<string, string>()
   private readonly activeSessions = new Map<string, PiHostSession>()
   private readonly resources: WorkspaceResources
@@ -96,9 +98,13 @@ export class PiHostService implements SessionService {
       providerToken: async (provider) =>
         (await (await this.modelRuntime()).getAuth(provider).catch(() => undefined))?.auth.apiKey,
     })
+    this.extensionAllowlist = new ExtensionAllowlist(
+      pigHomeFile("extensions.json", options.sessionDir, options.pigHome),
+    )
     this.resources = new WorkspaceResources(
       {
         ...(options.agentDir ? { agentDir: options.agentDir } : {}),
+        allowlist: this.extensionAllowlist,
         disabled: Boolean(options.createSession),
       },
       this.events,

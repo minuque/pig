@@ -42,6 +42,8 @@ export type {
   McpServerView,
   McpToolAnnotations,
   McpToolView,
+  ExtensionScopeView,
+  ExtensionView,
   SkillDiagnosticView,
   SkillFileView,
   SkillScopeView,

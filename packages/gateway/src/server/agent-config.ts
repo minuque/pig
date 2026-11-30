@@ -3,6 +3,7 @@ import type { AgentConfigScope, LoginEvent, McpExposure } from "@pig/protocol"
 import { mcpConfigFile, readMcpScope, validateServer } from "../pi/mcp-config.js"
 import { patchMcpServer, putMcpServer, removeMcpServer } from "../pi/mcp-config-write.js"
 import type { PiHostService } from "../pi/service.js"
+import { listExtensions } from "../pi/user-extensions.js"
 import {
   createSkill,
   deleteSkill,
@@ -209,6 +210,28 @@ const agentConfigRoutes = {
       scope !== "global" && own !== undefined && !own.override,
     )
     return { ok: true }
+  },
+
+  "GET /api/v1/platform/extensions": async ({ url, deps }) =>
+    listExtensions(
+      deps.hostService.agentDir,
+      await scopeOf(url.searchParams.get("scope"), deps),
+      deps.hostService.extensionAllowlist.read(),
+    ),
+
+  "PATCH /api/v1/platform/extensions/enabled": async (ctx) => {
+    const payload = await ctx.json()
+    const scope = await scopeOf(payload.scope, ctx.deps)
+    const path = text(payload.path)
+
+    if (typeof payload.enabled !== "boolean") throw new HttpError(400, "INVALID_REQUEST")
+    const allowlist = ctx.deps.hostService.extensionAllowlist
+    const view = await listExtensions(ctx.deps.hostService.agentDir, scope, allowlist.read())
+
+    if (!view.extensions.some((item) => item.path === path)) throw new HttpError(403, "FORBIDDEN")
+    await allowlist.set(path, payload.enabled)
+    changed(ctx.deps, scope)
+    return { ok: true as const }
   },
 
   "GET /api/v1/platform/skill-settings": async ({ url, deps }) =>

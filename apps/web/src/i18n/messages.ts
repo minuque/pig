@@ -138,6 +138,19 @@ export const zh = {
     search: "搜索设置",
     searchEmpty: "没有匹配「{query}」的设置",
     clearSearch: "清除搜索",
+    extensions: {
+      title: "插件",
+      searchKeywords: "插件 扩展 extension plugin pi 包 package",
+      userGroup: "本机",
+      projectGroup: "当前项目",
+      piDisabled: "pi 中已停用",
+      saved: "已保存，新会话生效",
+      emptyTitle: "没有找到 pi 扩展",
+      emptyBody:
+        "放在 ~/.pi/agent/extensions、项目 .pi/extensions，或用 pi install 装的扩展会列在这里。",
+      noMatch: "没有匹配「{query}」的插件",
+      loadFailedTitle: "没能读取插件列表",
+    },
     shortcuts: {
       title: "快捷键",
       searchKeywords: "快捷键 键盘 热键 shortcut keyboard hotkey",
@@ -1129,6 +1142,19 @@ export const en: Messages = {
     search: "Search settings",
     searchEmpty: "No settings match “{query}”",
     clearSearch: "Clear search",
+    extensions: {
+      title: "Plugins",
+      searchKeywords: "plugin extension pi package",
+      userGroup: "This computer",
+      projectGroup: "Current project",
+      piDisabled: "Off in pi",
+      saved: "Saved. Applies to new sessions",
+      emptyTitle: "No pi extensions found",
+      emptyBody:
+        "Extensions in ~/.pi/agent/extensions, a project's .pi/extensions, or installed with pi install show up here.",
+      noMatch: "No plugins match “{query}”",
+      loadFailedTitle: "Couldn't load plugins",
+    },
     shortcuts: {
       title: "Shortcuts",
       searchKeywords: "shortcut keyboard hotkey keys",
