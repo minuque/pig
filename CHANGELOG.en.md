@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+### Other
+
+- No feature changes; verifies in-app updates from 0.1.0
+
 ## 0.1.0
 
 ### Added
