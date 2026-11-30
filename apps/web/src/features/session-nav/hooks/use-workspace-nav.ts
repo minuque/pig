@@ -136,6 +136,11 @@ export function useWorkspaceNav(
     draftSessionPath.value = path
   }
 
+  function dropDraftSession(canonicalPath: string): void {
+    if (draftSessionPath.value === canonicalizeWorkspacePath(canonicalPath))
+      draftSessionPath.value = undefined
+  }
+
   function revealMore(groupKey: string) {
     moreBySection.value = {
       ...moreBySection.value,
@@ -450,5 +455,6 @@ export function useWorkspaceNav(
     unarchiveSessions,
     draftSessionId: draftSessionIdRef,
     setDraftSession,
+    dropDraftSession,
   }
 }

@@ -15,6 +15,7 @@ export function useWorkspaceAdmin(input: {
   addWorkspace(): Promise<string | undefined>
   addingWorkspace: WorkspacesController["addingWorkspace"]
   deleteSessions(ids: readonly string[]): Promise<void>
+  dropDraftSession(path: string): void
 }): WorkspacesController {
   const projects = useProjectPrefs()
   const sessions = computed(() =>
@@ -37,6 +38,7 @@ export function useWorkspaceAdmin(input: {
 
     if (withSessions && ids.length) await input.deleteSessions(ids)
     input.local.remove(path)
+    input.dropDraftSession(path)
 
     if (!withSessions && ids.length) input.local.hide(path)
   }

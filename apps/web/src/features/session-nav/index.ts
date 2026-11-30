@@ -307,6 +307,7 @@ function createNav(
       addWorkspace: nav.addWorkspace,
       addingWorkspace: nav.addingWorkspace,
       deleteSessions: nav.deleteSessions,
+      dropDraftSession: nav.dropDraftSession,
     }),
     renameSession: nav.renameSession,
     deleteSession: nav.deleteSession,
