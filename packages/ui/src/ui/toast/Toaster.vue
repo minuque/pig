@@ -7,6 +7,7 @@
     ref="layer"
     data-slot="toast-region"
     data-persistent-overlay
+    :style="toastAnchorX ? { '--toast-anchor-x': toastAnchorX } : undefined"
     :aria-label="labels.notifications"
   >
     <Transition
@@ -128,6 +129,7 @@ import {
   dismissToast,
   pauseToast,
   resumeToast,
+  toastAnchorX,
   toastAnnouncement,
   toastDurationMs,
   toastRemainingMs,

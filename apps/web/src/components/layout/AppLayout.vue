@@ -1,9 +1,5 @@
 <template>
-  <div
-    ref="shell"
-    class="shell"
-    :class="[sbClass, { 'is-narrow': isNarrow, 'is-sliding': sliding }]"
-  >
+  <div ref="shell" class="shell" :class="[sbClass, { 'is-narrow': isNarrow }]">
     <aside
       v-if="isNarrow"
       class="drawer"
@@ -18,7 +14,6 @@
       class="shell-panels"
       :controller="panels"
       :disabled="isNarrow"
-      @layout-change="onLayoutChange"
       @layout-commit="onLayoutCommit"
     >
       <ResizablePanel
@@ -90,18 +85,18 @@ const isOffcanvas = computed(() => sbState.value === "offcanvas")
 
 provide(leftPanelKey, { leftOpen, sbState, setSbState, toggle, isNarrow })
 
-const { sliding, onLayoutChange, onLayoutCommit } = usePanelSlide({
+const { onLayoutCommit } = usePanelSlide({
   controller: panels,
   id: "sidebar",
   open: docked,
   setOpen: (open) => setSbState(open ? "expanded" : "offcanvas"),
   parts() {
     const root = shell.value
-    const panel = root?.querySelector<HTMLElement>(".sidebar > *")
+    const panel = root?.querySelector<HTMLElement>(".sidebar")
+    const inner = panel?.querySelector<HTMLElement>(":scope > *")
     const content = root?.querySelector<HTMLElement>(".content")
-    return panel && content ? { panel, content } : undefined
+    return panel && inner && content ? { panel, inner, content } : undefined
   },
-  minWidth: LEFT_PANEL_MIN,
   disabled: isNarrow,
   onExpand: () => panels.resize("sidebar", `${storedPanelWidth()}px`),
   onCommit: (layout) =>
@@ -139,15 +134,6 @@ useEventListener(window, "keydown", (event) => {
   overflow: hidden;
   background: var(--sidebar);
   contain: layout style;
-}
-
-.shell.is-sliding .sidebar {
-  overflow: visible;
-}
-
-.shell.is-sliding .sidebar > * {
-  background: var(--sidebar);
-  box-shadow: inset calc(-1 * var(--border-width)) 0 var(--border-subtle);
 }
 
 .sidebar:not([data-collapsed]) {

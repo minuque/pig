@@ -56,7 +56,7 @@ import {
   pushNotification,
   resolveNotificationsForSession,
 } from "@pig/ui/notification"
-import { Toaster } from "@pig/ui/toast"
+import { setToastAnchorX, Toaster } from "@pig/ui/toast"
 
 import { useLocalWorkspaces } from "@client/local-cwd.js"
 import { useGatewayClient } from "@client/gateway-connection.js"
@@ -240,12 +240,11 @@ watch(session.sessionId, (id) => {
 })
 
 watchEffect(() => {
-  if (typeof document === "undefined") return
-  const x =
+  setToastAnchorX(
     settingsOpen.value || paneCenterX.value === undefined
-      ? "50vw"
-      : `${Math.round(paneCenterX.value)}px`
-  document.documentElement.style.setProperty("--toast-anchor-x", x)
+      ? undefined
+      : `${Math.round(paneCenterX.value)}px`,
+  )
 })
 
 useWaitingNotices(waiting, {
@@ -302,8 +301,7 @@ function initialize() {
 }
 
 onBeforeUnmount(() => {
-  if (typeof document !== "undefined")
-    document.documentElement.style.removeProperty("--toast-anchor-x")
+  setToastAnchorX(undefined)
   void hub.dispose()
 })
 

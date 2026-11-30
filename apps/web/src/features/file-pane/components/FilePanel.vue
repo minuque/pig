@@ -43,9 +43,7 @@
           <Resizable
             auto-save-id="pig.files.tree"
             class="file-panel-split"
-            :class="{ 'is-sliding': sliding }"
             :controller="tree"
-            @layout-change="onLayoutChange"
             @layout-commit="onLayoutCommit"
           >
             <ResizablePanel
@@ -116,7 +114,7 @@ const pane = useFilePane()
 const active = computed(() => pane.tabs.value.active)
 const tree = createResizableController()
 const body = useTemplateRef("body")
-const { sliding, onLayoutChange, onLayoutCommit } = usePanelSlide({
+const { onLayoutCommit } = usePanelSlide({
   controller: tree,
   id: TREE_ID,
   open: pane.treeShown,
@@ -125,11 +123,11 @@ const { sliding, onLayoutChange, onLayoutCommit } = usePanelSlide({
   },
   parts() {
     const root = body.value
-    const panel = root?.querySelector<HTMLElement>(".file-panel-tree > *")
+    const panel = root?.querySelector<HTMLElement>(".file-panel-tree")
+    const inner = panel?.querySelector<HTMLElement>(":scope > *")
     const content = root?.querySelector<HTMLElement>(".file-panel-viewer")
-    return panel && content ? { panel, content } : undefined
+    return panel && inner && content ? { panel, inner, content } : undefined
   },
-  minWidth: TREE_MIN,
 })
 
 onMounted(() => {
@@ -174,7 +172,6 @@ onMounted(() => {
   display: flex;
   flex: 1;
   min-block-size: 0;
-  overflow: hidden;
 }
 
 .file-panel-col {
@@ -185,21 +182,7 @@ onMounted(() => {
 }
 
 .file-panel-tree {
-  background: var(--bg-surface);
-}
-
-.file-panel-split.is-sliding .file-panel-tree {
-  overflow: visible;
-}
-
-.file-panel-split.is-sliding .file-panel-tree > * {
-  background: var(--bg-surface);
-}
-
-.file-panel-viewer {
-  position: relative;
-  z-index: var(--z-raise);
-  background: var(--bg-surface);
+  overflow: hidden;
 }
 
 .file-panel-handle {

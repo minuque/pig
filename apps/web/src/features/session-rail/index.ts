@@ -27,6 +27,7 @@ function useSessionRailState() {
   const layout = computed(() => userPreferences.value.railLayout)
   const docked = shallowRef(readFlag(DOCKED_KEY))
   const width = shallowRef(window.innerWidth)
+  const drawerInset = shallowRef<string>()
   const mode = computed(() => railModeOf(width.value))
   const dockedShown = computed(() => docked.value && mode.value === "docked")
   const toggled = (list: RailSectionId[], id: RailSectionId) =>
@@ -63,6 +64,10 @@ function useSessionRailState() {
     mode,
     setWidth(next: number) {
       width.value = next
+    },
+    drawerInset,
+    setDrawerInset(next: string) {
+      drawerInset.value = next
     },
     toggleDocked() {
       docked.value = !docked.value

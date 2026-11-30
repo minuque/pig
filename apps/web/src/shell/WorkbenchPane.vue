@@ -1,5 +1,5 @@
 <template>
-  <section ref="root" class="workbench-pane" :style="drawerInset">
+  <section ref="root" class="workbench-pane">
     <WorkbenchHeader
       :class="{ 'is-overlay': session.welcome.value }"
       :rail="!session.welcome.value"
@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent, shallowRef, useTemplateRef, watch } from "vue"
+import { defineAsyncComponent, useTemplateRef, watch } from "vue"
 import { useEventListener, useResizeObserver } from "@vueuse/core"
 import { provideComposerPreset, type ComposerPresetContext } from "@features/composer/index.js"
 import { provideFilePane } from "@features/file-pane/index.js"
@@ -38,15 +38,14 @@ const emit = defineEmits<{
 }>()
 const host = usePanelHost()
 const root = useTemplateRef("root")
-const drawerInset = shallowRef<Record<string, string>>()
 
 function measureRect() {
   const rect = root.value?.getBoundingClientRect()
 
   if (!rect) return
-  drawerInset.value = {
-    "--drawer-inset": `${rect.top}px ${window.innerWidth - rect.right}px ${window.innerHeight - rect.bottom}px ${rect.left}px`,
-  }
+  rail.setDrawerInset(
+    `${rect.top}px ${window.innerWidth - rect.right}px ${window.innerHeight - rect.bottom}px ${rect.left}px`,
+  )
   emit("centerChange", rect.left + rect.width / 2)
 }
 

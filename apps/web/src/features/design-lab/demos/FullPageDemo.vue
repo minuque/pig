@@ -31,7 +31,7 @@ import { ArrowLeftIcon } from "@components/icons/index.js"
 import { Button } from "@pig/ui/button"
 import AppLayout from "@components/layout/AppLayout.vue"
 import { NotificationStack, pushNotification, resetNotifications } from "@pig/ui/notification"
-import { Toaster, dismissToast, toastStatus } from "@pig/ui/toast"
+import { Toaster, dismissToast, setToastAnchorX, toastStatus } from "@pig/ui/toast"
 import { provideSharedBuckets } from "@features/composer/hooks/use-session-buckets.js"
 import { useComposerQueue } from "@features/composer/hooks/use-composer-queue.js"
 import { provideExtensionUi } from "@features/extension-ui/index.js"
@@ -60,12 +60,11 @@ const paneCenterX = shallowRef<number>()
 const buckets = provideSharedBuckets()
 
 watchEffect(() => {
-  if (typeof document === "undefined") return
-  const x =
+  setToastAnchorX(
     settingsOpen.value || paneCenterX.value === undefined
-      ? "50vw"
-      : `${Math.round(paneCenterX.value)}px`
-  document.documentElement.style.setProperty("--toast-anchor-x", x)
+      ? undefined
+      : `${Math.round(paneCenterX.value)}px`,
+  )
 })
 
 provide(transcriptModelsKey, ref(PAGE_MODELS))
@@ -111,8 +110,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (typeof document !== "undefined")
-    document.documentElement.style.removeProperty("--toast-anchor-x")
+  setToastAnchorX(undefined)
   dismissToast()
   resetNotifications()
 })

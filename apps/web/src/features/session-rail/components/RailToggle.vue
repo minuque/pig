@@ -54,20 +54,22 @@
       </PopoverContent>
     </Popover>
 
-    <Drawer :open="Boolean(rail.pane.value)" side="right" :modal="false" @open-change="onPane">
-      <DrawerContent v-if="rail.pane.value" class="rail-drawer">
-        <RailPane
-          :pane="rail.pane.value"
-          :sections="sections"
-          :stoppable="cards.stoppable"
-          :stopping="cards.stopping"
-          :stop-errors="cards.stopErrors"
-          :session-id="session.sessionId.value"
-          :progress="childProgress"
-          @stop="stopTask"
-        />
-      </DrawerContent>
-    </Drawer>
+    <div class="rail-drawer-scope" :style="{ '--drawer-inset': rail.drawerInset.value }">
+      <Drawer :open="Boolean(rail.pane.value)" side="right" :modal="false" @open-change="onPane">
+        <DrawerContent v-if="rail.pane.value" class="rail-drawer">
+          <RailPane
+            :pane="rail.pane.value"
+            :sections="sections"
+            :stoppable="cards.stoppable"
+            :stopping="cards.stopping"
+            :stop-errors="cards.stopErrors"
+            :session-id="session.sessionId.value"
+            :progress="childProgress"
+            @stop="stopTask"
+          />
+        </DrawerContent>
+      </Drawer>
+    </div>
   </div>
 </template>
 
@@ -144,6 +146,10 @@ const label = computed(() => {
 .rail-popover[data-slot="popover-content"] {
   inline-size: var(--rail-width);
   padding: var(--space-xs);
+}
+
+.rail-drawer-scope {
+  display: contents;
 }
 
 .rail-drawer[data-slot="drawer-content"] {

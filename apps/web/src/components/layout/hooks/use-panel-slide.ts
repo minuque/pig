@@ -1,9 +1,10 @@
-import { nextTick, shallowRef, watch, type Ref } from "vue"
+import { nextTick, watch, type Ref } from "vue"
 import type { ResizableController } from "@ui-sdk/vue/resizable"
-import { prefersReducedMotion, slideTiming, slideX } from "@utils/motion.js"
+import { durationOf, easingOf, prefersReducedMotion } from "@utils/motion.js"
 
 export interface PanelSlideParts {
   panel: HTMLElement
+  inner: HTMLElement
   content: HTMLElement
 }
 
@@ -13,69 +14,56 @@ export interface PanelSlideOptions {
   open: Readonly<Ref<boolean>>
   setOpen(open: boolean): void
   parts(): PanelSlideParts | undefined
-  minWidth: number
   disabled?: Readonly<Ref<boolean>>
   onExpand?(): void
   onCommit?(layout: number[]): void
 }
 
+function targetWidth(controller: ResizableController, panel: HTMLElement): number {
+  const group = panel.parentElement
+
+  if (!group) return 0
+  const panels = [...group.children].filter((el) => el.matches('[data-slot="resizable-panel"]'))
+  const percent = controller.getLayout()[panels.indexOf(panel)] ?? 0
+  return (percent / 100) * group.clientWidth
+}
+
 export function usePanelSlide(options: PanelSlideOptions) {
   const { controller, id } = options
-  const sliding = shallowRef(false)
-  let slides: Animation[] = []
-  let wasCollapsed = !options.open.value
   let toggling = false
+  let settle: (() => void) | undefined
 
-  function stopSlide() {
-    for (const animation of slides) animation.cancel()
-    slides = []
-  }
+  function animate(parts: PanelSlideParts) {
+    const duration = durationOf("--duration-slow")
+    const transition = `flex-basis ${duration}ms ${easingOf("--ease-out")}`
 
-  function slide(open: boolean, width: number, contentFrom: number, panelFrom: number) {
-    const parts = options.parts()
+    settle?.()
+    parts.panel.style.transition = transition
+    parts.content.style.transition = transition
 
-    if (!parts || prefersReducedMotion()) return
-    const { panel, content } = parts
-    const timing = slideTiming()
+    const timer = setTimeout(() => settle?.(), duration + 50)
 
-    stopSlide()
-    sliding.value = true
-    panel.style.setProperty("min-inline-size", `${width}px`)
-    const animations = [
-      slideX(content, contentFrom, 0, timing),
-      slideX(panel, panelFrom, open ? 0 : -width, timing),
-    ]
-
-    slides = animations
-    Promise.all(animations.map((animation) => animation.finished)).then(
-      () => {
-        sliding.value = false
-        panel.style.removeProperty("min-inline-size")
-        stopSlide()
-      },
-      () => {},
-    )
-  }
-
-  function measure() {
-    const parts = options.parts()
-
-    return parts
-      ? {
-          panel: parts.panel.getBoundingClientRect(),
-          content: parts.content.getBoundingClientRect(),
-        }
-      : undefined
+    settle = () => {
+      clearTimeout(timer)
+      parts.panel.style.removeProperty("transition")
+      parts.content.style.removeProperty("transition")
+      parts.inner.style.removeProperty("min-inline-size")
+      settle = undefined
+    }
   }
 
   watch(
     [options.open, () => options.disabled?.value ?? false],
     async ([open, disabled], [wasOpen, wasDisabled]) => {
       if (open === wasOpen || controller.isCollapsed(id) === !open) return
-      const before = !disabled && !wasDisabled ? measure() : undefined
+      const parts =
+        !disabled && !wasDisabled && !prefersReducedMotion() ? options.parts() : undefined
 
-      stopSlide()
-      wasCollapsed = !open
+      if (parts) {
+        animate(parts)
+        if (!open)
+          parts.inner.style.minInlineSize = `${parts.panel.getBoundingClientRect().width}px`
+      }
       toggling = true
       if (open) {
         controller.expand(id)
@@ -85,29 +73,11 @@ export function usePanelSlide(options: PanelSlideOptions) {
       }
       toggling = false
 
-      if (!before) return
+      if (!parts || !open) return
       await nextTick()
-      const after = measure()
-
-      if (!after) return
-      const width = open ? after.panel.width : before.panel.width
-      slide(
-        open,
-        width,
-        before.content.left - after.content.left,
-        before.panel.left - after.panel.left,
-      )
+      parts.inner.style.minInlineSize = `${targetWidth(controller, parts.panel)}px`
     },
   )
-
-  function onLayoutChange() {
-    const collapsed = controller.isCollapsed(id)
-    const min = options.minWidth
-
-    if (collapsed !== wasCollapsed && !options.disabled?.value)
-      slide(!collapsed, min, collapsed ? min : -min, collapsed ? 0 : -min)
-    wasCollapsed = collapsed
-  }
 
   function onLayoutCommit(layout: number[]) {
     if (options.disabled?.value || toggling) return
@@ -121,5 +91,5 @@ export function usePanelSlide(options: PanelSlideOptions) {
     options.onCommit?.(layout)
   }
 
-  return { sliding, onLayoutChange, onLayoutCommit }
+  return { onLayoutCommit }
 }
