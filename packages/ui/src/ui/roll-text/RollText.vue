@@ -38,7 +38,6 @@ const slots = shallowRef<Slot[]>([{ id: slotId, text: props.text, live: Boolean(
 const stack = useTemplateRef<HTMLElement>("stack")
 const gliding = ref(false)
 let glide: Animation | null = null
-let settleTimer: ReturnType<typeof setTimeout> | undefined
 
 watch([() => props.text, () => Boolean(props.live)], async ([text, live]) => {
   const prev = slots.value.at(-1)
@@ -58,12 +57,6 @@ watch([() => props.text, () => Boolean(props.live)], async ([text, live]) => {
   if (!node || from === 0) return
   node.style.width = `${from}px`
   gliding.value = true
-  clearTimeout(settleTimer)
-  settleTimer = setTimeout(() => {
-    settleTimer = undefined
-
-    if (stack.value) release(stack.value)
-  }, ROLL_MS + 120)
 
   if (prefersReducedMotion()) {
     release(node)
@@ -93,8 +86,6 @@ watch([() => props.text, () => Boolean(props.live)], async ([text, live]) => {
 
 function release(node: HTMLElement) {
   if (node.querySelector(".label-roll-leave-active")) return
-  clearTimeout(settleTimer)
-  settleTimer = undefined
   glide?.cancel()
   glide = null
   node.style.width = ""
@@ -108,10 +99,7 @@ function onLeaveDone() {
   release(node)
 }
 
-onBeforeUnmount(() => {
-  clearTimeout(settleTimer)
-  glide?.cancel()
-})
+onBeforeUnmount(() => glide?.cancel())
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
