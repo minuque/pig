@@ -7,6 +7,8 @@ import type {
   McpExposure,
   McpProbeReport,
   McpScopeView,
+  PiSettingsPatch,
+  PiSettingsView,
   SkillFileView,
   SkillScopeView,
 } from "@pig/protocol"
@@ -156,4 +158,12 @@ export async function patchSkillConfig(input: {
 
 export async function deleteSkill(scope: AgentConfigScope, path: string): Promise<void> {
   await request("DELETE /api/v1/platform/skill-settings", { body: { scope, path } })
+}
+
+export function getPiSettings(): Promise<PiSettingsView> {
+  return request("GET /api/v1/platform/pi-settings")
+}
+
+export function patchPiSettings(patch: PiSettingsPatch): Promise<PiSettingsView> {
+  return request("PATCH /api/v1/platform/pi-settings", { body: patch })
 }

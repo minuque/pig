@@ -8,6 +8,7 @@ import type {
   ExtensionDetailView,
   ExtensionScopeView,
 } from "./agent-config.js"
+import type { PiSettingsPatch, PiSettingsView } from "./pi-settings.js"
 import type { ModelMetadata } from "./model.js"
 import type {
   CustomProviderInput,
@@ -290,6 +291,11 @@ export interface PlatformHttpRoutes {
   "DELETE /api/v1/platform/skill-settings": {
     body: { scope: string; path: string }
     response: { ok: true }
+  }
+  "GET /api/v1/platform/pi-settings": { response: PiSettingsView }
+  "PATCH /api/v1/platform/pi-settings": {
+    body: PiSettingsPatch
+    response: PiSettingsView
   }
 }
 

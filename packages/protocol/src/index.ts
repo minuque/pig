@@ -162,6 +162,24 @@ export type {
   FileTextResponse,
 } from "./workspace.js"
 
+export { PI_BUILTIN_TOOLS, PI_DEFAULT_TOOLS } from "./pi-settings.js"
+
+export type {
+  PiCacheWarmingMode,
+  PiCodemodeMode,
+  PiCodemodeSettingsView,
+  PiCompactionSettingsView,
+  PiImagesSettingsView,
+  PiProviderRetrySettingsView,
+  PiRetrySettingsView,
+  PiSettingsPatch,
+  PiSettingsView,
+  PiSteeringMode,
+  PiThinkingBudgetsView,
+  PiTimeoutSetting,
+  PiTransport,
+} from "./pi-settings.js"
+
 export type { AgentTask, Task, TaskDetails, TaskStatus } from "./task.js"
 
 export type { BashTask, TaskChannels, TaskStopEvent, TasksEvent } from "./task.js"

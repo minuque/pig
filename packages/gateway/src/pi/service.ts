@@ -330,6 +330,7 @@ export class PiHostService implements SessionService {
 
       const { session } = await this.sessionFactory()({
         cwd,
+        ...(this.options.agentDir ? { agentDir: this.options.agentDir } : {}),
         modelRuntime: runtime,
         sessionManager: SessionManager.open(path),
         ...(loader ? { resourceLoader: loader } : {}),
@@ -413,6 +414,7 @@ export class PiHostService implements SessionService {
     const loader = await this.resources.take(cwd)
     const { session } = await this.sessionFactory()({
       cwd,
+      ...(this.options.agentDir ? { agentDir: this.options.agentDir } : {}),
       modelRuntime: runtime,
       sessionManager: manager,
       ...(loader ? { resourceLoader: loader } : {}),

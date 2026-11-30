@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http"
 import type { AgentConfigScope, LoginEvent, McpExposure } from "@pig/protocol"
 import { mcpConfigFile, readMcpScope, validateServer } from "../pi/mcp-config.js"
 import { patchMcpServer, putMcpServer, removeMcpServer } from "../pi/mcp-config-write.js"
+import { patchPiSettings, PiSettingsError, readPiSettings } from "../pi/pi-settings.js"
 import type { PiHostService } from "../pi/service.js"
 import { readExtensionDetail, readExtensionFile } from "../pi/extension-detail.js"
 import { extensionSources, listExtensions } from "../pi/user-extensions.js"
@@ -17,7 +18,15 @@ import {
   updateSkillSettings,
   writeSkillFile,
 } from "../pi/skills-config.js"
-import { HttpError, HttpRouter, type HttpDeps, type HttpRouteTable } from "./router.js"
+import { reloadProviderHttp } from "./provider-http.js"
+import {
+  defaultMapError,
+  HttpError,
+  HttpRouter,
+  type HttpDeps,
+  type HttpRouteTable,
+  type MapError,
+} from "./router.js"
 
 export type AgentConfigDeps = HttpDeps & { hostService: PiHostService }
 
@@ -371,8 +380,28 @@ const agentConfigRoutes = {
     changed(ctx.deps, scope)
     return { ok: true }
   },
+
+  "GET /api/v1/platform/pi-settings": async ({ deps }) => readPiSettings(deps.hostService.agentDir),
+
+  "PATCH /api/v1/platform/pi-settings": async (ctx) => {
+    const payload = await ctx.json()
+    const view = await patchPiSettings(ctx.deps.hostService.agentDir, payload)
+
+    await ctx.deps.hostService.providers.reloadSettings()
+    ctx.deps.hostService.invalidateResources()
+
+    if ("httpProxy" in payload || "httpIdleTimeoutMs" in payload) {
+      reloadProviderHttp({ agentDir: ctx.deps.hostService.agentDir })
+    }
+
+    return view
+  },
 } satisfies HttpRouteTable<AgentConfigDeps>
-const agentConfigRouter = new HttpRouter<AgentConfigDeps>(agentConfigRoutes)
+const agentConfigError: MapError = (error, route) => {
+  if (error instanceof PiSettingsError) return new HttpError(error.status, error.code)
+  return defaultMapError(error, route)
+}
+const agentConfigRouter = new HttpRouter<AgentConfigDeps>(agentConfigRoutes, agentConfigError)
 
 export function handleAgentConfigRequest(
   req: IncomingMessage,

@@ -18,7 +18,15 @@ export interface SettingsCrumb {
   action?: (() => void) | undefined
 }
 
+export interface SettingsRevealTarget {
+  id: string
+  advanced?: boolean | undefined
+  seq: number
+}
+
 export const SETTINGS_TRAIL: InjectionKey<Ref<SettingsCrumb[]>> = Symbol("settings-trail")
+export const SETTINGS_REVEAL: InjectionKey<Ref<SettingsRevealTarget | undefined>> =
+  Symbol("settings-reveal")
 const settingsOpen = ref(false)
 const settingsPane = ref<SettingsPane>("general")
 

@@ -6,6 +6,7 @@ export interface SettingsSearchEntry {
   title: string
   section: string
   keywords?: string
+  advanced?: boolean
 }
 
 export function matchSettings(

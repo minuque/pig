@@ -221,14 +221,16 @@ const SkillsPane = defineAsyncComponent(paneLoaders.skills)
 const WorkspacesPane = defineAsyncComponent(paneLoaders.workspaces)
 import type { ArchiveController } from "@features/settings/lib/archive-view.js"
 import type { WorkspacesController } from "@features/settings/lib/workspaces-view.js"
+import { piSettingsSearchEntries } from "@features/settings/lib/pi-settings-search.js"
 import { matchSettings, type SettingsSearchEntry } from "@features/settings/lib/settings-search.js"
 import { shortcutSearchEntries } from "@features/settings/lib/shortcut-view.js"
 
 import type {
   SettingsCrumb,
+  SettingsRevealTarget,
   SettingsPane as Pane,
 } from "@features/settings/hooks/use-settings-dialog.js"
-import { SETTINGS_TRAIL } from "@features/settings/hooks/use-settings-dialog.js"
+import { SETTINGS_REVEAL, SETTINGS_TRAIL } from "@features/settings/hooks/use-settings-dialog.js"
 import { fadeSwap } from "@utils/motion.js"
 import { useAppUpdate } from "@features/settings/hooks/use-app-update.js"
 
@@ -246,8 +248,11 @@ const { pending: updatePending } = useAppUpdate()
 const active = ref<Pane>(props.initialPane ?? "general")
 const scroller = useTemplateRef<HTMLElement>("scroller")
 const trail = ref<SettingsCrumb[]>([])
+const reveal = ref<SettingsRevealTarget>()
+let revealSeq = 0
 
 provide(SETTINGS_TRAIL, trail)
+provide(SETTINGS_REVEAL, reveal)
 
 const tabs = computed<{ id: Pane; label: string; icon: typeof SlidersHorizontalIcon }[]>(() => [
   {
@@ -304,6 +309,7 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     title: t("settings.models.defaultThinking"),
     section: t("settings.models.title"),
   },
+  ...piSettingsSearchEntries(t),
   {
     id: "setting-theme",
     pane: "appearance",
@@ -470,9 +476,16 @@ function openResultByKey(key: string) {
 }
 
 async function openResult(item: SettingsSearchEntry) {
+  const delegateReveal = item.pane === "general" && Boolean(item.id)
+
+  reveal.value = delegateReveal
+    ? { id: item.id, advanced: item.advanced, seq: ++revealSeq }
+    : undefined
   await paneLoaders[item.pane]()
   active.value = item.pane
   query.value = ""
+
+  if (item.advanced) return
   await nextTick()
   await Promise.resolve()
   await nextTick()
@@ -483,10 +496,11 @@ async function openResult(item: SettingsSearchEntry) {
   const target = item.id ? root.querySelector<HTMLElement>(`#${item.id}`) : null
 
   if (!target) {
-    root.scrollTo({ top: 0 })
+    if (!delegateReveal) root.scrollTo({ top: 0 })
     return
   }
 
+  if (delegateReveal) reveal.value = undefined
   target.scrollIntoView({ block: "center" })
   target.classList.add("is-settings-flash")
   target.addEventListener("animationend", () => target.classList.remove("is-settings-flash"), {
@@ -510,6 +524,7 @@ function onShellKeydown(event: KeyboardEvent) {
 }
 
 function select(pane: Pane) {
+  reveal.value = undefined
   active.value = pane
 }
 

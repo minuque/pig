@@ -184,7 +184,7 @@ export class Gateway {
 
   async start() {
     await this.browser.open()
-    installProviderHttp()
+    installProviderHttp({ agentDir: this.hostService.agentDir })
     this.preferences.watch((preferences) => this.protocol.broadcastPreferences(preferences))
     this.sessionArchives.watch((archives) => this.protocol.broadcastSessionArchives(archives))
     this.hostService.workspaceGit.onChange((changes) =>

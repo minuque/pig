@@ -29,7 +29,8 @@ beforeEach(async () => {
       ({
         getAvailable: async () => [],
         hasConfiguredAuth: () => false,
-        getModel: () => undefined,
+        getModel: (provider: string, id: string) =>
+          provider === "openai" && id === "gpt-5" ? { provider, id } : undefined,
       }) as never,
     sessionDir: join(temp, "sessions"),
     agentDir,
@@ -301,5 +302,100 @@ describe("Skills 路由", () => {
     expect(traversal.status).toBe(403)
     expect(missing.status).toBe(404)
     expect(unknownSkill.status).toBe(403)
+  })
+})
+
+describe("Pi 设置路由", () => {
+  it("读写 Pi 全局设置并返回 400/409 错误", async () => {
+    const initial = await call("GET", "/api/v1/platform/pi-settings")
+
+    expect(initial.status).toBe(200)
+    expect(await initial.json()).toMatchObject({
+      file: join(agentDir, "settings.json"),
+      steeringMode: "one-at-a-time",
+      cacheWarming: "idle",
+      transport: "auto",
+      httpProxy: "",
+    })
+
+    const patched = await call("PATCH", "/api/v1/platform/pi-settings", {
+      compaction: { enabled: false, reserveTokens: 12_000 },
+      steeringMode: "all",
+      cacheWarming: "off",
+      transport: "sse",
+      httpProxy: "http://127.0.0.1:7890",
+      httpIdleTimeoutMs: 120_000,
+      defaultTools: ["read", "bash", "codemode"],
+      shellPath: "~/bin/bash",
+    })
+
+    expect(patched.status).toBe(200)
+    expect(await patched.json()).toMatchObject({
+      compaction: { enabled: false, reserveTokens: 12_000, keepRecentTokens: 20_000 },
+      steeringMode: "all",
+      cacheWarming: "off",
+      transport: "sse",
+      httpProxy: "http://127.0.0.1:7890",
+      httpIdleTimeoutMs: 120_000,
+      defaultTools: ["read", "bash", "codemode"],
+      shellPath: "~/bin/bash",
+    })
+
+    const reread = await call("GET", "/api/v1/platform/pi-settings")
+
+    expect(await reread.json()).toMatchObject({
+      steeringMode: "all",
+      httpProxy: "http://127.0.0.1:7890",
+      httpIdleTimeoutMs: 120_000,
+    })
+
+    const bad = await call("PATCH", "/api/v1/platform/pi-settings", {
+      httpProxy: "ftp://bad",
+    })
+
+    expect(bad.status).toBe(400)
+
+    const reset = await call("PATCH", "/api/v1/platform/pi-settings", {
+      httpProxy: null,
+      httpIdleTimeoutMs: null,
+    })
+
+    expect(reset.status).toBe(200)
+
+    await writeFile(join(agentDir, "settings.json"), "{bad", "utf8")
+    const corrupt = await call("GET", "/api/v1/platform/pi-settings")
+
+    expect(corrupt.status).toBe(409)
+  })
+
+  it("修改 Pi 设置后修改默认模型不会用旧缓存覆盖", async () => {
+    const firstModel = await call("PUT", "/api/v1/platform/providers/default-model", {
+      provider: "openai",
+      modelId: "gpt-5",
+      thinkingLevel: "low",
+    })
+
+    expect(firstModel.status).toBe(200)
+
+    const patched = await call("PATCH", "/api/v1/platform/pi-settings", {
+      steeringMode: "all",
+    })
+
+    expect(patched.status).toBe(200)
+
+    const secondModel = await call("PUT", "/api/v1/platform/providers/default-model", {
+      thinkingLevel: "high",
+    })
+
+    expect(secondModel.status).toBe(200)
+
+    const disk = JSON.parse(await readFile(join(agentDir, "settings.json"), "utf8"))
+
+    expect(disk).toMatchObject({
+      defaultProvider: "openai",
+      defaultModel: "gpt-5",
+      defaultThinkingLevel: "high",
+      steeringMode: "all",
+    })
   })
 })

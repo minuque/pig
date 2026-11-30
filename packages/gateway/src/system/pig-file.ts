@@ -26,16 +26,24 @@ async function renameAside(from: string, to: string): Promise<void> {
   }
 }
 
-export async function writeJsonAtomic(path: string, data: unknown): Promise<void> {
+export async function writeTextAtomic(
+  path: string,
+  content: string,
+  options: { mode?: number } = {},
+): Promise<void> {
   const temp = `${path}.${randomUUID()}.tmp`
 
   await mkdir(dirname(path), { recursive: true })
 
   try {
-    await writeFile(temp, `${JSON.stringify(data, null, 2)}\n`, { mode: 0o600 })
+    await writeFile(temp, content, options.mode === undefined ? undefined : { mode: options.mode })
     await renameAside(temp, path)
   } catch (error) {
     await rm(temp, { force: true })
     throw error
   }
+}
+
+export async function writeJsonAtomic(path: string, data: unknown): Promise<void> {
+  await writeTextAtomic(path, `${JSON.stringify(data, null, 2)}\n`, { mode: 0o600 })
 }

@@ -371,6 +371,12 @@ export class ProviderService {
     this.logins.dispose()
   }
 
+  async reloadSettings(): Promise<void> {
+    if (!this.settingsPromise) return
+    const settings = await this.settingsPromise
+    await settings.reload()
+  }
+
   protected runtime(): Promise<ModelRuntimeLike> {
     return this.options.runtime()
   }
