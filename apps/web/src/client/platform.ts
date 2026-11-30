@@ -449,10 +449,10 @@ export async function searchWorkspaceFiles(
   return entries
 }
 
-export async function listWorkspaceCommands(
-  cwd: string,
-): Promise<{ ready: boolean; skills: ComposerCommand[]; prompts: ComposerCommand[] }> {
-  return request("GET /api/v1/platform/skills", { query: { cwd } })
+export function listWorkspaceCommands(cwd: string, sessionId?: string) {
+  return request("GET /api/v1/platform/skills", {
+    query: sessionId ? { cwd, sessionId } : { cwd },
+  })
 }
 
 export async function readGitDiff(cwd: string): Promise<GitDiff | null> {

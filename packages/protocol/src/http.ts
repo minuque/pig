@@ -95,7 +95,7 @@ export interface PlatformHttpRoutes {
     response: { entries: FileSearchEntry[] }
   }
   "GET /api/v1/platform/skills": {
-    query: { cwd: string }
+    query: { cwd: string; sessionId?: string }
     response: { ready: boolean; skills: ComposerCommand[]; prompts: ComposerCommand[] }
   }
   "GET /api/v1/platform/git/diff": {

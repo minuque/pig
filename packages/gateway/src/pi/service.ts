@@ -260,11 +260,12 @@ export class PiHostService implements SessionService {
 
   async workspaceCommands(
     cwd: string,
+    sessionId?: string,
   ): Promise<{ ready: boolean; skills: ComposerCommand[]; prompts: ComposerCommand[] }> {
     if (this.options.createSession) return { ready: true, skills: [], prompts: [] }
     const key = canonicalizePath(cwd)
-    const live = [...this.activeSessions.values()].find((session) => session.cwd === key)
-    const slot = live ? { loader: live.loader } : await this.resources.peek(key)
+    const live = sessionId ? this.activeSessions.get(sessionId) : undefined
+    const slot = live?.cwd === key ? { loader: live.loader } : await this.resources.load(key)
 
     if (!slot) return { ready: false, skills: [], prompts: [] }
     const reserved = new Set<string>()

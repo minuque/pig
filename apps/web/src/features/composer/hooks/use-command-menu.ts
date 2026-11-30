@@ -1,5 +1,6 @@
-import { shallowRef, watch, type Ref } from "vue"
+import { shallowRef, type Ref } from "vue"
 import { useI18n } from "@i18n/index.js"
+import { workspaceCommandsRevision } from "@client/agent-config.js"
 import { listWorkspaceCommands, searchWorkspaceFiles } from "@client/platform.js"
 import type {
   TriggerDefinition,
@@ -27,6 +28,7 @@ export interface CommandMenuOptions {
   caret: Ref<number>
   inCode(): boolean
   cwd(): string | undefined
+  sessionId?(): string | undefined
   hasSession?(): boolean
   mentionSessions?(query: string): readonly MentionSession[]
   reloadRevision?(): number | undefined
@@ -43,15 +45,8 @@ interface Commands {
 export function useCommandMenu(options: CommandMenuOptions) {
   const { t } = useI18n()
   const rows = shallowRef(new Map<string, CommandMenuRow>())
-  let commandsFor = ""
+  let commandsKey = ""
   let commands: Commands = { skills: [], prompts: [] }
-
-  watch(
-    () => options.reloadRevision?.(),
-    () => {
-      commandsFor = ""
-    },
-  )
 
   function toData(groups: CommandMenuGroup[]): TriggerMenuData {
     rows.value = new Map(groups.flatMap((group) => group.rows.map((row) => [row.id, row])))
@@ -91,12 +86,14 @@ export function useCommandMenu(options: CommandMenuOptions) {
 
   async function workspaceCommands(query: string) {
     const dir = options.cwd()
+    const sid = options.sessionId?.()
+    const key = `${dir ?? ""}\0${sid ?? ""}\0${options.reloadRevision?.() ?? 0}\0${workspaceCommandsRevision.value}`
 
-    if (dir && commandsFor !== dir) {
-      const loaded = await listWorkspaceCommands(dir).catch(() => undefined)
+    if (dir && commandsKey !== key) {
+      const loaded = await listWorkspaceCommands(dir, sid).catch(() => undefined)
       commands = { skills: loaded?.skills ?? [], prompts: loaded?.prompts ?? [] }
 
-      if (loaded?.ready) commandsFor = dir
+      if (loaded?.ready) commandsKey = key
     }
 
     return toData(buildCommandGroups(source("command", query)))

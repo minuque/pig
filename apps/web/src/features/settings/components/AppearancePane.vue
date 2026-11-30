@@ -281,7 +281,7 @@
             <div class="title">
               <h3 class="label">{{ t("settings.hideThinking") }}</h3>
 
-              <SettingReset v-if="hideThinkingBlock" @reset="onHideThinking(false)" />
+              <SettingReset v-if="hideThinkingBlock" @reset="onHideThinking(null)" />
             </div>
 
             <p class="desc">{{ t("settings.hideThinkingHint") }}</p>
@@ -353,7 +353,7 @@ const codeFontItems = computed<FontOption[]>(() => [
   ...fontOptions(mono.value, codeFont.value),
 ])
 
-async function onHideThinking(value: boolean) {
+async function onHideThinking(value: boolean | null) {
   if (!(await updateHideThinkingBlock(value))) {
     toastStatus(t("settings.hideThinkingFailed"), { tone: "error" })
   }

@@ -1,3 +1,4 @@
+import { ref } from "vue"
 import type {
   AgentConfigScope,
   ExtensionDetailView,
@@ -16,6 +17,12 @@ import type {
 } from "@pig/protocol"
 
 import { openLoginEvents, request } from "@client/platform.js"
+
+export const workspaceCommandsRevision = ref(0)
+
+function bumpWorkspaceCommands() {
+  workspaceCommandsRevision.value += 1
+}
 
 export function getMcpScope(scope: AgentConfigScope): Promise<McpScopeView> {
   return request("GET /api/v1/platform/mcp", { query: { scope } })
@@ -106,6 +113,7 @@ export async function setExtensionEnabled(
   enabled: boolean,
 ): Promise<void> {
   await request("PATCH /api/v1/platform/extensions/enabled", { body: { scope, path, enabled } })
+  bumpWorkspaceCommands()
 }
 
 export function getSkillScope(scope: AgentConfigScope): Promise<SkillScopeView> {
@@ -129,15 +137,23 @@ export async function writeSkill(
   path: string,
   raw: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  return request("PUT /api/v1/platform/skill-settings/file", { body: { scope, path, raw } })
+  const result = await request("PUT /api/v1/platform/skill-settings/file", {
+    body: { scope, path, raw },
+  })
+  if (result.ok) bumpWorkspaceCommands()
+  return result
 }
 
-export function createSkill(
+export async function createSkill(
   scope: AgentConfigScope,
   name: string,
   description: string,
 ): Promise<{ filePath: string } | { error: string }> {
-  return request("POST /api/v1/platform/skill-settings", { body: { scope, name, description } })
+  const result = await request("POST /api/v1/platform/skill-settings", {
+    body: { scope, name, description },
+  })
+  if ("filePath" in result) bumpWorkspaceCommands()
+  return result
 }
 
 export async function setSkillEnabled(
@@ -148,6 +164,7 @@ export async function setSkillEnabled(
   await request("PATCH /api/v1/platform/skill-settings/enabled", {
     body: { scope, filePath, enabled },
   })
+  bumpWorkspaceCommands()
 }
 
 export async function patchSkillConfig(input: {
@@ -156,10 +173,12 @@ export async function patchSkillConfig(input: {
   customDirs?: string[]
 }): Promise<void> {
   await request("PATCH /api/v1/platform/skill-settings/config", { body: input })
+  bumpWorkspaceCommands()
 }
 
 export async function deleteSkill(scope: AgentConfigScope, path: string): Promise<void> {
   await request("DELETE /api/v1/platform/skill-settings", { body: { scope, path } })
+  bumpWorkspaceCommands()
 }
 
 export function getPromptScope(scope: AgentConfigScope): Promise<PromptScopeView> {
@@ -170,21 +189,25 @@ export function readPrompt(scope: AgentConfigScope, path: string): Promise<Promp
   return request("GET /api/v1/platform/prompt-settings/file", { query: { scope, path } })
 }
 
-export function writePrompt(
+export async function writePrompt(
   scope: AgentConfigScope,
   path: string,
   raw: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  return request("PUT /api/v1/platform/prompt-settings/file", { body: { scope, path, raw } })
+  const result = await request("PUT /api/v1/platform/prompt-settings/file", {
+    body: { scope, path, raw },
+  })
+  if (result.ok) bumpWorkspaceCommands()
+  return result
 }
 
-export function createPrompt(
+export async function createPrompt(
   scope: AgentConfigScope,
   name: string,
   description: string,
   argumentHint?: string,
 ): Promise<{ filePath: string } | { error: string }> {
-  return request("POST /api/v1/platform/prompt-settings", {
+  const result = await request("POST /api/v1/platform/prompt-settings", {
     body: {
       scope,
       name,
@@ -192,6 +215,8 @@ export function createPrompt(
       ...(argumentHint ? { argumentHint } : {}),
     },
   })
+  if ("filePath" in result) bumpWorkspaceCommands()
+  return result
 }
 
 export async function setPromptEnabled(
@@ -202,6 +227,7 @@ export async function setPromptEnabled(
   await request("PATCH /api/v1/platform/prompt-settings/enabled", {
     body: { scope, filePath, enabled },
   })
+  bumpWorkspaceCommands()
 }
 
 export async function patchPromptConfig(input: {
@@ -209,16 +235,20 @@ export async function patchPromptConfig(input: {
   customDirs?: string[]
 }): Promise<void> {
   await request("PATCH /api/v1/platform/prompt-settings/config", { body: input })
+  bumpWorkspaceCommands()
 }
 
 export async function deletePrompt(scope: AgentConfigScope, path: string): Promise<void> {
   await request("DELETE /api/v1/platform/prompt-settings", { body: { scope, path } })
+  bumpWorkspaceCommands()
 }
 
 export function getPiSettings(): Promise<PiSettingsView> {
   return request("GET /api/v1/platform/pi-settings")
 }
 
-export function patchPiSettings(patch: PiSettingsPatch): Promise<PiSettingsView> {
-  return request("PATCH /api/v1/platform/pi-settings", { body: patch })
+export async function patchPiSettings(patch: PiSettingsPatch): Promise<PiSettingsView> {
+  const view = await request("PATCH /api/v1/platform/pi-settings", { body: patch })
+  bumpWorkspaceCommands()
+  return view
 }

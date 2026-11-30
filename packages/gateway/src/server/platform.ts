@@ -196,10 +196,11 @@ const platformRoutes = {
 
   "GET /api/v1/platform/skills": async ({ url, deps }) => {
     const cwd = url.searchParams.get("cwd")?.trim() ?? ""
+    const sessionId = url.searchParams.get("sessionId")?.trim() || undefined
 
     if (!cwd || !(await deps.hostService.isKnownWorkspace(cwd)))
       throw new HttpError(403, "FORBIDDEN")
-    return deps.hostService.workspaceCommands(cwd)
+    return deps.hostService.workspaceCommands(cwd, sessionId)
   },
 
   "GET /api/v1/platform/git/diff": async ({ url, deps }) => {

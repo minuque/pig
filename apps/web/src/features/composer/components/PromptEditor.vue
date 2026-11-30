@@ -142,7 +142,7 @@ const props = defineProps<{
   placeholder?: string | undefined
   running?: boolean
   cwd?: string | undefined
-  hasSession?: boolean
+  sessionId?: string | undefined
   reloadRevision?: number | undefined
   mentionSessions?: ((query: string) => readonly MentionSession[]) | undefined
   editingQueue?: boolean
@@ -177,7 +177,8 @@ const commandMenu = useCommandMenu({
   markdownOffset: (pos) => field.value?.markdownOffset(pos) ?? 0,
   inCode: () => inCode.value,
   cwd: () => props.cwd,
-  hasSession: () => props.hasSession ?? false,
+  sessionId: () => props.sessionId,
+  hasSession: () => Boolean(props.sessionId),
   reloadRevision: () => props.reloadRevision,
   mentionSessions: (query) => props.mentionSessions?.(query) ?? [],
   onChip: (chip) => field.value?.insertChip(chip),

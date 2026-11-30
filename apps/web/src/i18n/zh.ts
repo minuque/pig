@@ -479,7 +479,7 @@ export const zh = {
       argumentHint: "参数提示",
       argumentHintTip: "显示在补全列表的命令名旁，例如 <file> [focus]。",
       markdownBody: "模板正文",
-      markdownBodyTip: "支持 $1、$@、$ARGUMENTS 等参数占位符。",
+      markdownBodyTip: "支持 $1、{'$@'}、$ARGUMENTS 等参数占位符。",
       add: "新建",
       emptyTitle: "还没有 Prompt 模板",
       emptyBody: "新建一个，它会写进当前作用域的 prompts 目录，在输入框输入 /name 即可调用。",

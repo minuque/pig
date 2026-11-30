@@ -15,7 +15,7 @@
       :running="running"
       :disabled="disabled || (answer?.locked ?? false)"
       :cwd="cwd"
-      :has-session="Boolean(sessionId)"
+      :session-id="sessionId"
       :reload-revision="reloadRevision"
       :mention-sessions="mentionSessions"
       :editing-queue="editingQueue"

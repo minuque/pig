@@ -33,6 +33,11 @@ export class WorkspaceResources {
     return this.slots.get(canonicalizePath(workspace))?.catch(() => undefined)
   }
 
+  async load(workspace: string): Promise<ResourceSlot | undefined> {
+    if (this.options.disabled || this.disposed) return undefined
+    return this.slot(canonicalizePath(workspace)).catch(() => undefined)
+  }
+
   async take(cwd: string): Promise<DefaultResourceLoader | undefined> {
     if (this.options.disabled || this.disposed) return undefined
 

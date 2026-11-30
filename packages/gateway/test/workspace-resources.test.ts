@@ -66,4 +66,23 @@ describe("WorkspaceResources.invalidate", () => {
     expect(await resources.peek(workspace)).toBeUndefined()
     expect(await resources.peek(other)).toBe(kept)
   })
+
+  it("invalidate 后按需 load 可读到新 Prompt 模板并回填槽位", async () => {
+    const { agentDir, workspace, resources } = await setup()
+    const promptsDir = join(agentDir, "prompts")
+
+    resources.prepare(workspace)
+    await resources.peek(workspace)
+    await mkdir(promptsDir, { recursive: true })
+    await writeFile(join(promptsDir, "fresh-prompt.md"), "---\ndescription: 新模板\n---\n\nHi\n")
+
+    resources.invalidate()
+    expect(await resources.peek(workspace)).toBeUndefined()
+
+    const loaded = await resources.load(workspace)
+    expect(loaded?.loader.getPrompts().prompts.map((prompt) => prompt.name)).toContain(
+      "fresh-prompt",
+    )
+    expect(await resources.peek(workspace)).toBe(loaded)
+  })
 })

@@ -496,7 +496,7 @@ export const en: Messages = {
       argumentHint: "Argument hint",
       argumentHintTip: "Shown beside the command name in autocomplete, e.g. <file> [focus].",
       markdownBody: "Template body",
-      markdownBodyTip: "Supports placeholders like $1, $@, and $ARGUMENTS.",
+      markdownBodyTip: "Supports placeholders like $1, {'$@'}, and $ARGUMENTS.",
       add: "New",
       emptyTitle: "No prompt templates yet",
       emptyBody:

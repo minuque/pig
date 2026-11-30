@@ -18,10 +18,11 @@ export async function hydratePiDisplaySettings(): Promise<void> {
   } catch {}
 }
 
-export async function updateHideThinkingBlock(hide: boolean): Promise<boolean> {
+export async function updateHideThinkingBlock(hide: boolean | null): Promise<boolean> {
   const prev = hideThinkingBlock.value
-  hideThinkingBlock.value = hide
-  writePref(HIDE_THINKING_KEY, hide ? "1" : "0")
+  const next = hide ?? false
+  hideThinkingBlock.value = next
+  writePref(HIDE_THINKING_KEY, next ? "1" : "0")
 
   try {
     syncPiSettingsDisplay(await patchPiSettings({ hideThinkingBlock: hide }))
