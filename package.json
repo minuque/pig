@@ -17,6 +17,7 @@
     "build:web": "pnpm --filter @pig/web build",
     "start:web": "pnpm build:web && tsx --tsconfig packages/gateway/tsconfig.json packages/gateway/src/cli.ts apps/web/dist",
     "start:desktop": "pnpm build:web && pnpm --filter @pig/desktop start",
+    "release:bump": "node scripts/release-bump.mjs",
     "release:win": "node scripts/release-win.mjs",
     "release:publish": "node scripts/publish-win.mjs",
     "test": "vitest run && node --test \"scripts/**/*.test.mjs\"",

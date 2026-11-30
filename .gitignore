@@ -165,6 +165,7 @@ evidence/
 !.agents/skills/
 .agents/skills/*
 !.agents/skills/delete-comment/
+!.agents/skills/release-publish/
 .ryugi/
 .diagram-design/
 .show-me/

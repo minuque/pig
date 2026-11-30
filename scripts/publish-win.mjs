@@ -15,8 +15,11 @@ async function changelogSection(file) {
   if (start < 0) throw new Error(`${file} 里没有 ${version} 这一节`)
   const body = text.slice(start + `\n## ${version}\n`.length)
   const end = body.indexOf("\n## ")
+  const section = (end < 0 ? body : body.slice(0, end)).trim()
 
-  return (end < 0 ? body : body.slice(0, end)).trim()
+  if (!section.replace(/^###.*$/gm, "").trim())
+    throw new Error(`${file} 里 ${version} 这一节还是空的，先写发布说明`)
+  return section
 }
 
 const notes = [
