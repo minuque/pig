@@ -210,15 +210,6 @@ function create(cwd: string) {
   block-size: var(--icon-md);
 }
 
-.row-project-icon[data-tone] {
-  justify-content: center;
-  padding: 0;
-  border-radius: var(--radius-min);
-  font-size: calc(var(--text-body) - 6px);
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
-}
-
 .row-time {
   min-width: 3rem;
   flex: none;

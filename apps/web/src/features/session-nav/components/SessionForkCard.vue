@@ -7,7 +7,7 @@
         :aria-label="t('session.forkedFrom', { title: parent.title })"
         @click="openParent"
       >
-        <ProjectIcon v-if="parent.cwd" class="fork-mono" :path="parent.cwd" fallback="monogram" />
+        <ProjectIcon v-if="parent.cwd" :path="parent.cwd" fallback="monogram" />
         <span class="fork-title">{{ parent.title }}</span>
         <span class="fork-time">{{ formatRelativeTime(parent.updatedAt) }}</span>
       </button>
@@ -61,17 +61,6 @@ function openParent() {
 .fork-row:focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: -2px;
-}
-
-.fork-mono[data-tone] {
-  justify-content: center;
-  inline-size: var(--icon-md);
-  block-size: var(--icon-md);
-  padding: 0;
-  border-radius: var(--radius-min);
-  font-size: calc(var(--text-body) - 6px);
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
 }
 
 .fork-title {
