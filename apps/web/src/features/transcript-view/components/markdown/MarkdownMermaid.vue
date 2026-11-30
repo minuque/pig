@@ -63,6 +63,7 @@ const previewTitle = ref("")
 const drawn = ref(false)
 const pasted = shallowRef<RenderResult | null>(null)
 const view = computed(() => (drawn.value ? "diagram" : "source"))
+let renderedSource = ""
 
 async function draw(source: string, live: boolean) {
   const text = settledSource(source, live)
@@ -88,6 +89,8 @@ async function draw(source: string, live: boolean) {
     return
   }
 
+  renderedSource = text
+
   if (mounted.value) mounted.value.update(text)
   else
     mounted.value = pele.mount(host.value, text, {
@@ -95,15 +98,12 @@ async function draw(source: string, live: boolean) {
       images: false,
       zoom: false,
       autoDirection: false,
-      onRender: () => {
+      onRender: (result) => {
         drawn.value = true
-        const current = mounted.value
 
-        if (!props.live && current?.result) storeDiagram(current.source, current.result)
+        if (!props.live) storeDiagram(renderedSource, result)
       },
     })
-
-  if (!live && mounted.value.result) storeDiagram(mounted.value.source, mounted.value.result)
 }
 
 let queue = Promise.resolve()
