@@ -1,10 +1,34 @@
 <template>
   <section class="pane">
+    <TextFieldRoot
+      v-model="query"
+      size="m"
+      :placeholder="t('settings.shortcuts.search')"
+      :aria-label="t('settings.shortcuts.search')"
+    >
+      <TextFieldSlot>
+        <SearchIcon class="size-icon" />
+      </TextFieldSlot>
+    </TextFieldRoot>
+
+    <EmptyState
+      v-if="!groups.length"
+      live
+      :title="t('settings.shortcuts.noMatch', { query: query.trim() })"
+    >
+      <template #art><HairlineArt figure="query" /></template>
+    </EmptyState>
+
     <section v-for="group in groups" :key="group.id" class="group">
       <h2 class="group-title">{{ t(`settings.shortcuts.groups.${group.id}`) }}</h2>
 
       <CardList>
-        <CardRow v-for="item in group.items" :key="item.id" class="row">
+        <CardRow
+          v-for="item in group.items"
+          :id="shortcutAnchor(item.id)"
+          :key="item.id"
+          class="row"
+        >
           <h3 class="label">{{ t(`settings.shortcuts.items.${item.id}`) }}</h3>
 
           <span class="keys">
@@ -23,30 +47,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import { formatShortcut } from "@ui-sdk/vue/shortcuts"
+import HairlineArt from "@components/empty/HairlineArt.vue"
+import { SearchIcon } from "@components/icons/index.js"
+import { shortcutAnchor, shortcutGroups } from "@features/settings/lib/shortcut-view.js"
 import { useI18n } from "@i18n/index.js"
 import { CardList, CardRow } from "@pig/ui/card"
+import { EmptyState } from "@pig/ui/empty-state"
 import { Kbd } from "@pig/ui/kbd"
-import { SHORTCUT_GROUPS, SHORTCUTS, type ShortcutId } from "@utils/shortcuts.js"
+import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 
 const { t } = useI18n()
-
-const groups = computed(() =>
-  SHORTCUT_GROUPS.map((id) => ({
-    id,
-    items: (Object.keys(SHORTCUTS) as ShortcutId[])
-      .filter((item) => SHORTCUTS[item].group === id)
-      .map((item) => {
-        const entry: { keys: readonly string[]; range?: boolean } = SHORTCUTS[item]
-        return {
-          id: item,
-          keys: entry.keys,
-          range: entry.range ?? false,
-        }
-      }),
-  })),
-)
+const query = ref("")
+const groups = computed(() => shortcutGroups(t, query.value))
 </script>
 
 <style scoped src="./pane.css"></style>

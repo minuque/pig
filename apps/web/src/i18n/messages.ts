@@ -153,6 +153,8 @@ export const zh = {
     },
     shortcuts: {
       title: "快捷键",
+      search: "搜索快捷键",
+      noMatch: "没有匹配「{query}」的快捷键",
       searchKeywords: "快捷键 键盘 热键 shortcut keyboard hotkey",
       groups: { general: "通用", views: "会话视图", composer: "输入框", format: "文字格式" },
       items: {
@@ -1166,6 +1168,8 @@ export const en: Messages = {
     },
     shortcuts: {
       title: "Shortcuts",
+      search: "Search shortcuts",
+      noMatch: "No shortcuts match “{query}”",
       searchKeywords: "shortcut keyboard hotkey keys",
       groups: {
         general: "General",

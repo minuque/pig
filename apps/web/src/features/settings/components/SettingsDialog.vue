@@ -202,6 +202,7 @@ import WorkspacesPane from "./WorkspacesPane.vue"
 import { countArchiveTabs, type ArchiveController } from "@features/settings/lib/archive-view.js"
 import type { WorkspacesController } from "@features/settings/lib/workspaces-view.js"
 import { matchSettings, type SettingsSearchEntry } from "@features/settings/lib/settings-search.js"
+import { shortcutSearchEntries } from "@features/settings/lib/shortcut-view.js"
 
 import type {
   SettingsCrumb,
@@ -237,6 +238,7 @@ const tabs = computed<
     icon: SlidersHorizontalIcon,
   },
   { id: "appearance", label: t("settings.appearance"), icon: PaletteIcon },
+  { id: "shortcuts", label: t("settings.shortcuts.title"), icon: KeyboardIcon },
   ...(props.workspaces
     ? [{ id: "workspaces" as const, label: t("settings.workspaces.title"), icon: FolderIcon }]
     : []),
@@ -244,7 +246,6 @@ const tabs = computed<
   { id: "mcp", label: t("settings.mcp.title"), icon: HammerIcon },
   { id: "skills", label: t("settings.skills.title"), icon: ZapIcon },
   { id: "extensions", label: t("settings.extensions.title"), icon: PuzzleIcon },
-  { id: "shortcuts", label: t("settings.shortcuts.title"), icon: KeyboardIcon },
   { id: "notifications", label: t("settings.notifications"), icon: BellIcon },
   ...(props.archive
     ? [
@@ -381,6 +382,7 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     section: t("settings.shortcuts.title"),
     keywords: t("settings.shortcuts.searchKeywords"),
   },
+  ...shortcutSearchEntries(t),
   {
     id: "setting-notify-system",
     pane: "notifications",
