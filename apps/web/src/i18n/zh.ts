@@ -887,7 +887,6 @@ export const zh = {
     location: "位置",
     local: "本机",
     cwd: "目录",
-    openCwd: "在文件管理器中打开",
     openCwdFailed: "没能打开这个目录",
     model: "模型",
     git: "代码变更",

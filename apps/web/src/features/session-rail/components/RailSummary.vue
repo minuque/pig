@@ -34,7 +34,7 @@
                         />
 
                         <span class="rail-summary" :aria-hidden="isOpen(id) || undefined">
-                          <template v-if="id === 'environment'">{{ t("rail.local") }}</template>
+                          <template v-if="id === 'environment'">{{ cwdName }}</template>
 
                           <template v-else-if="id === 'git' && git">
                             <template v-if="gitTotals.lines">
@@ -80,17 +80,27 @@
                               color="neutral"
                               underline="always"
                               underline-style="dashed"
-                              :title="t('rail.openCwd')"
                               @click="openCwd(cwd)"
                             >
                               <template #render="{ props: part }">
                                 <button v-bind="part" type="button">
-                                  <OverflowTooltip class="rail-link-text" :text="cwd" />
+                                  <OverflowTooltip
+                                    class="rail-link-text"
+                                    :text="cwdName"
+                                    :content="cwd"
+                                    always
+                                  />
                                 </button>
                               </template>
                             </Link>
 
-                            <OverflowTooltip v-else class="rail-value" :text="cwd" />
+                            <OverflowTooltip
+                              v-else
+                              class="rail-value"
+                              :text="cwdName"
+                              :content="cwd"
+                              always
+                            />
                           </div>
 
                           <div v-if="model" class="rail-kv">
@@ -203,6 +213,7 @@ import { toastStatus } from "@pig/ui/toast"
 import { OverflowTooltip } from "@pig/ui/tooltip"
 import type { ContextUsage } from "@features/composer/type.js"
 import { contextSeverity } from "@features/composer/lib/context-usage.js"
+import { workspaceName } from "@features/session-nav/index.js"
 import RailContext from "@features/session-rail/components/RailContext.vue"
 import RailGit from "@features/session-rail/components/RailGit.vue"
 import RailTaskRows from "@features/session-rail/components/RailTaskRows.vue"
@@ -232,6 +243,7 @@ const git = useRailGit(
   () => props.cwd,
   () => props.running,
 )
+const cwdName = computed(() => (props.cwd ? workspaceName(props.cwd) : ""))
 const gitTotals = computed(() => {
   const files = git.value?.files ?? []
   const added = files.reduce((sum, file) => sum + (file.added ?? 0), 0)

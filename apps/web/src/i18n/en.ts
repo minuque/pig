@@ -911,7 +911,6 @@ export const en: Messages = {
     location: "Location",
     local: "This machine",
     cwd: "Folder",
-    openCwd: "Open in file manager",
     openCwdFailed: "Couldn't open this folder",
     model: "Model",
     git: "Changes",
