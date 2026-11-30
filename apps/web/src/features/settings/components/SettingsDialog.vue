@@ -151,6 +151,7 @@
                 <AboutPane v-else-if="active === 'about'" />
                 <McpPane v-else-if="active === 'mcp'" :workspace="workspace" />
                 <SkillsPane v-else-if="active === 'skills'" :workspace="workspace" />
+                <PromptsPane v-else-if="active === 'prompts'" :workspace="workspace" />
                 <ExtensionsPane v-else-if="active === 'extensions'" :workspace="workspace" />
                 <ModelsPane v-else :refresh-models="refreshModels" />
               </div>
@@ -184,6 +185,7 @@ import {
   KeyboardIcon,
   InfoIcon,
   LayersIcon,
+  NotepadTextIcon,
   ZapIcon,
   SearchIcon,
   PaletteIcon,
@@ -203,6 +205,7 @@ const paneLoaders = {
   models: () => import("./models/ModelsPane.vue"),
   mcp: () => import("./mcp/McpPane.vue"),
   skills: () => import("./skills/SkillsPane.vue"),
+  prompts: () => import("./prompts/PromptsPane.vue"),
   extensions: () => import("./ExtensionsPane.vue"),
   notifications: () => import("./NotificationsPane.vue"),
   archive: () => import("./ArchivePane.vue"),
@@ -216,6 +219,7 @@ const GeneralPane = defineAsyncComponent(paneLoaders.general)
 const McpPane = defineAsyncComponent(paneLoaders.mcp)
 const ModelsPane = defineAsyncComponent(paneLoaders.models)
 const NotificationsPane = defineAsyncComponent(paneLoaders.notifications)
+const PromptsPane = defineAsyncComponent(paneLoaders.prompts)
 const ShortcutsPane = defineAsyncComponent(paneLoaders.shortcuts)
 const SkillsPane = defineAsyncComponent(paneLoaders.skills)
 const WorkspacesPane = defineAsyncComponent(paneLoaders.workspaces)
@@ -268,6 +272,7 @@ const tabs = computed<{ id: Pane; label: string; icon: typeof SlidersHorizontalI
   { id: "models", label: t("settings.models.title"), icon: LayersIcon },
   { id: "mcp", label: t("settings.mcp.title"), icon: HammerIcon },
   { id: "skills", label: t("settings.skills.title"), icon: ZapIcon },
+  { id: "prompts", label: t("settings.prompts.title"), icon: NotepadTextIcon },
   { id: "extensions", label: t("settings.extensions.title"), icon: PuzzleIcon },
   { id: "notifications", label: t("settings.notifications"), icon: BellIcon },
   ...(props.archive
@@ -392,6 +397,13 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     title: t("settings.skills.title"),
     section: t("settings.skills.title"),
     keywords: t("settings.skills.searchKeywords"),
+  },
+  {
+    id: "",
+    pane: "prompts",
+    title: t("settings.prompts.title"),
+    section: t("settings.prompts.title"),
+    keywords: t("settings.prompts.searchKeywords"),
   },
   {
     id: "",

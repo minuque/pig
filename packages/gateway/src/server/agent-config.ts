@@ -18,6 +18,7 @@ import {
   updateSkillSettings,
   writeSkillFile,
 } from "../pi/skills-config.js"
+import { createPromptRoutes } from "./prompt-routes.js"
 import { reloadProviderHttp } from "./provider-http.js"
 import {
   defaultMapError,
@@ -380,6 +381,8 @@ const agentConfigRoutes = {
     changed(ctx.deps, scope)
     return { ok: true }
   },
+
+  ...createPromptRoutes({ scopeOf, changed }),
 
   "GET /api/v1/platform/pi-settings": async ({ deps }) => readPiSettings(deps.hostService.agentDir),
 

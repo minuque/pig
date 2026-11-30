@@ -399,3 +399,100 @@ describe("Pi 设置路由", () => {
     })
   })
 })
+
+describe("Prompts 路由", () => {
+  it("校验未知工作区与未知路径为 403，非法自定义目录返回 400", async () => {
+    const other = join(temp, "other")
+
+    expect((await call("GET", scoped("/api/v1/platform/prompt-settings", other))).status).toBe(403)
+    expect(
+      (
+        await call(
+          "GET",
+          scoped("/api/v1/platform/prompt-settings/file", "global", {
+            path: join(agentDir, "auth.json"),
+          }),
+        )
+      ).status,
+    ).toBe(403)
+    expect(
+      (
+        await call("PATCH", "/api/v1/platform/prompt-settings/config", {
+          scope: workspace,
+          customDirs: ["-x"],
+        })
+      ).status,
+    ).toBe(400)
+  })
+
+  it("支持创建、读写校验、启停、删除单个文件，且修改全局模板配置后不覆盖默认模型", async () => {
+    await call("PUT", "/api/v1/platform/providers/default-model", {
+      provider: "openai",
+      modelId: "gpt-5",
+      thinkingLevel: "medium",
+    })
+
+    const created = await call("POST", "/api/v1/platform/prompt-settings", {
+      scope: "global",
+      name: "review",
+      description: "代码审查",
+      argumentHint: "<file>",
+    })
+    const { filePath } = await created.json()
+
+    expect(created.status).toBe(200)
+    expect(filePath).toBe(join(agentDir, "prompts", "review.md"))
+
+    const invalidWrite = await call("PUT", "/api/v1/platform/prompt-settings/file", {
+      scope: "global",
+      path: filePath,
+      raw: "---\ndescription: a: b\n---\n",
+    })
+
+    expect(await invalidWrite.json()).toEqual({
+      ok: false,
+      error: expect.stringContaining("line 1"),
+    })
+
+    await call("PATCH", "/api/v1/platform/prompt-settings/enabled", {
+      scope: "global",
+      filePath,
+      enabled: false,
+    })
+
+    const view = await (
+      await call("GET", scoped("/api/v1/platform/prompt-settings", "global"))
+    ).json()
+
+    expect(view.prompts).toEqual([
+      expect.objectContaining({
+        name: "review",
+        description: "代码审查",
+        argumentHint: "<file>",
+        enabled: false,
+      }),
+    ])
+
+    await call("PUT", "/api/v1/platform/providers/default-model", {
+      thinkingLevel: "high",
+    })
+
+    const disk = JSON.parse(await readFile(join(agentDir, "settings.json"), "utf8")) as {
+      defaultModel?: string
+      prompts?: string[]
+    }
+
+    expect(disk.defaultModel).toBe("gpt-5")
+    expect(disk.prompts).toEqual([`-${filePath}`])
+
+    const deleted = await call("DELETE", "/api/v1/platform/prompt-settings", {
+      scope: "global",
+      path: filePath,
+    })
+
+    expect(deleted.status).toBe(200)
+    expect(await readFile(join(agentDir, "settings.json"), "utf8")).toContain(
+      '"defaultModel": "gpt-5"',
+    )
+  })
+})

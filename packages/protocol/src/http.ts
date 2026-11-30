@@ -3,6 +3,8 @@ import type {
   McpExposure,
   McpProbeReport,
   McpScopeView,
+  PromptFileView,
+  PromptScopeView,
   SkillFileView,
   SkillScopeView,
   ExtensionDetailView,
@@ -294,6 +296,31 @@ export interface PlatformHttpRoutes {
     response: { ok: true }
   }
   "DELETE /api/v1/platform/skill-settings": {
+    body: { scope: string; path: string }
+    response: { ok: true }
+  }
+  "GET /api/v1/platform/prompt-settings": { query: { scope: string }; response: PromptScopeView }
+  "GET /api/v1/platform/prompt-settings/file": {
+    query: { scope: string; path: string }
+    response: PromptFileView
+  }
+  "PUT /api/v1/platform/prompt-settings/file": {
+    body: { scope: string; path: string; raw: string }
+    response: { ok: true } | { ok: false; error: string }
+  }
+  "POST /api/v1/platform/prompt-settings": {
+    body: { scope: string; name: string; description: string; argumentHint?: string }
+    response: { filePath: string } | { error: string }
+  }
+  "PATCH /api/v1/platform/prompt-settings/config": {
+    body: { scope: string; customDirs?: string[] }
+    response: { ok: true }
+  }
+  "PATCH /api/v1/platform/prompt-settings/enabled": {
+    body: { scope: string; filePath: string; enabled: boolean }
+    response: { ok: true }
+  }
+  "DELETE /api/v1/platform/prompt-settings": {
     body: { scope: string; path: string }
     response: { ok: true }
   }

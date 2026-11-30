@@ -9,6 +9,8 @@ import type {
   McpScopeView,
   PiSettingsPatch,
   PiSettingsView,
+  PromptFileView,
+  PromptScopeView,
   SkillFileView,
   SkillScopeView,
 } from "@pig/protocol"
@@ -158,6 +160,59 @@ export async function patchSkillConfig(input: {
 
 export async function deleteSkill(scope: AgentConfigScope, path: string): Promise<void> {
   await request("DELETE /api/v1/platform/skill-settings", { body: { scope, path } })
+}
+
+export function getPromptScope(scope: AgentConfigScope): Promise<PromptScopeView> {
+  return request("GET /api/v1/platform/prompt-settings", { query: { scope } })
+}
+
+export function readPrompt(scope: AgentConfigScope, path: string): Promise<PromptFileView> {
+  return request("GET /api/v1/platform/prompt-settings/file", { query: { scope, path } })
+}
+
+export function writePrompt(
+  scope: AgentConfigScope,
+  path: string,
+  raw: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  return request("PUT /api/v1/platform/prompt-settings/file", { body: { scope, path, raw } })
+}
+
+export function createPrompt(
+  scope: AgentConfigScope,
+  name: string,
+  description: string,
+  argumentHint?: string,
+): Promise<{ filePath: string } | { error: string }> {
+  return request("POST /api/v1/platform/prompt-settings", {
+    body: {
+      scope,
+      name,
+      description,
+      ...(argumentHint ? { argumentHint } : {}),
+    },
+  })
+}
+
+export async function setPromptEnabled(
+  scope: AgentConfigScope,
+  filePath: string,
+  enabled: boolean,
+): Promise<void> {
+  await request("PATCH /api/v1/platform/prompt-settings/enabled", {
+    body: { scope, filePath, enabled },
+  })
+}
+
+export async function patchPromptConfig(input: {
+  scope: AgentConfigScope
+  customDirs?: string[]
+}): Promise<void> {
+  await request("PATCH /api/v1/platform/prompt-settings/config", { body: input })
+}
+
+export async function deletePrompt(scope: AgentConfigScope, path: string): Promise<void> {
+  await request("DELETE /api/v1/platform/prompt-settings", { body: { scope, path } })
 }
 
 export function getPiSettings(): Promise<PiSettingsView> {

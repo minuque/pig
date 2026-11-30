@@ -108,3 +108,30 @@ export interface ExtensionDetailView {
   tools: ExtensionCapability[]
   commands: ExtensionCapability[]
 }
+
+export interface PromptTemplateView {
+  name: string
+  description: string
+  argumentHint?: string
+  filePath: string
+  enabled: boolean
+}
+
+export interface PromptDiagnosticView {
+  kind: "broken" | "collision"
+  path: string
+  name: string
+  message: string
+}
+
+export interface PromptScopeView {
+  roots: string[]
+  prompts: PromptTemplateView[]
+  inherited: PromptTemplateView[]
+  diagnostics: PromptDiagnosticView[]
+  customDirs: string[]
+}
+
+export interface PromptFileView {
+  raw: string
+}
