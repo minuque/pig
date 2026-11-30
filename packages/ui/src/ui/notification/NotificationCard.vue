@@ -161,7 +161,7 @@ const timeLabel = computed(() => {
 .notif-close {
   position: absolute;
   inset-block-start: calc(-1 * var(--space-xs));
-  inset-inline-end: calc(-1 * var(--space-xs));
+  inset-inline-start: calc(-1 * var(--space-xs));
   z-index: var(--z-raise);
   inline-size: var(--control-xs);
   block-size: var(--control-xs);
@@ -179,6 +179,7 @@ const timeLabel = computed(() => {
 
 .notif-card.is-flat .notif-close {
   inset-block-start: var(--space-xs);
+  inset-inline-start: auto;
   inset-inline-end: var(--space-xs);
   border-color: transparent;
   background-color: transparent;
