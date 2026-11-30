@@ -71,7 +71,6 @@ import { viewShortcut } from "@features/panel-host/lib/view-shortcut.js"
 import SessionNav from "@features/session-nav/index.vue"
 import { provideNav } from "@features/session-nav/index.js"
 import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
-import Onboarding from "@features/onboarding/index.vue"
 import { notifySystem, type ArchiveController } from "@features/settings/index.js"
 import Startup from "@features/startup/index.vue"
 import {
@@ -86,6 +85,8 @@ import { bindDocumentTitle, setDocumentBaseTitle } from "@/shell/hooks/use-docum
 import { useTaskNotices } from "@/shell/hooks/use-task-notices.js"
 import WorkbenchPane from "@/shell/WorkbenchPane.vue"
 import { useWaitingNotices, waitingSessions } from "@/shell/hooks/use-waiting-sessions.js"
+
+const Onboarding = defineAsyncComponent(() => import("@features/onboarding/index.vue"))
 
 const SettingsDialog = defineAsyncComponent(
   () => import("@features/settings/components/SettingsDialog.vue"),

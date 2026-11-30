@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { useI18n } from "@i18n/index.js"
-import { provideUiLabels } from "@pig/ui"
+import { provideUiLabels } from "@pig/ui/core"
 
 const { t } = useI18n()
 

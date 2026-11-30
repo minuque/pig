@@ -1,6 +1,6 @@
 import { computed, effectScope, readonly, shallowRef, watch } from "vue"
 import { userPreferences, updatePreferences } from "@client/preferences.js"
-import { i18n, t } from "@i18n/index.js"
+import { loadLocaleMessages, t } from "@i18n/index.js"
 
 export type UiLocale = "en" | "zh-CN"
 
@@ -25,7 +25,7 @@ function apply(nextLocale: UiLocale, nextChatWidth: ChatWidth): void {
   if (typeof document === "undefined") return
   document.documentElement.lang = nextLocale
   document.documentElement.dataset.chatWidth = nextChatWidth
-  i18n.global.locale.value = nextLocale as typeof i18n.global.locale.value
+  void loadLocaleMessages(nextLocale)
 }
 
 function load(): void {

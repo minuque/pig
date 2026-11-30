@@ -1,5 +1,4 @@
 import type { UserCodeTheme } from "@/types/common-type.js"
-import tokyoNightLightUrl from "./tokyo-night-light.json?url"
 import tokyoNightLightZedUrl from "./tokyo-night-light.zed.json?url"
 
 function loadJson(url: string) {
@@ -11,7 +10,6 @@ let customThemesLoad: Promise<void> | undefined
 export function ensureCustomCodeThemes(): Promise<void> {
   customThemesLoad ??= import("stream-diffs/pierre")
     .then(({ registerCustomTheme }) => {
-      registerCustomTheme("tokyo-night-light", loadJson(tokyoNightLightUrl))
       registerCustomTheme("tokyo-night-light", loadJson(tokyoNightLightZedUrl), "zed")
     })
     .catch((error) => {

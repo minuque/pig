@@ -158,7 +158,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, provide, ref, useTemplateRef, watch } from "vue"
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  provide,
+  ref,
+  useTemplateRef,
+  watch,
+  type AsyncComponentLoader,
+} from "vue"
 import { useI18n } from "@i18n/index.js"
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@pig/ui/dialog"
 import {
@@ -179,14 +188,24 @@ import { Kbd } from "@pig/ui/kbd"
 import { Link } from "@pig/ui/link"
 import { IconButton } from "@pig/ui/button"
 import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
-import AboutPane from "./AboutPane.vue"
-import AppearancePane from "./AppearancePane.vue"
-import ArchivePane from "./ArchivePane.vue"
-import GeneralPane from "./GeneralPane.vue"
-import McpPane from "./mcp/McpPane.vue"
-import ModelsPane from "./models/ModelsPane.vue"
-import NotificationsPane from "./NotificationsPane.vue"
-import SkillsPane from "./skills/SkillsPane.vue"
+const paneLoaders = {
+  general: () => import("./GeneralPane.vue"),
+  appearance: () => import("./AppearancePane.vue"),
+  models: () => import("./models/ModelsPane.vue"),
+  mcp: () => import("./mcp/McpPane.vue"),
+  skills: () => import("./skills/SkillsPane.vue"),
+  notifications: () => import("./NotificationsPane.vue"),
+  archive: () => import("./ArchivePane.vue"),
+  about: () => import("./AboutPane.vue"),
+} satisfies Record<Pane, AsyncComponentLoader>
+const AboutPane = defineAsyncComponent(paneLoaders.about)
+const AppearancePane = defineAsyncComponent(paneLoaders.appearance)
+const ArchivePane = defineAsyncComponent(paneLoaders.archive)
+const GeneralPane = defineAsyncComponent(paneLoaders.general)
+const McpPane = defineAsyncComponent(paneLoaders.mcp)
+const ModelsPane = defineAsyncComponent(paneLoaders.models)
+const NotificationsPane = defineAsyncComponent(paneLoaders.notifications)
+const SkillsPane = defineAsyncComponent(paneLoaders.skills)
 import { countArchiveTabs, type ArchiveController } from "@features/settings/lib/archive-view.js"
 import { matchSettings, type SettingsSearchEntry } from "@features/settings/lib/settings-search.js"
 
@@ -419,8 +438,11 @@ function openResultByKey(key: string) {
 }
 
 async function openResult(item: SettingsSearchEntry) {
+  await paneLoaders[item.pane]()
   active.value = item.pane
   query.value = ""
+  await nextTick()
+  await Promise.resolve()
   await nextTick()
   const root = scroller.value
 

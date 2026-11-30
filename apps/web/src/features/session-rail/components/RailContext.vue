@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef } from "vue"
+import { computed, defineAsyncComponent, shallowRef } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { Link } from "@pig/ui/link"
 import { Meter, MeterTrack } from "@pig/ui/meter"
@@ -70,7 +70,10 @@ import {
   segmentShare,
 } from "@features/composer/lib/context-usage.js"
 import type { ContextUsage, ContextUsageSegment } from "@features/composer/type.js"
-import RailContextPreview from "@features/session-rail/components/RailContextPreview.vue"
+
+const RailContextPreview = defineAsyncComponent(
+  () => import("@features/session-rail/components/RailContextPreview.vue"),
+)
 
 const props = defineProps<{ usage: ContextUsage; sessionId: string | undefined }>()
 const { t } = useI18n()
