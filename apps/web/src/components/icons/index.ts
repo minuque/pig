@@ -47,6 +47,7 @@ export {
   GripVerticalIcon,
   HammerIcon,
   InfoIcon,
+  KeyboardIcon,
   KeyRoundIcon,
   LayersIcon,
   LinkIcon,

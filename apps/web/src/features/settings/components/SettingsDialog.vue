@@ -146,6 +146,7 @@
                   v-else-if="active === 'workspaces' && workspaces"
                   :controller="workspaces"
                 />
+                <ShortcutsPane v-else-if="active === 'shortcuts'" />
                 <NotificationsPane v-else-if="active === 'notifications'" />
                 <ArchivePane v-else-if="active === 'archive' && archive" :controller="archive" />
                 <AboutPane v-else-if="active === 'about'" />
@@ -171,6 +172,7 @@ import {
   FolderIcon,
   XIcon,
   HammerIcon,
+  KeyboardIcon,
   InfoIcon,
   LayersIcon,
   ZapIcon,
@@ -191,6 +193,7 @@ import GeneralPane from "./GeneralPane.vue"
 import McpPane from "./mcp/McpPane.vue"
 import ModelsPane from "./models/ModelsPane.vue"
 import NotificationsPane from "./NotificationsPane.vue"
+import ShortcutsPane from "./ShortcutsPane.vue"
 import SkillsPane from "./skills/SkillsPane.vue"
 import WorkspacesPane from "./WorkspacesPane.vue"
 import { countArchiveTabs, type ArchiveController } from "@features/settings/lib/archive-view.js"
@@ -237,6 +240,7 @@ const tabs = computed<
   { id: "models", label: t("settings.models.title"), icon: LayersIcon },
   { id: "mcp", label: t("settings.mcp.title"), icon: HammerIcon },
   { id: "skills", label: t("settings.skills.title"), icon: ZapIcon },
+  { id: "shortcuts", label: t("settings.shortcuts.title"), icon: KeyboardIcon },
   { id: "notifications", label: t("settings.notifications"), icon: BellIcon },
   ...(props.archive
     ? [
@@ -358,6 +362,13 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     pane: "skills",
     title: t("settings.skills.title"),
     section: t("settings.skills.title"),
+  },
+  {
+    id: "",
+    pane: "shortcuts",
+    title: t("settings.shortcuts.title"),
+    section: t("settings.shortcuts.title"),
+    keywords: t("settings.shortcuts.searchKeywords"),
   },
   {
     id: "setting-notify-system",

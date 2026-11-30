@@ -4,6 +4,7 @@ export type SettingsPane =
   | "general"
   | "appearance"
   | "workspaces"
+  | "shortcuts"
   | "notifications"
   | "models"
   | "mcp"

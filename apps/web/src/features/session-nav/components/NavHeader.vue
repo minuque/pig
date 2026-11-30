@@ -1,7 +1,7 @@
 <template>
   <div class="nav-head">
     <div class="nav-titlebar">
-      <Tooltip shortcut="mod+b">
+      <Tooltip :shortcut="SHORTCUTS.toggleSidebar.keys[0]">
         <TooltipTrigger>
           <template #render="{ props: part }">
             <IconButton
@@ -108,7 +108,7 @@
 
       <ToolbarSeparator class="nav-toolbar-separator" />
 
-      <Tooltip shortcut="mod+k">
+      <Tooltip :shortcut="SHORTCUTS.searchSessions.keys[0]">
         <TooltipTrigger>
           <template #render="{ props: part }">
             <ToolbarButton v-bind="part" @click="emit('update:searchOpen', true)">
@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import { SHORTCUTS } from "@utils/shortcuts.js"
 import { useI18n } from "@i18n/index.js"
 import { nextTick, shallowRef } from "vue"
 import ProjectIconDialog from "@features/session-nav/components/ProjectIconDialog.vue"
