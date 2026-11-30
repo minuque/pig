@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.4
+
+### Added
+
+- Images open in a full-window viewer: dark backdrop, images as large as they fit, and arrows, trackpad swipes, and arrow keys to page through all images in the same message, tool output, or composer
+
+### Improved
+
+- The About page keeps release notes and GitHub links in the About card, and release notes open in a dialog; the update-complete notice opens them directly
+- Settings: Skills is now called 技能 in Chinese, the Archive item no longer shows a count, and the search box matches the sidebar toolbar
+- Dialogs and confirmations have more breathing room, so text previews no longer feel cramped
+- The close button on notification cards moved to the top-left corner
+- Hover previews of tool screenshots lose their white frame, and the extra-image count sits left of the thumbnails
+
 ## 0.1.3
 
 ### Improved
