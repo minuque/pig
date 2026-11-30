@@ -93,27 +93,18 @@ watch(
 
 <style scoped>
 .hold-delete {
-  position: relative;
-  overflow: hidden;
+  background-image: linear-gradient(var(--overlay), var(--overlay));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
 }
 
-.hold-delete::after {
-  position: absolute;
-  inset: 0;
-  background: var(--bg-emphasis);
-  content: "";
-  transform: scaleX(0);
-  transform-origin: left;
-  pointer-events: none;
-}
-
-.hold-delete[data-holding]::after {
-  transform: scaleX(1);
-  transition: transform calc(var(--duration-slower) * 3) linear;
+.hold-delete[data-holding] {
+  background-size: 100% 100%;
+  transition: background-size calc(var(--duration-slower) * 3) linear;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hold-delete[data-holding]::after {
+  .hold-delete[data-holding] {
     transition: none;
   }
 }

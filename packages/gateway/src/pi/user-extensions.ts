@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { basename, dirname, extname, join } from "node:path"
 import {
@@ -25,6 +26,7 @@ export interface ExtensionSource {
   view: ExtensionView
   root: string
   single: boolean
+  packaged?: boolean
 }
 
 async function resolveUserExtensions(cwd: string, agentDir: string): Promise<ResolvedResource[]> {
@@ -65,6 +67,7 @@ function userSource(resource: ResolvedResource, allowed: ReadonlySet<string>): E
     },
     root: packaged ? (metadata.packageRoot ?? dirname(resource.path)) : dirname(resource.path),
     single,
+    packaged,
   }
 }
 
@@ -83,15 +86,41 @@ function builtinSource(path: string): ExtensionSource {
   }
 }
 
+async function packageName(root: string): Promise<string | undefined> {
+  try {
+    const name: unknown = JSON.parse(await readFile(join(root, "package.json"), "utf8")).name
+    return typeof name === "string" && name ? name : undefined
+  } catch {
+    return undefined
+  }
+}
+
+async function nameSolePackageEntries(sources: ExtensionSource[]): Promise<ExtensionSource[]> {
+  const perRoot = new Map<string, number>()
+
+  for (const item of sources)
+    if (item.packaged) perRoot.set(item.root, (perRoot.get(item.root) ?? 0) + 1)
+
+  return Promise.all(
+    sources.map(async (item) => {
+      if (!item.packaged || perRoot.get(item.root) !== 1) return item
+      const name = await packageName(item.root)
+      return name ? { ...item, view: { ...item.view, name } } : item
+    }),
+  )
+}
+
 export async function extensionSources(
   agentDir: string,
   scope: AgentConfigScope,
   allowed: ReadonlySet<string>,
 ): Promise<ExtensionSource[]> {
   const cwd = scope === "global" ? agentDir : scope
-  const users = (await resolveUserExtensions(cwd, agentDir))
-    .map((item) => userSource(item, allowed))
-    .filter((item) => scope !== "global" || item.view.scope === "user")
+  const users = await nameSolePackageEntries(
+    (await resolveUserExtensions(cwd, agentDir))
+      .map((item) => userSource(item, allowed))
+      .filter((item) => scope !== "global" || item.view.scope === "user"),
+  )
   return [...BUILTIN_EXTENSIONS.map(builtinSource), ...users]
 }
 

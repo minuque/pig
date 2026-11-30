@@ -96,13 +96,7 @@
 <script setup lang="ts">
 import { computed, ref, type Component } from "vue"
 import HairlineArt from "@components/empty/HairlineArt.vue"
-import {
-  FolderOpenIcon,
-  FolderPlusIcon,
-  PinIcon,
-  PinOffIcon,
-  TrashIcon,
-} from "@components/icons/index.js"
+import { FolderOpenIcon, FolderPlusIcon, PinIcon, TrashIcon } from "@components/icons/index.js"
 import WorkspaceDeleteDialog from "@features/settings/components/WorkspaceDeleteDialog.vue"
 import WorkspaceIdentity from "@features/settings/components/WorkspaceIdentity.vue"
 import type { WorkspaceRow, WorkspacesController } from "@features/settings/lib/workspaces-view.js"
@@ -136,7 +130,7 @@ function actionsOf(row: WorkspaceRow): RowAction[] {
     {
       id: "pin",
       label: row.pinned ? t("session.unpinProject", { name }) : t("session.pinProject", { name }),
-      icon: row.pinned ? PinOffIcon : PinIcon,
+      icon: PinIcon,
       pressed: row.pinned,
       run: () => props.controller.toggleProjectPinned(row.path),
     },
@@ -193,6 +187,10 @@ function onDelete(withSessions: boolean) {
   color: var(--fg-muted);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
+}
+
+[aria-pressed="true"] {
+  color: var(--accent-text);
 }
 
 .is-danger:hover {

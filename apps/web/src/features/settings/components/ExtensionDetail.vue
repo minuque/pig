@@ -161,6 +161,11 @@ watch(
   inline-size: 12rem;
   max-block-size: 62vh;
   overflow: auto;
+  scrollbar-color: transparent transparent;
+}
+
+.files:is(:hover, :focus-within) {
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .file {

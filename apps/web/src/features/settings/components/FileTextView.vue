@@ -179,6 +179,13 @@ watch(meta, (value) => emit("meta", value), { immediate: true })
   background-clip: padding-box;
   max-block-size: 62vh;
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: transparent transparent;
+}
+
+.asset-markdown:is(:hover, :focus-within),
+.asset-code:is(:hover, :focus-within) {
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .asset-markdown {
