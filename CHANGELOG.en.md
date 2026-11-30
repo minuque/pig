@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.5
+
+### Added
+
+- New Prompt templates page in Settings: global and project templates are listed separately, with create, edit, preview, delete, and an enable switch inside the page; extra folders or single .md files can be added as scan paths, and typing /name in the composer runs a template
+- General settings now cover Pi's global configuration: steering delivery, prompt cache warming, image resizing, context compaction, network and retries, shell environment, thinking budgets, default tools, and Codemode; changes are written straight to Pi's config file
+- Appearance adds Hide thinking blocks: with it on, the transcript no longer shows the model's thinking section, and the status bar still reports thinking
+- Each model can set its own compaction reserve and how much recent context to keep after compaction; leave them empty to follow the general setting
+- The summary panel gains a Changes section: branch, comparison base, commits ahead and behind, plus added and deleted lines per file and untracked files; it refreshes when a turn ends and when the window comes back to the front
+- The working folder in the summary panel is a dashed link; click it to open the folder in the file manager
+
+### Improved
+
+- While the sidebar, file tree, or summary panel expands, collapses, or is dragged, the transcript column and the file viewer keep their width and relayout once at the end; collapsing no longer moves the navigation, the content slides over it, and controls on the right no longer slide in from outside the window
+- Opening and closing the summary panel no longer makes the transcript drift up and down, and a transcript pinned to the bottom no longer paints an old position for a frame; the animation no longer restyles the whole page every frame, so it runs noticeably smoother
+- The file tree is a permanent collapsible panel, so switching files no longer recreates the viewer; the summary panel slides in from the right edge with the same easing as the sidebar
+- The summary panel shows only the folder name, with the full path in the hover tip, and the environment section shows the folder name when collapsed
+- Settings text fields and selects share one width, long values end in an ellipsis with the full text on hover, and controls spell out their default, such as Default (Inter Variable) or Default (auto)
+- Settings search finds Pi options; a hit opens Advanced and scrolls to that option
+- Secondary form fields in Settings fold away: the MCP auth provider and exposure, per-model sampling parameters and request headers, and the source of a plugin
+- Changing skills, templates, plugins, or Pi settings updates the composer's slash completion right away instead of waiting for a new session
+- The image viewer's paging and close buttons are solid with white icons, and a long caption now truncates only the file name
+
 ## 0.1.4
 
 ### Added
