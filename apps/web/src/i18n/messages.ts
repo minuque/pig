@@ -194,10 +194,8 @@ export const zh = {
       delete: "删除",
       deleteTitle: "删除「{name}」？",
       deleteBody: "从工作目录和侧栏移除，目录里的文件不会动。",
-      holdBody: "点按只移除目录，{count} 个会话移到「已隐藏」；长按连同会话一起删除",
-      holdBodyArchived:
-        "点按只移除目录，{count} 个会话移到「已隐藏」；长按连同会话（含 {archived} 个已归档）一起删除",
-      deleteRunning: "点按只移除目录；有会话在运行，停止后才能长按连同会话删除",
+      holdBody: "长按连同 {count} 个会话一起删除",
+      deleteRunning: "有会话在运行，停止后才能长按删除会话",
       hiddenGroup: "已隐藏",
       restore: "恢复",
       searchKeywords: "项目 目录 文件夹 workspace project folder",
@@ -1220,12 +1218,8 @@ export const en: Messages = {
       delete: "Delete",
       deleteTitle: "Delete “{name}”?",
       deleteBody: "Removes it from Workspaces and the sidebar. Files in the folder stay untouched.",
-      holdBody:
-        "Click removes the folder only and moves its {count} sessions to Hidden. Hold to delete the sessions too",
-      holdBodyArchived:
-        "Click removes the folder only and moves its {count} sessions to Hidden. Hold to delete the sessions too ({archived} archived)",
-      deleteRunning:
-        "Click removes the folder only. A session is running; stop it before holding to delete sessions",
+      holdBody: "Hold to delete its {count} sessions too",
+      deleteRunning: "A session is running. Stop it to hold-delete sessions",
       hiddenGroup: "Hidden",
       restore: "Restore",
       searchKeywords: "project folder directory workspace",

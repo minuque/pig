@@ -12,19 +12,16 @@ describe("buildWorkspaceRows", () => {
         { id: "3", cwd: "/c" },
         { id: "4", cwd: "/d" },
       ],
-      archivedIds: new Set(["3"]),
       runningIds: new Set(["1"]),
       pinned: ["/c"],
       nameOf: (path) => path.slice(1),
     })
 
-    expect(rows.map((row) => [row.path, row.count, row.archived, row.running, row.hidden])).toEqual(
-      [
-        ["/c", 2, 1, false, false],
-        ["/a", 1, 0, true, false],
-        ["/b", 0, 0, false, false],
-        ["/d", 1, 0, false, true],
-      ],
-    )
+    expect(rows.map((row) => [row.path, row.count, row.running, row.hidden])).toEqual([
+      ["/c", 2, false, false],
+      ["/a", 1, true, false],
+      ["/b", 0, false, false],
+      ["/d", 1, false, true],
+    ])
   })
 })

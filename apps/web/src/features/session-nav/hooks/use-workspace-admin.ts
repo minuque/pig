@@ -1,6 +1,5 @@
 import { computed, type ComputedRef } from "vue"
 import type { SessionMetadata } from "@/types/common-type.js"
-import { archivedSessionIds } from "@client/session-archives.js"
 import { canonicalizeWorkspacePath, type useLocalWorkspaces } from "@client/local-cwd.js"
 import ProjectIcon from "@features/session-nav/components/ProjectIcon.vue"
 import ProjectIconDialog from "@features/session-nav/components/ProjectIconDialog.vue"
@@ -48,7 +47,6 @@ export function useWorkspaceAdmin(input: {
         paths: input.groups.value.map((group) => group.canonicalPath),
         hidden: input.local.hidden.value,
         sessions: sessions.value,
-        archivedIds: archivedSessionIds.value,
         runningIds: input.runningIds.value,
         pinned: projects.prefs.value.pinned,
         nameOf: workspaceName,

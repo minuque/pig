@@ -4,7 +4,6 @@ export interface WorkspaceRow {
   readonly path: string
   readonly name: string
   readonly count: number
-  readonly archived: number
   readonly running: boolean
   readonly pinned: boolean
   readonly hidden: boolean
@@ -25,7 +24,6 @@ export function buildWorkspaceRows(input: {
   paths: readonly string[]
   hidden: readonly string[]
   sessions: readonly { id: string; cwd: string | undefined }[]
-  archivedIds: ReadonlySet<string>
   runningIds: ReadonlySet<string>
   pinned: readonly string[]
   nameOf: (path: string) => string
@@ -48,7 +46,6 @@ export function buildWorkspaceRows(input: {
       path,
       name: input.nameOf(path),
       count: ids.length,
-      archived: ids.filter((id) => input.archivedIds.has(id)).length,
       running: ids.some((id) => input.runningIds.has(id)),
       pinned: pinned.has(path),
       hidden: hidden.has(path),

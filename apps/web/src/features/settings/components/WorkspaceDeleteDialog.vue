@@ -68,9 +68,7 @@ const hint = computed(() => {
   if (!row?.count) return ""
 
   if (row.running) return t("settings.workspaces.deleteRunning")
-  return row.archived
-    ? t("settings.workspaces.holdBodyArchived", { count: row.count, archived: row.archived })
-    : t("settings.workspaces.holdBody", { count: row.count })
+  return t("settings.workspaces.holdBody", { count: row.count })
 })
 
 function onClick() {

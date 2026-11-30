@@ -296,7 +296,6 @@ export function createPageNav(session: SessionContext): NavContext {
         paths: PAGE_GROUPS.map((group) => group.canonicalPath),
         hidden: [],
         sessions: [],
-        archivedIds: new Set(),
         runningIds: new Set(),
         pinned: [],
         nameOf: workspaceName,
