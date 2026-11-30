@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
@@ -7,6 +8,48 @@ import { run } from "./run.mjs"
 const root = resolve(import.meta.dirname, "..")
 const { version } = JSON.parse(await readFile(join(root, "package.json"), "utf8"))
 const tag = `v${version}`
+const outputDir = join(root, "release")
+const outputs = [
+  `Pig-${version}-x64-Setup.exe`,
+  `Pig-${version}-x64-Setup.exe.blockmap`,
+  "latest.yml",
+]
+
+function sameTagReleases() {
+  const releases = JSON.parse(
+    run("gh", ["api", "repos/minuque/pig/releases?per_page=100"], { cwd: root, capture: true }),
+  )
+
+  return releases.filter((release) => release.tag_name === tag)
+}
+
+function verifyAssets() {
+  const releases = sameTagReleases()
+
+  if (releases.length > 1)
+    throw new Error(
+      `GitHub 上有 ${releases.length} 条 ${tag} 的 release，资产会被劈到不同 release 里，先在 GitHub 上删掉多余的：\n${releases
+        .map(
+          (release) =>
+            `  ${release.id} draft=${release.draft} ${release.assets.map((asset) => asset.name).join("、") || "没有资产"}`,
+        )
+        .join("\n")}`,
+    )
+
+  const release = releases[0]
+
+  if (!release) return
+  const uploaded = new Set(release.assets.map((asset) => asset.name))
+
+  for (const name of outputs) {
+    if (uploaded.has(name)) continue
+    const file = join(outputDir, name)
+
+    if (!existsSync(file)) throw new Error(`缺少 ${name}，${file} 不存在`)
+    console.warn(`补传 ${name}`)
+    run("gh", ["release", "upload", tag, file, "--repo", "minuque/pig"], { cwd: root })
+  }
+}
 
 async function changelogSection(file) {
   const text = (await readFile(join(root, file), "utf8")).replaceAll("\r\n", "\n")
@@ -31,6 +74,8 @@ const target = run("git", ["rev-parse", "HEAD"], { cwd: root, capture: true }).t
 process.env.GH_TOKEN ||= run("gh", ["auth", "token"], { capture: true }).trim()
 
 run("node", [join(root, "scripts/release-win.mjs")], { cwd: root })
+
+verifyAssets()
 
 const dir = await mkdtemp(join(tmpdir(), "pig-release-"))
 const notesFile = join(dir, "notes.md")
