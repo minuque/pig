@@ -1,5 +1,6 @@
 import { computed, nextTick, shallowRef, watch, type Ref } from "vue"
 import type { Router } from "vue-router"
+import { prefetchTranscriptView } from "@features/transcript-view/index.js"
 
 function afterPaint(): Promise<void> {
   // 外部：后台页面 rAF 被冻结，等绘制没意义且会把跳转饿死；直接推进。
@@ -45,7 +46,7 @@ export function useSessionOpen(
   }
 
   function openSession(id: string) {
-    void import("@features/transcript-view/index.vue")
+    prefetchTranscriptView()
 
     if (id === sessionId.value) {
       cancelPendingOpen()

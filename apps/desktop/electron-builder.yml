@@ -27,9 +27,14 @@ files:
   - "!node_modules/@pig/gateway/src{,/**/*}"
   - "!node_modules/@pig/gateway/test{,/**/*}"
   - "!node_modules/@pig/gateway/web{,/**/*}"
+  - "!node_modules/@earendil-works/pi-coding-agent/dist/bundle{,/**/*}"
+  - "!node_modules/@earendil-works/pi-coding-agent/dist/modes/interactive/assets{,/**/*}"
   - "!**/*.map"
   - "!**/*.d.ts"
   - "!**/docs{,/**/*}"
+  - "!**/examples{,/**/*}"
+  - "!**/CHANGELOG.md"
+  - "!node_modules/!(@pig)/**/README.md"
 
 extraResources:
   - from: ../web/dist

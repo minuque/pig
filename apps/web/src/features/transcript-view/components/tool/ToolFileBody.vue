@@ -95,6 +95,7 @@ const fallback = computed(
 )
 const diffOptions = computed(() => ({
   theme: codeBlockProps.value.theme,
+  preferredHighlighter: "highlights" as const,
   maxHeight: "var(--transcript-tool-max)",
   unsafeCSS: `[data-diffs-header] { display: none; }`,
 }))

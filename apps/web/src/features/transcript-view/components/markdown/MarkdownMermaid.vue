@@ -28,11 +28,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from "vue"
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  ref,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue"
 import type { Mounted, RenderResult } from "pele/lazy"
 import { useI18n } from "@i18n/index.js"
 import CopyButton from "@features/transcript-view/components/CopyButton.vue"
-import MermaidPreview from "@features/transcript-view/components/markdown/MermaidPreview.vue"
 import { headingBefore } from "@features/transcript-view/lib/nearest-heading.js"
 import {
   cachedDiagram,
@@ -41,6 +48,10 @@ import {
   settledSource,
   storeDiagram,
 } from "@features/transcript-view/lib/mermaid-runtime.js"
+
+const MermaidPreview = defineAsyncComponent(
+  () => import("@features/transcript-view/components/markdown/MermaidPreview.vue"),
+)
 
 const props = defineProps<{ source: string; live?: boolean }>()
 const { t } = useI18n()

@@ -133,16 +133,23 @@
       </Tooltip>
     </Toolbar>
 
-    <ProjectIconDialog :path="iconPath" @close="iconPath = undefined" />
+    <ProjectIconDialog
+      v-if="iconDialogMounted || iconPath !== undefined"
+      :path="iconPath"
+      @close="iconPath = undefined"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { SHORTCUTS } from "@utils/shortcuts.js"
 import { useI18n } from "@i18n/index.js"
-import { nextTick, shallowRef } from "vue"
-import ProjectIconDialog from "@features/session-nav/components/ProjectIconDialog.vue"
+import { defineAsyncComponent, nextTick, shallowRef, watch } from "vue"
 import ScopeMenu from "@features/session-nav/components/ScopeMenu.vue"
+
+const ProjectIconDialog = defineAsyncComponent(
+  () => import("@features/session-nav/components/ProjectIconDialog.vue"),
+)
 import type { SessionGroup } from "@features/session-nav/type.js"
 import {
   FolderPlusIcon,
@@ -171,6 +178,15 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const scopeOpen = shallowRef(false)
 const iconPath = shallowRef<string>()
+const iconDialogMounted = shallowRef(false)
+
+watch(
+  iconPath,
+  (value) => {
+    if (value !== undefined) iconDialogMounted.value = true
+  },
+  { immediate: true },
+)
 
 async function openIconDialog(canonicalPath: string): Promise<void> {
   scopeOpen.value = false
