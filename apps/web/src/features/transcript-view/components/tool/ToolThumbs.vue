@@ -1,7 +1,17 @@
 <template>
   <span v-if="images.length" class="tool-thumbs">
-    <Tooltip v-for="(image, i) in shown" :key="i" :delay="150">
-      <TooltipTrigger>
+    <button
+      v-if="rest"
+      type="button"
+      class="tool-thumb-more"
+      :aria-label="t('common.preview', { name: images[MAX]!.title })"
+      @click.stop="show(MAX)"
+    >
+      +{{ rest }}
+    </button>
+
+    <HoverCard v-for="(image, i) in shown" :key="i" :delay="150" :close-delay="0">
+      <HoverCardTrigger>
         <template #render="{ props: part }">
           <button
             v-bind="part"
@@ -19,28 +29,12 @@
             </Card>
           </button>
         </template>
-      </TooltipTrigger>
+      </HoverCardTrigger>
 
-      <TooltipContent class="tool-thumb-tip" :side-offset="6">
-        <Card size="s" variant="surface" class="tool-thumb-tip-card">
-          <template #render="{ props: card }">
-            <span v-bind="card">
-              <img :src="image.src" alt="" loading="lazy" decoding="async" />
-            </span>
-          </template>
-        </Card>
-      </TooltipContent>
-    </Tooltip>
-
-    <button
-      v-if="rest"
-      type="button"
-      class="tool-thumb-more"
-      :aria-label="t('common.preview', { name: images[MAX]!.title })"
-      @click.stop="show(MAX)"
-    >
-      +{{ rest }}
-    </button>
+      <HoverCardContent class="tool-thumb-tip" side="top" align="center" max-width="none">
+        <img :src="image.src" alt="" loading="lazy" decoding="async" />
+      </HoverCardContent>
+    </HoverCard>
 
     <ImageViewer v-model:open="open" v-model:index="index" :images="images" />
   </span>
@@ -50,7 +44,7 @@
 import { computed, ref } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { Card } from "@pig/ui/card"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@pig/ui/hover-card"
 import ImageViewer, { type PreviewImage } from "@features/preview/ImageViewer.vue"
 
 const MAX = 3
@@ -125,16 +119,12 @@ function show(i: number) {
 </style>
 
 <style>
-.tool-thumb-tip {
-  padding: var(--space-2xs);
+.tool-thumb-tip[data-slot="hover-card-content"] {
+  padding: 0;
+  overflow: hidden;
 }
 
-.tool-thumb-tip-card[data-slot="card"] {
-  --card-padding: 0;
-  --card-border-radius: var(--radius-control);
-}
-
-.tool-thumb-tip-card img {
+.tool-thumb-tip img {
   display: block;
   max-inline-size: 280px;
   max-block-size: 280px;
