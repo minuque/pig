@@ -1,4 +1,4 @@
-import { nextTick, watch, type Ref } from "vue"
+import { nextTick, shallowRef, watch, type Ref } from "vue"
 import type { ResizableController } from "@ui-sdk/vue/resizable"
 import { durationOf, easingOf, prefersReducedMotion } from "@utils/motion.js"
 
@@ -30,6 +30,7 @@ function targetWidth(controller: ResizableController, panel: HTMLElement): numbe
 
 export function usePanelSlide(options: PanelSlideOptions) {
   const { controller, id } = options
+  const animating = shallowRef(false)
   let toggling = false
   let settle: (() => void) | undefined
 
@@ -38,6 +39,7 @@ export function usePanelSlide(options: PanelSlideOptions) {
     const transition = `flex-basis ${duration}ms ${easingOf("--ease-out")}`
 
     settle?.()
+    animating.value = true
     parts.panel.style.transition = transition
     parts.content.style.transition = transition
 
@@ -48,6 +50,7 @@ export function usePanelSlide(options: PanelSlideOptions) {
       parts.panel.style.removeProperty("transition")
       parts.content.style.removeProperty("transition")
       parts.inner.style.removeProperty("min-inline-size")
+      animating.value = false
       settle = undefined
     }
   }
@@ -91,5 +94,5 @@ export function usePanelSlide(options: PanelSlideOptions) {
     options.onCommit?.(layout)
   }
 
-  return { onLayoutCommit }
+  return { animating, onLayoutCommit }
 }

@@ -9,6 +9,7 @@ export const leftPanelKey: InjectionKey<{
   toggle: () => void
   setSbState: (s: SidebarState) => void
   isNarrow: Readonly<Ref<boolean>>
+  resizing: Readonly<Ref<boolean>>
 }> = Symbol("left-panel")
 
 export function useLeftPanelToggle() {
