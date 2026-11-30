@@ -86,7 +86,7 @@ const widthStyle = computed(() =>
   margin: auto;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: var(--space-xs);
+  padding: var(--space-md);
   border-radius: var(--radius-dialog);
   background-color: var(--bg);
   box-shadow: var(--shadow-dialog);
@@ -112,7 +112,7 @@ const widthStyle = computed(() =>
 
 :where([data-slot="dialog-content"] > [data-dialog-close]) {
   position: absolute;
-  inset-block-start: var(--space-xs);
-  inset-inline-end: var(--space-xs);
+  inset-block-start: calc(var(--space-md) - (var(--control-xs) - var(--icon-md)) / 2);
+  inset-inline-end: calc(var(--space-md) - (var(--control-xs) - var(--icon-md)) / 2);
 }
 </style>

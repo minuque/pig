@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{ class?: HTMLAttributes["class"] }>(), {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-xs);
-  padding: var(--space-xs);
+  padding: var(--space-md);
   border-block-start: var(--border-width) solid var(--border-subtle);
   background: var(--bg-muted);
 }
