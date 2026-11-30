@@ -6,6 +6,7 @@ export { canonicalizeWorkspacePath }
 
 export const LOCAL_WORKSPACES_KEY = "pig.localWorkspaces"
 export const LAST_CWD_KEY = "pig.lastCwd"
+export const HIDDEN_WORKSPACES_KEY = "pig.hiddenWorkspaces"
 
 export function uniqueCanonicalPaths(paths: readonly string[]): string[] {
   const seen = new Set<string>()
@@ -58,10 +59,32 @@ export function saveLastCwd(path: string, storage: PrefStorage = localStorage): 
 
 export function useLocalWorkspaces() {
   const workspaces = ref<string[]>(loadLocalWorkspaces())
+  const hidden = ref<string[]>(parseLocalWorkspaces(readPref(HIDDEN_WORKSPACES_KEY) ?? null))
   const lastCwd = ref<string | undefined>(loadLastCwd())
+
+  function setHidden(next: string[]) {
+    hidden.value = next
+    writeJson(HIDDEN_WORKSPACES_KEY, next)
+  }
+
+  function hide(path: string) {
+    const canonicalPath = canonicalizeWorkspacePath(path)
+
+    if (canonicalPath && !hidden.value.includes(canonicalPath))
+      setHidden([...hidden.value, canonicalPath])
+  }
+
+  function unhide(path: string) {
+    const canonicalPath = canonicalizeWorkspacePath(path)
+
+    if (hidden.value.includes(canonicalPath))
+      setHidden(hidden.value.filter((item) => item !== canonicalPath))
+  }
 
   function add(path: string) {
     const canonicalPath = canonicalizeWorkspacePath(path)
+
+    unhide(canonicalPath)
 
     if (!canonicalPath || workspaces.value.includes(canonicalPath)) return
     workspaces.value = [...workspaces.value, canonicalPath]
@@ -81,9 +104,12 @@ export function useLocalWorkspaces() {
 
   return {
     workspaces: readonly(workspaces),
+    hidden: readonly(hidden),
     lastCwd: readonly(lastCwd),
     add,
     remove,
+    hide,
+    unhide,
     selectCwd,
   }
 }

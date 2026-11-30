@@ -40,9 +40,13 @@ const endAtScriptPunctuation: MarkdownExitPlugin = (md) => {
     }
   })
 }
+const svgDataImages: MarkdownExitPlugin = (md) => {
+  const validate = md.validateLink.bind(md)
+  md.validateLink = (url) => /^data:image\/svg\+xml[;,]/i.test(url.trim()) || validate(url)
+}
 const strictLinkify = defineComarkPlugin(() => ({
   name: "strict-linkify",
-  markdownItPlugins: [looseDomainsOff, endAtScriptPunctuation],
+  markdownItPlugins: [looseDomainsOff, endAtScriptPunctuation, svgDataImages],
 }))
 const plugins = [taskList(), strictLinkify()]
 const FINAL_CACHE_MAX = 120

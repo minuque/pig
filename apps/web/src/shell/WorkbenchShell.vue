@@ -25,6 +25,7 @@
       :initial-pane="settingsPane"
       :refresh-models="pi.refreshModels"
       :archive="archiveController"
+      :workspaces="nav"
       :workspace="cwd.lastCwd.value"
       @update:open="onSettingsToggle"
     />

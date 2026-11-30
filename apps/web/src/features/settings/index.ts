@@ -13,6 +13,11 @@ export { CODE_SIZES, CONTRAST_RANGE } from "@features/settings/hooks/use-appeara
 
 export type { ArchiveController, ArchiveProjectView } from "@features/settings/lib/archive-view.js"
 
+export {
+  buildWorkspaceRows,
+  type WorkspacesController,
+} from "@features/settings/lib/workspaces-view.js"
+
 export { useAppUpdate } from "@features/settings/hooks/use-app-update.js"
 
 export { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"

@@ -348,16 +348,9 @@ function confirmDelete() {
   color: var(--fg-secondary);
 }
 
-.project-mono[data-tone] {
-  justify-content: center;
-  width: var(--icon-lg);
-  height: var(--icon-lg);
-  padding: 0;
-  border-radius: var(--radius-min);
-  font-size: calc(var(--text-body) - 5px);
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
-  letter-spacing: 0;
+.project-mono {
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
 }
 
 .meta-line {
@@ -415,7 +408,7 @@ function confirmDelete() {
   color: var(--fg-muted);
 }
 
-.session-card.is-settled .project-mono[data-slot="badge"] {
+.session-card.is-settled .project-mono.project-monogram {
   background-color: var(--bg-muted);
 }
 

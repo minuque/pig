@@ -9,15 +9,17 @@ import {
   type EventBus,
 } from "@earendil-works/pi-coding-agent"
 import { existsSync, readFileSync } from "node:fs"
-import { createRequire } from "node:module"
-import { dirname, join, resolve } from "node:path"
-
-const BUILTIN_PACKAGE = dirname(
-  createRequire(import.meta.url).resolve("@pig/extensions/package.json"),
-)
+import { join, resolve } from "node:path"
+import type { ExtensionAllowlist } from "../system/extension-allowlist.js"
+import {
+  BUILTIN_EXTENSIONS,
+  enabledBuiltinExtensions,
+  enabledExtensionPaths,
+} from "./user-extensions.js"
 
 export interface ResourceLoaderOptions {
   agentDir?: string
+  allowlist?: ExtensionAllowlist
 }
 
 // 外部：同拼写下 SDK 复用扩展模块缓存，不重复转译
@@ -28,20 +30,16 @@ export async function createResourceLoader(
 ): Promise<DefaultResourceLoader> {
   const agentDir = options.agentDir ?? getAgentDir()
   const settingsManager = settingsWithoutPackages(cwd, agentDir)
+  const toggles = options.allowlist?.read()
+  const builtin = toggles ? enabledBuiltinExtensions(toggles.disabled) : BUILTIN_EXTENSIONS
+  const userExtensions = toggles ? await enabledExtensionPaths(cwd, agentDir, toggles.enabled) : []
   const loader = new DefaultResourceLoader({
     cwd,
     agentDir,
     settingsManager,
     ...(eventBus ? { eventBus } : {}),
     noExtensions: true,
-    additionalExtensionPaths: [
-      "turn-timing",
-      "file-mentions",
-      "context-references",
-      "subagent",
-      "tasks",
-      "ask",
-    ].map((name) => join(BUILTIN_PACKAGE, "src", name, "index.ts")),
+    additionalExtensionPaths: [...builtin, ...userExtensions],
     // 外部：CLI 内置的这三个扩展 SDK 不会自带；照 CLI 加上，启用与否仍由用户的 pi 设置决定
     extensionFactories: [
       createCodemodeExtension(),

@@ -115,7 +115,7 @@ packages/gateway/src/
 
 ### Pi SDK 与扩展加载
 
-gateway 在进程内跑 pi SDK。内置扩展经 `additionalExtensionPaths` 加载；gateway 不给扩展开私有接口。用户在 pi 里装的扩展（`settings.json` 的 `packages`、`~/.pi/agent/extensions`、项目 `.pi/extensions`）一律不加载，以后由设置页统一管理。本机与仓库设置里的 `packages` 对 pi 藏起，pig 不加载也不替用户安装任何包。本机与仓库目录里直接放的 skills、prompt 模板、AGENTS.md、MCP 配置照常共用；包里带的不加载。
+gateway 在进程内跑 pi SDK。内置扩展经 `additionalExtensionPaths` 加载；gateway 不给扩展开私有接口。用户在 pi 里装的扩展（`settings.json` 的 `packages`、`~/.pi/agent/extensions`、项目 `.pi/extensions`）默认不加载；设置页「插件」里打开、且 pi 里也启用的才加载，白名单存 `PIG_HOME/extensions.json`，对新会话生效。本机与仓库设置里的 `packages` 对 pi 藏起，pig 不加载也不替用户安装任何包。本机与仓库目录里直接放的 skills、prompt 模板、AGENTS.md、MCP 配置照常共用；包里带的不加载。
 
 SDK 跟版：
 

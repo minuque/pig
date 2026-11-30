@@ -1,6 +1,6 @@
 <template>
   <div class="primary">
-    <Tooltip :shortcut="mode === 'stop' ? 'escape' : 'enter'">
+    <Tooltip :shortcut="(mode === 'stop' ? SHORTCUTS.stop : SHORTCUTS.send).keys[0]">
       <TooltipTrigger>
         <template #render="{ props: part }">
           <IconButton
@@ -33,7 +33,7 @@
       <TooltipContent>{{ label }}</TooltipContent>
     </Tooltip>
 
-    <Tooltip v-if="mode === 'queue' || mode === 'steer'" shortcut="escape">
+    <Tooltip v-if="mode === 'queue' || mode === 'steer'" :shortcut="SHORTCUTS.stop.keys[0]">
       <TooltipTrigger>
         <template #render="{ props: part }">
           <IconButton
@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { SHORTCUTS } from "@utils/shortcuts.js"
 import { computed, type Component } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { IconButton } from "@pig/ui/button"

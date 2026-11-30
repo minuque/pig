@@ -1,4 +1,12 @@
-import { ipcMain, type BrowserWindow, type IpcMainEvent, type IpcMainInvokeEvent } from "electron"
+import { stat } from "node:fs/promises"
+import { isAbsolute } from "node:path"
+import {
+  ipcMain,
+  shell,
+  type BrowserWindow,
+  type IpcMainEvent,
+  type IpcMainInvokeEvent,
+} from "electron"
 
 export function registerWindowControls(getWindow: () => BrowserWindow | undefined): void {
   const owned = (event: IpcMainEvent | IpcMainInvokeEvent) => {
@@ -22,4 +30,12 @@ export function registerWindowControls(getWindow: () => BrowserWindow | undefine
   ipcMain.on("pig:window:close", (event) => owned(event)?.close())
 
   ipcMain.handle("pig:window:is-maximized", (event) => owned(event)?.isMaximized() ?? false)
+
+  ipcMain.handle("pig:shell:open-path", async (event, path: unknown) => {
+    if (!owned(event) || typeof path !== "string" || !isAbsolute(path)) return false
+    const info = await stat(path).catch(() => undefined)
+
+    if (!info?.isDirectory()) return false
+    return (await shell.openPath(path)) === ""
+  })
 }

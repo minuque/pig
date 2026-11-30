@@ -5,6 +5,9 @@ import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { createResourceLoader } from "../src/pi/resource-loader.js"
+import { readExtensionDetail, readExtensionFile } from "../src/pi/extension-detail.js"
+import { extensionSources, listExtensions } from "../src/pi/user-extensions.js"
+import { ExtensionAllowlist } from "../src/system/extension-allowlist.js"
 
 let root: string
 let agentDir: string
@@ -27,7 +30,7 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true, maxRetries: 5 })
 })
 
-describe("用户扩展一律不加载", () => {
+describe("用户扩展默认不加载，只加载 pig 里打开的", () => {
   it("本机与仓库目录里的扩展都不执行，内置扩展与 skills 照常", async () => {
     const marker = join(root, "marker")
     const probe = `import { writeFileSync } from "node:fs"\nexport default function () { writeFileSync(${JSON.stringify(marker)}, "loaded") }\n`
@@ -79,5 +82,76 @@ else if (args.includes("root")) console.log(${JSON.stringify(join(root, "npm-glo
     expect(loader.getSkills().skills.map((skill) => skill.name)).toContain("probe-skill")
     await expect(readFile(join(agentDir, "settings.json"), "utf-8")).resolves.toBe(globalRaw)
     await expect(readFile(join(cwd, ".pi", "settings.json"), "utf-8")).resolves.toBe(projectRaw)
+  })
+
+  it("在 pig 里打开的扩展会加载，没打开的和缺失的包仍不加载也不安装", async () => {
+    const marker = join(root, "marker")
+    const otherMarker = join(root, "other-marker")
+    const installMarker = join(root, "install-marker")
+    const probe = (file: string) =>
+      `import { writeFileSync } from "node:fs"
+export default function () { writeFileSync(${JSON.stringify(file)}, "loaded") }
+`
+    const fakeNpm = join(root, "fake-npm.mjs")
+    await writeFile(
+      fakeNpm,
+      `import { writeFileSync } from "node:fs"
+if (process.argv.includes("install")) writeFileSync(${JSON.stringify(installMarker)}, "x")
+else console.log(${JSON.stringify(join(root, "npm-global"))})
+`,
+    )
+    await writeFile(
+      join(agentDir, "settings.json"),
+      JSON.stringify({ npmCommand: [process.execPath, fakeNpm], packages: ["npm:pig-missing"] }),
+    )
+    await writeFile(join(agentDir, "extensions", "probe.ts"), probe(marker))
+    await writeFile(join(agentDir, "extensions", "other.ts"), probe(otherMarker))
+    const allowlist = new ExtensionAllowlist(join(root, "extensions.json"))
+    const listed = await listExtensions(agentDir, "global", allowlist.read())
+
+    expect(listed.extensions.map((item) => [item.name, item.enabled])).toEqual(
+      expect.arrayContaining([
+        ["probe", false],
+        ["other", false],
+      ]),
+    )
+    const turnTiming = listed.builtin.find((item) => item.name === "turn-timing")!
+    await allowlist.set(join(agentDir, "extensions", "probe.ts"), true)
+    await allowlist.set(turnTiming.path, false, true)
+    const loader = await createResourceLoader(cwd, { agentDir, allowlist })
+    const loaded = loader.getExtensions().extensions.map((item) => item.resolvedPath || item.path)
+
+    expect(loaded).not.toContain(turnTiming.path)
+    expect(loaded.length).toBeGreaterThan(0)
+    expect(
+      (await listExtensions(agentDir, "global", allowlist.read())).builtin.find(
+        (item) => item.name === "turn-timing",
+      )?.enabled,
+    ).toBe(false)
+    expect(existsSync(marker)).toBe(true)
+    expect(existsSync(otherMarker)).toBe(false)
+    expect(existsSync(installMarker)).toBe(false)
+  })
+
+  it("插件详情按界面语言取 README 并内联插图，文件只能读插件目录里的", async () => {
+    const dir = join(agentDir, "extensions", "demo")
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, "index.ts"), "export default function () {}\n")
+    await writeFile(join(dir, "README.md"), "中文说明\n\n![图](./flow.svg)\n")
+    await writeFile(join(dir, "README.en.md"), "English\n")
+    await writeFile(join(dir, "flow.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>")
+    await writeFile(join(root, "secret.txt"), "secret")
+    const sources = await extensionSources(agentDir, "global", {
+      enabled: new Set(),
+      disabled: new Set(),
+    })
+    const demo = sources.find((item) => item.view.name === "demo")!
+
+    expect(sources.filter((item) => item.view.scope === "builtin")).toHaveLength(6)
+    const zh = await readExtensionDetail(demo, "zh-CN", undefined)
+    expect(zh.readme).toContain("data:image/svg+xml;base64,")
+    expect(zh.files).toEqual(["index.ts"])
+    expect((await readExtensionDetail(demo, "en", undefined)).readme).toBe("English\n")
+    expect((await readExtensionFile(demo, "../../../secret.txt")).status).toBe(403)
   })
 })

@@ -36,6 +36,9 @@ contextBridge.exposeInMainWorld("pigDesktop", {
   setThemeColor(color) {
     ipcRenderer.send("pig:theme-color", color)
   },
+  openPath(path) {
+    return ipcRenderer.invoke("pig:shell:open-path", path)
+  },
   update: {
     getState() {
       return ipcRenderer.invoke("pig:update:state")

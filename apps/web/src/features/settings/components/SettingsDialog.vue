@@ -142,11 +142,17 @@
               <div ref="body" class="settings-body">
                 <GeneralPane v-if="active === 'general'" :refresh-models="refreshModels" />
                 <AppearancePane v-else-if="active === 'appearance'" />
+                <WorkspacesPane
+                  v-else-if="active === 'workspaces' && workspaces"
+                  :controller="workspaces"
+                />
+                <ShortcutsPane v-else-if="active === 'shortcuts'" />
                 <NotificationsPane v-else-if="active === 'notifications'" />
                 <ArchivePane v-else-if="active === 'archive' && archive" :controller="archive" />
                 <AboutPane v-else-if="active === 'about'" />
                 <McpPane v-else-if="active === 'mcp'" :workspace="workspace" />
                 <SkillsPane v-else-if="active === 'skills'" :workspace="workspace" />
+                <ExtensionsPane v-else-if="active === 'extensions'" :workspace="workspace" />
                 <ModelsPane v-else :refresh-models="refreshModels" />
               </div>
             </div>
@@ -173,13 +179,16 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@pig/ui/dialog"
 import {
   ArchiveIcon,
   BellIcon,
+  FolderIcon,
   XIcon,
   HammerIcon,
+  KeyboardIcon,
   InfoIcon,
   LayersIcon,
   ZapIcon,
   SearchIcon,
   PaletteIcon,
+  PuzzleIcon,
   SlidersHorizontalIcon,
 } from "@components/icons/index.js"
 import { sessionArchives } from "@client/session-archives.js"
@@ -191,9 +200,12 @@ import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 const paneLoaders = {
   general: () => import("./GeneralPane.vue"),
   appearance: () => import("./AppearancePane.vue"),
+  workspaces: () => import("./WorkspacesPane.vue"),
+  shortcuts: () => import("./ShortcutsPane.vue"),
   models: () => import("./models/ModelsPane.vue"),
   mcp: () => import("./mcp/McpPane.vue"),
   skills: () => import("./skills/SkillsPane.vue"),
+  extensions: () => import("./ExtensionsPane.vue"),
   notifications: () => import("./NotificationsPane.vue"),
   archive: () => import("./ArchivePane.vue"),
   about: () => import("./AboutPane.vue"),
@@ -201,13 +213,18 @@ const paneLoaders = {
 const AboutPane = defineAsyncComponent(paneLoaders.about)
 const AppearancePane = defineAsyncComponent(paneLoaders.appearance)
 const ArchivePane = defineAsyncComponent(paneLoaders.archive)
+const ExtensionsPane = defineAsyncComponent(paneLoaders.extensions)
 const GeneralPane = defineAsyncComponent(paneLoaders.general)
 const McpPane = defineAsyncComponent(paneLoaders.mcp)
 const ModelsPane = defineAsyncComponent(paneLoaders.models)
 const NotificationsPane = defineAsyncComponent(paneLoaders.notifications)
+const ShortcutsPane = defineAsyncComponent(paneLoaders.shortcuts)
 const SkillsPane = defineAsyncComponent(paneLoaders.skills)
+const WorkspacesPane = defineAsyncComponent(paneLoaders.workspaces)
 import { countArchiveTabs, type ArchiveController } from "@features/settings/lib/archive-view.js"
+import type { WorkspacesController } from "@features/settings/lib/workspaces-view.js"
 import { matchSettings, type SettingsSearchEntry } from "@features/settings/lib/settings-search.js"
+import { shortcutSearchEntries } from "@features/settings/lib/shortcut-view.js"
 
 import type {
   SettingsCrumb,
@@ -222,6 +239,7 @@ const props = defineProps<{
   initialPane?: Pane | undefined
   refreshModels?: (() => Promise<void>) | undefined
   archive?: ArchiveController | undefined
+  workspaces?: WorkspacesController | undefined
   workspace?: string | undefined
 }>()
 const emit = defineEmits<{ "update:open": [open: boolean] }>()
@@ -242,9 +260,14 @@ const tabs = computed<
     icon: SlidersHorizontalIcon,
   },
   { id: "appearance", label: t("settings.appearance"), icon: PaletteIcon },
+  { id: "shortcuts", label: t("settings.shortcuts.title"), icon: KeyboardIcon },
+  ...(props.workspaces
+    ? [{ id: "workspaces" as const, label: t("settings.workspaces.title"), icon: FolderIcon }]
+    : []),
   { id: "models", label: t("settings.models.title"), icon: LayersIcon },
   { id: "mcp", label: t("settings.mcp.title"), icon: HammerIcon },
   { id: "skills", label: t("settings.skills.title"), icon: ZapIcon },
+  { id: "extensions", label: t("settings.extensions.title"), icon: PuzzleIcon },
   { id: "notifications", label: t("settings.notifications"), icon: BellIcon },
   ...(props.archive
     ? [
@@ -344,6 +367,13 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
   },
   {
     id: "",
+    pane: "workspaces",
+    title: t("settings.workspaces.title"),
+    section: t("settings.workspaces.title"),
+    keywords: t("settings.workspaces.searchKeywords"),
+  },
+  {
+    id: "",
     pane: "models",
     title: t("settings.models.providers"),
     section: t("settings.models.title"),
@@ -360,6 +390,21 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     title: t("settings.skills.title"),
     section: t("settings.skills.title"),
   },
+  {
+    id: "",
+    pane: "extensions",
+    title: t("settings.extensions.title"),
+    section: t("settings.extensions.title"),
+    keywords: t("settings.extensions.searchKeywords"),
+  },
+  {
+    id: "",
+    pane: "shortcuts",
+    title: t("settings.shortcuts.title"),
+    section: t("settings.shortcuts.title"),
+    keywords: t("settings.shortcuts.searchKeywords"),
+  },
+  ...shortcutSearchEntries(t),
   {
     id: "setting-notify-system",
     pane: "notifications",

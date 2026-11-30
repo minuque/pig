@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 180" width="560" height="180" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b90a0"/></marker></defs>
+<rect x="20" y="30" width="170" height="50" rx="10" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/>
+<text x="105.0" y="51.0" text-anchor="middle" fill="#8b90a0">session A</text>
+<text x="105.0" y="69.0" text-anchor="middle" fill="#8b90a0" font-size="11">“reply quote”</text>
+<rect x="20" y="100" width="170" height="50" rx="10" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/>
+<text x="105.0" y="130.0" text-anchor="middle" fill="#8b90a0">session B</text>
+<line x1="195" y1="55" x2="330" y2="85" stroke="#8b90a0" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="195" y1="125" x2="330" y2="95" stroke="#8b90a0" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>
+<rect x="335" y="60" width="205" height="60" rx="10" fill="rgba(110,121,214,0.12)" stroke="#6e79d6" stroke-width="1.5"/>
+<text x="437.5" y="86.0" text-anchor="middle" fill="#6e79d6">current prompt</text>
+<text x="437.5" y="104.0" text-anchor="middle" fill="#8b90a0" font-size="11">read_session(id)</text>
+<text x="262" y="150" text-anchor="middle" fill="#8b90a0" font-size="11">page by page</text>
+</svg>

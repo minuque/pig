@@ -1,5 +1,7 @@
 import type {
   AgentConfigScope,
+  ExtensionDetailView,
+  ExtensionScopeView,
   FileTextResponse,
   LoginEvent,
   McpExposure,
@@ -72,6 +74,34 @@ export async function cancelMcpLogin(loginId: string): Promise<void> {
 
 export async function logoutMcp(scope: AgentConfigScope, name: string): Promise<void> {
   await request("POST /api/v1/platform/mcp/logout", { body: { scope, name } })
+}
+
+export function getExtensionScope(scope: AgentConfigScope): Promise<ExtensionScopeView> {
+  return request("GET /api/v1/platform/extensions", { query: { scope } })
+}
+
+export function getExtensionDetail(
+  scope: AgentConfigScope,
+  path: string,
+  locale: string,
+): Promise<ExtensionDetailView> {
+  return request("GET /api/v1/platform/extensions/detail", { query: { scope, path, locale } })
+}
+
+export function readExtensionFile(
+  scope: AgentConfigScope,
+  path: string,
+  file: string,
+): Promise<FileTextResponse> {
+  return request("GET /api/v1/platform/extensions/file", { query: { scope, path, file } })
+}
+
+export async function setExtensionEnabled(
+  scope: AgentConfigScope,
+  path: string,
+  enabled: boolean,
+): Promise<void> {
+  await request("PATCH /api/v1/platform/extensions/enabled", { body: { scope, path, enabled } })
 }
 
 export function getSkillScope(scope: AgentConfigScope): Promise<SkillScopeView> {

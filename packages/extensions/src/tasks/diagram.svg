@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 180" width="560" height="180" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b90a0"/></marker></defs>
+<rect x="20" y="65" width="140" height="50" rx="10" fill="rgba(110,121,214,0.12)" stroke="#6e79d6" stroke-width="1.5"/>
+<text x="90.0" y="95.0" text-anchor="middle" fill="#6e79d6">bg_task_start</text>
+<line x1="165" y1="90" x2="205" y2="90" stroke="#8b90a0" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="210" y="40" width="170" height="100" rx="10" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/>
+<circle cx="228" cy="58" r="5" fill="#6e79d6"/><text x="242" y="62" fill="#8b90a0" font-size="11">running</text>
+<line x1="226" y1="84" x2="350" y2="84" stroke="#8b90a0" stroke-width="1.5"/><line x1="226" y1="100" x2="320" y2="100" stroke="#8b90a0" stroke-width="1.5"/><line x1="226" y1="116" x2="360" y2="116" stroke="#8b90a0" stroke-width="1.5"/>
+<line x1="385" y1="70" x2="430" y2="55" stroke="#8b90a0" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="385" y1="110" x2="430" y2="125" stroke="#8b90a0" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="435" y="32" width="105" height="44" rx="10" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/>
+<text x="487.5" y="59.0" text-anchor="middle" fill="#8b90a0">…_output</text>
+<rect x="435" y="104" width="105" height="44" rx="10" fill="rgba(139,144,160,0.10)" stroke="#8b90a0" stroke-width="1.5"/>
+<text x="487.5" y="131.0" text-anchor="middle" fill="#8b90a0">…_stop</text>
+</svg>

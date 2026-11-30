@@ -1,7 +1,7 @@
 <template>
   <header class="workbench-header">
     <span class="header-start">
-      <Tooltip shortcut="mod+b">
+      <Tooltip :shortcut="SHORTCUTS.toggleSidebar.keys[0]">
         <TooltipTrigger>
           <template #render="{ props: part }">
             <IconButton
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { SHORTCUTS } from "@utils/shortcuts.js"
 import { useI18n } from "@i18n/index.js"
 import { useLeftPanelToggle } from "@components/layout/hooks/use-left-panel.js"
 import { NotificationBell } from "@pig/ui/notification"
