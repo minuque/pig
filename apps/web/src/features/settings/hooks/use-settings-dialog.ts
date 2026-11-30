@@ -1,7 +1,15 @@
 import { ref, type InjectionKey, type Ref } from "vue"
 
 export type SettingsPane =
-  "general" | "appearance" | "notifications" | "models" | "mcp" | "skills" | "archive" | "about"
+  | "general"
+  | "appearance"
+  | "workspaces"
+  | "notifications"
+  | "models"
+  | "mcp"
+  | "skills"
+  | "archive"
+  | "about"
 
 export interface SettingsCrumb {
   label: string

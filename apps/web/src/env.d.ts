@@ -35,6 +35,7 @@ interface DesktopUpdateState {
 interface Window {
   pigDesktop?: {
     setThemeColor(color: string): void
+    openPath?(path: string): Promise<boolean>
     update?: {
       getState(): Promise<DesktopUpdateState | undefined>
       check(): Promise<void>

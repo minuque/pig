@@ -142,6 +142,10 @@
               <div ref="body" class="settings-body">
                 <GeneralPane v-if="active === 'general'" :refresh-models="refreshModels" />
                 <AppearancePane v-else-if="active === 'appearance'" />
+                <WorkspacesPane
+                  v-else-if="active === 'workspaces' && workspaces"
+                  :controller="workspaces"
+                />
                 <NotificationsPane v-else-if="active === 'notifications'" />
                 <ArchivePane v-else-if="active === 'archive' && archive" :controller="archive" />
                 <AboutPane v-else-if="active === 'about'" />
@@ -164,6 +168,7 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@pig/ui/dialog"
 import {
   ArchiveIcon,
   BellIcon,
+  FolderIcon,
   XIcon,
   HammerIcon,
   InfoIcon,
@@ -187,7 +192,9 @@ import McpPane from "./mcp/McpPane.vue"
 import ModelsPane from "./models/ModelsPane.vue"
 import NotificationsPane from "./NotificationsPane.vue"
 import SkillsPane from "./skills/SkillsPane.vue"
+import WorkspacesPane from "./WorkspacesPane.vue"
 import { countArchiveTabs, type ArchiveController } from "@features/settings/lib/archive-view.js"
+import type { WorkspacesController } from "@features/settings/lib/workspaces-view.js"
 import { matchSettings, type SettingsSearchEntry } from "@features/settings/lib/settings-search.js"
 
 import type {
@@ -203,6 +210,7 @@ const props = defineProps<{
   initialPane?: Pane | undefined
   refreshModels?: (() => Promise<void>) | undefined
   archive?: ArchiveController | undefined
+  workspaces?: WorkspacesController | undefined
   workspace?: string | undefined
 }>()
 const emit = defineEmits<{ "update:open": [open: boolean] }>()
@@ -223,6 +231,9 @@ const tabs = computed<
     icon: SlidersHorizontalIcon,
   },
   { id: "appearance", label: t("settings.appearance"), icon: PaletteIcon },
+  ...(props.workspaces
+    ? [{ id: "workspaces" as const, label: t("settings.workspaces.title"), icon: FolderIcon }]
+    : []),
   { id: "models", label: t("settings.models.title"), icon: LayersIcon },
   { id: "mcp", label: t("settings.mcp.title"), icon: HammerIcon },
   { id: "skills", label: t("settings.skills.title"), icon: ZapIcon },
@@ -322,6 +333,13 @@ const searchEntries = computed<SettingsSearchEntry[]>(() => [
     pane: "appearance",
     title: t("settings.chatWidth"),
     section: t("settings.appearance"),
+  },
+  {
+    id: "",
+    pane: "workspaces",
+    title: t("settings.workspaces.title"),
+    section: t("settings.workspaces.title"),
+    keywords: t("settings.workspaces.searchKeywords"),
   },
   {
     id: "",

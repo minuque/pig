@@ -7,7 +7,7 @@
     <WorkbenchPane :session="session" :preset="preset" @center-change="paneCenterX = $event" />
   </AppLayout>
 
-  <SettingsDialog v-model:open="settingsOpen" :archive="nav" />
+  <SettingsDialog v-model:open="settingsOpen" :archive="nav" :workspaces="nav" />
   <Toaster />
 
   <NotificationStack />
