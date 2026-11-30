@@ -19,7 +19,7 @@
             <template #render="{ props: part }">
               <Button
                 v-bind="part"
-                ref="action"
+                v-hold="hold"
                 type="button"
                 color="danger"
                 class="hold-delete"
@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, useTemplateRef, watch } from "vue"
+import { computed, shallowRef, watch, type Directive } from "vue"
 import { bindHold } from "@ui-sdk/core"
 import type { WorkspaceRow } from "@features/settings/lib/workspaces-view.js"
 import { useI18n } from "@i18n/index.js"
@@ -59,7 +59,6 @@ const props = defineProps<{ row: WorkspaceRow | undefined }>()
 const emit = defineEmits<{ close: []; confirm: [withSessions: boolean] }>()
 const { t } = useI18n()
 const shown = shallowRef<WorkspaceRow>()
-const action = useTemplateRef<{ $el: HTMLElement }>("action")
 const holdable = computed(() => Boolean(shown.value?.count) && !shown.value?.running)
 let held = false
 
@@ -86,25 +85,22 @@ watch(
   },
 )
 
-watch(
-  () => action.value?.$el,
-  (el, _, onCleanup) => {
-    if (!el) return
-    const unbind = bindHold(el, {
-      delay: HOLD_MS,
-      disabled: () => !holdable.value,
-      onPress: () => {
-        held = false
-      },
-      onHold: () => {
-        held = true
-        emit("confirm", true)
-      },
-    })
-
-    onCleanup(unbind)
+const hold: Parameters<typeof bindHold>[1] = {
+  delay: HOLD_MS,
+  disabled: () => !holdable.value,
+  onPress: () => {
+    held = false
   },
-)
+  onHold: () => {
+    held = true
+    emit("confirm", true)
+  },
+}
+const unbinds = new WeakMap<HTMLElement, () => void>()
+const vHold: Directive<HTMLElement, typeof hold> = {
+  mounted: (el, { value }) => void unbinds.set(el, bindHold(el, value)),
+  unmounted: (el) => unbinds.get(el)?.(),
+}
 </script>
 
 <style scoped>
