@@ -5,7 +5,8 @@ import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { createResourceLoader } from "../src/pi/resource-loader.js"
-import { listExtensions } from "../src/pi/user-extensions.js"
+import { readExtensionDetail, readExtensionFile } from "../src/pi/extension-detail.js"
+import { extensionSources, listExtensions } from "../src/pi/user-extensions.js"
 import { ExtensionAllowlist } from "../src/system/extension-allowlist.js"
 
 let root: string
@@ -120,5 +121,24 @@ else console.log(${JSON.stringify(join(root, "npm-global"))})
     expect(existsSync(marker)).toBe(true)
     expect(existsSync(otherMarker)).toBe(false)
     expect(existsSync(installMarker)).toBe(false)
+  })
+
+  it("插件详情按界面语言取 README 并内联插图，文件只能读插件目录里的", async () => {
+    const dir = join(agentDir, "extensions", "demo")
+    await mkdir(dir, { recursive: true })
+    await writeFile(join(dir, "index.ts"), "export default function () {}\n")
+    await writeFile(join(dir, "README.md"), "中文说明\n\n![图](./flow.svg)\n")
+    await writeFile(join(dir, "README.en.md"), "English\n")
+    await writeFile(join(dir, "flow.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>")
+    await writeFile(join(root, "secret.txt"), "secret")
+    const sources = await extensionSources(agentDir, "global", new Set())
+    const demo = sources.find((item) => item.view.name === "demo")!
+
+    expect(sources.filter((item) => item.view.scope === "builtin")).toHaveLength(6)
+    const zh = await readExtensionDetail(demo, "zh-CN", undefined)
+    expect(zh.readme).toContain("data:image/svg+xml;base64,")
+    expect(zh.files).toEqual(["flow.svg", "index.ts", "README.en.md", "README.md"])
+    expect((await readExtensionDetail(demo, "en", undefined)).readme).toBe("English\n")
+    expect((await readExtensionFile(demo, "../../../secret.txt")).status).toBe(403)
   })
 })

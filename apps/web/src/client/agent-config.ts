@@ -1,5 +1,6 @@
 import type {
   AgentConfigScope,
+  ExtensionDetailView,
   ExtensionScopeView,
   FileTextResponse,
   LoginEvent,
@@ -77,6 +78,22 @@ export async function logoutMcp(scope: AgentConfigScope, name: string): Promise<
 
 export function getExtensionScope(scope: AgentConfigScope): Promise<ExtensionScopeView> {
   return request("GET /api/v1/platform/extensions", { query: { scope } })
+}
+
+export function getExtensionDetail(
+  scope: AgentConfigScope,
+  path: string,
+  locale: string,
+): Promise<ExtensionDetailView> {
+  return request("GET /api/v1/platform/extensions/detail", { query: { scope, path, locale } })
+}
+
+export function readExtensionFile(
+  scope: AgentConfigScope,
+  path: string,
+  file: string,
+): Promise<FileTextResponse> {
+  return request("GET /api/v1/platform/extensions/file", { query: { scope, path, file } })
 }
 
 export async function setExtensionEnabled(

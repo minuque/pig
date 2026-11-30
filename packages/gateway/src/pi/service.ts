@@ -24,7 +24,7 @@ import type {
 import { GatewayError, SessionBusyError, SessionNotFoundError } from "./runtime-types.js"
 import type { CreateSessionOptions, SessionService, SessionRuntime } from "./runtime-types.js"
 import { canonicalizePath } from "../system/directory.js"
-import { ExtensionAllowlist } from "../system/extension-allowlist.js"
+import { ExtensionAllowlist, extensionKey } from "../system/extension-allowlist.js"
 import { pigHomeFile } from "../system/pig-file.js"
 import { loadAuthorizedWorkspaces, saveAuthorizedWorkspaces } from "./authorized-workspaces.js"
 import { AttachmentStore } from "./attachments.js"
@@ -42,6 +42,8 @@ import { exportSessionFile, type ExportedSession, type ExportFormat } from "./se
 import { isTurnUnfinished } from "./turn-state.js"
 import { McpCli } from "./mcp-cli.js"
 import { WorkspaceResources } from "./workspace-resources.js"
+import type { LoadedCapabilities } from "./extension-detail.js"
+import { createResourceLoader } from "./resource-loader.js"
 
 export type Runtime = Awaited<ReturnType<typeof ModelRuntime.create>>
 
@@ -219,6 +221,41 @@ export class PiHostService implements SessionService {
 
     if (hit) this.knownWorkspaces.add(key)
     return hit
+  }
+
+  async extensionCapabilities(cwd: string): Promise<Map<string, LoadedCapabilities>> {
+    const key = canonicalizePath(cwd)
+    const sessions = [...this.activeSessions.values()]
+    const live = sessions.find((session) => session.cwd === key) ?? sessions[0]
+    const loader =
+      live?.loader ??
+      (await this.resources.peek(key))?.loader ??
+      (this.options.createSession
+        ? undefined
+        : await createResourceLoader(
+            key,
+            {
+              ...(this.options.agentDir ? { agentDir: this.options.agentDir } : {}),
+              allowlist: this.extensionAllowlist,
+            },
+            this.events,
+          ))
+    const map = new Map<string, LoadedCapabilities>()
+
+    for (const extension of loader?.getExtensions().extensions ?? []) {
+      map.set(extensionKey(extension.resolvedPath || extension.path), {
+        tools: [...extension.tools.values()].map((tool) => ({
+          name: tool.definition.name,
+          description: tool.definition.description ?? "",
+        })),
+        commands: [...extension.commands.values()].map((command) => ({
+          name: command.name,
+          description: command.description ?? "",
+        })),
+      })
+    }
+
+    return map
   }
 
   async workspaceCommands(

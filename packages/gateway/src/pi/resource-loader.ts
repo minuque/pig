@@ -9,14 +9,9 @@ import {
   type EventBus,
 } from "@earendil-works/pi-coding-agent"
 import { existsSync, readFileSync } from "node:fs"
-import { createRequire } from "node:module"
-import { dirname, join, resolve } from "node:path"
+import { join, resolve } from "node:path"
 import type { ExtensionAllowlist } from "../system/extension-allowlist.js"
-import { enabledExtensionPaths } from "./user-extensions.js"
-
-const BUILTIN_PACKAGE = dirname(
-  createRequire(import.meta.url).resolve("@pig/extensions/package.json"),
-)
+import { BUILTIN_EXTENSIONS, enabledExtensionPaths } from "./user-extensions.js"
 
 export interface ResourceLoaderOptions {
   agentDir?: string
@@ -40,16 +35,7 @@ export async function createResourceLoader(
     settingsManager,
     ...(eventBus ? { eventBus } : {}),
     noExtensions: true,
-    additionalExtensionPaths: [
-      "turn-timing",
-      "file-mentions",
-      "context-references",
-      "subagent",
-      "tasks",
-      "ask",
-    ]
-      .map((name) => join(BUILTIN_PACKAGE, "src", name, "index.ts"))
-      .concat(userExtensions),
+    additionalExtensionPaths: [...BUILTIN_EXTENSIONS, ...userExtensions],
     // 外部：CLI 内置的这三个扩展 SDK 不会自带；照 CLI 加上，启用与否仍由用户的 pi 设置决定
     extensionFactories: [
       createCodemodeExtension(),
