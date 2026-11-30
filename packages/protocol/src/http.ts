@@ -93,7 +93,7 @@ export interface PlatformHttpRoutes {
   }
   "GET /api/v1/platform/skills": {
     query: { cwd: string }
-    response: { skills: ComposerCommand[]; prompts: ComposerCommand[] }
+    response: { ready: boolean; skills: ComposerCommand[]; prompts: ComposerCommand[] }
   }
   "POST /api/v1/platform/attachments/stage": {
     query: { batch: string; name: string; mimeType: string }

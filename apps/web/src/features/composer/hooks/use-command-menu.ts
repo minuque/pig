@@ -96,7 +96,7 @@ export function useCommandMenu(options: CommandMenuOptions) {
       const loaded = await listWorkspaceCommands(dir).catch(() => undefined)
       commands = { skills: loaded?.skills ?? [], prompts: loaded?.prompts ?? [] }
 
-      if (loaded?.skills.length || loaded?.prompts.length) commandsFor = dir
+      if (loaded?.ready) commandsFor = dir
     }
 
     return toData(buildCommandGroups(source("command", query)))

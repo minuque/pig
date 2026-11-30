@@ -260,13 +260,13 @@ export class PiHostService implements SessionService {
 
   async workspaceCommands(
     cwd: string,
-  ): Promise<{ skills: ComposerCommand[]; prompts: ComposerCommand[] }> {
-    if (this.options.createSession) return { skills: [], prompts: [] }
+  ): Promise<{ ready: boolean; skills: ComposerCommand[]; prompts: ComposerCommand[] }> {
+    if (this.options.createSession) return { ready: true, skills: [], prompts: [] }
     const key = canonicalizePath(cwd)
     const live = [...this.activeSessions.values()].find((session) => session.cwd === key)
     const slot = live ? { loader: live.loader } : await this.resources.peek(key)
 
-    if (!slot) return { skills: [], prompts: [] }
+    if (!slot) return { ready: false, skills: [], prompts: [] }
     const reserved = new Set<string>()
 
     for (const extension of slot.loader.getExtensions().extensions) {
@@ -274,6 +274,7 @@ export class PiHostService implements SessionService {
     }
 
     return {
+      ready: true,
       skills: slot.loader
         .getSkills()
         .skills.map((skill) => ({ name: skill.name, description: skill.description })),

@@ -450,7 +450,7 @@ export async function searchWorkspaceFiles(
 
 export async function listWorkspaceCommands(
   cwd: string,
-): Promise<{ skills: ComposerCommand[]; prompts: ComposerCommand[] }> {
+): Promise<{ ready: boolean; skills: ComposerCommand[]; prompts: ComposerCommand[] }> {
   return request("GET /api/v1/platform/skills", { query: { cwd } })
 }
 
