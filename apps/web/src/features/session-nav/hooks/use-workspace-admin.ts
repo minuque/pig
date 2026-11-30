@@ -1,11 +1,14 @@
-import { computed, type ComputedRef } from "vue"
+import { computed, defineAsyncComponent, type ComputedRef } from "vue"
 import type { SessionMetadata } from "@/types/common-type.js"
 import { canonicalizeWorkspacePath, type useLocalWorkspaces } from "@client/local-cwd.js"
 import ProjectIcon from "@features/session-nav/components/ProjectIcon.vue"
-import ProjectIconDialog from "@features/session-nav/components/ProjectIconDialog.vue"
 import { useProjectPrefs } from "@features/session-nav/hooks/use-project-prefs.js"
 import { workspaceName } from "@features/session-nav/lib/format.js"
 import { buildWorkspaceRows, type WorkspacesController } from "@features/settings/index.js"
+
+const ProjectIconDialog = defineAsyncComponent(
+  () => import("@features/session-nav/components/ProjectIconDialog.vue"),
+)
 
 export function useWorkspaceAdmin(input: {
   local: ReturnType<typeof useLocalWorkspaces>
