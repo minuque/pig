@@ -62,6 +62,7 @@ export interface PiCodemodeSettingsView {
 
 export interface PiSettingsView {
   file: string
+  defaultShellPath: string | null
   compaction: PiCompactionSettingsView
   steeringMode: PiSteeringMode
   cacheWarming: PiCacheWarmingMode
@@ -76,7 +77,6 @@ export interface PiSettingsView {
   thinkingBudgets: PiThinkingBudgetsView
   defaultTools: string[] | null
   codemode: PiCodemodeSettingsView
-  enableInstallTelemetry: boolean
 }
 
 export interface PiSettingsPatch {
@@ -119,5 +119,4 @@ export interface PiSettingsPatch {
     mode?: PiCodemodeMode | null
     inlineBudget?: number | null
   }
-  enableInstallTelemetry?: boolean | null
 }

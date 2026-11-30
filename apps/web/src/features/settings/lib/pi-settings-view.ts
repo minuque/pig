@@ -28,7 +28,14 @@ export const TRANSPORTS = [
 
 export const CODEMODE_MODES = ["on", "only"] as const satisfies readonly PiCodemodeMode[]
 
-export const PI_SETTINGS_DEFAULTS: Omit<PiSettingsView, "file"> = {
+export const PI_DEFAULT_THINKING_BUDGETS = {
+  minimal: 1024,
+  low: 2048,
+  medium: 8192,
+  high: 16384,
+} as const
+
+export const PI_SETTINGS_DEFAULTS: Omit<PiSettingsView, "file" | "defaultShellPath"> = {
   compaction: {
     enabled: true,
     reserveTokens: 16_384,
@@ -68,7 +75,6 @@ export const PI_SETTINGS_DEFAULTS: Omit<PiSettingsView, "file"> = {
     mode: "on",
     inlineBudget: 3_000,
   },
-  enableInstallTelemetry: true,
 }
 
 export function parseNonNegativeInt(

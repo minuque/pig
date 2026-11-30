@@ -11,37 +11,44 @@
 
     <CollapsibleContent>
       <div class="advanced-groups">
+        <AdvancedSessionGroup :settings="settings" :saving="saving" :update="update" />
+
         <section class="group">
           <h3 class="sub-title">{{ t("settings.pi.compactionGroup") }}</h3>
 
           <CardList>
-            <CardRow v-for="field in fields.compaction" :id="field.id" :key="field.key" class="row">
+            <CardRow id="setting-compaction-enabled" class="row">
               <div class="copy">
                 <div class="title">
-                  <h4 class="label">{{ field.title }}</h4>
-                  <SettingReset v-if="!field.isDefault()" @reset="resetField(field)" />
+                  <h4 class="label">{{ t("settings.pi.compactionEnabled") }}</h4>
+                  <SettingReset
+                    v-if="settings.compaction.enabled !== DEFAULTS.compaction.enabled"
+                    @reset="update({ compaction: { enabled: null } })"
+                  />
                 </div>
 
-                <p class="desc">{{ field.hint }}</p>
+                <p class="desc">{{ t("settings.pi.compactionEnabledHint") }}</p>
               </div>
 
-              <div class="field-control">
-                <SettingTextField
-                  :model-value="drafts[field.key]"
-                  class="setting-control"
-                  mono
-                  inputmode="numeric"
-                  :disabled="saving"
-                  :invalid="Boolean(errors[field.key])"
-                  :placeholder="field.placeholder"
-                  :aria-label="field.title"
-                  @update:model-value="onDraft(field.key, $event)"
-                  @blur="commitField(field)"
-                  @keydown.enter="commitField(field)"
-                />
-                <p v-if="errors[field.key]" class="field-error">{{ errors[field.key] }}</p>
-              </div>
+              <Switch
+                :model-value="settings.compaction.enabled"
+                :disabled="saving"
+                :aria-label="t('settings.pi.compactionEnabled')"
+                @update:model-value="update({ compaction: { enabled: $event } })"
+              />
             </CardRow>
+
+            <AdvancedFieldRow
+              v-for="field in fields.compaction"
+              :key="field.key"
+              :field="field"
+              :model-value="drafts[field.key]"
+              :error="errors[field.key]"
+              :saving="saving"
+              @update:model-value="onDraft(field.key, $event)"
+              @commit="commitField(field)"
+              @reset="resetField(field)"
+            />
           </CardList>
         </section>
 
@@ -49,6 +56,40 @@
           <h3 class="sub-title">{{ t("settings.pi.retryGroup") }}</h3>
 
           <CardList>
+            <CardRow id="setting-transport" class="row">
+              <div class="copy">
+                <div class="title">
+                  <h4 class="label">{{ t("settings.pi.transport") }}</h4>
+                  <SettingReset
+                    v-if="settings.transport !== DEFAULTS.transport"
+                    @reset="update({ transport: null })"
+                  />
+                </div>
+
+                <p class="desc">{{ t("settings.pi.transportHint") }}</p>
+              </div>
+
+              <Select
+                :model-value="settings.transport"
+                :disabled="saving"
+                @update:model-value="onTransport"
+              >
+                <SelectTrigger class="setting-control" :aria-label="t('settings.pi.transport')">
+                  <OverflowTooltip class="select-overflow" :text="transportLabel ?? ''" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectItem
+                    v-for="option in transportOptions"
+                    :key="option.id"
+                    :value="option.id"
+                  >
+                    {{ option.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </CardRow>
+
             <CardRow id="setting-retry-enabled" class="row">
               <div class="copy">
                 <div class="title">
@@ -70,33 +111,17 @@
               />
             </CardRow>
 
-            <CardRow v-for="field in fields.retry" :id="field.id" :key="field.key" class="row">
-              <div class="copy">
-                <div class="title">
-                  <h4 class="label">{{ field.title }}</h4>
-                  <SettingReset v-if="!field.isDefault()" @reset="resetField(field)" />
-                </div>
-
-                <p class="desc">{{ field.hint }}</p>
-              </div>
-
-              <div class="field-control">
-                <SettingTextField
-                  :model-value="drafts[field.key]"
-                  class="setting-control"
-                  mono
-                  :inputmode="field.kind === 'timeout' ? 'text' : 'numeric'"
-                  :disabled="saving"
-                  :invalid="Boolean(errors[field.key])"
-                  :placeholder="field.placeholder"
-                  :aria-label="field.title"
-                  @update:model-value="onDraft(field.key, $event)"
-                  @blur="commitField(field)"
-                  @keydown.enter="commitField(field)"
-                />
-                <p v-if="errors[field.key]" class="field-error">{{ errors[field.key] }}</p>
-              </div>
-            </CardRow>
+            <AdvancedFieldRow
+              v-for="field in fields.retry"
+              :key="field.key"
+              :field="field"
+              :model-value="drafts[field.key]"
+              :error="errors[field.key]"
+              :saving="saving"
+              @update:model-value="onDraft(field.key, $event)"
+              @commit="commitField(field)"
+              @reset="resetField(field)"
+            />
           </CardList>
         </section>
 
@@ -104,30 +129,17 @@
           <h3 class="sub-title">{{ t("settings.pi.shellGroup") }}</h3>
 
           <CardList>
-            <CardRow v-for="field in fields.shell" :id="field.id" :key="field.key" class="row">
-              <div class="copy">
-                <div class="title">
-                  <h4 class="label">{{ field.title }}</h4>
-                  <SettingReset v-if="!field.isDefault()" @reset="resetField(field)" />
-                </div>
-
-                <p class="desc">{{ field.hint }}</p>
-              </div>
-
-              <div class="field-control">
-                <SettingTextField
-                  :model-value="drafts[field.key]"
-                  class="setting-control"
-                  mono
-                  :disabled="saving"
-                  :placeholder="field.placeholder"
-                  :aria-label="field.title"
-                  @update:model-value="onDraft(field.key, $event)"
-                  @blur="commitField(field)"
-                  @keydown.enter="commitField(field)"
-                />
-              </div>
-            </CardRow>
+            <AdvancedFieldRow
+              v-for="field in fields.shell"
+              :key="field.key"
+              :field="field"
+              :model-value="drafts[field.key]"
+              :error="errors[field.key]"
+              :saving="saving"
+              @update:model-value="onDraft(field.key, $event)"
+              @commit="commitField(field)"
+              @reset="resetField(field)"
+            />
           </CardList>
         </section>
 
@@ -183,63 +195,15 @@
               </Select>
             </CardRow>
 
-            <CardRow :id="fields.codemodeBudget.id" class="row">
-              <div class="copy">
-                <div class="title">
-                  <h4 class="label">{{ fields.codemodeBudget.title }}</h4>
-                  <SettingReset
-                    v-if="!fields.codemodeBudget.isDefault()"
-                    @reset="resetField(fields.codemodeBudget)"
-                  />
-                </div>
-
-                <p class="desc">{{ fields.codemodeBudget.hint }}</p>
-              </div>
-
-              <div class="field-control">
-                <SettingTextField
-                  :model-value="drafts.codemodeBudget"
-                  class="setting-control"
-                  mono
-                  inputmode="numeric"
-                  :disabled="saving"
-                  :invalid="Boolean(errors.codemodeBudget)"
-                  :placeholder="fields.codemodeBudget.placeholder"
-                  :aria-label="fields.codemodeBudget.title"
-                  @update:model-value="onDraft('codemodeBudget', $event)"
-                  @blur="commitField(fields.codemodeBudget)"
-                  @keydown.enter="commitField(fields.codemodeBudget)"
-                />
-                <p v-if="errors.codemodeBudget" class="field-error">{{ errors.codemodeBudget }}</p>
-              </div>
-            </CardRow>
-          </CardList>
-        </section>
-
-        <section class="group">
-          <h3 class="sub-title">{{ t("settings.pi.privacyGroup") }}</h3>
-
-          <CardList>
-            <CardRow id="setting-install-telemetry" class="row">
-              <div class="copy">
-                <div class="title">
-                  <h4 class="label">{{ t("settings.pi.installTelemetry") }}</h4>
-                  <SettingReset
-                    v-if="settings.enableInstallTelemetry !== DEFAULTS.enableInstallTelemetry"
-                    @reset="update({ enableInstallTelemetry: null })"
-                  />
-                </div>
-
-                <p class="desc">{{ t("settings.pi.installTelemetryHint") }}</p>
-              </div>
-
-              <Switch
-                :model-value="settings.enableInstallTelemetry"
-                :disabled="saving"
-                :aria-label="t('settings.pi.installTelemetry')"
-                @update:model-value="update({ enableInstallTelemetry: $event })"
-              />
-            </CardRow>
+            <AdvancedFieldRow
+              :field="fields.codemodeBudget"
+              :model-value="drafts.codemodeBudget"
+              :error="errors.codemodeBudget"
+              :saving="saving"
+              @update:model-value="onDraft('codemodeBudget', $event)"
+              @commit="commitField(fields.codemodeBudget)"
+              @reset="resetField(fields.codemodeBudget)"
+            />
           </CardList>
         </section>
       </div>
@@ -251,9 +215,10 @@
 import { computed, reactive, watch } from "vue"
 
 import { ChevronRightIcon } from "@components/icons/index.js"
+import AdvancedFieldRow from "@features/settings/components/AdvancedFieldRow.vue"
+import AdvancedSessionGroup from "@features/settings/components/AdvancedSessionGroup.vue"
 import DefaultToolsRow from "@features/settings/components/DefaultToolsRow.vue"
 import SettingReset from "@features/settings/components/SettingReset.vue"
-import SettingTextField from "@features/settings/components/SettingTextField.vue"
 import ThinkingBudgetsRow from "@features/settings/components/ThinkingBudgetsRow.vue"
 import {
   buildAdvancedFields,
@@ -270,7 +235,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/col
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@pig/ui/select"
 import { Switch } from "@pig/ui/switch"
 import { OverflowTooltip } from "@pig/ui/tooltip"
-import type { PiCodemodeMode, PiSettingsPatch, PiSettingsView } from "@/types/common-type.js"
+import type {
+  PiCodemodeMode,
+  PiSettingsPatch,
+  PiSettingsView,
+  PiTransport,
+} from "@/types/common-type.js"
 
 const open = defineModel<boolean>("open", { required: true })
 const props = defineProps<{
@@ -284,6 +254,16 @@ const { t } = useI18n()
 const drafts = reactive(createEmptyDrafts())
 const errors = reactive<Partial<Record<AdvancedDraftKey, string>>>({})
 const fields = computed(() => buildAdvancedFields(() => props.settings, t))
+
+const transportOptions = computed<{ id: PiTransport; label: string }[]>(() => [
+  { id: "auto", label: t("settings.pi.transportAuto") },
+  { id: "sse", label: t("settings.pi.transportSse") },
+  { id: "websocket", label: t("settings.pi.transportWebsocket") },
+  { id: "websocket-cached", label: t("settings.pi.transportWebsocketCached") },
+])
+const transportLabel = computed(
+  () => transportOptions.value.find((option) => option.id === props.settings.transport)?.label,
+)
 
 const codemodeOptions = computed<{ id: PiCodemodeMode; label: string }[]>(() => [
   { id: "on", label: t("settings.pi.codemodeOn") },
@@ -333,6 +313,11 @@ async function resetField(field: AdvancedFieldSpec) {
   }
 
   await props.update(field.resetPatch())
+}
+
+function onTransport(value: string) {
+  if (value === props.settings.transport) return
+  void props.update({ transport: value as PiTransport })
 }
 
 function onCodemodeMode(value: string) {
@@ -400,36 +385,5 @@ function onOpenComplete(isOpen: boolean) {
   display: flex;
   flex-direction: column;
   gap: var(--space-2xl);
-}
-
-.sub-title {
-  margin: 0;
-  padding-inline: var(--space-md);
-  color: var(--fg-secondary);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--text-body--line-height);
-}
-
-.field-control {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-2xs);
-}
-
-.field-error {
-  margin: 0;
-  color: var(--danger-text);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
-}
-
-@media (max-width: 720px) {
-  .field-control {
-    align-items: flex-start;
-    inline-size: 100%;
-  }
 }
 </style>

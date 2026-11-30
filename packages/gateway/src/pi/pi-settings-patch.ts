@@ -36,7 +36,6 @@ const TOP_KEYS = new Set([
   "thinkingBudgets",
   "defaultTools",
   "codemode",
-  "enableInstallTelemetry",
 ])
 const COMPACTION_KEYS = new Set(["enabled", "reserveTokens", "keepRecentTokens"])
 const IMAGES_KEYS = new Set(["autoResize", "blockImages"])
@@ -233,7 +232,6 @@ export function validatePiSettingsPatch(raw: unknown): PiSettingsPatch {
           inlineBudget: assertIntOrNull(codemodeRaw.inlineBudget),
         })
       : undefined,
-    enableInstallTelemetry: assertBoolOrNull(raw.enableInstallTelemetry),
   })
 }
 
@@ -285,6 +283,5 @@ export function applyPiSettingsPatch(
   applyNested(next, "thinkingBudgets", patch.thinkingBudgets)
   applyEntry(next, "defaultTools", patch.defaultTools)
   applyNested(next, "codemode", patch.codemode)
-  applyEntry(next, "enableInstallTelemetry", patch.enableInstallTelemetry)
   return next
 }

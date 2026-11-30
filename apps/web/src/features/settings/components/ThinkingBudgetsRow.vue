@@ -20,7 +20,7 @@
           inputmode="numeric"
           :disabled="saving"
           :invalid="Boolean(errors[key])"
-          :placeholder="t('settings.pi.defaultPlaceholder')"
+          :placeholder="String(PI_DEFAULT_THINKING_BUDGETS[key])"
           :aria-label="`${t('settings.pi.thinkingBudgets')} ${key}`"
           @update:model-value="onDraft(key, $event)"
           @blur="commit(key)"
@@ -38,7 +38,10 @@ import { computed, reactive, watch } from "vue"
 
 import SettingReset from "@features/settings/components/SettingReset.vue"
 import SettingTextField from "@features/settings/components/SettingTextField.vue"
-import { parseNonNegativeInt } from "@features/settings/lib/pi-settings-view.js"
+import {
+  parseNonNegativeInt,
+  PI_DEFAULT_THINKING_BUDGETS,
+} from "@features/settings/lib/pi-settings-view.js"
 import { useI18n } from "@i18n/index.js"
 import { CardRow } from "@pig/ui/card"
 import type { PiSettingsPatch, PiThinkingBudgetsView } from "@/types/common-type.js"
@@ -123,13 +126,6 @@ function resetBudgets() {
 .budget-label {
   color: var(--fg-secondary);
   font-family: var(--font-mono);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
-}
-
-.field-error {
-  margin: 0;
-  color: var(--danger-text);
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
 }

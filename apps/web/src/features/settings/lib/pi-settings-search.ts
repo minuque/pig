@@ -1,59 +1,56 @@
 import type { SettingsSearchEntry } from "@features/settings/lib/settings-search.js"
 
 export function piSettingsSearchEntries(t: (key: string) => string): SettingsSearchEntry[] {
-  const session = t("settings.pi.sessionSection")
   const network = t("settings.pi.networkSection")
   const advanced = t("settings.pi.advancedTitle")
 
   return [
-    {
-      id: "setting-compaction-enabled",
-      pane: "general",
-      title: t("settings.pi.compactionEnabled"),
-      section: session,
-      keywords: "compaction auto 压缩 上下文",
-    },
-    {
-      id: "setting-steering-mode",
-      pane: "general",
-      title: t("settings.pi.steeringMode"),
-      section: session,
-      keywords: "steering queue 引导 插话 队列",
-    },
-    {
-      id: "setting-cache-warming",
-      pane: "general",
-      title: t("settings.pi.cacheWarming"),
-      section: session,
-      keywords: "cache warming prompt 缓存 保活",
-    },
-    {
-      id: "setting-images-auto-resize",
-      pane: "general",
-      title: t("settings.pi.imageAutoResize"),
-      section: session,
-      keywords: "image resize 2000 图片 缩放",
-    },
-    {
-      id: "setting-images-block",
-      pane: "general",
-      title: t("settings.pi.blockImages"),
-      section: session,
-      keywords: "image block 禁止 图片",
-    },
-    {
-      id: "setting-transport",
-      pane: "general",
-      title: t("settings.pi.transport"),
-      section: network,
-      keywords: "transport sse websocket 传输 协议",
-    },
     {
       id: "setting-http-proxy",
       pane: "general",
       title: t("settings.pi.httpProxy"),
       section: network,
       keywords: "http proxy https 代理",
+    },
+    {
+      id: "setting-steering-mode",
+      pane: "general",
+      title: t("settings.pi.steeringMode"),
+      section: advanced,
+      keywords: "steering queue 引导 插话 队列",
+      advanced: true,
+    },
+    {
+      id: "setting-cache-warming",
+      pane: "general",
+      title: t("settings.pi.cacheWarming"),
+      section: advanced,
+      keywords: "cache warming prompt 缓存 保活",
+      advanced: true,
+    },
+    {
+      id: "setting-images-auto-resize",
+      pane: "general",
+      title: t("settings.pi.imageAutoResize"),
+      section: advanced,
+      keywords: "image resize 2000 图片 缩放",
+      advanced: true,
+    },
+    {
+      id: "setting-images-block",
+      pane: "general",
+      title: t("settings.pi.blockImages"),
+      section: advanced,
+      keywords: "image block 禁止 图片",
+      advanced: true,
+    },
+    {
+      id: "setting-compaction-enabled",
+      pane: "general",
+      title: t("settings.pi.compactionEnabled"),
+      section: advanced,
+      keywords: "compaction auto 压缩 上下文",
+      advanced: true,
     },
     {
       id: "setting-compaction-reserve",
@@ -69,6 +66,14 @@ export function piSettingsSearchEntries(t: (key: string) => string): SettingsSea
       title: t("settings.pi.compactionKeep"),
       section: advanced,
       keywords: "compaction keepRecentTokens 压缩 保留 token",
+      advanced: true,
+    },
+    {
+      id: "setting-transport",
+      pane: "general",
+      title: t("settings.pi.transport"),
+      section: advanced,
+      keywords: "transport sse websocket 传输 协议",
       advanced: true,
     },
     {
@@ -190,14 +195,6 @@ export function piSettingsSearchEntries(t: (key: string) => string): SettingsSea
       title: t("settings.pi.codemodeBudget"),
       section: advanced,
       keywords: "codemode inlineBudget 预算",
-      advanced: true,
-    },
-    {
-      id: "setting-install-telemetry",
-      pane: "general",
-      title: t("settings.pi.installTelemetry"),
-      section: advanced,
-      keywords: "enableInstallTelemetry telemetry attribution 遥测 归因",
       advanced: true,
     },
   ]

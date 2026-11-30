@@ -20,6 +20,15 @@
   line-height: var(--text-title--line-height);
 }
 
+.sub-title {
+  margin: 0;
+  padding-inline: var(--space-md);
+  color: var(--fg-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-body--line-height);
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -75,6 +84,21 @@
   line-height: var(--text-meta--line-height);
 }
 
+.field-control {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2xs);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height);
+}
+
 @media (max-width: 720px) {
   .row {
     align-items: flex-start;
@@ -83,5 +107,10 @@
 
   .row.row-stack {
     align-items: stretch;
+  }
+
+  .field-control {
+    align-items: flex-start;
+    inline-size: 100%;
   }
 }

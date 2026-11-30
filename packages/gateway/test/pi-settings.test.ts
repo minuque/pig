@@ -10,6 +10,7 @@ import {
   patchPiSettings,
   piSettingsFile,
   readPiSettings,
+  resolveDefaultShellPath,
 } from "../src/pi/pi-settings.js"
 import { resolveProviderHttpConfig } from "../src/server/provider-http.js"
 
@@ -32,6 +33,7 @@ describe("readPiSettings / patchPiSettings", () => {
 
     expect(view).toEqual({
       file: piSettingsFile(agentDir),
+      defaultShellPath: resolveDefaultShellPath(),
       ...PI_SETTINGS_DEFAULTS,
     })
     expect(existsSync(piSettingsFile(agentDir))).toBe(false)
@@ -66,7 +68,6 @@ describe("readPiSettings / patchPiSettings", () => {
       thinkingBudgets: { minimal: 512, high: 8192 },
       defaultTools: ["read", "bash", "codemode"],
       codemode: { mode: "only", inlineBudget: 5000 },
-      enableInstallTelemetry: false,
     })
 
     expect(updated.compaction).toEqual({
@@ -96,7 +97,6 @@ describe("readPiSettings / patchPiSettings", () => {
     })
     expect(updated.defaultTools).toEqual(["read", "bash", "codemode"])
     expect(updated.codemode).toEqual({ mode: "only", inlineBudget: 5000 })
-    expect(updated.enableInstallTelemetry).toBe(false)
 
     const rawText = await readFile(file, "utf8")
 
@@ -139,7 +139,11 @@ describe("readPiSettings / patchPiSettings", () => {
       thinkingBudgets: { low: null },
     })
 
-    expect(cleared).toEqual({ file, ...PI_SETTINGS_DEFAULTS })
+    expect(cleared).toEqual({
+      file,
+      defaultShellPath: resolveDefaultShellPath(),
+      ...PI_SETTINGS_DEFAULTS,
+    })
     expect(JSON.parse(await readFile(file, "utf8"))).toEqual({})
   })
 
@@ -159,6 +163,7 @@ describe("readPiSettings / patchPiSettings", () => {
       { httpProxy: "socks5://127.0.0.1:1080" },
       { httpProxy: "not a url" },
       { defaultTools: ["read", "   "] },
+      { enableInstallTelemetry: false },
       { unknownField: 1 },
     ]) {
       await expect(patchPiSettings(agentDir, invalid)).rejects.toMatchObject({

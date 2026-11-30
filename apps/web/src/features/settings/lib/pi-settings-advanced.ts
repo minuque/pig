@@ -199,7 +199,7 @@ export function buildAdvancedFields(
         title: t("settings.pi.providerTimeout"),
         hint: t("settings.pi.providerTimeoutHint"),
         kind: "optional-int",
-        placeholder: t("settings.pi.defaultPlaceholder"),
+        placeholder: formatTimeoutInput(getSettings().httpIdleTimeoutMs),
         isDefault: () => getSettings().retry.provider.timeoutMs === null,
         currentText: () =>
           getSettings().retry.provider.timeoutMs === null
@@ -245,7 +245,7 @@ export function buildAdvancedFields(
         hint: t("settings.pi.shellPathHint"),
         kind: "text",
         trimText: true,
-        placeholder: t("settings.pi.defaultPlaceholder"),
+        placeholder: getSettings().defaultShellPath || t("settings.pi.systemDefaultPlaceholder"),
         isDefault: () => getSettings().shellPath === "",
         currentText: () => getSettings().shellPath,
         patchOf: (value) => ({ shellPath: value as string | null }),
@@ -258,7 +258,7 @@ export function buildAdvancedFields(
         hint: t("settings.pi.shellPrefixHint"),
         kind: "text",
         trimText: false,
-        placeholder: t("settings.pi.defaultPlaceholder"),
+        placeholder: t("settings.pi.nonePlaceholder"),
         isDefault: () => getSettings().shellCommandPrefix === "",
         currentText: () => getSettings().shellCommandPrefix,
         patchOf: (value) => ({ shellCommandPrefix: value as string | null }),

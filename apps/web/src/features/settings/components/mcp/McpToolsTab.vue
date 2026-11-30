@@ -24,11 +24,15 @@
             :data-overridden="ruleOf(tool.name) ? '' : undefined"
             :aria-label="`${tool.name} ${t('settings.mcp.exposure')}`"
           >
-            {{ ruleOf(tool.name) ?? t("settings.mcp.toolFollowDefault") }}
+            {{
+              ruleOf(tool.name) ?? t("settings.mcp.toolFollowDefault", { value: server.exposure })
+            }}
           </SelectTrigger>
 
           <SelectContent>
-            <SelectItem :value="DEFAULT">{{ t("settings.mcp.toolFollowDefault") }}</SelectItem>
+            <SelectItem :value="DEFAULT">
+              {{ t("settings.mcp.toolFollowDefault", { value: server.exposure }) }}
+            </SelectItem>
 
             <SelectItem v-for="option in EXPOSURES" :key="option" :value="option">
               {{ option }}

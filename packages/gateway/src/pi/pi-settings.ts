@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
+import { getShellConfig } from "@earendil-works/pi-coding-agent"
 import type { PiSettingsView, PiTimeoutSetting } from "@pig/protocol"
 
 import { writeTextAtomic } from "../system/pig-file.js"
@@ -17,7 +18,7 @@ import {
 
 export { PiSettingsError }
 
-export const PI_SETTINGS_DEFAULTS: Omit<PiSettingsView, "file"> = {
+export const PI_SETTINGS_DEFAULTS: Omit<PiSettingsView, "file" | "defaultShellPath"> = {
   compaction: {
     enabled: true,
     reserveTokens: 16_384,
@@ -57,7 +58,20 @@ export const PI_SETTINGS_DEFAULTS: Omit<PiSettingsView, "file"> = {
     mode: "on",
     inlineBudget: 3_000,
   },
-  enableInstallTelemetry: true,
+}
+
+let cachedDefaultShellPath: string | null | undefined
+
+export function resolveDefaultShellPath(): string | null {
+  if (cachedDefaultShellPath !== undefined) return cachedDefaultShellPath
+
+  try {
+    cachedDefaultShellPath = getShellConfig().shell
+  } catch {
+    cachedDefaultShellPath = null
+  }
+
+  return cachedDefaultShellPath
 }
 
 const writeQueues = new Map<string, Promise<unknown>>()
@@ -105,6 +119,7 @@ function projectPiSettings(file: string, raw: Record<string, unknown>): PiSettin
 
   return {
     file,
+    defaultShellPath: resolveDefaultShellPath(),
     compaction: {
       enabled: boolOf(compaction.enabled, defaults.compaction.enabled),
       reserveTokens: nonNegIntOrDefault(
@@ -159,7 +174,6 @@ function projectPiSettings(file: string, raw: Record<string, unknown>): PiSettin
       mode: enumOf(codemode.mode, CODEMODE_MODES, defaults.codemode.mode),
       inlineBudget: nonNegIntOrDefault(codemode.inlineBudget, defaults.codemode.inlineBudget),
     },
-    enableInstallTelemetry: boolOf(raw.enableInstallTelemetry, defaults.enableInstallTelemetry),
   }
 }
 

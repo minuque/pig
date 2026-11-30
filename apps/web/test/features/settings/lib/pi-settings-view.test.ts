@@ -21,6 +21,7 @@ import type { PiSettingsView } from "@/types/common-type.js"
 
 const baseSettings: PiSettingsView = {
   file: "~/.pi/agent/settings.json",
+  defaultShellPath: "/bin/bash",
   ...PI_SETTINGS_DEFAULTS,
 }
 
@@ -73,8 +74,39 @@ describe("pi-settings-search & pi-settings-advanced", () => {
     const entries = piSettingsSearchEntries(identityT)
 
     expect(entries.find((e) => e.id === "setting-http-proxy")?.advanced).toBeUndefined()
-    expect(entries.find((e) => e.id === "setting-shell-path")?.advanced).toBe(true)
-    expect(entries.find((e) => e.id === "setting-default-tools")?.advanced).toBe(true)
+    for (const id of [
+      "setting-compaction-enabled",
+      "setting-steering-mode",
+      "setting-cache-warming",
+      "setting-images-auto-resize",
+      "setting-images-block",
+      "setting-transport",
+      "setting-shell-path",
+      "setting-default-tools",
+    ]) {
+      expect(entries.find((e) => e.id === id)?.advanced).toBe(true)
+    }
+    expect(entries.find((e) => e.id === "setting-install-telemetry")).toBeUndefined()
+  })
+
+  it("显示具体默认值 placeholder 并根据当前设置动态更新", () => {
+    let current: PiSettingsView = baseSettings
+    const read = () => current
+
+    expect(buildAdvancedFields(read, identityT).retry[5]?.placeholder).toBe("300000")
+    expect(buildAdvancedFields(read, identityT).shell[0]?.placeholder).toBe("/bin/bash")
+    expect(buildAdvancedFields(read, identityT).shell[1]?.placeholder).toBe(
+      "settings.pi.nonePlaceholder",
+    )
+
+    current = { ...baseSettings, httpIdleTimeoutMs: 90_000, defaultShellPath: null }
+    expect(buildAdvancedFields(read, identityT).retry[5]?.placeholder).toBe("90000")
+    expect(buildAdvancedFields(read, identityT).shell[0]?.placeholder).toBe(
+      "settings.pi.systemDefaultPlaceholder",
+    )
+
+    current = { ...baseSettings, httpIdleTimeoutMs: "disabled" }
+    expect(buildAdvancedFields(read, identityT).retry[5]?.placeholder).toBe("disabled")
   })
 
   it("同步草稿并在无变更或非法输入时正确短路/报错", () => {
