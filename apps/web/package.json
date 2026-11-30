@@ -36,7 +36,6 @@
     "@ui-sdk/core": "0.1.0-beta.17",
     "@ui-sdk/vue": "0.1.0-beta.17",
     "@vueuse/core": "14.4.0",
-    "budoux": "0.10.4",
     "comark": "0.8.1",
     "pele": "1.13.0",
     "stream-diffs": "0.0.2",
