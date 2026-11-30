@@ -193,13 +193,11 @@ export const zh = {
       openFailed: "没能打开这个目录",
       delete: "删除",
       deleteTitle: "删除「{name}」？",
-      deleteBody: "从工作目录和侧栏移除。目录本身和里面的文件不会动。",
-      holdBody:
-        "点按「删除」只移除目录，{count} 个会话保留在「已隐藏」里；长按「删除」连同这 {count} 个会话一起删除。目录里的文件不会动。",
+      deleteBody: "从工作目录和侧栏移除，目录里的文件不会动。",
+      holdBody: "点按只移除目录，{count} 个会话移到「已隐藏」；长按连同会话一起删除",
       holdBodyArchived:
-        "点按「删除」只移除目录，{count} 个会话保留在「已隐藏」里；长按「删除」连同这 {count} 个会话（含 {archived} 个已归档）一起删除。目录里的文件不会动。",
-      deleteRunning:
-        "点按「删除」只移除目录，会话保留在「已隐藏」里。有会话正在运行，停止后才能长按连同会话一起删除。",
+        "点按只移除目录，{count} 个会话移到「已隐藏」；长按连同会话（含 {archived} 个已归档）一起删除",
+      deleteRunning: "点按只移除目录；有会话在运行，停止后才能长按连同会话删除",
       hiddenGroup: "已隐藏",
       restore: "恢复",
       searchKeywords: "项目 目录 文件夹 workspace project folder",
@@ -1221,14 +1219,13 @@ export const en: Messages = {
       openFailed: "Couldn't open this folder",
       delete: "Delete",
       deleteTitle: "Delete “{name}”?",
-      deleteBody:
-        "Removes it from Workspaces and the sidebar. The folder and its files stay untouched.",
+      deleteBody: "Removes it from Workspaces and the sidebar. Files in the folder stay untouched.",
       holdBody:
-        "Click Delete to remove the folder only; its {count} sessions stay under Hidden. Hold Delete to also delete those {count} sessions. Files in the folder are never touched.",
+        "Click removes the folder only and moves its {count} sessions to Hidden. Hold to delete the sessions too",
       holdBodyArchived:
-        "Click Delete to remove the folder only; its {count} sessions stay under Hidden. Hold Delete to also delete those {count} sessions ({archived} archived). Files in the folder are never touched.",
+        "Click removes the folder only and moves its {count} sessions to Hidden. Hold to delete the sessions too ({archived} archived)",
       deleteRunning:
-        "Click Delete to remove the folder only; sessions stay under Hidden. A session is running, so stop it before holding Delete to remove sessions too.",
+        "Click removes the folder only. A session is running; stop it before holding to delete sessions",
       hiddenGroup: "Hidden",
       restore: "Restore",
       searchKeywords: "project folder directory workspace",

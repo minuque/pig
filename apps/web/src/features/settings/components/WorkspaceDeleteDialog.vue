@@ -7,16 +7,31 @@
         </AlertDialogTitle>
 
         <AlertDialogDescription>
-          {{ description }}
+          {{ t("settings.workspaces.deleteBody") }}
         </AlertDialogDescription>
       </AlertDialogHeader>
 
       <AlertDialogFooter>
         <AlertDialogCancel>{{ t("common.cancel") }}</AlertDialogCancel>
 
-        <Button ref="action" type="button" color="danger" class="hold-delete" @click="onClick">
-          {{ t("settings.workspaces.delete") }}
-        </Button>
+        <Tooltip :disabled="!hint">
+          <TooltipTrigger>
+            <template #render="{ props: part }">
+              <Button
+                v-bind="part"
+                ref="action"
+                type="button"
+                color="danger"
+                class="hold-delete"
+                @click="onClick"
+              >
+                {{ t("settings.workspaces.delete") }}
+              </Button>
+            </template>
+          </TooltipTrigger>
+
+          <TooltipContent>{{ hint }}</TooltipContent>
+        </Tooltip>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>
@@ -37,6 +52,7 @@ import {
   AlertDialogTitle,
 } from "@pig/ui/alert-dialog"
 import { Button } from "@pig/ui/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 
 const HOLD_MS = 1500
 const props = defineProps<{ row: WorkspaceRow | undefined }>()
@@ -47,10 +63,10 @@ const action = useTemplateRef<{ $el: HTMLElement }>("action")
 const holdable = computed(() => Boolean(shown.value?.count) && !shown.value?.running)
 let held = false
 
-const description = computed(() => {
+const hint = computed(() => {
   const row = shown.value
 
-  if (!row?.count) return t("settings.workspaces.deleteBody")
+  if (!row?.count) return ""
 
   if (row.running) return t("settings.workspaces.deleteRunning")
   return row.archived
