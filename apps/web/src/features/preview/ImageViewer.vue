@@ -171,7 +171,7 @@ function closeOnTap(event: MouseEvent) {
 .viewer-step,
 .viewer-close {
   background-color: var(--media-control);
-  color: var(--media-fg);
+  color: var(--white);
 }
 
 .viewer-step:hover,
@@ -218,12 +218,19 @@ function closeOnTap(event: MouseEvent) {
   font-variant-numeric: tabular-nums;
 }
 
+.viewer-caption > span {
+  flex: none;
+  white-space: nowrap;
+}
+
 .viewer-caption > span + span::before {
   margin-inline-end: var(--space-xs);
   content: "·";
 }
 
-.viewer-name {
+.viewer-caption > .viewer-name {
+  flex: 0 1 auto;
+  min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

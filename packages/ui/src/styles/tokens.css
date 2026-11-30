@@ -235,8 +235,8 @@
   --inline-code-fg: #3d5a99;
   --media-scrim: color-mix(in srgb, var(--ink-dark) 80%, transparent);
   --media-fg: color-mix(in srgb, var(--white) 80%, transparent);
-  --media-control: color-mix(in srgb, var(--white) 12%, transparent);
-  --media-control-hover: color-mix(in srgb, var(--white) 22%, transparent);
+  --media-control: color-mix(in srgb, var(--white) 14%, var(--ink-dark));
+  --media-control-hover: color-mix(in srgb, var(--white) 24%, var(--ink-dark));
   --float-ring: rgba(0, 0, 0, 0.1);
   --float-elevation: 0 4px 12px -4px rgba(0, 0, 0, 0.08);
   --float-shadow: 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
