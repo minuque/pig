@@ -182,7 +182,16 @@ export const zh = {
       sessions: "{count} 个会话",
       open: "在文件管理器中打开",
       openFailed: "没能打开这个目录",
-      remove: "从列表移除",
+      delete: "删除",
+      deleteTitle: "删除「{name}」？",
+      deleteBody: "从工作目录和侧栏移除。目录本身和里面的文件不会动。",
+      hideBody:
+        "从工作目录和侧栏移除，会话保留，可以在下方「已隐藏」里恢复。目录本身和里面的文件不会动。",
+      deleteSessions: "同时删除这个目录下的全部 {count} 个会话",
+      deleteSessionsArchived: "同时删除这个目录下的全部 {count} 个会话（其中 {archived} 个已归档）",
+      deleteRunning: "有会话正在运行，先停止它才能删除会话。",
+      hiddenGroup: "已隐藏",
+      restore: "恢复",
       searchKeywords: "项目 目录 文件夹 workspace project folder",
     },
     archive: {
@@ -1191,7 +1200,18 @@ export const en: Messages = {
       sessions: "{count} sessions",
       open: "Open in file manager",
       openFailed: "Couldn't open this folder",
-      remove: "Remove from list",
+      delete: "Delete",
+      deleteTitle: "Delete “{name}”?",
+      deleteBody:
+        "Removes it from Workspaces and the sidebar. The folder and its files stay untouched.",
+      hideBody:
+        "Removes it from Workspaces and the sidebar. Sessions are kept and you can restore it under Hidden. The folder and its files stay untouched.",
+      deleteSessions: "Also delete all {count} sessions in this folder",
+      deleteSessionsArchived:
+        "Also delete all {count} sessions in this folder ({archived} archived)",
+      deleteRunning: "A session is running. Stop it before deleting sessions.",
+      hiddenGroup: "Hidden",
+      restore: "Restore",
       searchKeywords: "project folder directory workspace",
     },
     archive: {

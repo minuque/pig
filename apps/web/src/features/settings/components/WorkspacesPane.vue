@@ -18,7 +18,7 @@
       </div>
 
       <EmptyState
-        v-if="!rows.length"
+        v-if="!shown.length"
         :title="t('settings.workspaces.emptyTitle')"
         :description="t('settings.workspaces.emptyBody')"
       >
@@ -26,20 +26,8 @@
       </EmptyState>
 
       <CardList v-else>
-        <CardRow v-for="row in rows" :key="row.path" class="row">
-          <div class="dir">
-            <component
-              :is="controller.projectIcon"
-              class="dir-icon"
-              :path="row.path"
-              fallback="monogram"
-            />
-
-            <div class="copy">
-              <h3 class="label">{{ row.name }}</h3>
-              <p class="desc dir-path">{{ row.path }}</p>
-            </div>
-          </div>
+        <CardRow v-for="row in shown" :key="row.path" class="row">
+          <WorkspaceIdentity :row="row" :icon="controller.projectIcon" />
 
           <div class="actions">
             <span class="count">{{ t("settings.workspaces.sessions", { count: row.count }) }}</span>
@@ -53,6 +41,7 @@
                     size="m"
                     variant="ghost"
                     color="neutral"
+                    :class="{ 'is-danger': action.id === 'delete' }"
                     :aria-label="action.label"
                     :aria-pressed="action.pressed"
                     @click="action.run()"
@@ -68,11 +57,37 @@
         </CardRow>
       </CardList>
     </section>
+
+    <section v-if="hidden.length" class="group">
+      <h2 class="group-title">{{ t("settings.workspaces.hiddenGroup") }}</h2>
+
+      <CardList>
+        <CardRow v-for="row in hidden" :key="row.path" class="row">
+          <WorkspaceIdentity :row="row" :icon="controller.projectIcon" />
+
+          <div class="actions">
+            <span class="count">{{ t("settings.workspaces.sessions", { count: row.count }) }}</span>
+
+            <Button
+              type="button"
+              size="s"
+              variant="secondary"
+              color="neutral"
+              @click="controller.restoreWorkspace(row.path)"
+            >
+              {{ t("settings.workspaces.restore") }}
+            </Button>
+          </div>
+        </CardRow>
+      </CardList>
+    </section>
+
+    <WorkspaceDeleteDialog :row="deleting" @close="deleting = undefined" @confirm="onDelete" />
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, type Component } from "vue"
+import { computed, ref, type Component } from "vue"
 import HairlineArt from "@components/empty/HairlineArt.vue"
 import {
   FolderOpenIcon,
@@ -81,6 +96,8 @@ import {
   PinOffIcon,
   TrashIcon,
 } from "@components/icons/index.js"
+import WorkspaceDeleteDialog from "@features/settings/components/WorkspaceDeleteDialog.vue"
+import WorkspaceIdentity from "@features/settings/components/WorkspaceIdentity.vue"
 import type { WorkspaceRow, WorkspacesController } from "@features/settings/lib/workspaces-view.js"
 import { useI18n } from "@i18n/index.js"
 import { Button, IconButton } from "@pig/ui/button"
@@ -100,12 +117,14 @@ interface RowAction {
 const props = defineProps<{ controller: WorkspacesController }>()
 const { t } = useI18n()
 const openPath = typeof window === "undefined" ? undefined : window.pigDesktop?.openPath
+const deleting = ref<WorkspaceRow>()
 
-const rows = computed(() => props.controller.workspaceRows.value)
+const shown = computed(() => props.controller.workspaceRows.value.filter((row) => !row.hidden))
+const hidden = computed(() => props.controller.workspaceRows.value.filter((row) => row.hidden))
 
 function actionsOf(row: WorkspaceRow): RowAction[] {
   const name = row.name
-  const actions: RowAction[] = [
+  return [
     {
       id: "pin",
       label: row.pinned ? t("session.unpinProject", { name }) : t("session.pinProject", { name }),
@@ -113,31 +132,34 @@ function actionsOf(row: WorkspaceRow): RowAction[] {
       pressed: row.pinned,
       run: () => props.controller.toggleProjectPinned(row.path),
     },
-  ]
-
-  if (openPath) {
-    actions.push({
-      id: "open",
-      label: t("settings.workspaces.open"),
-      icon: FolderOpenIcon,
-      run: () => void reveal(row.path),
-    })
-  }
-
-  if (row.removable) {
-    actions.push({
-      id: "remove",
-      label: t("settings.workspaces.remove"),
+    ...(openPath
+      ? [
+          {
+            id: "open",
+            label: t("settings.workspaces.open"),
+            icon: FolderOpenIcon,
+            run: () => void reveal(row.path),
+          },
+        ]
+      : []),
+    {
+      id: "delete",
+      label: t("settings.workspaces.delete"),
       icon: TrashIcon,
-      run: () => props.controller.removeWorkspace(row.path),
-    })
-  }
-
-  return actions
+      run: () => (deleting.value = row),
+    },
+  ]
 }
 
 async function reveal(path: string) {
   if (!(await openPath?.(path))) toastStatus(t("settings.workspaces.openFailed"), { tone: "error" })
+}
+
+function onDelete(withSessions: boolean) {
+  const row = deleting.value
+  deleting.value = undefined
+
+  if (row) void props.controller.deleteWorkspace(row.path, withSessions)
 }
 </script>
 
@@ -149,23 +171,6 @@ async function reveal(path: string) {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-}
-
-.dir {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-width: 0;
-}
-
-.dir-icon {
-  flex: none;
-}
-
-.dir-path {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .actions {
@@ -180,5 +185,10 @@ async function reveal(path: string) {
   color: var(--fg-muted);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
+}
+
+.is-danger:hover {
+  background: var(--danger-subtle);
+  color: var(--danger-text);
 }
 </style>

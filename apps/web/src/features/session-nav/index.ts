@@ -3,8 +3,9 @@ import { useRouter } from "vue-router"
 import type { useLocalWorkspaces } from "@client/local-cwd.js"
 import type { useGatewayClient } from "@client/gateway-connection.js"
 import type { SessionContext } from "@features/session/index.js"
-import { buildWorkspaceRows, type ArchiveProjectView } from "@features/settings/index.js"
+import type { ArchiveProjectView } from "@features/settings/index.js"
 import ProjectIcon from "@features/session-nav/components/ProjectIcon.vue"
+import { useWorkspaceAdmin } from "@features/session-nav/hooks/use-workspace-admin.js"
 import { useProjectPrefs } from "@features/session-nav/hooks/use-project-prefs.js"
 import { useSessionCards } from "@features/session-nav/hooks/use-session-cards.js"
 import { useSessionMarkers } from "@features/session-nav/hooks/use-session-markers.js"
@@ -61,8 +62,7 @@ function createNav(
     refreshSessions: pi.refreshSessions,
   })
   const markers = useSessionMarkers(nav.allSessions, session.sessionId)
-  const projectPrefs = useProjectPrefs()
-  const { iconOf } = projectPrefs
+  const { iconOf } = useProjectPrefs()
   const projectByCwd = computed(() => {
     const map = new Map<string, ArchiveProjectView>()
     const cwds = new Set<string>(nav.workspaces.value)
@@ -289,7 +289,6 @@ function createNav(
     markFinished: markers.markFinished,
     reorderPinned: markers.reorderPinned,
     pinAt: markers.pinAt,
-    addingWorkspace: nav.addingWorkspace,
     connected: pi.connected,
     navError,
     lastCwd: cwd.lastCwd,
@@ -300,18 +299,15 @@ function createNav(
     closeSession,
     cancelPendingOpen,
     setDraftSession: nav.setDraftSession,
-    addWorkspace: nav.addWorkspace,
-    workspaceRows: computed(() =>
-      buildWorkspaceRows({
-        groups: nav.groups.value,
-        listed: cwd.workspaces.value,
-        pinned: projectPrefs.prefs.value.pinned,
-        nameOf: workspaceName,
-      }),
-    ),
-    projectIcon: ProjectIcon,
-    removeWorkspace: cwd.remove,
-    toggleProjectPinned: projectPrefs.togglePinned,
+    ...useWorkspaceAdmin({
+      local: cwd,
+      groups: nav.groups,
+      allSessions: nav.allSessions,
+      runningIds,
+      addWorkspace: nav.addWorkspace,
+      addingWorkspace: nav.addingWorkspace,
+      deleteSessions: nav.deleteSessions,
+    }),
     renameSession: nav.renameSession,
     deleteSession: nav.deleteSession,
     deleteSessions: nav.deleteSessions,

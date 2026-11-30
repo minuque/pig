@@ -76,6 +76,7 @@ export function useWorkspaceNav(
   const allSessions = computed(() =>
     sessions.value.filter((session) => !deletingIds.value.has(session.id)),
   )
+  const hiddenPaths = computed(() => new Set(local.hidden.value))
   const openArchivedId = computed(() => {
     const id = admin.sessionId.value
     return id && archivedSessionIds.value.has(id) ? id : undefined
@@ -84,10 +85,12 @@ export function useWorkspaceNav(
     const all = allSessions.value
     const archived = archivedSessionIds.value
     const open = openArchivedId.value
-    const list =
-      archived.size === 0
-        ? all
-        : all.filter((session) => !archived.has(session.id) || session.id === open)
+    const hidden = hiddenPaths.value
+    const list = all.filter(
+      (session) =>
+        (!archived.has(session.id) || session.id === open) &&
+        !(session.cwd && hidden.has(canonicalizeWorkspacePath(session.cwd))),
+    )
     const draft = draftSession.value
     return draft && !list.some((session) => session.id === draft.id) ? [draft, ...list] : list
   })
@@ -129,6 +132,7 @@ export function useWorkspaceNav(
 
   function setDraftSession(canonicalPath: string): void {
     const path = canonicalizeWorkspacePath(canonicalPath)
+    local.unhide(path)
     draftSessionPath.value = path
   }
 

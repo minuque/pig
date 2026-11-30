@@ -18,14 +18,17 @@ import { t } from "@i18n/index.js"
 
 const store = new Map<string, string>()
 
-function localWorkspaces(paths: string[]) {
+function localWorkspaces(paths: string[], hiddenPaths: string[] = []) {
   const workspaces = ref(paths)
   const lastCwd = ref<string | undefined>(paths[0])
   return {
     workspaces: readonly(workspaces),
+    hidden: readonly(ref(hiddenPaths)),
     lastCwd: readonly(lastCwd),
     add: () => undefined,
     remove: () => undefined,
+    hide: () => undefined,
+    unhide: () => undefined,
     selectCwd: () => undefined,
   }
 }
@@ -94,6 +97,17 @@ describe("useWorkspaceNav", () => {
     expect(adm.refreshSessions).toHaveBeenCalledTimes(1)
     expect(nav.listedSessions.value.map((session) => session.id)).toEqual(["s1"])
     expect(markers.pinnedSessions.value).toEqual([])
+  })
+
+  it("隐藏的项目和它的会话不出现在侧栏", () => {
+    const sessions = ref<SessionMetadata[]>([
+      { id: "s1", createdAt: 1, cwd: "/a" },
+      { id: "s2", createdAt: 2, cwd: "/b" },
+    ])
+    const nav = useWorkspaceNav(sessions, localWorkspaces(["/a"], ["/b"]), ref(""), admin())
+
+    expect(nav.groups.value.map((group) => group.canonicalPath)).toEqual(["/a"])
+    expect(nav.listedSessions.value.map((session) => session.id)).toEqual(["s1"])
   })
 
   it("删除失败时这一行回到原位并报错", async () => {
