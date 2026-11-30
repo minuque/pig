@@ -11,7 +11,11 @@ import {
 import { existsSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import type { ExtensionAllowlist } from "../system/extension-allowlist.js"
-import { BUILTIN_EXTENSIONS, enabledExtensionPaths } from "./user-extensions.js"
+import {
+  BUILTIN_EXTENSIONS,
+  enabledBuiltinExtensions,
+  enabledExtensionPaths,
+} from "./user-extensions.js"
 
 export interface ResourceLoaderOptions {
   agentDir?: string
@@ -26,16 +30,16 @@ export async function createResourceLoader(
 ): Promise<DefaultResourceLoader> {
   const agentDir = options.agentDir ?? getAgentDir()
   const settingsManager = settingsWithoutPackages(cwd, agentDir)
-  const userExtensions = options.allowlist
-    ? await enabledExtensionPaths(cwd, agentDir, options.allowlist.read())
-    : []
+  const toggles = options.allowlist?.read()
+  const builtin = toggles ? enabledBuiltinExtensions(toggles.disabled) : BUILTIN_EXTENSIONS
+  const userExtensions = toggles ? await enabledExtensionPaths(cwd, agentDir, toggles.enabled) : []
   const loader = new DefaultResourceLoader({
     cwd,
     agentDir,
     settingsManager,
     ...(eventBus ? { eventBus } : {}),
     noExtensions: true,
-    additionalExtensionPaths: [...BUILTIN_EXTENSIONS, ...userExtensions],
+    additionalExtensionPaths: [...builtin, ...userExtensions],
     // 外部：CLI 内置的这三个扩展 SDK 不会自带；照 CLI 加上，启用与否仍由用户的 pi 设置决定
     extensionFactories: [
       createCodemodeExtension(),

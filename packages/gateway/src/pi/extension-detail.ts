@@ -9,6 +9,7 @@ const TEXT_LIMIT = 1024 * 1024
 const IMAGE_LIMIT = 512 * 1024
 const BINARY_PROBE = 8000
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "coverage"])
+const CODE_FILES = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".json"])
 const IMAGE_TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
@@ -45,7 +46,11 @@ async function listFiles(root: string): Promise<string[]> {
 
       if (entry.isDirectory()) {
         if (!SKIP_DIRS.has(entry.name)) queue.push(full)
-      } else if (entry.isFile() && files.length < MAX_FILES) {
+      } else if (
+        entry.isFile() &&
+        CODE_FILES.has(extname(entry.name).toLowerCase()) &&
+        files.length < MAX_FILES
+      ) {
         files.push(relative(root, full).split(sep).join("/"))
       }
     }

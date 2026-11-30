@@ -7,7 +7,7 @@ import {
   type ResolvedResource,
 } from "@earendil-works/pi-coding-agent"
 import type { AgentConfigScope, ExtensionScopeView, ExtensionView } from "@pig/protocol"
-import { extensionKey } from "../system/extension-allowlist.js"
+import { extensionKey, type ExtensionToggles } from "../system/extension-allowlist.js"
 
 const BUILTIN_PACKAGE = dirname(
   createRequire(import.meta.url).resolve("@pig/extensions/package.json"),
@@ -71,7 +71,7 @@ function userSource(resource: ResolvedResource, allowed: ReadonlySet<string>): E
   }
 }
 
-function builtinSource(path: string): ExtensionSource {
+function builtinSource(path: string, disabled: ReadonlySet<string>): ExtensionSource {
   return {
     view: {
       path,
@@ -79,7 +79,7 @@ function builtinSource(path: string): ExtensionSource {
       source: "pig",
       scope: "builtin",
       piEnabled: true,
-      enabled: true,
+      enabled: !disabled.has(extensionKey(path)),
     },
     root: dirname(path),
     single: false,
@@ -113,23 +113,27 @@ async function nameSolePackageEntries(sources: ExtensionSource[]): Promise<Exten
 export async function extensionSources(
   agentDir: string,
   scope: AgentConfigScope,
-  allowed: ReadonlySet<string>,
+  toggles: ExtensionToggles,
 ): Promise<ExtensionSource[]> {
   const cwd = scope === "global" ? agentDir : scope
   const users = await nameSolePackageEntries(
     (await resolveUserExtensions(cwd, agentDir))
-      .map((item) => userSource(item, allowed))
+      .map((item) => userSource(item, toggles.enabled))
       .filter((item) => scope !== "global" || item.view.scope === "user"),
   )
-  return [...BUILTIN_EXTENSIONS.map(builtinSource), ...users]
+  return [...BUILTIN_EXTENSIONS.map((path) => builtinSource(path, toggles.disabled)), ...users]
+}
+
+export function enabledBuiltinExtensions(disabled: ReadonlySet<string>): string[] {
+  return BUILTIN_EXTENSIONS.filter((path) => !disabled.has(extensionKey(path)))
 }
 
 export async function listExtensions(
   agentDir: string,
   scope: AgentConfigScope,
-  allowed: ReadonlySet<string>,
+  toggles: ExtensionToggles,
 ): Promise<ExtensionScopeView> {
-  const views = (await extensionSources(agentDir, scope, allowed)).map((item) => item.view)
+  const views = (await extensionSources(agentDir, scope, toggles)).map((item) => item.view)
   const own = scope === "global" ? "user" : "project"
 
   return {

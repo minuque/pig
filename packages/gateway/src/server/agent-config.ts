@@ -265,8 +265,10 @@ const agentConfigRoutes = {
     const allowlist = ctx.deps.hostService.extensionAllowlist
     const view = await listExtensions(ctx.deps.hostService.agentDir, scope, allowlist.read())
 
-    if (!view.extensions.some((item) => item.path === path)) throw new HttpError(403, "FORBIDDEN")
-    await allowlist.set(path, payload.enabled)
+    const item = [...view.extensions, ...view.builtin].find((entry) => entry.path === path)
+
+    if (!item) throw new HttpError(403, "FORBIDDEN")
+    await allowlist.set(path, payload.enabled, item.scope === "builtin")
     changed(ctx.deps, scope)
     return { ok: true as const }
   },

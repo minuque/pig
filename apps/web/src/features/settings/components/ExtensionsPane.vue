@@ -50,7 +50,6 @@
           </button>
 
           <Switch
-            v-if="item.scope !== 'builtin'"
             :aria-label="item.name"
             :disabled="!item.piEnabled"
             :model-value="item.enabled"
@@ -110,16 +109,16 @@ const groups = computed(() => {
     items: view.extensions.filter(matches),
   }
   return [
+    {
+      id: "builtin",
+      title: t("settings.extensions.builtinGroup"),
+      items: view.builtin.filter(matches),
+    },
     own,
     {
       id: "inherited",
       title: t("settings.extensions.userGroup"),
       items: view.inherited.filter(matches),
-    },
-    {
-      id: "builtin",
-      title: t("settings.extensions.builtinGroup"),
-      items: view.builtin.filter(matches),
     },
   ].filter((group) => group.items.length || (group === own && !searching))
 })

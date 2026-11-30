@@ -115,9 +115,19 @@ else console.log(${JSON.stringify(join(root, "npm-global"))})
         ["other", false],
       ]),
     )
+    const turnTiming = listed.builtin.find((item) => item.name === "turn-timing")!
     await allowlist.set(join(agentDir, "extensions", "probe.ts"), true)
-    await createResourceLoader(cwd, { agentDir, allowlist })
+    await allowlist.set(turnTiming.path, false, true)
+    const loader = await createResourceLoader(cwd, { agentDir, allowlist })
+    const loaded = loader.getExtensions().extensions.map((item) => item.resolvedPath || item.path)
 
+    expect(loaded).not.toContain(turnTiming.path)
+    expect(loaded.length).toBeGreaterThan(0)
+    expect(
+      (await listExtensions(agentDir, "global", allowlist.read())).builtin.find(
+        (item) => item.name === "turn-timing",
+      )?.enabled,
+    ).toBe(false)
     expect(existsSync(marker)).toBe(true)
     expect(existsSync(otherMarker)).toBe(false)
     expect(existsSync(installMarker)).toBe(false)
@@ -131,13 +141,16 @@ else console.log(${JSON.stringify(join(root, "npm-global"))})
     await writeFile(join(dir, "README.en.md"), "English\n")
     await writeFile(join(dir, "flow.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>")
     await writeFile(join(root, "secret.txt"), "secret")
-    const sources = await extensionSources(agentDir, "global", new Set())
+    const sources = await extensionSources(agentDir, "global", {
+      enabled: new Set(),
+      disabled: new Set(),
+    })
     const demo = sources.find((item) => item.view.name === "demo")!
 
     expect(sources.filter((item) => item.view.scope === "builtin")).toHaveLength(6)
     const zh = await readExtensionDetail(demo, "zh-CN", undefined)
     expect(zh.readme).toContain("data:image/svg+xml;base64,")
-    expect(zh.files).toEqual(["flow.svg", "index.ts", "README.en.md", "README.md"])
+    expect(zh.files).toEqual(["index.ts"])
     expect((await readExtensionDetail(demo, "en", undefined)).readme).toBe("English\n")
     expect((await readExtensionFile(demo, "../../../secret.txt")).status).toBe(403)
   })

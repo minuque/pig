@@ -24,7 +24,11 @@ export function useExtensions(scope: Ref<string>) {
 
   async function setEnabled(item: ExtensionView, enabled: boolean) {
     try {
-      await setExtensionEnabled(item.scope === "user" ? "global" : scope.value, item.path, enabled)
+      await setExtensionEnabled(
+        item.scope === "project" ? scope.value : "global",
+        item.path,
+        enabled,
+      )
       toastStatus(t("settings.extensions.saved"), { tone: "success" })
     } catch (cause) {
       toastStatus(errorMessage(cause), { tone: "error" })
