@@ -3,6 +3,7 @@ import type { SessionMetadata } from "@/types/common-type.js"
 import { archivedSessionIds } from "@client/session-archives.js"
 import { canonicalizeWorkspacePath, type useLocalWorkspaces } from "@client/local-cwd.js"
 import ProjectIcon from "@features/session-nav/components/ProjectIcon.vue"
+import ProjectIconDialog from "@features/session-nav/components/ProjectIconDialog.vue"
 import { useProjectPrefs } from "@features/session-nav/hooks/use-project-prefs.js"
 import { workspaceName } from "@features/session-nav/lib/format.js"
 import { buildWorkspaceRows, type WorkspacesController } from "@features/settings/index.js"
@@ -55,6 +56,7 @@ export function useWorkspaceAdmin(input: {
     ),
     addingWorkspace: input.addingWorkspace,
     projectIcon: ProjectIcon,
+    projectIconDialog: ProjectIconDialog,
     addWorkspace: input.addWorkspace,
     deleteWorkspace,
     restoreWorkspace: input.local.unhide,

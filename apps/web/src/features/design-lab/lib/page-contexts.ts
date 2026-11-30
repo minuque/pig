@@ -8,6 +8,7 @@ import type {
 import type { ComposerPreset } from "@features/composer/type.js"
 import type { ComposerPresetContext } from "@features/composer/index.js"
 import { ProjectIcon, workspaceName, type NavContext } from "@features/session-nav/index.js"
+import ProjectIconDialog from "@features/session-nav/components/ProjectIconDialog.vue"
 import { buildWorkspaceRows } from "@features/settings/index.js"
 import { moveSessionId, sidebarSections } from "@features/session-nav/lib/session-list.js"
 import type { SidebarSection } from "@features/session-nav/type.js"
@@ -302,6 +303,7 @@ export function createPageNav(session: SessionContext): NavContext {
       }),
     ),
     projectIcon: ProjectIcon,
+    projectIconDialog: ProjectIconDialog,
     deleteWorkspace: resolved,
     restoreWorkspace: noop,
     toggleProjectPinned: noop,

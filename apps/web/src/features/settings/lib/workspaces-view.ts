@@ -14,6 +14,7 @@ export interface WorkspacesController {
   readonly workspaceRows: ComputedRef<readonly WorkspaceRow[]>
   readonly addingWorkspace: Readonly<Ref<boolean>>
   readonly projectIcon: Component
+  readonly projectIconDialog: Component
   addWorkspace(): Promise<string | undefined>
   deleteWorkspace(path: string, withSessions: boolean): Promise<void>
   restoreWorkspace(path: string): void

@@ -27,7 +27,12 @@
 
       <CardList v-else>
         <CardRow v-for="row in shown" :key="row.path" class="row">
-          <WorkspaceIdentity :row="row" :icon="controller.projectIcon" />
+          <WorkspaceIdentity
+            :row="row"
+            :icon="controller.projectIcon"
+            editable
+            @edit="iconPath = row.path"
+          />
 
           <div class="actions">
             <span class="count">{{ t("settings.workspaces.sessions", { count: row.count }) }}</span>
@@ -82,6 +87,8 @@
       </CardList>
     </section>
 
+    <component :is="controller.projectIconDialog" :path="iconPath" @close="iconPath = undefined" />
+
     <WorkspaceDeleteDialog :row="deleting" @close="deleting = undefined" @confirm="onDelete" />
   </section>
 </template>
@@ -118,6 +125,7 @@ const props = defineProps<{ controller: WorkspacesController }>()
 const { t } = useI18n()
 const openPath = typeof window === "undefined" ? undefined : window.pigDesktop?.openPath
 const deleting = ref<WorkspaceRow>()
+const iconPath = ref<string>()
 
 const shown = computed(() => props.controller.workspaceRows.value.filter((row) => !row.hidden))
 const hidden = computed(() => props.controller.workspaceRows.value.filter((row) => row.hidden))
