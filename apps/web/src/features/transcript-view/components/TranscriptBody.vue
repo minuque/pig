@@ -206,15 +206,6 @@ const showScrollToLatest = computed(() =>
 )
 let sizeObserver: ResizeObserver | undefined
 let stopWatchers: (() => void)[] = []
-let pinRaf = 0
-
-function schedulePin() {
-  if (pinRaf) return
-  pinRaf = requestAnimationFrame(() => {
-    pinRaf = 0
-    pinIfNeeded()
-  })
-}
 
 const {
   items: minimapItems,
@@ -269,7 +260,7 @@ function observeSizes() {
   const padded = column.value
 
   if (!root && !body && !padded) return
-  sizeObserver = new ResizeObserver(schedulePin)
+  sizeObserver = new ResizeObserver(() => pinIfNeeded())
 
   if (root) sizeObserver.observe(root)
 
@@ -359,8 +350,6 @@ onBeforeUnmount(() => {
   sizeObserver?.disconnect()
 
   for (const stop of stopWatchers) stop()
-
-  if (pinRaf) cancelAnimationFrame(pinRaf)
 })
 
 defineExpose({ showScrollToLatest, scrollToLatest, status: statusProps })
@@ -380,7 +369,6 @@ defineExpose({ showScrollToLatest, scrollToLatest, status: statusProps })
   position: relative;
   min-height: 0;
   flex: 1;
-  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;

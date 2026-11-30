@@ -1,5 +1,5 @@
 <template>
-  <Transition name="rail-slide" v-bind="slide">
+  <Transition name="fade">
     <aside
       v-if="session.sessionId.value && rail.dockedShown.value"
       class="rail-docked"
@@ -15,12 +15,10 @@ import { useI18n } from "@i18n/index.js"
 import RailSummary from "@features/session-rail/components/RailSummary.vue"
 import { useRailCards } from "@features/session-rail/hooks/use-rail-cards.js"
 import { useSessionRail } from "@features/session-rail/index.js"
-import { slideEdge } from "@utils/motion.js"
 
 const { t } = useI18n()
 const rail = useSessionRail()!
 const { session, cards, stopTask } = useRailCards()
-const slide = slideEdge("end")
 </script>
 
 <style scoped>
@@ -32,7 +30,7 @@ const slide = slideEdge("end")
   scrollbar-width: none;
 }
 
-.rail-docked.rail-slide-leave-active {
+.rail-docked.fade-leave-active {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;

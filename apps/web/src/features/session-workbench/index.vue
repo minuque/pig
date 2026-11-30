@@ -171,7 +171,7 @@ import { useSessionRail } from "@features/session-rail/index.js"
 import { prefetchTranscriptView, TranscriptStatus } from "@features/transcript-view/index.js"
 import { AtSignIcon, FilePlusIcon } from "@components/icons/index.js"
 import { usePanelHost } from "@features/panel-host/index.js"
-import { carry, fadeSwap, glide } from "@utils/motion.js"
+import { carry, fadeSwap, glideX } from "@utils/motion.js"
 
 onMounted(() => {
   if (typeof requestIdleCallback === "function")
@@ -245,7 +245,7 @@ watch(railDocked, () => {
   ]
   const before = moving.map((el) => el?.getBoundingClientRect())
 
-  void nextTick(() => moving.forEach((el, index) => glide(el, before[index])))
+  void nextTick(() => moving.forEach((el, index) => glideX(el, before[index])))
 })
 
 useResizeObserver(panel, ([entry]) => {
