@@ -39,17 +39,22 @@
           </IconButton>
         </header>
 
-        <div class="file-panel-body">
+        <div ref="body" class="file-panel-body">
           <Resizable
-            v-if="pane.treeShown.value"
             auto-save-id="pig.files.tree"
             class="file-panel-split"
+            :class="{ 'is-sliding': sliding }"
+            :controller="tree"
+            @layout-change="onLayoutChange"
+            @layout-commit="onLayoutCommit"
           >
             <ResizablePanel
-              id="files-tree"
-              :default-size="`${TREE_DEFAULT}px`"
+              :id="TREE_ID"
+              :default-size="pane.treeShown.value ? `${TREE_DEFAULT}px` : 0"
               :min-size="`${TREE_MIN}px`"
-              class="file-panel-col"
+              collapsible
+              :collapsed-size="0"
+              class="file-panel-col file-panel-tree"
             >
               <FileSearch><FileTree /></FileSearch>
             </ResizablePanel>
@@ -60,14 +65,20 @@
               </template>
             </ResizableHandle>
 
-            <ResizablePanel id="files-viewer" :min-size="`${VIEWER_MIN}px`" class="file-panel-col">
+            <ResizablePanel
+              id="files-viewer"
+              :min-size="`${VIEWER_MIN}px`"
+              class="file-panel-col file-panel-viewer"
+            >
               <FileViewer v-if="active" :key="active" :path="active" />
-              <EmptyState v-else :title="t('files.empty')" :description="t('files.emptyHint')" />
+
+              <EmptyState
+                v-else
+                :title="t('files.empty')"
+                :description="pane.treeShown.value ? t('files.emptyHint') : undefined"
+              />
             </ResizablePanel>
           </Resizable>
-
-          <FileViewer v-else-if="active" :key="active" :path="active" />
-          <EmptyState v-else :title="t('files.empty')" />
         </div>
       </section>
     </template>
@@ -75,8 +86,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue"
-import { Resizable, ResizableHandle, ResizablePanel } from "@ui-sdk/vue/resizable"
+import { computed, onMounted, useTemplateRef } from "vue"
+import {
+  createResizableController,
+  Resizable,
+  ResizableHandle,
+  ResizablePanel,
+} from "@ui-sdk/vue/resizable"
 import { useI18n } from "@i18n/index.js"
 import { IconButton } from "@pig/ui/button"
 import { Card } from "@pig/ui/card"
@@ -89,13 +105,38 @@ import FileSearch from "@features/file-pane/components/FileSearch.vue"
 import FileTree from "@features/file-pane/components/FileTree.vue"
 import FileViewer from "@features/file-pane/components/FileViewer.vue"
 import { useFilePane } from "@features/file-pane/index.js"
+import { usePanelSlide } from "@components/layout/hooks/use-panel-slide.js"
 
+const TREE_ID = "files-tree"
 const TREE_DEFAULT = 240
 const TREE_MIN = 160
 const VIEWER_MIN = 200
 const { t } = useI18n()
 const pane = useFilePane()
 const active = computed(() => pane.tabs.value.active)
+const tree = createResizableController()
+const body = useTemplateRef("body")
+const { sliding, onLayoutChange, onLayoutCommit } = usePanelSlide({
+  controller: tree,
+  id: TREE_ID,
+  open: pane.treeShown,
+  setOpen: (open) => {
+    if (pane.treeShown.value !== open) pane.toggleTree()
+  },
+  parts() {
+    const root = body.value
+    const panel = root?.querySelector<HTMLElement>(".file-panel-tree > *")
+    const content = root?.querySelector<HTMLElement>(".file-panel-viewer")
+    return panel && content ? { panel, content } : undefined
+  },
+  minWidth: TREE_MIN,
+})
+
+onMounted(() => {
+  if (pane.treeShown.value === tree.isCollapsed(TREE_ID))
+    if (pane.treeShown.value) tree.expand(TREE_ID)
+    else tree.collapse(TREE_ID)
+})
 </script>
 
 <style scoped>
@@ -133,6 +174,7 @@ const active = computed(() => pane.tabs.value.active)
   display: flex;
   flex: 1;
   min-block-size: 0;
+  overflow: hidden;
 }
 
 .file-panel-col {
@@ -140,6 +182,24 @@ const active = computed(() => pane.tabs.value.active)
   flex-direction: column;
   min-inline-size: 0;
   min-block-size: 0;
+}
+
+.file-panel-tree {
+  background: var(--bg-surface);
+}
+
+.file-panel-split.is-sliding .file-panel-tree {
+  overflow: visible;
+}
+
+.file-panel-split.is-sliding .file-panel-tree > * {
+  background: var(--bg-surface);
+}
+
+.file-panel-viewer {
+  position: relative;
+  z-index: var(--z-raise);
+  background: var(--bg-surface);
 }
 
 .file-panel-handle {

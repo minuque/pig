@@ -380,6 +380,7 @@ defineExpose({ showScrollToLatest, scrollToLatest, status: statusProps })
   position: relative;
   min-height: 0;
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;

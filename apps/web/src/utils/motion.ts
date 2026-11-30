@@ -52,7 +52,7 @@ export function glide(el: HTMLElement | null | undefined, from: DOMRect | undefi
   if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return
   el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], {
     duration: durationOf("--duration-slow"),
-    easing: easingOf("--ease-in-out"),
+    easing: easingOf("--ease-out"),
   })
 }
 
@@ -74,6 +74,24 @@ export function slideX(
     [{ transform: `translateX(${from}px)` }, { transform: to ? `translateX(${to}px)` : "none" }],
     timing,
   )
+}
+
+export function slideEdge(side: "start" | "end") {
+  const offscreen = (el: HTMLElement) => {
+    const rect = el.getBoundingClientRect()
+    return side === "start" ? -rect.right : window.innerWidth - rect.left
+  }
+  const run = (el: Element, done: () => void, open: boolean) => {
+    if (!(el instanceof HTMLElement) || prefersReducedMotion()) return done()
+    const edge = offscreen(el)
+
+    slideX(el, open ? edge : 0, open ? 0 : edge, slideTiming()).finished.then(done, done)
+  }
+
+  return {
+    onEnter: (el: Element, done: () => void) => run(el, done, true),
+    onLeave: (el: Element, done: () => void) => run(el, done, false),
+  }
 }
 
 export function fadeSwap(el: HTMLElement | null | undefined): void {

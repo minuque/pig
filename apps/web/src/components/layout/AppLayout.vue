@@ -19,7 +19,7 @@
       :controller="panels"
       :disabled="isNarrow"
       @layout-change="onLayoutChange"
-      @layout-commit="onCommit"
+      @layout-commit="onLayoutCommit"
     >
       <ResizablePanel
         id="sidebar"
@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, provide, shallowRef, useTemplateRef, watch } from "vue"
+import { computed, provide, useTemplateRef } from "vue"
 import { useEventListener } from "@vueuse/core"
 import {
   createResizableController,
@@ -71,7 +71,7 @@ import {
 } from "@components/layout/hooks/use-left-panel.js"
 import { ResizeHandle } from "@pig/ui/resize-handle"
 import WindowControls from "@components/layout/WindowControls.vue"
-import { prefersReducedMotion, slideTiming, slideX } from "@utils/motion.js"
+import { usePanelSlide } from "@components/layout/hooks/use-panel-slide.js"
 
 defineProps<{ hasRunningSessions?: boolean | undefined }>()
 
@@ -90,121 +90,23 @@ const isOffcanvas = computed(() => sbState.value === "offcanvas")
 
 provide(leftPanelKey, { leftOpen, sbState, setSbState, toggle, isNarrow })
 
-const sliding = shallowRef(false)
-let slides: Animation[] = []
-let wasCollapsed = !docked.value
-let toggling = false
-
-function slideParts() {
-  const root = shell.value
-  const nav = root?.querySelector<HTMLElement>(".sidebar > *")
-  const content = root?.querySelector<HTMLElement>(".content")
-
-  return root && nav && content ? { root, nav, content } : undefined
-}
-
-function stopSlide() {
-  for (const animation of slides) animation.cancel()
-  slides = []
-}
-
-function slide(
-  open: boolean,
-  width: number,
-  contentFrom: number,
-  navFrom: number,
-  timing = slideTiming(),
-) {
-  const parts = slideParts()
-
-  if (!parts || prefersReducedMotion()) return
-  const { root, nav, content } = parts
-
-  stopSlide()
-  sliding.value = true
-  root.classList.add("is-sliding")
-  nav.style.setProperty("min-inline-size", `${width}px`)
-  const animations = [
-    slideX(content, contentFrom, 0, timing),
-    slideX(nav, navFrom, open ? 0 : -width, timing),
-  ]
-
-  slides = animations
-  Promise.all(animations.map((animation) => animation.finished)).then(
-    () => {
-      sliding.value = false
-      root.classList.remove("is-sliding")
-      nav.style.removeProperty("min-inline-size")
-      stopSlide()
-    },
-    () => {},
-  )
-}
-
-function edges() {
-  const parts = slideParts()
-
-  return parts
-    ? {
-        start: parts.root.getBoundingClientRect().left,
-        nav: parts.nav.getBoundingClientRect().left,
-        content: parts.content.getBoundingClientRect().left,
-      }
-    : undefined
-}
-
-watch([docked, isNarrow], ([open, narrow], [wasOpen, wasNarrow]) => {
-  if (open === wasOpen || panels.isCollapsed("sidebar") === !open) return
-
-  const before = !narrow && !wasNarrow ? edges() : undefined
-  const timing = before && slideTiming()
-  const width = storedPanelWidth()
-
-  stopSlide()
-  wasCollapsed = !open
-  toggling = true
-  if (open) {
-    panels.expand("sidebar")
-    panels.resize("sidebar", `${width}px`)
-  } else {
-    panels.collapse("sidebar")
-  }
-  toggling = false
-
-  if (before)
-    slide(
-      open,
-      width,
-      before.content - before.start - (open ? width : 0),
-      before.nav - before.start,
-      timing,
-    )
+const { sliding, onLayoutChange, onLayoutCommit } = usePanelSlide({
+  controller: panels,
+  id: "sidebar",
+  open: docked,
+  setOpen: (open) => setSbState(open ? "expanded" : "offcanvas"),
+  parts() {
+    const root = shell.value
+    const panel = root?.querySelector<HTMLElement>(".sidebar > *")
+    const content = root?.querySelector<HTMLElement>(".content")
+    return panel && content ? { panel, content } : undefined
+  },
+  minWidth: LEFT_PANEL_MIN,
+  disabled: isNarrow,
+  onExpand: () => panels.resize("sidebar", `${storedPanelWidth()}px`),
+  onCommit: (layout) =>
+    persistPanelWidth(((shell.value?.clientWidth ?? 0) * (layout[0] ?? 0)) / 100),
 })
-
-function onLayoutChange() {
-  const collapsed = panels.isCollapsed("sidebar")
-
-  if (collapsed !== wasCollapsed && !isNarrow.value)
-    slide(
-      !collapsed,
-      LEFT_PANEL_MIN,
-      collapsed ? LEFT_PANEL_MIN : -LEFT_PANEL_MIN,
-      collapsed ? 0 : -LEFT_PANEL_MIN,
-    )
-  wasCollapsed = collapsed
-}
-
-function onCommit(layout: number[]) {
-  if (isNarrow.value || toggling) return
-
-  if (panels.isCollapsed("sidebar")) {
-    if (leftOpen.value) setSbState("offcanvas")
-    return
-  }
-
-  if (!leftOpen.value) setSbState("expanded")
-  persistPanelWidth(((shell.value?.clientWidth ?? 0) * (layout[0] ?? 0)) / 100)
-}
 
 useEventListener(window, "keydown", (event) => {
   if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "b") return
