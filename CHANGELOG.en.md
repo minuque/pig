@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.2
+
+### Added
+
+- New Workspaces page in Settings: add, pin, and remove project folders, open them in the file manager, and set project icons and colors; click Delete to remove only the folder, hold it to delete its sessions too
+- New Shortcuts page in Settings: every shortcut in one searchable list, also reachable from settings search
+- New Plugins page in Settings: see the readme, tools, commands, and source of built-in, local, and project pi extensions; turn local and project extensions on as needed, and turn built-in plugins off
+
+### Improved
+
+- Much smaller installer and UI assets, and a faster first screen at startup
+- Project letter icons are the same size in the sidebar, search, fork cards, and Settings
+
+### Fixed
+
+- Animations work again in the installed app: sidebar collapse and expand, the right rail sliding in and out, and sending a message
+
 ## 0.1.1
 
 ### Other
