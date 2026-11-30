@@ -171,7 +171,8 @@ import { useSessionRail } from "@features/session-rail/index.js"
 import { prefetchTranscriptView, TranscriptStatus } from "@features/transcript-view/index.js"
 import { AtSignIcon, FilePlusIcon } from "@components/icons/index.js"
 import { usePanelHost } from "@features/panel-host/index.js"
-import { carry, fadeSwap, glideX } from "@utils/motion.js"
+import { carry, durationOf, fadeSwap, glideX } from "@utils/motion.js"
+import { lockWidth } from "@utils/width-lock.js"
 
 onMounted(() => {
   if (typeof requestIdleCallback === "function")
@@ -239,13 +240,15 @@ watch(
 )
 
 watch(railDocked, () => {
-  const moving = [
-    panel.value?.querySelector<HTMLElement>(".transcript-list"),
-    composerBar.value?.querySelector<HTMLElement>(".composer-stack"),
-  ]
+  const list = panel.value?.querySelector<HTMLElement>(".transcript-list")
+  const moving = [list, composerBar.value?.querySelector<HTMLElement>(".composer-stack")]
   const before = moving.map((el) => el?.getBoundingClientRect())
+  const unlock = lockWidth(list, "center")
 
-  void nextTick(() => moving.forEach((el, index) => glideX(el, before[index])))
+  void nextTick(() => {
+    moving.forEach((el, index) => glideX(el, before[index]))
+    setTimeout(unlock, durationOf("--duration-slow"))
+  })
 })
 
 useResizeObserver(panel, ([entry]) => {

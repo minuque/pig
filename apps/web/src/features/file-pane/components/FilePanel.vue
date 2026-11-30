@@ -84,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef } from "vue"
+import { computed, onMounted, useTemplateRef, watch } from "vue"
 import {
   createResizableController,
   Resizable,
@@ -104,6 +104,7 @@ import FileTree from "@features/file-pane/components/FileTree.vue"
 import FileViewer from "@features/file-pane/components/FileViewer.vue"
 import { useFilePane } from "@features/file-pane/index.js"
 import { usePanelSlide } from "@components/layout/hooks/use-panel-slide.js"
+import { lockWidth } from "@utils/width-lock.js"
 
 const TREE_ID = "files-tree"
 const TREE_DEFAULT = 240
@@ -114,7 +115,7 @@ const pane = useFilePane()
 const active = computed(() => pane.tabs.value.active)
 const tree = createResizableController()
 const body = useTemplateRef("body")
-const { onLayoutCommit } = usePanelSlide({
+const { resizing, onLayoutCommit } = usePanelSlide({
   controller: tree,
   id: TREE_ID,
   open: pane.treeShown,
@@ -128,6 +129,15 @@ const { onLayoutCommit } = usePanelSlide({
     const content = root?.querySelector<HTMLElement>(".file-panel-viewer")
     return panel && inner && content ? { panel, inner, content } : undefined
   },
+})
+
+let unlockViewer: (() => void) | undefined
+
+watch(resizing, (active) => {
+  unlockViewer?.()
+  unlockViewer = active
+    ? lockWidth(body.value?.querySelector<HTMLElement>(".file-panel-viewer > *"))
+    : undefined
 })
 
 onMounted(() => {

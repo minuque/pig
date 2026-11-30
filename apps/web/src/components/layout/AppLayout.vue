@@ -46,8 +46,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, provide, shallowRef, useTemplateRef } from "vue"
-import { useEventListener, useMutationObserver } from "@vueuse/core"
+import { computed, provide, useTemplateRef } from "vue"
+import { useEventListener } from "@vueuse/core"
 import {
   createResizableController,
   Resizable,
@@ -83,7 +83,7 @@ const initialSize: ResizableSize = docked.value ? `${storedPanelWidth()}px` : 0
 const sbClass = computed(() => `sb-${sbState.value}`)
 const isOffcanvas = computed(() => sbState.value === "offcanvas")
 
-const { animating, onLayoutCommit } = usePanelSlide({
+const { resizing, onLayoutCommit } = usePanelSlide({
   controller: panels,
   id: "sidebar",
   open: docked,
@@ -101,26 +101,7 @@ const { animating, onLayoutCommit } = usePanelSlide({
     persistPanelWidth(((shell.value?.clientWidth ?? 0) * (layout[0] ?? 0)) / 100),
 })
 
-const dragging = shallowRef(false)
-
-useMutationObserver(
-  () => shell.value?.querySelector(".shell-panels"),
-  (records) => {
-    const group = records[0]?.target
-
-    if (group instanceof HTMLElement) dragging.value = group.hasAttribute("data-dragging")
-  },
-  { attributes: true, attributeFilter: ["data-dragging"] },
-)
-
-provide(leftPanelKey, {
-  leftOpen,
-  sbState,
-  setSbState,
-  toggle,
-  isNarrow,
-  resizing: computed(() => dragging.value || animating.value),
-})
+provide(leftPanelKey, { leftOpen, sbState, setSbState, toggle, isNarrow, resizing })
 
 useEventListener(window, "keydown", (event) => {
   if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "b") return

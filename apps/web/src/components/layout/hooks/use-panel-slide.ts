@@ -1,4 +1,5 @@
-import { nextTick, shallowRef, watch, type Ref } from "vue"
+import { computed, nextTick, shallowRef, watch, type Ref } from "vue"
+import { useMutationObserver } from "@vueuse/core"
 import type { ResizableController } from "@ui-sdk/vue/resizable"
 import { durationOf, easingOf, prefersReducedMotion } from "@utils/motion.js"
 
@@ -94,5 +95,17 @@ export function usePanelSlide(options: PanelSlideOptions) {
     options.onCommit?.(layout)
   }
 
-  return { animating, onLayoutCommit }
+  const dragging = shallowRef(false)
+
+  useMutationObserver(
+    () => options.parts()?.panel.parentElement,
+    (records) => {
+      const group = records[0]?.target
+
+      if (group instanceof HTMLElement) dragging.value = group.hasAttribute("data-dragging")
+    },
+    { attributes: true, attributeFilter: ["data-dragging"] },
+  )
+
+  return { resizing: computed(() => dragging.value || animating.value), onLayoutCommit }
 }

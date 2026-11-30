@@ -68,6 +68,7 @@ import {
   watch,
 } from "vue"
 import { leftPanelKey } from "@components/layout/hooks/use-left-panel.js"
+import { lockWidth } from "@utils/width-lock.js"
 import AssistantSelectionToolbar from "@features/transcript-view/components/AssistantSelectionToolbar.vue"
 import HistoryFailed from "@features/transcript-view/components/HistoryFailed.vue"
 import SessionLoading from "@features/transcript-view/components/SessionLoading.vue"
@@ -183,21 +184,13 @@ const column = useTemplateRef("column")
 const list = useTemplateRef("list")
 const layout = inject(leftPanelKey, undefined)
 
+let unlockList: (() => void) | undefined
+
 watch(
   () => layout?.resizing.value ?? false,
   (resizing) => {
-    const el = list.value
-
-    if (!el) return
-
-    if (resizing) {
-      el.style.inlineSize = `${el.getBoundingClientRect().width}px`
-      el.style.alignSelf = "center"
-      return
-    }
-
-    el.style.removeProperty("inline-size")
-    el.style.removeProperty("align-self")
+    unlockList?.()
+    unlockList = resizing ? lockWidth(list.value, "center") : undefined
   },
 )
 
