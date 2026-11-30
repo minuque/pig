@@ -1,4 +1,5 @@
 import { t } from "@i18n/index.js"
+import { durationOf } from "@utils/motion.js"
 
 const ARC_SAMPLES = 18
 
@@ -269,7 +270,7 @@ export function morphInto(
   void transition.ready.then(
     () => {
       const timing = {
-        duration: Number.parseFloat(token("--duration-slower")),
+        duration: durationOf("--duration-slower"),
         easing: token("--ease-smooth"),
         fill: "both",
       } as const

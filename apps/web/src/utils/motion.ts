@@ -11,8 +11,12 @@ function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 }
 
-function durationOf(name: string): number {
-  return Number.parseFloat(cssVar(name)) || 300
+export function durationOf(name: string): number {
+  const value = cssVar(name)
+  const amount = Number.parseFloat(value)
+
+  if (!amount) return 300
+  return value.endsWith("ms") ? amount : amount * 1000
 }
 
 function easingOf(name: "--ease-out" | "--ease-in-out"): string {
