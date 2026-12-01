@@ -5,9 +5,7 @@ import {
   mergeAttributes,
   wrappingInputRule,
 } from "@tiptap/core"
-import { BulletList, ListItem, OrderedList } from "@tiptap/extension-list"
-import { TaskItem } from "@tiptap/extension-task-item"
-import { TaskList } from "@tiptap/extension-task-list"
+import { BulletList, ListItem, OrderedList, TaskItem, TaskList } from "@tiptap/extension-list"
 import { joinTextblockBackward, joinTextblockForward } from "@tiptap/pm/commands"
 import {
   Fragment,

@@ -154,18 +154,11 @@ evidence/
 # agents config files
 .pi/
 .grok/
-.claude/*
-!.claude/skills/
-.claude/skills/*
-!.claude/skills/delete-comment
+.claude/
+.agents/
 .worktree/
 .worktrees/
 .codegraph/
-.agents/*
-!.agents/skills/
-.agents/skills/*
-!.agents/skills/delete-comment/
-!.agents/skills/release-publish/
 .ryugi/
 .diagram-design/
 .show-me/

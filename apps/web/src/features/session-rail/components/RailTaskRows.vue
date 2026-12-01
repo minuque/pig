@@ -67,7 +67,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue"
-import { useNow } from "@vueuse/core"
+import { useIntervalFn, useNow } from "@vueuse/core"
 import { useI18n } from "@i18n/index.js"
 import { IconButton } from "@pig/ui/button"
 import { OverflowTooltip } from "@pig/ui/tooltip"
@@ -89,7 +89,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ open: [taskId: string | undefined]; stop: [taskId: string] }>()
 const { t } = useI18n()
-const now = useNow({ interval: 1000 })
+const now = useNow({ scheduler: (tick) => useIntervalFn(tick, 1000) })
 const shownRunning = computed(() => props.sections.running.slice(0, LIMIT))
 const moreCount = computed(() => props.sections.running.length - shownRunning.value.length)
 </script>

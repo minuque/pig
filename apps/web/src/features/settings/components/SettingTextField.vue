@@ -3,11 +3,7 @@
     <Tooltip type="description" @open-change="onOpenChange">
       <TooltipTrigger>
         <template #render="{ props: trigger }">
-          <span
-            :ref="(el) => bindHost(el, trigger.ref)"
-            v-bind="stripTrigger(trigger)"
-            class="field-trigger"
-          >
+          <span ref="host" v-bind="stripTrigger(trigger)" class="field-trigger">
             <TextFieldRoot
               v-bind="{
                 ...$attrs,
@@ -29,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, type ComponentPublicInstance, type HTMLAttributes } from "vue"
+import { computed, ref, type HTMLAttributes } from "vue"
 import { TextFieldRoot } from "@pig/ui/text-field"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 
@@ -50,15 +46,8 @@ const host = ref<HTMLElement | null>(null)
 const text = computed(() => String(props.modelValue ?? ""))
 
 function stripTrigger(trigger: Record<string, unknown>): Record<string, unknown> {
-  const { type: _type, ref: _ref, ...rest } = trigger
+  const { type: _type, ...rest } = trigger
   return rest
-}
-
-function bindHost(el: Element | ComponentPublicInstance | null, partRef: unknown) {
-  host.value = el instanceof HTMLElement ? el : null
-  if (typeof partRef === "function") partRef(el)
-  else if (partRef && typeof partRef === "object" && "value" in partRef)
-    (partRef as { value: unknown }).value = el
 }
 
 function onOpenChange(open: boolean, details: { cancel: () => void }) {

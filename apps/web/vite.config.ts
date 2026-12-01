@@ -1,5 +1,4 @@
 import { readFileSync, realpathSync } from "node:fs"
-import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import vue from "@vitejs/plugin-vue"
@@ -12,9 +11,6 @@ const gatewayToken = process.env.GATEWAY_TOKEN
 const { version } = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
 ) as { version: string }
-const webRequire = createRequire(import.meta.url)
-const comarkRequire = createRequire(webRequire.resolve("comark"))
-const entitiesDecodePath = comarkRequire.resolve("entities/decode")
 const streamDiffsDir = realpathSync(
   fileURLToPath(new URL("./node_modules/stream-diffs", import.meta.url)),
 )
@@ -97,9 +93,6 @@ function pruneUnusedModules(): Plugin {
         return "\0pig-empty-shiki-backend"
 
       if (source.startsWith("shiki/")) return "\0pig-empty-shiki-misc"
-
-      if (source === "entities" && importer && /(?:comark|markdown-exit)[\\/]/.test(importer))
-        return entitiesDecodePath
 
       if (importer && /[\\/]comark[\\/]dist[\\/]/.test(importer)) {
         if (COMARK_UNUSED_PLUGINS.has(source)) return "\0pig-empty-comark-plugin"
@@ -203,7 +196,7 @@ export default defineConfig({
             },
             {
               name: "vendor-markdown",
-              test: /node_modules[\\/](?:comark|@comark|markdown-exit|entities)[\\/]/,
+              test: /node_modules[\\/](?:comark|@comark|markdown-exit)[\\/]/,
             },
             {
               name: "vendor-diffs",
