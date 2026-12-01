@@ -28,6 +28,7 @@ try {
         outDir: posix(join(gateway, "dist")),
         // 外部：TS 按 tsconfig 所在目录解析 types，临时配置要指回仓库根的 @types
         typeRoots: [posix(join(root, "node_modules/@types"))],
+        incremental: false,
         declaration: true,
         declarationMap: false,
         sourceMap: false,
