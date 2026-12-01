@@ -57,7 +57,5 @@ function scrollToLatest(behavior?: "auto" | "smooth") {
   body.value?.scrollToLatest(behavior)
 }
 
-const status = computed(() => body.value?.status)
-
-defineExpose({ showScrollToLatest, scrollToLatest, status })
+defineExpose({ showScrollToLatest, scrollToLatest })
 </script>

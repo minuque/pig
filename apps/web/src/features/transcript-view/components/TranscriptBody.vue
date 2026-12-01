@@ -80,6 +80,8 @@ import { useTranscriptJump } from "@features/transcript-view/hooks/use-transcrip
 import { useTranscriptMinimap } from "@features/transcript-view/hooks/use-transcript-minimap.js"
 import { useTranscriptPosition } from "@features/transcript-view/hooks/use-transcript-position.js"
 import { useTranscriptReveal } from "@features/transcript-view/hooks/use-transcript-edge.js"
+import { useRowEntrance } from "@features/transcript-view/hooks/use-row-entrance.js"
+import { useTurnStatus } from "@features/transcript-view/hooks/use-turn-status.js"
 import { TRANSCRIPT_SESSION_ID } from "@features/transcript-view/hooks/use-full-tool-output.js"
 import { hideThinkingBlock } from "@client/pi-settings.js"
 import type { ReplyJumpTarget } from "@features/transcript-view/index.js"
@@ -184,12 +186,13 @@ watch(
   { flush: "sync", immediate: true },
 )
 
-const statusProps = computed(() => ({
+useRowEntrance(() => ({ sessionId: props.sessionId, turns: turns.value, live: props.running }))
+useTurnStatus(() => ({
+  rows: allRows.value,
   phase: props.phase,
   sending: props.sending,
   stopping: props.stopping,
   startedAt: activeStartedAt.value,
-  rows: allRows.value,
   outputTokens: activeOutputTokens.value,
 }))
 const { expandedTools, isExpand, toggleExpand, toggleTool } = useTranscriptExpand(
@@ -382,7 +385,7 @@ onBeforeUnmount(() => {
   for (const stop of stopWatchers) stop()
 })
 
-defineExpose({ showScrollToLatest, scrollToLatest, status: statusProps })
+defineExpose({ showScrollToLatest, scrollToLatest })
 </script>
 
 <style scoped>

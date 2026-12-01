@@ -54,7 +54,7 @@ export function visibleTimelineRows(
 
     const steps = row.steps.filter((step) => step.type !== "thought")
 
-    if (steps.length > 0) visible.push({ ...row, steps })
+    if (steps.length > 0 || row.mode === "live") visible.push({ ...row, steps })
   }
 
   return visible
@@ -308,7 +308,23 @@ function appendTurn({
     }),
   )
 
-  if (!live) markLastAssistantTimestamp(rows, turnStart)
+  if (!live) {
+    markLastAssistantTimestamp(rows, turnStart)
+    return
+  }
+
+  const last = rows.at(-1)
+
+  if (last?.role !== "tools" || last.mode !== "live")
+    rows.push({
+      id: `${anchor}:${segmentIndex}`,
+      role: "tools",
+      mode: "live",
+      turnStreaming: true,
+      steps: [],
+      aborted: false,
+      error: false,
+    })
 }
 
 function markLastAssistantTimestamp(rows: TimelineRow[], start: number) {

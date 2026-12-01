@@ -3,7 +3,7 @@
     <Variant title="Interactive">
       <div class="demo-row">
         <Button size="s" variant="secondary" @click="count += 137">Add tokens</Button>
-        <FlowNumber :text="`${count} tokens`" class="demo-flow" />
+        <FlowNumber :value="count" :format="(value) => `${value} tokens`" class="demo-flow" />
       </div>
     </Variant>
   </Story>

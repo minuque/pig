@@ -1,16 +1,45 @@
 <template>
-  <Collapsible v-if="row.steps.length" :open="open" @update:open="emit('toggleExpand', $event)">
+  <div v-if="!row.steps.length" class="tool-run tool-run-status">
+    <div class="tool-run-head" data-testid="turn-status">
+      <span class="tool-run-summary is-static">
+        <RollText :text="labelText" :live="labelLive" />
+        <template v-if="status?.count">
+          <NumberPop :value="status.count.value" />
+          {{ status.count.noun }}
+        </template>
+        <span v-if="duration" class="tool-run-time">{{ duration }}</span>
+        <span v-if="status?.tokens" class="tool-run-time">
+          ·
+          <FlowNumber :value="status.tokens" :format="tokensLabel" />
+        </span>
+      </span>
+    </div>
+
+    <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      {{ announcement }}
+    </span>
+  </div>
+
+  <Collapsible v-else :open="open" @update:open="emit('toggleExpand', $event)">
     <template #render="{ props: part }">
       <div v-bind="part" class="tool-run">
-        <div class="tool-run-head">
+        <div class="tool-run-head" :data-testid="status ? 'turn-status' : undefined">
           <CollapsibleTrigger>
             <template #render="{ props: part }">
               <button v-bind="part" type="button" class="tool-run-summary">
                 <RollText :text="labelText" :live="labelLive" />
+                <template v-if="status?.count">
+                  <NumberPop :value="status.count.value" />
+                  {{ status.count.noun }}
+                </template>
                 <span v-if="duration" class="tool-run-time">{{ duration }}</span>
+                <span v-if="status?.tokens" class="tool-run-time">
+                  ·
+                  <FlowNumber :value="status.tokens" :format="tokensLabel" />
+                </span>
 
                 <span
-                  v-if="summary.lineChange.added || summary.lineChange.removed"
+                  v-if="!status && (summary.lineChange.added || summary.lineChange.removed)"
                   class="tool-run-counts"
                 >
                   <span v-if="summary.lineChange.added" class="added">
@@ -34,6 +63,10 @@
           <ToolThumbs class="tool-run-thumbs" :images="images" />
         </div>
 
+        <span v-if="status" class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {{ announcement }}
+        </span>
+
         <CollapsibleContent class="tool-run-body">
           <ToolRunCard
             :row="row"
@@ -47,23 +80,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue"
-import { useIntervalFn } from "@vueuse/core"
+import { computed } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { ChevronRightIcon } from "@components/icons/index.js"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
+import { FlowNumber } from "@pig/ui/flow-number"
+import { NumberPop } from "@pig/ui/number-pop"
 import { RollText } from "@pig/ui/roll-text"
 import ToolRunCard from "@features/transcript-view/components/tool/ToolRunCard.vue"
 import ToolThumbs from "@features/transcript-view/components/tool/ToolThumbs.vue"
-import {
-  runningToolLabel,
-  toolRunImages,
-  toolRunSummary,
-} from "@features/transcript-view/lib/tool-run.js"
+import { injectTurnStatus } from "@features/transcript-view/hooks/use-turn-status.js"
+import { toolRunImages, toolRunSummary } from "@features/transcript-view/lib/tool-run.js"
+import { formatOutputTokens } from "@features/transcript-view/lib/transcript-activity.js"
 import type { ToolRow as ToolRowModel } from "@features/transcript-view/type.js"
 import { formatElapsed } from "@utils/time.js"
 
-const HOLD_MS = 650
 const props = defineProps<{
   row: ToolRowModel
   expanded: boolean | undefined
@@ -74,36 +105,12 @@ const emit = defineEmits<{
   toggleTool: [id: string, open: boolean]
 }>()
 const { t } = useI18n()
-const ticking = computed(() => props.row.mode === "live" && props.row.turnStreaming)
-const now = shallowRef(Date.now())
-const clock = useIntervalFn(
-  () => {
-    now.value = Date.now()
-  },
-  1000,
-  { immediate: false },
-)
-
-watch(
-  ticking,
-  (on) => {
-    now.value = Date.now()
-
-    if (on) clock.resume()
-    else clock.pause()
-  },
-  { immediate: true },
-)
-
+const status = injectTurnStatus(() => props.row.id)
 const duration = computed(() => {
+  if (status.value) return status.value.elapsed
   const { startedAt, endedAt } = props.row
 
-  if (startedAt === undefined) return ""
-
-  if (ticking.value)
-    return formatElapsed(Math.max(now.value, endedAt ?? 0) - startedAt, { showMs: false })
-
-  if (endedAt === undefined) return ""
+  if (startedAt === undefined || endedAt === undefined) return ""
   return formatElapsed(endedAt - startedAt)
 })
 const images = computed(() => toolRunImages(props.row))
@@ -117,38 +124,20 @@ const settledLabel = computed(() => {
   const failed = summary.value.failCount
   return failed ? `${label}${t("transcript.failedCount", { count: failed })}` : label
 })
-const live = computed(() => runningToolLabel(props.row))
-const displayLive = ref<string | null>(live.value)
-let holdTimer: ReturnType<typeof setTimeout> | undefined
+const labelText = computed(() => status.value?.label ?? settledLabel.value)
+const labelLive = computed(() => status.value?.live ?? false)
+const announcement = computed(() => {
+  const current = status.value
 
-watch(
-  live,
-  (next) => {
-    if (holdTimer) {
-      clearTimeout(holdTimer)
-      holdTimer = undefined
-    }
-
-    if (next) {
-      displayLive.value = next
-      return
-    }
-
-    if (!displayLive.value) return
-    holdTimer = setTimeout(() => {
-      holdTimer = undefined
-      displayLive.value = null
-    }, HOLD_MS)
-  },
-  { flush: "sync" },
-)
-
-const labelText = computed(() => displayLive.value ?? settledLabel.value)
-const labelLive = computed(() => displayLive.value !== null)
-
-onBeforeUnmount(() => {
-  if (holdTimer) clearTimeout(holdTimer)
+  if (!current) return ""
+  return current.count
+    ? `${current.label} ${current.count.value} ${current.count.noun}`
+    : current.label
 })
+
+function tokensLabel(tokens: number) {
+  return t("transcript.tokensCount", { count: formatOutputTokens(tokens) })
+}
 </script>
 
 <style scoped>
@@ -189,7 +178,11 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.tool-run-summary::after {
+.tool-run-summary.is-static {
+  cursor: default;
+}
+
+.tool-run-summary:not(.is-static)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -201,7 +194,7 @@ onBeforeUnmount(() => {
 }
 
 @media (hover: hover) {
-  .tool-run-summary:hover,
+  .tool-run-summary:not(.is-static):hover,
   .tool-run-head:has(.tool-run-summary:hover) .tool-run-caret {
     color: var(--fg);
   }

@@ -1,14 +1,9 @@
 <template>
   <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">
-    {{ shown ? (detail ? `${label} · ${detail}` : label) : "" }}
+    {{ label ? (detail ? `${label} · ${detail}` : label) : "" }}
   </span>
 
-  <div
-    v-if="shown"
-    class="turn-status"
-    :data-tone="retry ? 'warning' : undefined"
-    data-testid="turn-status"
-  >
+  <div v-if="label" class="turn-status" :data-tone="retry ? 'warning' : undefined">
     <RotateCcwIcon v-if="retry" class="turn-status-icon size-icon-sm" aria-hidden="true" />
 
     <Minimize2Icon
@@ -17,80 +12,38 @@
       aria-hidden="true"
     />
 
-    <StatusIndicator v-else appearance="icon" :status="busy ? 'running' : 'idle'" size="s" />
+    <StatusIndicator v-else appearance="icon" status="running" size="s" />
 
     <span class="turn-status-label">
-      <RollText :text="label" :live="busy" />
+      <RollText :text="label" :live="!retry" />
 
       <OverflowTooltip v-if="detail" class="turn-status-detail" :content="detail">
         · {{ detail }}
       </OverflowTooltip>
     </span>
-
-    <span v-if="tokensLabel || elapsedLabel" class="turn-status-meta">
-      <template v-if="tokensLabel">
-        <FlowNumber :text="tokensLabel" />
-        <span v-if="elapsedLabel" class="label-dot">·</span>
-      </template>
-
-      <FlowNumber v-if="elapsedLabel" :text="elapsedLabel" />
-    </span>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, shallowRef, watch } from "vue"
+import { computed, shallowRef, watch } from "vue"
 import { useIntervalFn } from "@vueuse/core"
 import { useI18n } from "@i18n/index.js"
 import { Minimize2Icon, RotateCcwIcon } from "@components/icons/index.js"
 import { RollText } from "@pig/ui/roll-text"
 import { StatusIndicator } from "@pig/ui/status-indicator"
 import { OverflowTooltip } from "@pig/ui/tooltip"
-import { FlowNumber } from "@pig/ui/flow-number"
-import { formatElapsed } from "@utils/time.js"
 import type { SessionActivity, SessionPhase } from "@/types/common-type.js"
 import { errorSummary } from "@features/transcript-view/lib/error-summary.js"
-import {
-  createActivityLabelDisplay,
-  formatOutputTokens,
-  turnActivity,
-} from "@features/transcript-view/lib/transcript-activity.js"
-import type { TimelineRow } from "@features/transcript-view/type.js"
 
 const props = defineProps<{
   phase: SessionPhase | undefined
-  sending: boolean
-  stopping: boolean
-  startedAt?: number | undefined
-  rows?: readonly TimelineRow[] | undefined
-  outputTokens?: number | null | undefined
   activity?: SessionActivity | undefined
 }>()
 const { t } = useI18n()
 const retry = computed(() => (props.activity?.kind === "retry" ? props.activity : undefined))
-const compacting = computed(() => props.activity?.kind === "compaction")
-const detail = computed(() => {
-  if (retry.value) return errorSummary(retry.value.errorMessage)
-
-  if (props.activity?.kind === "compaction")
-    return t(`transcript.compactionReason.${props.activity.reason}`)
-  return ""
-})
-const phaseLabel = computed(() => {
-  switch (props.phase) {
-    case "turn":
-      return t("transcript.statusWorking")
-    case "compaction":
-      return t("transcript.compressing")
-    case "retry":
-      return t("transcript.retrying")
-    case "branch_summary":
-      return t("transcript.branchSummary")
-    default:
-      return ""
-  }
-})
-const busy = computed(() => props.stopping || props.phase !== "idle" || props.sending)
+const compacting = computed(
+  () => props.activity?.kind === "compaction" || props.phase === "compaction",
+)
 const now = shallowRef(Date.now())
 const tick = useIntervalFn(
   () => {
@@ -99,38 +52,26 @@ const tick = useIntervalFn(
   1000,
   { immediate: false },
 )
-const busySince = shallowRef<number>()
-const elapsedStart = computed(() => props.startedAt ?? busySince.value)
-const elapsedSeconds = computed(() => {
-  const start = elapsedStart.value
-
-  if (!busy.value || start === undefined) return 0
-  return Math.max(0, Math.floor((now.value - start) / 1000))
-})
 
 watch(
-  busy,
-  (isBusy) => {
-    if (isBusy && busySince.value === undefined) busySince.value = now.value
+  retry,
+  (value) => {
+    now.value = Date.now()
 
-    if (!isBusy) busySince.value = undefined
+    if (value) tick.resume()
+    else tick.pause()
   },
-  { flush: "sync", immediate: true },
+  { immediate: true },
 )
 
-const activity = computed(() =>
-  turnActivity({
-    rows: props.rows ?? [],
-    phase: props.phase,
-    sending: props.sending,
-    stopping: props.stopping,
-    elapsedSeconds: elapsedSeconds.value,
-    now: now.value,
-  }),
-)
-const rawLabel = computed(() => {
-  if (props.stopping) return t("transcript.statusStopping")
+const detail = computed(() => {
+  if (retry.value) return errorSummary(retry.value.errorMessage)
 
+  if (props.activity?.kind === "compaction")
+    return t(`transcript.compactionReason.${props.activity.reason}`)
+  return ""
+})
+const label = computed(() => {
   if (retry.value) {
     const seconds = Math.ceil((retry.value.retryAt - now.value) / 1000)
     const values = { attempt: retry.value.attempt, max: retry.value.maxAttempts, seconds }
@@ -139,58 +80,12 @@ const rawLabel = computed(() => {
       : t("transcript.retryAttemptLive", values)
   }
 
-  if (activity.value) return activity.value.label
+  if (compacting.value) return t("transcript.compressing")
 
-  if (phaseLabel.value) return phaseLabel.value
+  if (props.phase === "retry") return t("transcript.retrying")
 
-  if (props.sending) return t("transcript.statusSending")
+  if (props.phase === "branch_summary") return t("transcript.branchSummary")
   return ""
-})
-const labelDisplay = createActivityLabelDisplay({})
-const displayedLabel = shallowRef(labelDisplay.displayed())
-const unsubscribe = labelDisplay.subscribe(() => {
-  displayedLabel.value = labelDisplay.displayed()
-})
-
-watch(
-  [rawLabel, () => activity.value?.kind ?? null, busy],
-  ([next, kind, isBusy]) => {
-    labelDisplay.update(next, kind, isBusy)
-    displayedLabel.value = labelDisplay.displayed()
-  },
-  { flush: "sync", immediate: true },
-)
-
-onBeforeUnmount(() => {
-  unsubscribe()
-  labelDisplay.destroy()
-})
-
-const label = computed(() => displayedLabel.value)
-const shown = computed(() => label.value !== "")
-
-watch(
-  [shown, busy, () => props.startedAt],
-  ([visible, isBusy]) => {
-    now.value = Date.now()
-
-    if (visible && isBusy) tick.resume()
-    else tick.pause()
-  },
-  { flush: "sync", immediate: true },
-)
-
-const elapsedLabel = computed(() => {
-  const start = elapsedStart.value
-
-  if (!busy.value || !shown.value || start === undefined) return ""
-  return formatElapsed(now.value - start, { showMs: false })
-})
-const tokensLabel = computed(() => {
-  const tokens = props.outputTokens
-
-  if (!busy.value || !tokens || tokens <= 0) return ""
-  return t("transcript.tokensCount", { count: formatOutputTokens(tokens) })
 })
 </script>
 
@@ -242,20 +137,6 @@ const tokensLabel = computed(() => {
   color: var(--fg-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.turn-status-meta {
-  display: flex;
-  align-items: center;
-  flex: none;
-  margin-inline-start: auto;
-  color: var(--fg-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.label-dot {
-  font-weight: var(--font-weight-bold);
-  margin-inline: 0.35em;
 }
 
 @media (prefers-reduced-motion: reduce) {

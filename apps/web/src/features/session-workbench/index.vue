@@ -118,8 +118,8 @@
               @jump-reply="jumpToReply"
               @abort="abort"
             >
-              <template v-if="transcriptStatus && !questionBoard.board.value" #plate>
-                <TranscriptStatus v-bind="transcriptStatus" :activity="snapshot?.activity" />
+              <template v-if="!welcome && !questionBoard.board.value" #plate>
+                <TranscriptStatus :phase="phase" :activity="snapshot?.activity" />
               </template>
             </Composer>
           </div>
@@ -283,7 +283,6 @@ useComposerDock(composerBar, welcome)
 useComposerReserve(composerBar, () => welcome.value)
 
 const showScrollToLatest = computed(() => transcriptView.value?.showScrollToLatest ?? false)
-const transcriptStatus = computed(() => (welcome.value ? undefined : transcriptView.value?.status))
 
 function scrollToLatest(behavior: "auto" | "smooth" = "auto") {
   transcriptView.value?.scrollToLatest(behavior)
