@@ -15,7 +15,6 @@ allowBuilds:
   vue-demi: true
 
 minimumReleaseAgeExclude:
-  - electron@44.3.0
   - pele@1.6.0
   - "@ui-sdk/core@0.1.0-beta.20"
   - "@ui-sdk/vue@0.1.0-beta.20"
