@@ -6,7 +6,7 @@
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.2"
   },
   "scripts": {
     "dev": "tsx --tsconfig scripts/tsconfig.json scripts/dev.ts",
@@ -45,7 +45,7 @@
     "oxlint": "1.95.0",
     "postcss-html": "2.0.1",
     "prettier": "3.10.1",
-    "stylelint": "17.15.0",
+    "stylelint": "18.1.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

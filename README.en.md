@@ -5,7 +5,7 @@
 # pig
 
 <p align="center">
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%E2%89%A522.19-green" />
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%E2%89%A522.22-green" />
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue" /></a>
 </p>
 
