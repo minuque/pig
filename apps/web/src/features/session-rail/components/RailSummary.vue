@@ -113,29 +113,7 @@
                           </div>
                         </template>
 
-                        <template v-else-if="id === 'git' && git">
-                          <div class="rail-kv">
-                            <span>{{ t("rail.gitBranch") }}</span>
-                            <OverflowTooltip class="rail-value" :text="git.branch" />
-                          </div>
-
-                          <div class="rail-kv">
-                            <span>{{ t("rail.gitBase") }}</span>
-                            <span class="rail-value">{{ git.base }}</span>
-                          </div>
-
-                          <div class="rail-kv">
-                            <span>{{ t("rail.gitCommits") }}</span>
-
-                            <span class="rail-value">
-                              {{
-                                t("rail.gitAheadBehind", { ahead: git.ahead, behind: git.behind })
-                              }}
-                            </span>
-                          </div>
-
-                          <RailGit :files="git.files" />
-                        </template>
+                        <RailGit v-else-if="id === 'git' && git" :git="git" :totals="gitTotals" />
 
                         <RailContext
                           v-else-if="id === 'context' && usage"

@@ -14,6 +14,7 @@ import {
 } from "@features/transcript-view/lib/transcript-rows.js"
 import { reuseTimelineRows } from "@features/transcript-view/lib/transcript-row-reuse.js"
 import { thoughtStepLabel } from "@features/transcript-view/lib/transcript-row-label.js"
+import { turnActivity } from "@features/transcript-view/lib/transcript-activity.js"
 
 const user: UserTranscriptItem = {
   id: "u1",
@@ -111,14 +112,21 @@ describe("一轮工作 → 执行过程与最终回答", () => {
       "assistant",
       "tools",
       "assistant",
+      "tools",
     ])
     expect(
       live.filter(isToolRow).map((row) => ({ mode: row.mode, turnStreaming: row.turnStreaming })),
     ).toEqual([
       { mode: "done", turnStreaming: true },
       { mode: "done", turnStreaming: true },
+      { mode: "live", turnStreaming: true },
     ])
-    expect(live.at(-1)).toMatchObject({ text: "结论" })
+    expect(live.at(-2)).toMatchObject({ text: "结论" })
+    const statusRow = live.at(-1)
+    expect(statusRow).toMatchObject({ role: "tools", steps: [] })
+    expect(buildRows([...messages, assistant(4, [call("t3")])], true).at(-1)?.id).toBe(
+      statusRow?.id,
+    )
     expect(live.filter((row) => row.role === "assistant").map((row) => row.showTimestamp)).toEqual([
       undefined,
       undefined,
@@ -147,7 +155,7 @@ describe("一轮工作 → 执行过程与最终回答", () => {
       true,
     )
 
-    expect(afterResult.map((row) => row.role)).toEqual(["user", "tools", "assistant"])
+    expect(afterResult.map((row) => row.role)).toEqual(["user", "tools", "assistant", "tools"])
     expect(afterResult.find(isToolRow)?.id).toBe(initialRow?.id)
   })
 
@@ -387,5 +395,30 @@ describe("visibleTimelineRows", () => {
     const toolRow = filtered.find(isToolRow)
     expect(toolRow?.steps.map((step) => step.type)).toEqual(["tools"])
     expect(raw.filter(isToolRow)[0]?.steps.map((step) => step.type)).toEqual(["thought"])
+  })
+})
+
+describe("实时状态行", () => {
+  const activity = (items: readonly TranscriptItem[]) =>
+    turnActivity({
+      rows: buildRows(items, true),
+      phase: "turn",
+      sending: false,
+      stopping: false,
+      elapsedSeconds: 0,
+      now: 0,
+    })
+
+  it("单个工具显示动作与目标，并发时动作不变、只计数", () => {
+    expect(activity([user, assistant(1, [call("t1")], "streaming")])).toEqual({
+      label: "读取中 t1.ts",
+      live: true,
+    })
+    expect(
+      activity([user, assistant(1, [call("t1"), call("t2"), call("t3")], "streaming")]),
+    ).toMatchObject({ label: "读取中", count: { value: 3, noun: "个文件" } })
+    expect(
+      activity([user, assistant(1, [call("t1"), call("t2", "bash")], "streaming")]),
+    ).toMatchObject({ label: "正在执行", count: { value: 2, noun: "个工具" } })
   })
 })

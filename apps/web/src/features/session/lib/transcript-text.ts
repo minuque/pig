@@ -16,11 +16,12 @@ export function transcriptText(item: TranscriptItem): string {
 }
 
 const MENTION_BLOCK_SUFFIX = /\n\n(?:<file name="[^"]*">[\s\S]*?<\/file>\n?)+$/
+const ATTACHED_FILES_SUFFIX = /(?:^|\n\n)<attached_files>\n[\s\S]*?\n<\/attached_files>$/
 // 外部：Pi 把 /skill:name 展开成开头 <skill> 块 + args
 const SKILL_BLOCK_PREFIX = /^<skill name="([^"]+)"[^>]*>[\s\S]*?<\/skill>(?:\n\n)?/
 
 function stripContextFreeBlocks(text: string): string {
-  const withoutFiles = text.replace(MENTION_BLOCK_SUFFIX, "")
+  const withoutFiles = text.replace(MENTION_BLOCK_SUFFIX, "").replace(ATTACHED_FILES_SUFFIX, "")
   const skill = SKILL_BLOCK_PREFIX.exec(withoutFiles)
   return skill
     ? `/skill:${skill[1]} ${withoutFiles.slice(skill[0].length)}`.trimEnd()

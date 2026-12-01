@@ -15,6 +15,7 @@
         class="row"
         :class="`row-${row.role}`"
         :data-row-id="row.id"
+        :data-enter="entering(row.id) ? (row.role === 'user' ? 'lift' : 'rise') : undefined"
       >
         <UserMessage v-if="row.role === 'user'" :item="row" />
 
@@ -77,6 +78,7 @@ import ToolRun from "@features/transcript-view/components/tool/ToolRun.vue"
 import UserMessage from "@features/transcript-view/components/UserMessage.vue"
 import { isToolRow } from "@features/transcript-view/lib/transcript-rows.js"
 import type { HighlightedEntry } from "@features/transcript-view/hooks/use-transcript-jump.js"
+import { injectRowEntrance } from "@features/transcript-view/hooks/use-row-entrance.js"
 import type { TimelineTurn } from "@features/transcript-view/type.js"
 
 const HIDE_DELAY_MS = 300
@@ -97,6 +99,7 @@ const emit = defineEmits<{
   toggleExpand: [id: string, open: boolean]
   toggleTool: [rowId: string, id: string, open: boolean]
 }>()
+const entering = injectRowEntrance()
 const shown = ref(props.pinned)
 const measuredHeight = shallowRef<number | undefined>(props.heights.get(props.turn.id))
 const root = useTemplateRef("root")
@@ -201,6 +204,29 @@ onBeforeUnmount(cancelHide)
 
 .row + .row {
   margin-block-start: 20px;
+}
+
+@keyframes lift-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.97;
+  }
+}
+
+.row[data-enter="lift"] {
+  transform-origin: bottom right;
+  animation: lift-in var(--duration-normal) var(--ease-out) backwards;
+}
+
+.row[data-enter="rise"] {
+  animation: rise-in var(--duration-normal) var(--ease-out) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row[data-enter] {
+    animation-name: fade-in;
+  }
 }
 
 .row :deep(.stamp:not([data-pinned])) {

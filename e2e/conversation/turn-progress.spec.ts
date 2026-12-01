@@ -101,7 +101,7 @@ test("一轮工作：工具步骤状态实时、历史重拉不重复", async ({
       },
     })
   const toolRowOf = (file: string) => page.locator(".row-tools .tool-row").filter({ hasText: file })
-  const toolRun = page.locator(".row-tools .tool-run")
+  const toolRun = page.locator(".row-tools .tool-run:not(.tool-run-status)")
 
   emit({
     type: "item_started",

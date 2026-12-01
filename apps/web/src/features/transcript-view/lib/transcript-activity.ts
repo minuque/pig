@@ -1,13 +1,12 @@
 import { t } from "@i18n/index.js"
 import type { SessionPhase, TranscriptItem } from "@/types/common-type.js"
 import type { ThoughtStep, TimelineRow, ToolRow } from "@features/transcript-view/type.js"
+import {
+  runningToolsLabel,
+  type RunningToolsLabel,
+} from "@features/transcript-view/lib/tool-run.js"
 
-export type TurnActivity =
-  | { kind: "tools"; label: string }
-  | { kind: "compacting"; label: string }
-  | { kind: "thinking"; label: string; thinkingDoneSeconds?: number }
-  | { kind: "waiting"; label: string }
-  | null
+export type TurnActivity = RunningToolsLabel & { live: boolean }
 
 const THINKING_DONE_WINDOW_MS = 2000
 
@@ -27,19 +26,9 @@ function lastTurnRows(rows: readonly TimelineRow[]): readonly TimelineRow[] {
   return lastUserIndex < 0 ? rows : rows.slice(lastUserIndex)
 }
 
-function lastLiveToolRow(rows: readonly TimelineRow[]): ToolRow | undefined {
-  for (let i = rows.length - 1; i >= 0; i -= 1) {
-    const row = rows[i]
-
-    if (row?.role === "tools") return row
-  }
-
-  return undefined
-}
-
-function lastThoughtStep(row: { steps: readonly { type: string }[] }): ThoughtStep | undefined {
-  const step = row.steps.at(-1)
-  return step?.type === "thought" ? (step as ThoughtStep) : undefined
+export function liveToolRow(rows: readonly TimelineRow[]): ToolRow | undefined {
+  const last = rows.at(-1)
+  return last?.role === "tools" && last.mode === "live" ? last : undefined
 }
 
 function recentFinishedThought(rows: readonly TimelineRow[]): ThoughtStep | undefined {
@@ -65,55 +54,34 @@ export function turnActivity(input: {
   stopping: boolean
   elapsedSeconds: number
   now: number
-}): TurnActivity {
-  if (input.stopping) return null
+}): TurnActivity | null {
+  if (input.stopping) return { label: t("transcript.statusStopping"), live: true }
 
-  switch (input.phase) {
-    case "compaction":
-      return { kind: "compacting", label: t("transcript.compressing") }
-    case "retry":
-      return { kind: "tools", label: t("transcript.retrying") }
-    case "branch_summary":
-      return { kind: "tools", label: t("transcript.branchSummary") }
-    default:
-      break
+  if (input.phase === "idle" || input.phase === undefined) {
+    return input.sending ? { label: t("transcript.statusSending"), live: true } : null
   }
-
-  if (input.phase !== "turn" && !input.sending) return null
 
   const turnRows = lastTurnRows(input.rows)
-  const toolRow = lastLiveToolRow(turnRows)
+  const toolRow = liveToolRow(turnRows)
+  const running = toolRow ? runningToolsLabel(toolRow) : null
 
-  if (toolRow && toolRow.mode === "live") {
-    for (const step of toolRow.steps) {
-      if (step.type === "tools" && step.items.some((item) => item.running))
-        return { kind: "tools", label: t("transcript.statusRunningTools") }
-    }
-  }
+  if (running) return { live: true, ...running }
 
-  const lastRow = turnRows.at(-1)
-  const lastStep = toolRow ? lastThoughtStep(toolRow) : undefined
-  const thinkingStreaming = lastStep?.streaming === true && lastRow === toolRow
-  const assistantPending =
-    lastRow?.role === "assistant" && lastRow.streaming && !lastRow.text.trim()
+  if (input.phase !== "turn") return { label: t("transcript.statusWorking"), live: true }
 
-  if (thinkingStreaming || assistantPending)
-    return { kind: "thinking", label: thinkingLabel(input.elapsedSeconds) }
+  const lastStep = toolRow?.steps.at(-1)
 
-  const finished = input.rows.length ? recentFinishedThought(input.rows) : undefined
+  if (lastStep?.type === "thought" && lastStep.streaming)
+    return { label: thinkingLabel(input.elapsedSeconds), live: true }
+
+  const finished = recentFinishedThought(turnRows)
 
   if (finished?.endedAt !== undefined && input.now - finished.endedAt < THINKING_DONE_WINDOW_MS) {
     const seconds = Math.max(1, Math.round((finished.endedAt - finished.startedAt) / 1000))
-    return {
-      kind: "thinking",
-      label: t("transcript.thinkingSeconds", { seconds }),
-      thinkingDoneSeconds: seconds,
-    }
+    return { label: t("transcript.thinkingSeconds", { seconds }), live: false }
   }
 
-  if (input.sending && input.phase === "idle")
-    return { kind: "tools", label: t("transcript.statusSending") }
-  return null
+  return { label: t("transcript.statusWorking"), live: true }
 }
 
 export function turnOutputTokens(
@@ -154,8 +122,6 @@ export function formatOutputTokens(tokens: number): string {
   return `${(tokens / 1000 ** unit).toFixed(1)}${units[unit]}`
 }
 
-export type ActivityKind = NonNullable<TurnActivity>["kind"]
-
 export function createActivityLabelDisplay(opts: {
   debounceMs?: number
   minHoldMs?: number
@@ -163,7 +129,7 @@ export function createActivityLabelDisplay(opts: {
   setTimeout?: (fn: () => void, ms: number) => unknown
   clearTimeout?: (id: unknown) => void
 }): {
-  update(label: string, kind: ActivityKind | null, busy: boolean): void
+  update(label: string, busy: boolean): void
   displayed: () => string
   subscribe(listener: () => void): () => void
   destroy(): void
@@ -239,13 +205,9 @@ export function createActivityLabelDisplay(opts: {
     }, debounceMs)
   }
 
-  let lastKind: ActivityKind | null = null
   return {
-    update(label, kind, busy) {
-      const ownerChanged = kind !== lastKind
-      lastKind = kind
-
-      if (!busy || ownerChanged) {
+    update(label, busy) {
+      if (!busy) {
         clearTimers()
         candidateLabel = label
         stableLabel = label

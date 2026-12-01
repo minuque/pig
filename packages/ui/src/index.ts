@@ -46,6 +46,8 @@ export * from "./ui/meter/index.js"
 
 export * from "./ui/notification/index.js"
 
+export * from "./ui/number-pop/index.js"
+
 export * from "./ui/popover/index.js"
 
 export * from "./ui/progress/index.js"

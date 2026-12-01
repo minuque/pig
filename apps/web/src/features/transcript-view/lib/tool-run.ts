@@ -87,16 +87,36 @@ export function toolRunSummary(row: ToolRow) {
   }
 }
 
-export function runningToolLabel(row: ToolRow): string | null {
+const COUNT_NOUN_KEYS = {
+  command: "transcript.countCommand",
+  read: "transcript.countFile",
+  edit: "transcript.countFile",
+  search: "transcript.countSearch",
+  tool: "transcript.countTool",
+} as const
+
+export type RunningToolsLabel = { label: string; count?: { value: number; noun: string } }
+
+export function runningToolsLabel(row: ToolRow): RunningToolsLabel | null {
   if (row.mode !== "live") return null
 
-  const running = toolCalls(row)
-    .filter((call) => call.running)
-    .at(-1)
+  const running = toolCalls(row).filter((call) => call.running)
+  const last = running.at(-1)
 
-  if (!running) return null
-  const target = toolCallTarget(running)
-  return [toolCallLiveVerb(running), target.text].filter(Boolean).join(" ")
+  if (!last) return null
+
+  if (running.length === 1) {
+    const target = toolCallTarget(last)
+    return { label: [toolCallLiveVerb(last), target.text].filter(Boolean).join(" ") }
+  }
+
+  const variants = new Set(running.map(toolCallVariant))
+  const variant = variants.size === 1 ? toolCallVariant(last) : "tool"
+  const value = running.length
+  return {
+    label: variant === "tool" ? t("transcript.statusRunning") : t(LIVE_VERB_KEYS[variant]),
+    count: { value, noun: t(COUNT_NOUN_KEYS[variant], value) },
+  }
 }
 
 export function toolCallImages(call: ToolCallView): { src: string; title: string }[] {
