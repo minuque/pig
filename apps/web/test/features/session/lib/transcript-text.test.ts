@@ -26,6 +26,17 @@ describe("userMessageText", () => {
     expect(userMessageText(user(expanded))).toBe(raw)
   })
 
+  it("剥掉网关为文件附件追加的 attached_files 块，再剥其后的 @ 引用文件块", () => {
+    const attached =
+      "<attached_files>\n- note.md — text/markdown — 1 — G:\\x\\note.md\n</attached_files>"
+
+    expect(userMessageText(user(`看下附件\n\n${attached}`))).toBe("看下附件")
+    expect(userMessageText(user(attached))).toBe("")
+    expect(
+      userMessageText(user(`@a.ts 看下附件\n\n${attached}\n\n<file name="a.ts">\nx\n</file>`)),
+    ).toBe("@a.ts 看下附件")
+  })
+
   it("无 @ 引用的原文原样返回", () => {
     expect(userMessageText(user("普通一句话"))).toBe("普通一句话")
   })
