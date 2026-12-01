@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue"
-import { useNow } from "@vueuse/core"
+import { useIntervalFn, useNow } from "@vueuse/core"
 import { useI18n } from "@i18n/index.js"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 import CopyButton from "@features/transcript-view/components/CopyButton.vue"
@@ -39,7 +39,7 @@ const props = withDefaults(
   { text: "", copyBefore: false, pinned: false },
 )
 const { t, locale } = useI18n()
-const now = useNow({ interval: 60_000 })
+const now = useNow({ scheduler: (tick) => useIntervalFn(tick, 60_000) })
 const valid = computed(() => Number.isFinite(props.timestamp) && props.timestamp > 0)
 const date = computed(() => new Date(props.timestamp))
 const iso = computed(() => (valid.value ? date.value.toISOString() : ""))

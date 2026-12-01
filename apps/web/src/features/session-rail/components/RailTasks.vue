@@ -129,7 +129,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch, type ComponentPublicInstance } from "vue"
-import { useNow } from "@vueuse/core"
+import { useIntervalFn, useNow } from "@vueuse/core"
 import { useI18n } from "@i18n/index.js"
 import { Button, IconButton } from "@pig/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
@@ -160,7 +160,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ open: [child: OpenChild]; stop: [taskId: string] }>()
 const { t } = useI18n()
-const now = useNow({ interval: 1000 })
+const now = useNow({ scheduler: (tick) => useIntervalFn(tick, 1000) })
 const openIds = ref(new Set<string>())
 const root = useTemplateRef("root")
 const shown = computed(() =>

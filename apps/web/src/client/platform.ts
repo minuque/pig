@@ -1,6 +1,5 @@
 import { PlatformRequestError, platformRequest } from "@client/http.js"
 import type {
-  ComposerCommand,
   ContentSearchResponse,
   ContextUsageEstimate,
   ContextUsagePreview,
