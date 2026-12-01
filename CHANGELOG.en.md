@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.7
+
+### Improved
+
+- The live turn status no longer sits on its own line under the transcript; it is written into the row that is currently running, beside the elapsed time and output tokens, so it scrolls with the content it describes
+- New messages fade in from below and user messages lift slightly, while opening an older session shows no animation; status text slides as a whole when it changes, and tool counts and tokens step one digit at a time
+- The Changes section in the summary panel no longer lists every changed file: expanded it shows two lines, one with the branch and how many commits ahead and behind, one with the file count and a bar of added against deleted lines, so the size of the change reads at a glance
+- A user message with attachments no longer shows a block of file paths below its text, and the message shown when you send stays put instead of redrawing once the stored copy arrives
+- One version no longer produces two Releases on GitHub
+
 ## 0.1.6
 
 ### Improved
