@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.6
+
+### Improved
+
+- The desktop app now runs on Electron 45, with a newer Chromium
+- File changes in tool calls redraw only the lines that changed while streaming, so long diffs scroll and grow more smoothly
+- Markdown in model replies closes several ways around sanitizing, and handles links and HTML more strictly
+- A composer line that starts with an abbreviation such as "Ms." or "Dr." is no longer turned into a numbered list
+- The networking used to reach model providers and the local gateway is updated to versions with security fixes, making it more robust against malicious or malformed server responses
+
 ## 0.1.5
 
 ### Added
