@@ -41,7 +41,9 @@ test("自画窗控经 IPC 操作真实窗口", async () => {
     await expect(maximize.or(restore)).toBeVisible()
     await expect(page.locator('[data-window-control="close"]')).toBeVisible()
 
-    await page.locator('[data-window-control="close"]').hover()
+    const close = (await page.locator('[data-window-control="close"]').boundingBox())!
+    await page.mouse.move(close.x + close.width / 2, close.y + close.height * 2)
+    await page.mouse.move(close.x + close.width / 2, close.y + close.height / 2, { steps: 5 })
     await expect(page.locator('[data-slot="tooltip-content"][data-open]')).toContainText("关闭")
 
     const before = await isMaximized()
