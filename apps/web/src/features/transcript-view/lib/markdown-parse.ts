@@ -6,10 +6,10 @@ import {
   type Node,
 } from "comark"
 import taskList from "comark/plugins/task-list"
+import linkify from "comark/plugins/linkify"
 import { enhanceMarkdownTypography } from "@features/transcript-view/lib/markdown-typography.js"
 
 const SCRIPT_PUNCTUATION = /(?=[\u3000-\u303f\uff00-\uffef\u060c\u061b\u061f\u06d4])[\p{P}\p{S}]/u
-const looseDomainsOff: MarkdownExitPlugin = (md) => void md.linkify.set({ fuzzyLink: false })
 const endAtScriptPunctuation: MarkdownExitPlugin = (md) => {
   md.core.ruler.after("linkify", "end-autolink-at-script-punctuation", (state) => {
     for (const block of state.tokens) {
@@ -46,9 +46,9 @@ const svgDataImages: MarkdownExitPlugin = (md) => {
 }
 const strictLinkify = defineComarkPlugin(() => ({
   name: "strict-linkify",
-  markdownItPlugins: [looseDomainsOff, endAtScriptPunctuation, svgDataImages],
+  markdownItPlugins: [endAtScriptPunctuation, svgDataImages],
 }))
-const plugins = [taskList(), strictLinkify()]
+const plugins = [taskList(), linkify({ fuzzyLink: false }), strictLinkify()]
 const FINAL_CACHE_MAX = 120
 const FINAL_CACHE_MAX_BYTES = 6 * 1024 * 1024
 const FINAL_ENTRY_MAX_BYTES = 2 * 1024 * 1024
