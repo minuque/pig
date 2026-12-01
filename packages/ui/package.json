@@ -26,8 +26,8 @@
   },
   "dependencies": {
     "@lucide/vue": "1.84.0",
-    "@ui-sdk/core": "0.1.0-beta.17",
-    "@ui-sdk/vue": "0.1.0-beta.17"
+    "@ui-sdk/core": "0.1.0-beta.20",
+    "@ui-sdk/vue": "0.1.0-beta.20"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "6.0.11",
