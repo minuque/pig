@@ -23,7 +23,7 @@ function sameTagReleases() {
   return releases.filter((release) => release.tag_name === tag)
 }
 
-function verifyAssets() {
+function singleRelease() {
   const releases = sameTagReleases()
 
   if (releases.length > 1)
@@ -38,17 +38,44 @@ function verifyAssets() {
 
   const release = releases[0]
 
-  if (!release) return
-  const uploaded = new Set(release.assets.map((asset) => asset.name))
+  if (release && !release.draft) throw new Error(`${tag} 已经发布过，不能覆盖已发布的资产`)
+  return release
+}
 
-  for (const name of outputs) {
-    if (uploaded.has(name)) continue
-    const file = join(outputDir, name)
+function uploadAssets(target, notesFile) {
+  const files = outputs.map((name) => join(outputDir, name))
 
-    if (!existsSync(file)) throw new Error(`缺少 ${name}，${file} 不存在`)
-    console.warn(`补传 ${name}`)
-    run("gh", ["release", "upload", tag, file, "--repo", "minuque/pig"], { cwd: root })
+  for (const file of files) if (!existsSync(file)) throw new Error(`缺少 ${file}`)
+  if (singleRelease()) {
+    run("gh", ["release", "upload", tag, ...files, "--repo", "minuque/pig", "--clobber"], {
+      cwd: root,
+    })
+  } else {
+    run(
+      "gh",
+      [
+        "release",
+        "create",
+        tag,
+        ...files,
+        "--repo",
+        "minuque/pig",
+        "--draft",
+        "--target",
+        target,
+        "--title",
+        tag,
+        "--notes-file",
+        notesFile,
+      ],
+      { cwd: root },
+    )
   }
+
+  const uploaded = new Set(singleRelease()?.assets.map((asset) => asset.name))
+  const missing = outputs.filter((name) => !uploaded.has(name))
+
+  if (missing.length) throw new Error(`${tag} 草稿缺少 ${missing.join("、")}`)
 }
 
 async function changelogSection(file) {
@@ -71,17 +98,16 @@ const notes = [
 ].join("\n\n---\n\n")
 const target = run("git", ["rev-parse", "HEAD"], { cwd: root, capture: true }).trim()
 
-process.env.GH_TOKEN ||= run("gh", ["auth", "token"], { capture: true }).trim()
+singleRelease()
 
 run("node", [join(root, "scripts/release-win.mjs")], { cwd: root })
-
-verifyAssets()
 
 const dir = await mkdtemp(join(tmpdir(), "pig-release-"))
 const notesFile = join(dir, "notes.md")
 
 try {
   await writeFile(notesFile, notes)
+  uploadAssets(target, notesFile)
   run(
     "gh",
     [
