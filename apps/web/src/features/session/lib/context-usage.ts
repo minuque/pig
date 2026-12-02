@@ -106,6 +106,7 @@ export function projectSessionTokens(
     cacheRead,
     cacheWrite,
     total: finiteTokens(tokens.total),
+    cost: finiteTokens(tokens.cost),
     cacheHitRate: prompt > 0 ? Math.round((cacheRead / prompt) * 1000) / 10 : null,
   }
 }

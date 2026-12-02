@@ -25,7 +25,7 @@ function estimate(tokens?: ContextUsageTokens): ContextUsageEstimate {
 describe("projectContextUsage", () => {
   it("累计用量补上缓存命中率，分子只算命中的读取", () => {
     const usage = projectContextUsage(
-      estimate({ input: 250, output: 30, cacheRead: 750, cacheWrite: 0, total: 1030 }),
+      estimate({ input: 250, output: 30, cacheRead: 750, cacheWrite: 0, total: 1030, cost: 0.5 }),
     )
 
     expect(usage?.tokens).toEqual({
@@ -34,6 +34,7 @@ describe("projectContextUsage", () => {
       cacheRead: 750,
       cacheWrite: 0,
       total: 1030,
+      cost: 0.5,
       cacheHitRate: 75,
     })
     expect(usage?.percent).toBe(30)
@@ -41,7 +42,7 @@ describe("projectContextUsage", () => {
 
   it("命中率保留一位小数，写入的 token 也算进分母", () => {
     const usage = projectContextUsage(
-      estimate({ input: 100, output: 0, cacheRead: 200, cacheWrite: 100, total: 400 }),
+      estimate({ input: 100, output: 0, cacheRead: 200, cacheWrite: 100, total: 400, cost: 0 }),
     )
 
     expect(usage?.tokens?.cacheHitRate).toBe(50)
@@ -51,7 +52,7 @@ describe("projectContextUsage", () => {
     expect(projectContextUsage(estimate())?.tokens).toBeUndefined()
 
     const empty = projectContextUsage(
-      estimate({ input: 0, output: 12, cacheRead: 0, cacheWrite: 0, total: 12 }),
+      estimate({ input: 0, output: 12, cacheRead: 0, cacheWrite: 0, total: 12, cost: 0 }),
     )
 
     expect(empty?.tokens?.cacheHitRate).toBeNull()

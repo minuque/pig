@@ -12,6 +12,13 @@ export function formatTokenCount(tokens: number): string {
   return `${Number((abs / 1_000_000).toFixed(2))}M`
 }
 
+export function formatCost(usd: number): string {
+  const value = finiteTokens(usd)
+
+  if (value === 0) return "--"
+  return value < 0.01 ? "<$0.01" : `$${value.toFixed(2)}`
+}
+
 export function segmentShare(tokens: number, window: number): number {
   if (window <= 0 || !(tokens > 0)) return 0
   return Math.min(100, (tokens / window) * 100)

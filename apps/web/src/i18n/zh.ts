@@ -879,6 +879,8 @@ export const zh = {
     contextCacheRead: "缓存读取",
     contextCacheWrite: "缓存写入",
     contextCacheHitRate: "缓存命中率",
+    contextCost: "费用",
+    contextSessionTotals: "本会话累计",
     contextUsageBreakdown: "上下文用量明细",
     replyCommentPlaceholder: "添加可选评论…",
     replyCommentLabel: "回复引用评论",

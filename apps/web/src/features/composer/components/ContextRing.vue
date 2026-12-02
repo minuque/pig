@@ -36,13 +36,6 @@
           <span class="card-percent">{{ usage.percent }}%</span>
         </div>
 
-        <dl class="card-metrics">
-          <div v-for="metric in metrics" :key="metric.id" class="metric">
-            <dt class="metric-label">{{ metric.label }}</dt>
-            <dd class="metric-value">{{ metric.value }}</dd>
-          </div>
-        </dl>
-
         <ul v-if="segments.length" class="card-legend">
           <li v-for="segment in segments" :key="segment.id" class="legend-row">
             <span class="legend-dot" :style="{ background: segment.color }" />
@@ -51,6 +44,17 @@
             <span class="legend-tokens">{{ formatTokenCount(segment.tokens) }}</span>
           </li>
         </ul>
+
+        <section class="card-session">
+          <h3 class="card-section-title">{{ t("composer.contextSessionTotals") }}</h3>
+
+          <dl class="card-metrics">
+            <div v-for="metric in metrics" :key="metric.id" class="metric">
+              <dt class="metric-label">{{ metric.label }}</dt>
+              <dd class="metric-value">{{ metric.value }}</dd>
+            </div>
+          </dl>
+        </section>
       </div>
     </HoverCardContent>
   </HoverCard>
@@ -63,6 +67,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@pig/ui/hover-car
 import {
   contextSeverity,
   contextUsageSummary,
+  formatCost,
   formatTokenCount,
   segmentShare,
 } from "@features/composer/lib/context-usage.js"
@@ -90,6 +95,11 @@ const metrics = computed(() => {
       id: "cacheHitRate",
       label: t("composer.contextCacheHitRate"),
       value: rate === undefined || rate === null ? "--" : `${rate}%`,
+    },
+    {
+      id: "cost",
+      label: t("composer.contextCost"),
+      value: tokens ? formatCost(tokens.cost) : "--",
     },
   ]
 })
@@ -158,6 +168,20 @@ const share = (tokens: number) =>
 .card-percent {
   color: var(--fg);
   font-weight: var(--font-weight-medium);
+}
+
+.card-session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-block-start: var(--space-xs);
+  border-block-start: var(--border-width) solid var(--border-subtle);
+}
+
+.card-section-title {
+  margin: 0;
+  color: var(--fg-muted);
+  font: inherit;
 }
 
 .card-metrics {

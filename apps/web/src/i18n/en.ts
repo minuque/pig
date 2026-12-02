@@ -907,6 +907,8 @@ export const en: Messages = {
     contextCacheRead: "Cache read",
     contextCacheWrite: "Cache write",
     contextCacheHitRate: "Cache hit rate",
+    contextCost: "Cost",
+    contextSessionTotals: "This session",
     contextUsageBreakdown: "Context usage breakdown",
     replyCommentPlaceholder: "Add an optional comment…",
     replyCommentLabel: "Comment on quoted reply",

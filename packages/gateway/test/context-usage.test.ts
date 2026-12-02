@@ -50,6 +50,7 @@ describe("estimateContextUsage", () => {
       source({
         getSessionStats: () => ({
           tokens: { input: 120, output: 30, cacheRead: 800, cacheWrite: -4, total: 950 },
+          cost: 0.0123,
         }),
       }),
     )
@@ -60,6 +61,7 @@ describe("estimateContextUsage", () => {
       cacheRead: 800,
       cacheWrite: 0,
       total: 950,
+      cost: 0.0123,
     })
     expect(usage.used).toBe(300)
   })

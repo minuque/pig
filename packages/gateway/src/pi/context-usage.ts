@@ -31,7 +31,7 @@ interface ContextUsageSource {
   getContextUsage():
     | { tokens: number | null; contextWindow: number; percent: number | null }
     | undefined
-  getSessionStats?(): { tokens: ContextUsageTokens } | undefined
+  getSessionStats?(): { tokens: Omit<ContextUsageTokens, "cost">; cost: number } | undefined
   getActiveToolNames(): string[]
   getAllTools(): Array<{
     name: string
@@ -340,9 +340,10 @@ function capVariable(raw: VariableTokens, budget: number): VariableTokens {
 }
 
 function sessionTokens(source: ContextUsageSource): ContextUsageTokens | undefined {
-  const tokens = source.getSessionStats?.()?.tokens
+  const stats = source.getSessionStats?.()
 
-  if (!tokens) return undefined
+  if (!stats) return undefined
+  const { tokens } = stats
   const count = (value: number) => (Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0)
   return {
     input: count(tokens.input),
@@ -350,6 +351,7 @@ function sessionTokens(source: ContextUsageSource): ContextUsageTokens | undefin
     cacheRead: count(tokens.cacheRead),
     cacheWrite: count(tokens.cacheWrite),
     total: count(tokens.total),
+    cost: Number.isFinite(stats.cost) ? Math.max(0, stats.cost) : 0,
   }
 }
 

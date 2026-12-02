@@ -55,6 +55,7 @@ export interface ContextUsageTokens {
   cacheRead: number
   cacheWrite: number
   total: number
+  cost: number
 }
 
 export interface ContextUsageEstimate {
