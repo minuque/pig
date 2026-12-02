@@ -1,6 +1,7 @@
 import { computed, shallowRef } from "vue"
 import { toastAction } from "@pig/ui/toast"
 import { useI18n } from "@i18n/index.js"
+import { confirmIfRunning } from "@components/layout/hooks/use-close-guard.js"
 
 const state = shallowRef<DesktopUpdateState>()
 const changelogOpen = shallowRef(false)
@@ -64,7 +65,7 @@ export function useAppUpdate() {
     status,
     check: () => bridge?.check(),
     download: () => bridge?.download(),
-    install: () => bridge?.install(),
+    install: () => confirmIfRunning({ kind: "install", run: () => void bridge?.install() }),
     setAuto: (value: boolean) => bridge?.setAuto(value),
   }
 }

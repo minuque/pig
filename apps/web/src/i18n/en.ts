@@ -38,6 +38,8 @@ export const en: Messages = {
     close: "Close",
     closeTitle: "Close Pig?",
     closeBody: "Closing the window quits Pig and stops any running sessions.",
+    installTitle: "Install the update now?",
+    installBody: "Installing restarts Pig and stops any running sessions.",
   },
   session: {
     deleteTitle: "Delete session",

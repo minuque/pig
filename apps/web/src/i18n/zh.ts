@@ -36,6 +36,8 @@ export const zh = {
     close: "关闭",
     closeTitle: "关闭 Pig？",
     closeBody: "关闭窗口会退出 Pig，正在运行的会话会中断。",
+    installTitle: "现在安装更新？",
+    installBody: "安装会重启 Pig，正在运行的会话会中断。",
   },
   session: {
     deleteTitle: "删除会话",
