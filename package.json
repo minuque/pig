@@ -25,6 +25,7 @@
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "test:electron": "playwright test -c e2e/electron/playwright.config.ts",
     "test:bench": "tsx --tsconfig e2e/tsconfig.json e2e/perf/run.ts",
+    "probe": "playwright test -c e2e/probe/playwright.config.ts",
     "typecheck": "tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p e2e/tsconfig.json && pnpm -r --if-present typecheck",
     "fix": "prettier --write . && oxlint --fix . && stylelint \"**/*.{css,vue}\" --fix",
     "fix:touched": "node scripts/check/check.mjs --touched --fix",
