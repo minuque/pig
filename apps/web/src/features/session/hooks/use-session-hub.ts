@@ -99,13 +99,15 @@ export function createSessionHub(
       }
     }
 
+    await live.reattachBackground()
+
     if (failure) throw failure
   })
 
   const stopClientSync = watch(
-    () => pi.connected.value,
-    (connected) => {
-      if (!connected) live.dropBackground()
+    () => pi.client.value,
+    (next, previous) => {
+      if (previous && next !== previous) live.dropBackground()
     },
   )
   const stopHistoryPrune = watch(history.version, () => {

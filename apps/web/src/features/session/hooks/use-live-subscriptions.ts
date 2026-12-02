@@ -104,6 +104,22 @@ export function useLiveSubscriptions(deps: LiveDeps) {
     for (const sub of takeBackground()) void discard(sub.session)
   }
 
+  async function reattachBackground() {
+    for (const [id, sub] of [...background]) {
+      try {
+        await sub.session.reattach()
+      } catch {
+        if (background.get(id) !== sub) continue
+        background.delete(id)
+        history.releaseLive(id)
+        sub.stop()
+        void discard(sub.session)
+      }
+    }
+
+    syncBackgroundRunning()
+  }
+
   function retireBackground(sub: LiveSubscription) {
     const id = sub.session.id
 
@@ -338,5 +354,6 @@ export function useLiveSubscriptions(deps: LiveDeps) {
     setTaskObserver,
     takeBackground,
     dropBackground,
+    reattachBackground,
   }
 }

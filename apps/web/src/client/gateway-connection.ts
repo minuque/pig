@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue"
+import { useEventListener } from "@vueuse/core"
 
 import type { ServerSnapshot } from "@/types/common-type.js"
 import { t } from "@i18n/index.js"
@@ -19,6 +20,8 @@ export interface GatewayConnectionOptions {
 }
 
 const RECONNECT_ATTEMPTS = 5
+const RECONNECT_BASE_MS = 400
+const RECONNECT_MAX_MS = 30_000
 
 export function useGatewayClient() {
   const client = shallowRef<GatewayClient>()
@@ -31,6 +34,7 @@ export function useGatewayClient() {
   let wasConnected = false
   const reconnecting = shallowRef(false)
   const reconnectFailed = shallowRef(false)
+  let wake: (() => void) | undefined
 
   function bindAttachedReconnect(fn?: () => Promise<void>) {
     attachedReconnect = fn
@@ -125,6 +129,7 @@ export function useGatewayClient() {
   async function dispose() {
     if (disposed) return
     disposed = true
+    wake?.()
     const current = client.value
     unsubscribeAll()
     client.value = undefined
@@ -135,28 +140,63 @@ export function useGatewayClient() {
     await current?.dispose()
   }
 
+  function isConnected() {
+    return connectionState.value === "connected"
+  }
+
+  function pause(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(done, ms)
+
+      function done() {
+        clearTimeout(timer)
+        wake = undefined
+        resolve()
+      }
+
+      wake = done
+    })
+  }
+
   async function reconnectNow() {
-    if (reconnecting.value || disposed) return
+    if (disposed) return
+
+    if (reconnecting.value) {
+      wake?.()
+      return
+    }
+
     reconnecting.value = true
     reconnectFailed.value = false
 
     try {
-      for (let attempt = 1; attempt <= RECONNECT_ATTEMPTS; attempt++) {
-        if (attempt > 1) await new Promise((resolve) => setTimeout(resolve, 400 * (attempt - 1)))
+      for (let attempt = 1; !disposed && !isConnected(); attempt++) {
+        if (attempt > 1)
+          await pause(Math.min(RECONNECT_BASE_MS * 2 ** (attempt - 2), RECONNECT_MAX_MS))
 
-        if (disposed || connectionState.value === "connected") break
+        if (disposed || isConnected()) break
 
         try {
           if (attachedReconnect) await attachedReconnect()
           else await client.value?.reconnect()
         } catch {}
-      }
 
-      if (!disposed && connectionState.value !== "connected") reconnectFailed.value = true
+        if (attempt >= RECONNECT_ATTEMPTS && !isConnected()) reconnectFailed.value = true
+      }
     } finally {
       reconnecting.value = false
+      wake = undefined
     }
   }
+
+  function reconnectIfDropped() {
+    if (wasConnected && !disposed && connectionState.value !== "connected") void reconnectNow()
+  }
+
+  useEventListener(window, "online", reconnectIfDropped)
+  useEventListener(document, "visibilitychange", () => {
+    if (document.visibilityState === "visible") reconnectIfDropped()
+  })
 
   watch(connectionState, (state) => {
     if (state === "connected") {
