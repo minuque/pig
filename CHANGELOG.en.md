@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.8
+
+### Added
+
+- Ctrl/Cmd+K searches sessions and Ctrl/Cmd+N creates a session from inside the composer too
+- Existing sessions with unsent text now show the draft marker in the sidebar; draft session cards have a warning tint, and hovering one offers a one-click discard
+- The context usage card shows the session cost, and cumulative usage is grouped under "This session total"
+- Single-choice options in the question panel have a radio circle
+- The copy, sidebar toggle, and new session buttons animate their icons on hover
+
+### Improved
+
+- Questions are more reliable: a question loaded from history now shows the question panel, the "waiting for you" marker, and the notification; answered historical questions no longer count as pending, scanned pending questions only mark the sidebar without a notification, and a session never loaded that stops on a question is flagged in the sidebar too
+- Choice questions in the question panel can be submitted once picked, IME composition no longer triggers them by mistake, and stashed drafts are kept per session
+- After a disconnect the client keeps retrying with backoff, retries at once when the network returns or the window regains focus, and re-attaches background sessions after reconnecting
+- Installing an update asks first when sessions are running; closing the window while a session runs is confirmed the same way, and only one app instance can run
+- The Changes panel compares against the remote default branch, and with no remote it shows only uncommitted changes
+- After pressing Up to recall history in the composer the cursor stays at the start, so repeated Up keeps going back; Ctrl/Cmd+B now only bolds and no longer toggles the sidebar as well
+- The context usage card shows million-level token counts in M, and category names are left-aligned
+- A tool group with a single thinking block drops its outer card, and its title shows the thinking time without repeating the duration
+- The Back to bottom button follows content height changes, and expanding content at the bottom keeps the view pinned there
+- Tool row targets no longer show a hover tooltip; table previews drop the inner card, and the dialog shrinks to the table width and stays centered; the dashed underline on sidebar folder links appears on hover; session cards that are working are dimmed one step and restore on hover
+- Fixed a race where file watching was not ready before the reply was sent, so content appended right after the reply was missed
+
 ## 0.1.7
 
 ### Improved
