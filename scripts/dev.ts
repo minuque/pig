@@ -2,6 +2,7 @@ import { spawn } from "child_process"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { parseArgs } from "node:util"
 
 import Gateway from "../packages/gateway/src/index.js"
 
@@ -35,7 +36,8 @@ async function main() {
   const gateway = new Gateway()
   const port = await gateway.start()
   const gatewayOrigin = `http://127.0.0.1:${port}`
-  const webPort = process.env.PIG_VITE_PORT ?? "5555"
+  const { values } = parseArgs({ options: { port: { type: "string" } }, strict: false })
+  const webPort = String(values.port ?? process.env.PIG_VITE_PORT ?? "5555")
   console.info(`[dev] http://127.0.0.1:${webPort}`)
   console.info(`[dev] ${gateway.authenticatedUrl(gatewayOrigin)}`)
 
@@ -43,7 +45,7 @@ async function main() {
   const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "web")
   const webRequire = createRequire(join(webRoot, "package.json"))
   const viteBin = join(dirname(webRequire.resolve("vite/package.json")), "bin", "vite.js")
-  const web = spawn(process.execPath, [viteBin, "--port", webPort], {
+  const web = spawn(process.execPath, [viteBin, "--port", webPort, "--strictPort"], {
     cwd: webRoot,
     env: {
       ...process.env,

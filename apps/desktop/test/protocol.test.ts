@@ -1,6 +1,7 @@
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import {
+  desktopCdpPort,
   gatewayOriginArg,
   gatewayTargetUrl,
   injectGatewayOrigin,
@@ -30,6 +31,17 @@ describe("Vite 开发端口", () => {
   it("无效 --port 抛错", () => {
     expect(() => viteDevPort(["--port", "0"], {})).toThrow("无效 --port")
     expect(() => viteDevPort(["--port=abc"], {})).toThrow("无效 --port")
+  })
+})
+
+describe("CDP 端口", () => {
+  it("开发版默认 9999，--cdp 优先于 PIG_CDP，0 关闭", () => {
+    expect(desktopCdpPort(["--dev"], {})).toBe("9999")
+    expect(desktopCdpPort([], {})).toBeUndefined()
+    expect(desktopCdpPort(["--dev", "--cdp", "9333"], { PIG_CDP: "9444" })).toBe("9333")
+    expect(desktopCdpPort(["--dev"], { PIG_CDP: "9444" })).toBe("9444")
+    expect(desktopCdpPort(["--dev", "--cdp=0"], {})).toBeUndefined()
+    expect(() => desktopCdpPort(["--dev", "--cdp", "abc"], {})).toThrow("无效 --cdp")
   })
 })
 

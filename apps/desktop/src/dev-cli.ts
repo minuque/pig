@@ -3,8 +3,8 @@ import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { viteDevPort } from "./main/urls.js"
-import { isVitePortFree, killPortListeners } from "./main/vite-child.js"
+import { desktopCdpPort, viteDevPort } from "./main/urls.js"
+import { assertPortFree, killPortListeners } from "./main/vite-child.js"
 
 const desktopRoot = join(dirname(fileURLToPath(import.meta.url)), "..")
 const desktopRequire = createRequire(join(desktopRoot, "package.json"))
@@ -35,20 +35,28 @@ function killPidTree(pid: number): void {
   }
 }
 
-const vitePort = viteDevPort()
-const ownsPort = isVitePortFree(vitePort)
+const argv = process.argv.slice(2)
+const vitePort = viteDevPort(argv)
+const cdpPort = desktopCdpPort([...argv, "--dev"])
 
-if (ownsPort) {
-  const watchdog = spawn(
-    process.execPath,
-    [join(desktopRoot, "scripts/dev-watchdog.mjs"), String(process.pid), String(vitePort)],
-    { detached: true, stdio: "ignore", windowsHide: true },
-  )
+try {
+  assertPortFree(vitePort, "Vite", "--port <端口>")
 
-  watchdog.unref()
+  if (cdpPort) assertPortFree(Number(cdpPort), "CDP", "--cdp <端口>，或 --cdp 0 关闭")
+} catch (error) {
+  console.error(`[dev:desktop] ${error instanceof Error ? error.message : String(error)}`)
+  process.exit(1)
 }
 
-const electron = spawn(electronExecutable(), [".", "--", "--dev", ...process.argv.slice(2)], {
+const watchdog = spawn(
+  process.execPath,
+  [join(desktopRoot, "scripts/dev-watchdog.mjs"), String(process.pid), String(vitePort)],
+  { detached: true, stdio: "ignore", windowsHide: true },
+)
+
+watchdog.unref()
+
+const electron = spawn(electronExecutable(), [".", "--", "--dev", ...argv], {
   cwd: desktopRoot,
   env: { ...process.env, PIG_VITE_PORT: String(vitePort) },
   stdio: "inherit",
@@ -56,7 +64,7 @@ const electron = spawn(electronExecutable(), [".", "--", "--dev", ...process.arg
 let stopping = false
 
 function releasePort(): void {
-  if (ownsPort) killPortListeners(vitePort)
+  killPortListeners(vitePort)
 }
 
 function stop(exitCode = 0): void {

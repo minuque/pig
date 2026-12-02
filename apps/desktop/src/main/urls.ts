@@ -34,31 +34,29 @@ function parsePortNumber(raw: string | undefined): number | undefined {
   return port
 }
 
+function flagValue(argv: readonly string[], flag: string): string | undefined {
+  for (let i = 0; i < argv.length; i += 1) {
+    const item = argv[i]
+
+    if (item === flag) return argv[i + 1] ?? ""
+
+    if (item?.startsWith(`${flag}=`)) return item.slice(flag.length + 1)
+  }
+
+  return undefined
+}
+
 export function viteDevPort(
   argv: readonly string[] = process.argv,
   env: NodeJS.ProcessEnv = process.env,
 ): number {
-  for (let i = 0; i < argv.length; i += 1) {
-    const item = argv[i]
+  const raw = flagValue(argv, "--port")
 
-    if (item === undefined) continue
+  if (raw === undefined) return parsePortNumber(env.PIG_VITE_PORT) ?? DEFAULT_VITE_DEV_PORT
+  const port = parsePortNumber(raw)
 
-    if (item === "--port") {
-      const port = parsePortNumber(argv[i + 1])
-
-      if (port === undefined) throw new Error("无效 --port")
-      return port
-    }
-
-    if (item.startsWith("--port=")) {
-      const port = parsePortNumber(item.slice("--port=".length))
-
-      if (port === undefined) throw new Error("无效 --port")
-      return port
-    }
-  }
-
-  return parsePortNumber(env.PIG_VITE_PORT) ?? DEFAULT_VITE_DEV_PORT
+  if (port === undefined) throw new Error("无效 --port")
+  return port
 }
 
 export function viteDevOrigin(
@@ -74,14 +72,14 @@ export function desktopCdpPort(
   argv: readonly string[] = process.argv,
   env: NodeJS.ProcessEnv = process.env,
 ): string | undefined {
-  const raw = env.PIG_CDP?.trim()
+  const raw = (flagValue(argv, "--cdp") ?? env.PIG_CDP)?.trim()
 
   if (raw === "0" || raw === "off") return undefined
 
-  if (raw) return raw
+  if (!raw) return isDesktopDev(argv) ? DESKTOP_CDP_PORT : undefined
 
-  if (isDesktopDev(argv)) return DESKTOP_CDP_PORT
-  return undefined
+  if (parsePortNumber(raw) === undefined) throw new Error("无效 --cdp")
+  return raw
 }
 
 export function isDesktopBench(env: NodeJS.ProcessEnv = process.env): boolean {
