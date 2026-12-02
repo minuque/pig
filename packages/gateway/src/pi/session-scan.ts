@@ -1,6 +1,6 @@
 import { createReadStream } from "node:fs"
 import { createInterface } from "node:readline"
-import type { SessionCard } from "@pig/protocol"
+import { ASK_TOOL, type SessionCard } from "@pig/protocol"
 
 const FIRST_MESSAGE_MAX_CHARS = 256
 
@@ -16,6 +16,7 @@ export interface IndexedSession {
   subagent?: true
   version: string
   card?: SessionCard
+  awaitingAnswer?: true
 }
 
 type BranchNode =
@@ -34,6 +35,7 @@ type BranchNode =
       stopReason?: string | undefined
       hasText: boolean
       toolCallIds?: string[] | undefined
+      asks?: true
     }
   | {
       id?: string | undefined
@@ -41,6 +43,7 @@ type BranchNode =
       kind: "toolResult"
       toolCallId: string
     }
+  | { id?: string | undefined; parentId?: string | null | undefined; kind: "note" }
   | { id?: string | undefined; parentId?: string | null | undefined; kind: "other" }
 
 const parse = (line: string): Record<string, unknown> | undefined => {
@@ -116,6 +119,20 @@ function trimFirstMessage(text: string): string | undefined {
   return text.length > FIRST_MESSAGE_MAX_CHARS ? text.slice(0, FIRST_MESSAGE_MAX_CHARS) : text
 }
 
+function asksUser(message: Record<string, unknown>): boolean {
+  const content = message.content
+  return (
+    Array.isArray(content) &&
+    content.some(
+      (block) =>
+        block &&
+        typeof block === "object" &&
+        (block as { type?: unknown }).type === "toolCall" &&
+        (block as { name?: unknown }).name === ASK_TOOL,
+    )
+  )
+}
+
 function toBranchNode(entry: Record<string, unknown>): BranchNode {
   const id = typeof entry.id === "string" ? entry.id : undefined
   const parentId = typeof entry.parentId === "string" ? entry.parentId : null
@@ -142,21 +159,36 @@ function toBranchNode(entry: Record<string, unknown>): BranchNode {
         ...(typeof message.stopReason === "string" ? { stopReason: message.stopReason } : {}),
         hasText: hasAssistantText(message),
         ...(toolCallIds ? { toolCallIds } : {}),
+        ...(asksUser(message) ? { asks: true as const } : {}),
       }
     }
 
     if (message?.role === "toolResult" && typeof message.toolCallId === "string")
       return { id, parentId, kind: "toolResult", toolCallId: message.toolCallId }
+
+    if (message) return { id, parentId, kind: "note" }
   }
+
+  if (entry.type === "custom_message") return { id, parentId, kind: "note" }
 
   return { id, parentId, kind: "other" }
 }
 
-function computeBranchCard(
-  sessionId: string,
-  nodes: readonly BranchNode[],
-  firstMessage?: string,
-): SessionCard {
+function awaitingAnswer(branch: readonly BranchNode[]): boolean {
+  for (let index = branch.length - 1; index >= 0; index -= 1) {
+    const node = branch[index]!
+
+    if (node.kind === "other" || node.kind === "model_change" || node.kind === "toolResult")
+      continue
+
+    if (node.kind === "assistant" && !node.hasText && !node.toolCallIds) continue
+    return node.kind === "assistant" && node.asks === true
+  }
+
+  return false
+}
+
+function currentBranch(nodes: readonly BranchNode[]): BranchNode[] {
   let branch: BranchNode[]
   const last = nodes.at(-1)
 
@@ -187,6 +219,14 @@ function computeBranchCard(
     branch = nodes as BranchNode[]
   }
 
+  return branch
+}
+
+function computeBranchCard(
+  sessionId: string,
+  branch: readonly BranchNode[],
+  firstMessage?: string,
+): SessionCard {
   let model: { provider: string; id: string } | undefined
   let messageCount = 0
   const seenToolCalls = new Set<string>()
@@ -282,6 +322,7 @@ class SessionScanner {
     if (this.rejected || !header || typeof header.id !== "string") return undefined
     const created = new Date(String(header.timestamp))
     const fallbackModified = Number.isNaN(created.getTime()) ? mtime : created
+    const branch = currentBranch(this.nodes)
     return {
       path,
       id: header.id,
@@ -295,7 +336,8 @@ class SessionScanner {
       version,
       ...(this.subagent ? { subagent: true as const } : {}),
       modified: new Date(this.modified ?? fallbackModified.getTime()),
-      card: computeBranchCard(header.id, this.nodes, this.firstMessage),
+      card: computeBranchCard(header.id, branch, this.firstMessage),
+      ...(awaitingAnswer(branch) ? { awaitingAnswer: true as const } : {}),
     }
   }
 }

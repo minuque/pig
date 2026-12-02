@@ -154,6 +154,7 @@ export class PiHostService implements SessionService {
           ...(sessionName ? { sessionName } : {}),
           ...(info.cwd ? { cwd: canonicalizePath(info.cwd) } : {}),
           ...(parentId ? { parentSessionId: parentId } : {}),
+          ...(info.awaitingAnswer ? { awaitingAnswer: true } : {}),
         }
       })
   }

@@ -25,9 +25,12 @@ export function waitingSessions(source: WaitingSource) {
       if (!waiting.has(sessionId))
         waiting.set(sessionId, request.method === "confirm" ? "confirm" : "answer")
 
-    for (const { id } of source.sessions.value)
-      if (!waiting.has(id) && source.isReady(id) && askBoard(source.transcriptFor(id)))
-        waiting.set(id, "answer")
+    for (const { id, awaitingAnswer } of source.sessions.value) {
+      if (waiting.has(id)) continue
+      const asking = source.isReady(id) ? askBoard(source.transcriptFor(id)) : awaitingAnswer
+
+      if (asking) waiting.set(id, "answer")
+    }
     return waiting
   })
 }

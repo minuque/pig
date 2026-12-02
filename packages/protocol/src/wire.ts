@@ -30,6 +30,7 @@ export interface SessionMetadata {
   parentSessionId?: string
   sessionName?: string
   cwd?: string
+  awaitingAnswer?: boolean
 }
 
 export interface SessionSnapshot {
