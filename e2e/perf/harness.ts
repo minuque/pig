@@ -122,8 +122,12 @@ export async function createDesktopHarness(options: {
               { width, height },
             )
           },
-          sampleMemory: async () =>
-            app.evaluate(({ app }) => {
+          sampleMemory: async () => {
+            const cdp = await page.context().newCDPSession(page)
+
+            await cdp.send("HeapProfiler.collectGarbage")
+            await cdp.detach()
+            return app.evaluate(({ app }) => {
               let totalMb = 0
               let rendererMb = 0
               let gatewayMb = 0
@@ -139,11 +143,12 @@ export async function createDesktopHarness(options: {
                 if (metric.type === "Browser") mainMb += mb
                 else if (metric.type === "Tab") rendererMb += mb
                 else if (metric.type === "GPU") gpuMb += mb
-                else if (metric.type === "Utility") gatewayMb += mb
+                else if (metric.name === "pig-gateway") gatewayMb += mb
               }
 
               return { totalMb, rendererMb, gatewayMb, gpuMb, mainMb }
-            }),
+            })
+          },
           close: dispose,
         }
       } catch (error) {

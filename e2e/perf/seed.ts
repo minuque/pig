@@ -1,12 +1,14 @@
 import { SessionManager } from "@earendil-works/pi-coding-agent"
 import { writeFileSync } from "node:fs"
 
+import { appendLongTurn } from "./long-session.js"
+
 const SHORT_SESSION_ID = "bench-short"
 const LONG_SESSION_ID = "bench-long"
 export const SHORT_SESSION_NAME = "短会话"
 export const LONG_SESSION_NAME = "长会话"
 const SHORT_TURNS = 2
-const LONG_TURNS = 50
+const LONG_TURNS = 25
 const LIST_SESSION_COUNT = 40
 const SESSIONS = {
   [SHORT_SESSION_NAME]: { id: SHORT_SESSION_ID, turns: SHORT_TURNS },
@@ -28,26 +30,6 @@ type AppendMessage = Parameters<SessionManager["appendMessage"]>[0]
 type AssistantMessage = Extract<AppendMessage, { role: "assistant" }>
 
 type AssistantContent = AssistantMessage["content"]
-
-const PLAIN_REPLY = "把 Snapshot 投到时间线，把 Composer 留在底栏。".repeat(3)
-const MARKDOWN_REPLY = `## 处理结果
-
-| 项目 | 状态 |
-| --- | --- |
-| 历史 | 已加载 |
-
-\`\`\`typescript
-const value = 42
-\`\`\`
-
-${PLAIN_REPLY}`
-
-type SeedTool = {
-  id: string
-  name: string
-  args: { [key: string]: string | number | boolean }
-  output: string
-}
 
 function assistantMessage(
   content: AssistantContent,
@@ -73,64 +55,6 @@ function assistantMessage(
   }
 }
 
-function toolFor(index: number): SeedTool | undefined {
-  if (index % 5 !== 0) return undefined
-  const id = `tool-${index}`
-  const kind = (index / 5) % 3
-
-  if (kind === 0)
-    return {
-      id,
-      name: "read",
-      args: { path: "src/example.ts" },
-      output: "const value = 42\n".repeat(30),
-    }
-
-  if (kind === 1)
-    return {
-      id,
-      name: "bash",
-      args: { command: "git status" },
-      output: "On branch master\nnothing to commit, working tree clean\n",
-    }
-  return {
-    id,
-    name: "edit",
-    args: { path: "src/example.ts", oldText: "const value = 42", newText: "const value = 43" },
-    output: "updated",
-  }
-}
-
-function appendAgentTurn(manager: SessionManager, index: number, timestamp: number, reply: string) {
-  const thinking =
-    index % 3 === 0
-      ? { type: "thinking" as const, thinking: `先看第 ${index + 1} 轮要不要动工具。` }
-      : undefined
-  const tool = toolFor(index)
-
-  if (tool) {
-    const content: AssistantContent = thinking ? [thinking] : []
-    content.push({ type: "toolCall", id: tool.id, name: tool.name, arguments: tool.args })
-    manager.appendMessage(assistantMessage(content, timestamp + 20_000, "toolUse"))
-    manager.appendMessage({
-      role: "toolResult",
-      toolCallId: tool.id,
-      toolName: tool.name,
-      content: [{ type: "text", text: tool.output }],
-      isError: false,
-      timestamp: timestamp + 25_000,
-    })
-    manager.appendMessage(assistantMessage([{ type: "text", text: reply }], timestamp + 30_000))
-    return
-  }
-
-  const content: AssistantContent = thinking
-    ? [thinking, { type: "text", text: reply }]
-    : [{ type: "text", text: reply }]
-
-  manager.appendMessage(assistantMessage(content, timestamp + 30_000))
-}
-
 function seedListSessions(sessionDir: string, cwd: string) {
   for (let index = 0; index < LIST_SESSION_COUNT; index += 1) {
     const n = index + 1
@@ -148,15 +72,7 @@ function seedListSessions(sessionDir: string, cwd: string) {
 export function seedBenchSessions(sessionDir: string, cwd: string) {
   seedListSessions(sessionDir, cwd)
   seedConversation(sessionDir, cwd, SHORT_SESSION_ID, SHORT_SESSION_NAME, SHORT_TURNS, "已记录。")
-  seedConversation(
-    sessionDir,
-    cwd,
-    LONG_SESSION_ID,
-    LONG_SESSION_NAME,
-    LONG_TURNS,
-    MARKDOWN_REPLY,
-    true,
-  )
+  seedConversation(sessionDir, cwd, LONG_SESSION_ID, LONG_SESSION_NAME, LONG_TURNS, "", true)
 }
 
 export function sessionPrompt(name: string, turn = 1): string {
@@ -198,7 +114,7 @@ function seedConversation(
       timestamp,
     })
 
-    if (agent) appendAgentTurn(manager, index, timestamp, reply)
+    if (agent) appendLongTurn(manager, index, timestamp, assistantMessage)
     else
       manager.appendMessage(assistantMessage([{ type: "text", text: reply }], timestamp + 30_000))
   }

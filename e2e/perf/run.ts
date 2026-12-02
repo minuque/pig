@@ -33,6 +33,8 @@ const METRICS = [
   { key: "memTotalMb", label: "进程总内存", group: "内存", unit: "mb" },
   { key: "memRendererMb", label: "渲染进程内存", group: "内存", unit: "mb" },
   { key: "memGatewayMb", label: "网关进程内存", group: "内存", unit: "mb" },
+  { key: "memGpuMb", label: "GPU 进程内存", group: "内存", unit: "mb" },
+  { key: "memMainMb", label: "主进程内存", group: "内存", unit: "mb" },
 ] as const
 const BENCH_MODELS = {
   providers: {
@@ -132,6 +134,8 @@ async function measureRound(harness: BenchHarness, samples: Samples) {
       samples.memTotalMb.push(memory.totalMb)
       samples.memRendererMb.push(memory.rendererMb)
       samples.memGatewayMb.push(memory.gatewayMb)
+      samples.memGpuMb.push(memory.gpuMb)
+      samples.memMainMb.push(memory.mainMb)
     }
   } catch (error) {
     await captureBenchFailure(session.page, failShot)
@@ -212,7 +216,7 @@ async function main() {
     }
 
     const config = {
-      version: 21,
+      version: 22,
       runs: args.runs,
       runtime: harness.runtime,
       browser: harness.runtimeLabel,
