@@ -37,6 +37,10 @@ export class SessionFileWatcher {
     return () => this.unsubscribe(sessionId, listener)
   }
 
+  ready(sessionId: string): Promise<void> {
+    return this.resolving.get(sessionId) ?? Promise.resolve()
+  }
+
   close() {
     this.closed = true
 

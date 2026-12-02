@@ -22,7 +22,12 @@ import type {
   TranscriptItem,
 } from "@pig/protocol"
 import { GatewayError, SessionBusyError, SessionNotFoundError } from "./runtime-types.js"
-import type { CreateSessionOptions, SessionService, SessionRuntime } from "./runtime-types.js"
+import type {
+  CreateSessionOptions,
+  SessionService,
+  SessionRuntime,
+  SessionWatch,
+} from "./runtime-types.js"
 import { canonicalizePath } from "../system/directory.js"
 import { ExtensionAllowlist, extensionKey } from "../system/extension-allowlist.js"
 import { pigHomeFile } from "../system/pig-file.js"
@@ -392,8 +397,9 @@ export class PiHostService implements SessionService {
     ])
   }
 
-  watchSession(sessionId: string, listener: () => void): () => void {
-    return this.fileWatcher.subscribe(sessionId, listener)
+  watchSession(sessionId: string, listener: () => void): SessionWatch {
+    const stop = this.fileWatcher.subscribe(sessionId, listener)
+    return { stop, ready: this.fileWatcher.ready(sessionId) }
   }
 
   async openSession(

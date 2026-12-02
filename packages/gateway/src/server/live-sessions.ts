@@ -122,7 +122,7 @@ export class LiveSessions {
         this.attached(connection, command.sessionId).runtime.respondExtensionUi(command.response)
         return { command: "extension_ui_response", sessionId: command.sessionId }
       case "watch_session":
-        this.watchFile(connection, command.sessionId)
+        await this.watchFile(connection, command.sessionId)
         return { command: "watch_session", sessionId: command.sessionId }
       case "unwatch_session":
         this.unwatchFile(connection, command.sessionId)
@@ -179,18 +179,18 @@ export class LiveSessions {
     )
   }
 
-  private watchFile(connection: ClientConnection, sessionId: string) {
+  private async watchFile(connection: ClientConnection, sessionId: string) {
     const watchers = this.watched.get(sessionId) ?? new Map<ClientConnection, () => void>()
 
     this.watched.set(sessionId, watchers)
 
     if (watchers.has(connection)) return
-    watchers.set(
-      connection,
-      this.options.service.watchSession(sessionId, () =>
-        connection.send({ type: "event", event: { type: "session_file_changed", sessionId } }),
-      ),
+    const { stop, ready } = this.options.service.watchSession(sessionId, () =>
+      connection.send({ type: "event", event: { type: "session_file_changed", sessionId } }),
     )
+
+    watchers.set(connection, stop)
+    await ready
   }
 
   private unwatchFile(connection: ClientConnection, sessionId: string) {
