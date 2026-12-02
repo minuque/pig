@@ -8,7 +8,6 @@ import { reportResults, splitCommandArgs } from "./runner.mjs"
 
 const root = resolve(import.meta.dirname, "../..")
 const touched = process.argv.includes("--touched")
-const fix = process.argv.includes("--fix")
 const sinceIndex = process.argv.indexOf("--since")
 const since = sinceIndex >= 0 ? (process.argv[sinceIndex + 1] ?? "") : undefined
 
@@ -138,11 +137,11 @@ async function fixTouched(scope) {
   )
 
   if (steps.length === 0) {
-    console.log("fix:touched: 无文件需要格式化")
+    console.log("check:touched: 无文件需要修复")
     return
   }
 
-  console.log(`fix:touched: ${steps.map((step) => step.name).join(", ")}`)
+  console.log(`check:touched 修复: ${steps.map((step) => step.name).join(", ")}`)
   const results = []
 
   for (const step of steps) {
@@ -150,12 +149,12 @@ async function fixTouched(scope) {
     results.push({ name: step.name, ...ran })
 
     if (ran.code !== 0) {
-      reportResults("fix:touched", results)
+      reportResults("check:touched 修复", results)
       return
     }
   }
 
-  reportResults("fix:touched", results)
+  reportResults("check:touched 修复", results)
 }
 
 async function checkTouched(scope, files, label = "check:touched") {
@@ -235,19 +234,16 @@ async function checkTouched(scope, files, label = "check:touched") {
   reportResults(label, results)
 }
 
-if (fix && !touched) {
-  console.error("check.mjs: --fix 只配合 --touched 使用，全库请跑 pnpm fix")
-  process.exitCode = 1
-} else if (touched || since) {
+if (touched || since) {
   const { files, scope } = existingTouched()
   const label = since ? `check:since ${since}` : "check:touched"
 
   if (files.length === 0) {
     console.log(`${label}: 无改动，跳过`)
-  } else if (fix) {
-    await fixTouched(scope)
   } else {
-    await checkTouched(scope, files, label)
+    if (touched) await fixTouched(scope)
+
+    if (!process.exitCode) await checkTouched(scope, files, label)
   }
 } else {
   await runAll()

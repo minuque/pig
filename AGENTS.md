@@ -27,10 +27,10 @@
 
 ## 验收
 
-- 代码改动必跑 `pnpm fix:touched` → `pnpm check:touched`（只跑静态分析、类型检查与单测）；文档改动除外。运行时 E2E 在提 PR 或合入 main 后由 CI 运行，需要本地复现时手动跑 `pnpm test:e2e`。
+- 代码改动必跑 `pnpm check:touched`（先修格式与 lint，再跑静态分析、类型检查与单测）；文档改动除外。运行时 E2E 在 push 到 main 后由 CI 运行，需要本地复现时手动跑 `pnpm test:e2e`。
 - 想在 PR 上自动出截图与录屏的旅程：加 `tag: "@evidence"`，用 `covers` 注解写它覆盖的路径前缀，每步用 `checkpoint(page, name, 说明)`；改动命中前缀时 `pr-evidence` workflow 会跑它并原地更新 PR 评论；合并的 PR 保留证据，未合并关闭的清理。
 - 只修本次引入的失败；输入未变不重跑。
-- 发版前必跑 `pnpm check:release`（唯一主动 build 的场景）。
+- 发版走 `pnpm release:publish`，它先跑 `pnpm check` 与 `pnpm test:e2e`，不过不打包上传（唯一主动 build 的场景）。
 - 主进程、preload、窗口改动跑 `pnpm test:electron`；耗时、滚动、流式改动跑 `pnpm test:bench`。
 - 看画面、量动效用 `pnpm probe`：场景写在 `e2e/probe/*.probe.ts`（不入库），产物在 `test-results/probe`；桌面场景用 `e2e/support/desktop.ts` 的 `launchDesktop`。
 - 测试与调试不打扰用户主屏：桌面实例一律走 `launchDesktop`（临时 userData、空闲端口、`PIG_BACKGROUND=1` 透明不抢焦点）；不连接、不操作用户的 dev 实例（默认 Vite 5555、CDP 9999），用户要求时只读。

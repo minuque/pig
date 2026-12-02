@@ -57,8 +57,8 @@
         <figure class="cell">
           <CodeCard>
             <pre class="code">
-pnpm fix:touched
-pnpm check:touched</pre>
+pnpm check:touched
+pnpm test:electron</pre>
           </CodeCard>
 
           <figcaption>代码卡：CodeCard，内边距交给内容</figcaption>

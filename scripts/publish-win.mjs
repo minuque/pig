@@ -100,6 +100,8 @@ const target = run("git", ["rev-parse", "HEAD"], { cwd: root, capture: true }).t
 
 singleRelease()
 
+run("pnpm", ["check"], { cwd: root })
+run("pnpm", ["test:e2e"], { cwd: root })
 run("node", [join(root, "scripts/release-win.mjs")], { cwd: root })
 
 const dir = await mkdtemp(join(tmpdir(), "pig-release-"))
