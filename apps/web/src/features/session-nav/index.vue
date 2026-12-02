@@ -161,12 +161,7 @@ function highlightedCwd(): string | undefined {
 }
 
 useEventListener(window, "keydown", (event) => {
-  if (!(event.ctrlKey || event.metaKey)) return
-
-  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
-    return
-
-  if (event.target instanceof HTMLElement && event.target.isContentEditable) return
+  if (event.defaultPrevented || event.isComposing || !(event.ctrlKey || event.metaKey)) return
 
   const key = event.key.toLowerCase()
 
