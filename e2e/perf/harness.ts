@@ -1,32 +1,7 @@
-import { _electron as electron, chromium, type Browser, type Page } from "@playwright/test"
-import { mkdtemp, rm } from "node:fs/promises"
-import { createRequire } from "node:module"
-import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { chromium, type Browser, type Page } from "@playwright/test"
 
+import { electronPackageVersion, launchDesktop } from "../support/desktop.js"
 import { newBenchContext, prepareBenchPage, WORKBENCH_TIMEOUT_MS } from "./measure.js"
-
-const desktopRoot = join(import.meta.dirname, "../../apps/desktop")
-const desktopRequire = createRequire(join(desktopRoot, "package.json"))
-
-function electronExecutable(): string {
-  const value: unknown = desktopRequire("electron")
-
-  if (typeof value !== "string" || value.length === 0)
-    throw new Error("未解析到 Electron 可执行文件")
-  return value
-}
-
-function electronPackageVersion(): string {
-  const value: unknown = desktopRequire("electron/package.json")
-
-  if (!value || typeof value !== "object" || !("version" in value))
-    throw new Error("未读到 Electron 包版本")
-  const version: unknown = Reflect.get(value, "version")
-
-  if (typeof version !== "string" || version.length === 0) throw new Error("Electron 包版本无效")
-  return version
-}
 
 export type BenchRuntime = "desktop" | "web"
 
@@ -52,27 +27,6 @@ export type BenchHarness = {
   runtimeLabel: string
   open(): Promise<BenchSession>
   close(): Promise<void>
-}
-
-const LIVE_DEV_ENV = new Set([
-  // 外部：tsx 的 --tsconfig 按子进程 cwd 解析相对路径，传给桌面进程会崩
-  "TSX_TSCONFIG_PATH",
-  "ELECTRON_RUN_AS_NODE",
-  "PIG_CDP",
-  "PIG_VITE_PORT",
-  "PIG_GATEWAY_ORIGIN",
-  "GATEWAY_TARGET",
-  "GATEWAY_TOKEN",
-])
-
-function processEnv(extra: Record<string, string>): Record<string, string> {
-  const env: Record<string, string> = {}
-
-  for (const [key, value] of Object.entries(process.env)) {
-    if (value !== undefined && !LIVE_DEV_ENV.has(key)) env[key] = value
-  }
-
-  return Object.assign(env, extra)
 }
 
 export async function createWebHarness(options: {
@@ -123,29 +77,15 @@ export async function createDesktopHarness(options: {
       return runtimeLabel
     },
     async open() {
-      const userData = await mkdtemp(join(tmpdir(), "pig-bench-user-"))
-      const app = await electron.launch({
-        executablePath: electronExecutable(),
-        args: [".", `--user-data-dir=${userData}`],
-        cwd: desktopRoot,
-        env: processEnv({
-          PIG_BENCH: "1",
-          PIG_NO_FOCUS: "1",
-          PIG_CDP: "off",
-          PIG_SESSION_DIR: options.sessionDir,
-          PIG_HOME: options.sessionDir,
-          PIG_CWD: options.workspaceDir,
-        }),
+      const desktop = await launchDesktop({
+        sessionDir: options.sessionDir,
+        workspaceDir: options.workspaceDir,
+        env: { PIG_BENCH: "1" },
         colorScheme: "light",
         timeout: 60_000,
       })
-      const dispose = async () => {
-        try {
-          await app.close()
-        } finally {
-          await rm(userData, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
-        }
-      }
+      const { app } = desktop
+      const dispose = () => desktop.close()
 
       try {
         const page = await app.firstWindow({ timeout: WORKBENCH_TIMEOUT_MS })

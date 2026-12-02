@@ -182,6 +182,6 @@ export function pigCorsHeaders(headers: Headers): Headers {
   return next
 }
 
-export function isNoFocusWindow(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.PIG_NO_FOCUS === "1"
+export function isBackgroundWindow(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.PIG_BACKGROUND === "1"
 }

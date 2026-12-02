@@ -1,7 +1,7 @@
 import { BrowserWindow, nativeTheme, shell, type Input } from "electron"
 
 import { installExternalLinks } from "./external-links.js"
-import { gatewayOriginArg, isDesktopBench, isNoFocusWindow } from "./urls.js"
+import { gatewayOriginArg, isBackgroundWindow, isDesktopBench } from "./urls.js"
 import { stripNativeMenu, windowChromeFor } from "./window-chrome.js"
 import {
   DEFAULT_WINDOW_SIZE,
@@ -26,12 +26,14 @@ export function createMainWindow(
   const chrome = windowChromeFor(process.platform)
   const frame = options.frame ?? { ...DEFAULT_WINDOW_SIZE, isMaximized: false }
   const bench = isDesktopBench()
+  const background = isBackgroundWindow()
   const window = new BrowserWindow({
     title: "pig",
     width: frame.width,
     height: frame.height,
     ...(frame.x !== undefined && frame.y !== undefined ? { x: frame.x, y: frame.y } : {}),
     show: false,
+    skipTaskbar: background,
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#121216" : "#fcfcfd",
     ...chrome,
     webPreferences: {
@@ -57,16 +59,22 @@ export function createMainWindow(
   window.on("maximize", sendMaximized)
   window.on("unmaximize", sendMaximized)
 
-  if (options.persistState && !bench) persistWindowState(window, options.persistState)
-
-  if (bench) {
-    window.setPosition(BENCH_WINDOW_BOUND, BENCH_WINDOW_BOUND)
-    window.webContents.setBackgroundThrottling(false)
+  if (options.persistState && !bench && !background) {
+    persistWindowState(window, options.persistState)
   }
 
-  if (frame.isMaximized && !bench) window.maximize()
+  if (bench) window.setPosition(BENCH_WINDOW_BOUND, BENCH_WINDOW_BOUND)
 
-  if (isNoFocusWindow()) window.showInactive()
+  if (bench || background) window.webContents.setBackgroundThrottling(false)
+
+  if (background) {
+    window.setOpacity(0)
+    window.setIgnoreMouseEvents(true)
+  }
+
+  if (frame.isMaximized && !bench && !background) window.maximize()
+
+  if (background) window.showInactive()
   else window.show()
   return window
 }

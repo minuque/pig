@@ -1,34 +1,11 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises"
-import { createRequire } from "node:module"
-import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { expect, test } from "@playwright/test"
 
-import { expect, test, _electron as electron } from "@playwright/test"
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
-const desktopRoot = join(root, "apps/desktop")
-const VITE_PORT = 5598
-const desktopRequire = createRequire(join(desktopRoot, "package.json"))
+import { launchDesktop } from "../support/desktop.js"
 
 test.skip(process.platform === "darwin", "macOS 用原生红绿灯，不渲染自画窗控")
 
 test("自画窗控经 IPC 操作真实窗口", async () => {
-  const sessionDir = await mkdtemp(join(tmpdir(), "pig-window-controls-"))
-  await writeFile(join(sessionDir, "preferences.json"), JSON.stringify({ onboarded: true }))
-  const app = await electron.launch({
-    executablePath: desktopRequire("electron") as string,
-    args: [".", "--", "--dev", `--port=${VITE_PORT}`],
-    cwd: desktopRoot,
-    env: {
-      ...process.env,
-      PIG_CDP: "0",
-      PIG_VITE_PORT: String(VITE_PORT),
-      PIG_SESSION_DIR: sessionDir,
-      PIG_HOME: sessionDir,
-      PIG_CWD: sessionDir,
-    },
-  })
+  const { app, close } = await launchDesktop({ dev: true })
   const isMaximized = () =>
     app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isMaximized() ?? false)
 
@@ -58,7 +35,6 @@ test("自画窗控经 IPC 操作真实窗口", async () => {
     await page.locator('[data-window-control="close"]').click()
     await closed
   } finally {
-    await app.close()
-    await rm(sessionDir, { recursive: true, force: true })
+    await close()
   }
 })
