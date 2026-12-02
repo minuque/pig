@@ -180,6 +180,79 @@
   }
 }
 
+@keyframes motion-copy-front {
+  50% {
+    translate: 1px 1px;
+  }
+}
+
+@keyframes motion-copy-back {
+  50% {
+    translate: -0.9px -0.9px;
+  }
+}
+
+@keyframes motion-sidebar-close {
+  40% {
+    translate: -3.5px 0;
+  }
+
+  75% {
+    translate: 0.3px 0;
+  }
+}
+
+@keyframes motion-sidebar-open {
+  40% {
+    translate: 3.5px 0;
+  }
+
+  75% {
+    translate: -0.3px 0;
+  }
+}
+
+@keyframes motion-plus-turn {
+  to {
+    rotate: 90deg;
+  }
+}
+
+@keyframes motion-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-copy:hover svg > rect {
+    animation: motion-copy-front var(--duration-slow) var(--ease-in-out);
+  }
+
+  .motion-copy:hover svg > path {
+    animation: motion-copy-back var(--duration-slow) var(--ease-in-out);
+  }
+
+  .motion-sidebar-close:hover svg > path {
+    animation: motion-sidebar-close var(--duration-slower) var(--ease-in-out);
+  }
+
+  .motion-sidebar-open:hover svg > path {
+    animation: motion-sidebar-open var(--duration-slower) var(--ease-in-out);
+  }
+
+  .motion-plus:hover svg > path:not(:first-child) {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    animation: motion-plus-turn var(--duration-slower) var(--ease-spring);
+  }
+
+  .motion-draw > path {
+    stroke-dasharray: 24;
+    animation: motion-draw var(--duration-slow) var(--ease-out);
+  }
+}
+
 .edge-veil-top,
 .edge-veil-bottom {
   position: sticky;

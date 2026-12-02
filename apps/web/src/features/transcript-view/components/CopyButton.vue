@@ -11,11 +11,11 @@
     size="s"
     variant="ghost"
     :color="tone"
-    class="copy-button"
+    class="copy-button motion-copy"
     :aria-label="copyLabel"
     @click.stop="copy"
   >
-    <CheckIcon v-if="status === 'copied'" class="size-icon motion-blur-in" />
+    <CheckIcon v-if="status === 'copied'" class="size-icon motion-draw" />
     <CopyIcon v-else :class="['size-icon', { 'motion-blur-in': swapped }]" />
   </IconButton>
 </template>

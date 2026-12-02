@@ -6,7 +6,7 @@
           <template #render="{ props: part }">
             <IconButton
               v-bind="part"
-              class="nav-btn"
+              class="nav-btn motion-sidebar-close"
               type="button"
               size="m"
               variant="ghost"
@@ -27,7 +27,7 @@
         <template #render="{ props: item }">
           <Button
             v-bind="item"
-            class="nav-primary"
+            class="nav-primary motion-plus"
             type="button"
             size="m"
             variant="ghost"

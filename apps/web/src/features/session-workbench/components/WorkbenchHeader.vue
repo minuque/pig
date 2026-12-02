@@ -6,7 +6,7 @@
           <template #render="{ props: part }">
             <IconButton
               v-bind="part"
-              class="header-toggle"
+              class="header-toggle motion-sidebar-open"
               :class="{ 'is-stowed': sbState === 'expanded' }"
               type="button"
               size="m"

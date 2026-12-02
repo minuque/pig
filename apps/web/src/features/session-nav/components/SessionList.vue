@@ -67,7 +67,12 @@
             <template #art><HairlineArt figure="basket" /></template>
 
             <template #actions>
-              <Button variant="outline" color="neutral" class="new-session" @click="emit('create')">
+              <Button
+                variant="outline"
+                color="neutral"
+                class="new-session motion-plus"
+                @click="emit('create')"
+              >
                 <MessageCirclePlusIcon class="size-icon" />
                 {{ t("session.newSession") }}
               </Button>
