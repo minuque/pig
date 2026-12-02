@@ -1,6 +1,6 @@
 # Design System: pig 工作台
 
-只记偏好与规则。token 取值、组件外观与整页效果以 design-lab（`/design`）为准，本文不抄数值。
+只记偏好与规则。token 取值、组件外观与整页效果以 design-lab（`/design`）为准，本文不抄数值。新规则须用户提出或确认，每条不超过两行，先合并已有条目。design-lab 业务场景只维护整页 demo（`features/design-lab/demos/FullPageDemo.vue`），新场景加进它的 fixture。
 
 ## 偏好
 

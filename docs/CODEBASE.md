@@ -87,6 +87,8 @@ lib/             多处生产消费，或有单测的纯逻辑
 
 `packages/ui/test/` 与 `apps/web/test/` 镜像各自 `src/` 分层：`packages/ui/test/` 测 `@pig/ui` 样式与组件，`apps/web/test/features/<module>/` 对 `features/<module>/`，`apps/web/test/style/` 对 `style/`。根级只放 `setup.ts`。测 `src` 根文件的用例用相对路径。整页浏览器旅程不要放进本目录，写到仓库根 `e2e/`。
 
+单测只验证产品假设和数据路径（编排与状态转换），只测实现细节的不写。不写恒真断言（已删除的类名、路由、属性不存在），同一用例不重复断言同一事实；删功能时连同针对它的负断言一起删。
+
 ## apps/desktop
 
 ```
@@ -141,8 +143,12 @@ SDK 跟版：
 
 按界面区域分目录：`startup/` 启动与错误页，`sidebar/` 侧栏与目录，`conversation/` 会话与回合，`composer/` 输入卡，`workbench/` 面板，`settings/` 设置页。共用的夹具与替身放 `support/`，桌面壳冒烟在 `electron/`，性能基准在 `perf/`。新用例放进它测的区域。
 
+只收失败会破坏产品核心形态、本机资产持久化、多会话/外部协作或安全边界的旅程；微交互、排版、控件细节、单测已覆盖的规则与历史 bug 像素回归不进来。新验证先并入已有主干旅程，不拆子集重复用例。
+
+起桌面实例一律用 `support/desktop.ts` 的 `launchDesktop`：临时 userData 与 `PIG_HOME`、空闲 Vite 端口、关闭 CDP、`PIG_BACKGROUND=1`（窗口透明、点击穿透、不抢焦点）。`pnpm probe` 跑 `probe/*.probe.ts`（不入库），不减弱动效，截图、录屏与 trace 落在 `test-results/probe`。PR 上要自动出截图与录屏的旅程加 `tag: "@evidence"`，用 `covers` 注解写覆盖的路径前缀，每步 `checkpoint(page, name, 说明)`，由 `pr-evidence` workflow 运行。
+
 ## scripts 与 docs
 
-`scripts/` 放 `pnpm check` 与构建发版的入口：`check/` 是检查编排与脏路径映射（`scope.mjs`），`arch/` 是架构看板生成器，其余是开发、打包、发版与 worktree 准备脚本。
+`scripts/` 放 `pnpm check` 与构建发版的入口：`check/` 是检查编排与脏路径映射（`scope.mjs`），`arch/` 是架构看板生成器，其余是开发、打包、发版与 worktree 准备脚本。需要隔离时 `git worktree add ../<name> -b <branch>`，再在源仓库跑 `pnpm setup:worktree ../<name>`；在 worktree 里跑 bench/e2e 时 cwd 必须是它。
 
 架构看板：`pnpm arch` 扫描源码生成 `docs/architecture/dist/index.html`（不提交），含总览、依赖分层地图、数据流与接口表。数据流手写在 `docs/architecture/flows.ts`，每步的 `ref` 指向真实代码，`pnpm check` 校验它们仍然存在。依赖的分层手写在 `docs/architecture/layers.ts`，新增模块没归层时 `pnpm arch` 报错。
