@@ -82,13 +82,32 @@ function askQuestion(raw: JsonValue): BoardQuestion | undefined {
   }
 }
 
+function askCallInput(
+  items: readonly TranscriptItem[],
+  before: number,
+  toolCallId: string,
+): JsonValue | undefined {
+  for (let index = before - 1; index >= 0; index -= 1) {
+    const item = items[index]
+
+    if (item?.role !== "assistant") continue
+    const part = item.content.find(
+      (block) => block.type === "toolCall" && block.toolCallId === toolCallId,
+    )
+
+    if (part?.type === "toolCall") return part.input
+  }
+
+  return undefined
+}
+
 export function askBoard(items: readonly TranscriptItem[]): Board | undefined {
   const index = items.findLastIndex((item) => item.role === "tool" && item.toolName === ASK_TOOL)
   const call = items[index]
 
   if (call?.role !== "tool" || items.slice(index + 1).some((item) => item.role !== "system"))
     return undefined
-  const raw = record(call.input)?.questions
+  const raw = record(askCallInput(items, index, call.toolCallId) ?? call.input)?.questions
   const questions = (Array.isArray(raw) ? raw : []).flatMap((entry) => askQuestion(entry) ?? [])
   return questions.length ? { source: "ask", id: call.toolCallId, questions } : undefined
 }

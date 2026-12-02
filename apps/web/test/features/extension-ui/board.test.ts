@@ -57,6 +57,25 @@ describe("提问浮板", () => {
     ).toBeUndefined()
   })
 
+  it("历史记录里工具条目的 input 被省掉时，从助手消息的 toolCall 取问题", () => {
+    const assistant = {
+      id: "a1",
+      role: "assistant",
+      content: [
+        {
+          type: "toolCall",
+          toolCallId: "call-1",
+          toolName: "ask_user_question",
+          input: { questions },
+        },
+      ],
+      timestamp: 1,
+      status: "complete",
+    } as unknown as TranscriptItem
+
+    expect(askBoard([assistant, askCall({})])?.questions).toHaveLength(2)
+  })
+
   it("回答拼成一条用户消息：每题一行，自己写的优先，多选用顿号", () => {
     const board = askBoard([askCall({ questions })])!
 
