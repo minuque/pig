@@ -124,7 +124,7 @@ export { shouldSubmitOnKeydown } from "@features/composer/hooks/use-composer-sho
 </script>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue"
+import { computed, nextTick, ref, useTemplateRef } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { Button } from "@pig/ui/button"
 import { Kbd } from "@pig/ui/kbd"
@@ -199,7 +199,10 @@ const shortcuts = useComposerShortcuts({
   pasteFiles: (files) => emit("pasteFiles", files),
   atStart: () => field.value?.isAtStart() ?? true,
   atEnd: () => field.value?.isAtEnd() ?? true,
-  historyPrev: () => emit("historyPrev"),
+  historyPrev: () => {
+    emit("historyPrev")
+    void nextTick(() => field.value?.focusStart())
+  },
   historyNext: () => emit("historyNext"),
 })
 

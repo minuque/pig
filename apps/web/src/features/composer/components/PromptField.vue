@@ -202,6 +202,10 @@ function focus() {
   editor.value?.commands.focus("end")
 }
 
+function focusStart() {
+  editor.value?.commands.focus("start")
+}
+
 function blur() {
   editor.value?.commands.blur()
 }
@@ -239,6 +243,7 @@ defineExpose({
   triggerEditor,
   markdownOffset,
   focus,
+  focusStart,
   blur,
   insertChip,
   insertMarkdown,
