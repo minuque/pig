@@ -20,49 +20,20 @@
 
       <TooltipContent>{{ control.label }}</TooltipContent>
     </Tooltip>
-
-    <AlertDialog v-model:open="closeOpen">
-      <AlertDialogContent class="close-dialog">
-        <AlertDialogHeader>
-          <AlertDialogTitle>{{ t("window.closeTitle") }}</AlertDialogTitle>
-          <AlertDialogDescription>{{ t("window.closeBody") }}</AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <AlertDialogFooter>
-          <AlertDialogCancel>{{ t("common.cancel") }}</AlertDialogCancel>
-
-          <AlertDialogAction color="danger" @click="bridge.close()">
-            {{ t("window.close") }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onScopeDispose, ref } from "vue"
 import { CopyIcon, MinusIcon, SquareIcon, XIcon } from "@components/icons/index.js"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@pig/ui/alert-dialog"
 import { IconButton } from "@pig/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 import { useI18n } from "@i18n/index.js"
 
-const props = defineProps<{ hasRunningSessions?: boolean | undefined }>()
 const platform = document.documentElement.dataset.pigDesktopPlatform
 const bridge = platform === "win32" || platform === "linux" ? window.pigDesktop?.window : undefined
 const { t } = useI18n()
 const maximized = ref(false)
-const closeOpen = ref(false)
 
 if (bridge) {
   void bridge.isMaximized().then((value) => (maximized.value = value))
@@ -89,7 +60,7 @@ const controls = computed(() => [
     label: t("window.close"),
     icon: XIcon,
     iconClass: "size-icon-lg",
-    run: () => (props.hasRunningSessions ? (closeOpen.value = true) : bridge?.close()),
+    run: () => bridge?.close(),
   },
 ])
 </script>
@@ -116,11 +87,5 @@ const controls = computed(() => [
 
 [data-window-control="close"]:is(:hover, :focus-visible) svg {
   color: inherit;
-}
-
-@media (min-width: 640px) {
-  .close-dialog {
-    max-inline-size: 28rem;
-  }
 }
 </style>

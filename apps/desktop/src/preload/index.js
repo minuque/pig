@@ -72,6 +72,18 @@ contextBridge.exposeInMainWorld("pigDesktop", {
     close() {
       ipcRenderer.send("pig:window:close")
     },
+    forceClose() {
+      ipcRenderer.send("pig:window:force-close")
+    },
+    setCloseGuard(guarded) {
+      ipcRenderer.send("pig:window:close-guard", Boolean(guarded))
+    },
+    onCloseRequested(listener) {
+      const handler = () => listener()
+
+      ipcRenderer.on("pig:window:close-requested", handler)
+      return () => ipcRenderer.removeListener("pig:window:close-requested", handler)
+    },
     isMaximized() {
       return ipcRenderer.invoke("pig:window:is-maximized")
     },

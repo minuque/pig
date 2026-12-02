@@ -54,6 +54,9 @@ interface Window {
       minimize(): void
       toggleMaximize(): void
       close(): void
+      forceClose(): void
+      setCloseGuard(guarded: boolean): void
+      onCloseRequested(listener: () => void): () => void
       isMaximized(): Promise<boolean>
       onMaximizedChange(listener: (maximized: boolean) => void): () => void
     }

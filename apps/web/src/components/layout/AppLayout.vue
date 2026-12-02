@@ -41,7 +41,9 @@
       </ResizablePanel>
     </Resizable>
 
-    <WindowControls :has-running-sessions="hasRunningSessions" />
+    <WindowControls />
+
+    <CloseGuard :has-running-sessions="hasRunningSessions ?? false" />
   </div>
 </template>
 
@@ -65,6 +67,7 @@ import {
   useLeftPanel,
 } from "@components/layout/hooks/use-left-panel.js"
 import { ResizeHandle } from "@pig/ui/resize-handle"
+import CloseGuard from "@components/layout/CloseGuard.vue"
 import WindowControls from "@components/layout/WindowControls.vue"
 import { usePanelSlide } from "@components/layout/hooks/use-panel-slide.js"
 

@@ -28,7 +28,7 @@ import { connectGateway, type GatewayProcess } from "./gateway-process.js"
 import { createMainWindow } from "./window.js"
 import { loadWithRetry } from "./load-retry.js"
 import { parseThemeColor } from "./theme-color.js"
-import { registerWindowControls } from "./window-controls.js"
+import { guardWindowClose, registerWindowControls } from "./window-controls.js"
 import { registerUpdater } from "./updater.js"
 import { resolveWebRoot } from "./paths.js"
 import {
@@ -37,6 +37,18 @@ import {
   windowStatePath,
   writeWindowStateFile,
 } from "./window-state.js"
+
+const primaryInstance = app.requestSingleInstanceLock()
+
+if (!primaryInstance) app.exit(0)
+
+app.on("second-instance", () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return
+
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.show()
+  mainWindow.focus()
+})
 
 registerPigScheme()
 
@@ -156,6 +168,7 @@ app.on("before-quit", (event) => {
 })
 
 void app.whenReady().then(async () => {
+  if (!primaryInstance) return
   Menu.setApplicationMenu(null)
 
   try {
@@ -208,6 +221,7 @@ void app.whenReady().then(async () => {
       frame,
       persistState: (state) => writeWindowStateFile(stateFile, state),
     })
+    guardWindowClose(mainWindow)
 
     const origin = isDev ? viteDevOrigin() : pigAppUrl()
     process.env.PIG_GATEWAY_ORIGIN = origin

@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { app, ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from "electron"
 import updaterModule from "electron-updater"
+import { allowWindowClose } from "./window-controls.js"
 
 export type UpdatePhase =
   | "idle"
@@ -160,6 +161,7 @@ export function registerUpdater(
 
   ipcMain.handle("pig:update:install", async (event) => {
     if (!owned(event) || state.phase !== "ready") return
+    allowWindowClose()
 
     if (!feed) {
       getWindow()?.hide()
