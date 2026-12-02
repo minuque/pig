@@ -32,7 +32,7 @@
                   <NumberPop :value="status.count.value" />
                   {{ status.count.noun }}
                 </template>
-                <span v-if="duration" class="tool-run-time">{{ duration }}</span>
+                <span v-if="duration && !soleThought" class="tool-run-time">{{ duration }}</span>
                 <span v-if="status?.tokens" class="tool-run-time">
                   ·
                   <FlowNumber :value="status.tokens" :format="tokensLabel" />
