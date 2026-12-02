@@ -104,7 +104,12 @@ const { resizing, onLayoutCommit } = usePanelSlide({
 provide(leftPanelKey, { leftOpen, sbState, setSbState, toggle, isNarrow, resizing })
 
 useEventListener(window, "keydown", (event) => {
-  if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "b") return
+  if (
+    event.defaultPrevented ||
+    !(event.ctrlKey || event.metaKey) ||
+    event.key.toLowerCase() !== "b"
+  )
+    return
   event.preventDefault()
   toggle()
 })
