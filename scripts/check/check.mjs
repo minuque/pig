@@ -80,32 +80,25 @@ const CHECK_STEPS = [
   { name: "css-tokens", args: ["exec", "node", "scripts/check/css-tokens.mjs"] },
 ]
 
-function committedFiles(ref) {
-  const opts = { cwd: root, encoding: "utf8", windowsHide: true }
-  const ran = spawnSync("git", ["diff", "--name-only", `${ref}..HEAD`], opts)
+function gitNames(args) {
+  const ran = spawnSync("git", args, { cwd: root, encoding: "utf8", windowsHide: true })
 
-  if (ran.status !== 0) {
-    console.warn(`check: --since ${ref} 取不到提交范围，只查未提交改动`)
-    return []
-  }
-
-  return ran.stdout.split(/\r?\n/)
+  return ran.status === 0 ? ran.stdout.split(/\r?\n/) : undefined
 }
 
-function dirtyFiles() {
-  const opts = { cwd: root, encoding: "utf8", windowsHide: true }
-  const names = [
-    ...spawnSync("git", ["diff", "--name-only"], opts).stdout.split(/\r?\n/),
-    ...spawnSync("git", ["diff", "--name-only", "--cached"], opts).stdout.split(/\r?\n/),
-    ...spawnSync("git", ["ls-files", "--others", "--exclude-standard"], opts).stdout.split(/\r?\n/),
-  ]
+function touchedFiles() {
+  const names = since
+    ? gitNames(["diff", "--name-only", `${since}..HEAD`])
+    : [
+        ...(gitNames(["diff", "--name-only"]) ?? []),
+        ...(gitNames(["diff", "--name-only", "--cached"]) ?? []),
+        ...(gitNames(["ls-files", "--others", "--exclude-standard"]) ?? []),
+      ]
 
-  if (since) names.push(...committedFiles(since))
-  return [...new Set(names.map((line) => line.trim()).filter(Boolean))]
+  return names && [...new Set(names.map((line) => line.trim()).filter(Boolean))]
 }
 
-function existingTouched() {
-  const files = dirtyFiles()
+function existingTouched(files) {
   const scope = classifyTouched(files)
   const keep = (list) => list.filter((file) => existsSync(resolve(root, file)))
 
@@ -234,8 +227,13 @@ async function checkTouched(scope, files, label = "check:touched") {
   reportResults(label, results)
 }
 
-if (touched || since) {
-  const { files, scope } = existingTouched()
+const files = touched || since ? touchedFiles() : undefined
+
+if (files === undefined && since) {
+  console.warn(`check: --since ${since} 取不到提交范围，改跑全量检查`)
+  await runAll()
+} else if (files) {
+  const { scope } = existingTouched(files)
   const label = since ? `check:since ${since}` : "check:touched"
 
   if (files.length === 0) {
