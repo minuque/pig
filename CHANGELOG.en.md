@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.9
+
+### Improved
+
+- The "Updated to" notice now appears after the startup screen ends instead of over it
+- The Prompt templates page in Settings is now called Prompts, in both languages
+
 ## 0.1.8
 
 ### Added
