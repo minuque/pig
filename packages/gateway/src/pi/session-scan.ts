@@ -1,6 +1,6 @@
 import { createReadStream } from "node:fs"
 import { createInterface } from "node:readline"
-import { ASK_TOOL, type SessionCard } from "@pig/protocol"
+import { ASK_ANSWERS_ENTRY, ASK_TOOL, type SessionCard } from "@pig/protocol"
 
 const FIRST_MESSAGE_MAX_CHARS = 256
 
@@ -35,7 +35,7 @@ type BranchNode =
       stopReason?: string | undefined
       hasText: boolean
       toolCallIds?: string[] | undefined
-      asks?: true
+      askCallIds?: string[] | undefined
     }
   | {
       id?: string | undefined
@@ -119,18 +119,32 @@ function trimFirstMessage(text: string): string | undefined {
   return text.length > FIRST_MESSAGE_MAX_CHARS ? text.slice(0, FIRST_MESSAGE_MAX_CHARS) : text
 }
 
-function asksUser(message: Record<string, unknown>): boolean {
+function askCallIds(message: Record<string, unknown>): string[] | undefined {
   const content = message.content
-  return (
-    Array.isArray(content) &&
-    content.some(
-      (block) =>
-        block &&
-        typeof block === "object" &&
-        (block as { type?: unknown }).type === "toolCall" &&
-        (block as { name?: unknown }).name === ASK_TOOL,
-    )
-  )
+
+  if (!Array.isArray(content)) return undefined
+  const ids = content.flatMap((block) => {
+    const call = block as { type?: unknown; name?: unknown; id?: unknown } | null
+    return call?.type === "toolCall" && call.name === ASK_TOOL && typeof call.id === "string"
+      ? [call.id]
+      : []
+  })
+  return ids.length > 0 ? ids : undefined
+}
+
+function answeredAskId(entry: Record<string, unknown>): string | undefined {
+  if (entry.type === "custom" && entry.customType === ASK_ANSWERS_ENTRY) {
+    const id = (entry.data as { toolCallId?: unknown } | undefined)?.toolCallId
+    return typeof id === "string" ? id : undefined
+  }
+
+  const message = entry.type === "message" ? (entry.message as Record<string, unknown>) : undefined
+
+  if (message?.role !== "toolResult" || typeof message.toolCallId !== "string") return undefined
+  const details = message.details as { answers?: unknown; cancelled?: unknown } | undefined
+  return Array.isArray(details?.answers) || details?.cancelled === true
+    ? message.toolCallId
+    : undefined
 }
 
 function toBranchNode(entry: Record<string, unknown>): BranchNode {
@@ -159,7 +173,7 @@ function toBranchNode(entry: Record<string, unknown>): BranchNode {
         ...(typeof message.stopReason === "string" ? { stopReason: message.stopReason } : {}),
         hasText: hasAssistantText(message),
         ...(toolCallIds ? { toolCallIds } : {}),
-        ...(asksUser(message) ? { asks: true as const } : {}),
+        ...(askCallIds(message) ? { askCallIds: askCallIds(message) } : {}),
       }
     }
 
@@ -174,7 +188,7 @@ function toBranchNode(entry: Record<string, unknown>): BranchNode {
   return { id, parentId, kind: "other" }
 }
 
-function awaitingAnswer(branch: readonly BranchNode[]): boolean {
+function awaitingAnswer(branch: readonly BranchNode[], answered: ReadonlySet<string>): boolean {
   for (let index = branch.length - 1; index >= 0; index -= 1) {
     const node = branch[index]!
 
@@ -182,7 +196,7 @@ function awaitingAnswer(branch: readonly BranchNode[]): boolean {
       continue
 
     if (node.kind === "assistant" && !node.hasText && !node.toolCallIds) continue
-    return node.kind === "assistant" && node.asks === true
+    return node.kind === "assistant" && !!node.askCallIds?.some((id) => !answered.has(id))
   }
 
   return false
@@ -273,6 +287,7 @@ class SessionScanner {
   private modified: number | undefined
   private subagent = false
   private readonly nodes: BranchNode[] = []
+  private readonly answeredAsks = new Set<string>()
 
   feed(line: string): boolean {
     if (this.rejected) return false
@@ -312,6 +327,9 @@ class SessionScanner {
       }
     }
 
+    const answered = answeredAskId(entry)
+
+    if (answered) this.answeredAsks.add(answered)
     this.nodes.push(toBranchNode(entry))
     return true
   }
@@ -337,7 +355,7 @@ class SessionScanner {
       ...(this.subagent ? { subagent: true as const } : {}),
       modified: new Date(this.modified ?? fallbackModified.getTime()),
       card: computeBranchCard(header.id, branch, this.firstMessage),
-      ...(awaitingAnswer(branch) ? { awaitingAnswer: true as const } : {}),
+      ...(awaitingAnswer(branch, this.answeredAsks) ? { awaitingAnswer: true as const } : {}),
     }
   }
 }

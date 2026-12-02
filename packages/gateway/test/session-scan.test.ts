@@ -40,6 +40,26 @@ describe("indexSessionText", () => {
     )
   })
 
+  it("提问在工具内已经答过，即使助手随后中止也不算待回答", () => {
+    const answered = {
+      ...askResult("r1", "a1"),
+      message: {
+        ...askResult("r1", "a1").message,
+        details: { answers: [{ questionIndex: 0, answer: "main" }], cancelled: false },
+      },
+    }
+    const aborted = {
+      type: "message",
+      id: "a2",
+      parentId: "r1",
+      message: { role: "assistant", content: [], stopReason: "aborted" },
+    }
+
+    expect(index([user("u1", null), ask("a1", "u1"), answered, aborted])?.awaitingAnswer).toBe(
+      undefined,
+    )
+  })
+
   it("提问之后用户已经回话就不再待回答", () => {
     expect(
       index([user("u1", null), ask("a1", "u1"), askResult("r1", "a1"), user("u2", "r1")])

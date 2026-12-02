@@ -15,6 +15,7 @@ interface WaitingSource {
   dialogs: ExtensionUiContext["dialogs"]
   isReady(id: string): boolean
   transcriptFor(id: string): readonly TranscriptItem[]
+  includeStored: boolean
 }
 
 export function waitingSessions(source: WaitingSource) {
@@ -27,7 +28,9 @@ export function waitingSessions(source: WaitingSource) {
 
     for (const { id, awaitingAnswer } of source.sessions.value) {
       if (waiting.has(id)) continue
-      const asking = source.isReady(id) ? askBoard(source.transcriptFor(id)) : awaitingAnswer
+      const asking = source.isReady(id)
+        ? askBoard(source.transcriptFor(id))
+        : source.includeStored && awaitingAnswer
 
       if (asking) waiting.set(id, "answer")
     }

@@ -207,12 +207,13 @@ const extensionUi = provideExtensionUi(pi, session, host, {
   setTitle: setDocumentBaseTitle,
   openSession: (id) => nav.openSession(id),
 })
-const waiting = waitingSessions({
+const waitingSource = {
   sessions: pi.sessions,
   dialogs: extensionUi.dialogs,
   isReady: hub.history.isReady,
   transcriptFor: hub.history.transcriptFor,
-})
+}
+const waiting = waitingSessions({ ...waitingSource, includeStored: true })
 const nav = provideNav(pi, cwd, session, waiting)
 const hasRunningSessions = computed(
   () => nav.runningIds.value.size > 0 || session.turnPending.value,
@@ -248,7 +249,7 @@ watchEffect(() => {
   )
 })
 
-useWaitingNotices(waiting, {
+useWaitingNotices(waitingSessions({ ...waitingSource, includeStored: false }), {
   sessions: pi.sessions,
   shownIds: computed(() => [session.sessionId.value]),
   open: (id) => nav.openSession(id),
