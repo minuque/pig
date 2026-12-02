@@ -48,7 +48,7 @@ function useQuestionBoardState(session: BoardSession) {
   const complete = computed(
     () => current.value.length > 0 && current.value.every((answer) => answered(answer)),
   )
-  let stash: string | undefined
+  const stashes = new Map<string, string>()
   let timer: ReturnType<typeof setTimeout> | undefined
 
   function setAnswer(next: BoardAnswer) {
@@ -68,13 +68,13 @@ function useQuestionBoardState(session: BoardSession) {
   }
 
   watch(
-    () => board.value?.id,
-    (id, previous) => {
-      if (id && previous === undefined) stash = session.prompt.value
+    () => [session.sessionId.value ?? "", board.value?.id] as const,
+    ([key, id]) => {
+      if (id && !stashes.has(key)) stashes.set(key, session.prompt.value)
 
-      if (!id) {
-        if (stash !== undefined) session.prompt.value = stash
-        stash = undefined
+      if (!id && stashes.has(key)) {
+        session.prompt.value = stashes.get(key) ?? ""
+        stashes.delete(key)
       }
     },
     { immediate: true },
@@ -188,24 +188,23 @@ function useQuestionBoardState(session: BoardSession) {
 
     if (!active || !q) return undefined
 
-    if (q.reply === "none")
-      return {
-        locked: true,
-        placeholder: t("extensionUi.pickAbove"),
-        label: t("extensionUi.pick"),
-        ready: false,
-      }
-
     if (active.source === "extension")
-      return {
-        locked: false,
-        placeholder: q.placeholder,
-        label: t("extensionUi.submit"),
-        ready: true,
-      }
+      return q.reply === "none"
+        ? {
+            locked: true,
+            placeholder: t("extensionUi.pickAbove"),
+            label: t("extensionUi.pick"),
+            ready: false,
+          }
+        : {
+            locked: false,
+            placeholder: q.placeholder,
+            label: t("extensionUi.submit"),
+            ready: true,
+          }
     return {
-      locked: false,
-      placeholder: undefined,
+      locked: q.reply === "none",
+      placeholder: q.reply === "none" ? t("extensionUi.pickAbove") : undefined,
       label: complete.value ? t("extensionUi.submit") : t("extensionUi.nextQuestion"),
       ready: answered(current.value[index.value]) || complete.value,
     }

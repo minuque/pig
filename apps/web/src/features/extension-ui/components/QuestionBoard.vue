@@ -92,7 +92,10 @@
       </ListboxItem>
     </Listbox>
 
-    <footer v-if="action && !action.locked" class="board-foot">
+    <footer
+      v-if="action && (!action.locked || board.board.value.source === 'ask')"
+      class="board-foot"
+    >
       <Button size="s" :disabled="!action.ready" @click="board.submit">{{ action.label }}</Button>
     </footer>
   </section>
@@ -148,6 +151,8 @@ useEventListener(
       !props.active ||
       !el ||
       event.defaultPrevented ||
+      event.isComposing ||
+      event.keyCode === 229 ||
       event.ctrlKey ||
       event.metaKey ||
       event.altKey
