@@ -78,7 +78,7 @@
                               v-if="openPath"
                               class="rail-value rail-link"
                               color="neutral"
-                              underline="always"
+                              underline="hover"
                               underline-style="dashed"
                               @click="openCwd(cwd)"
                             >
