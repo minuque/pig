@@ -25,15 +25,14 @@
                       {{ shownVerb }}
                     </span>
 
-                    <OverflowTooltip
+                    <span
                       v-if="target.text"
                       class="tool-row-target"
                       :class="{ 'is-openable': openable }"
-                      :text="target.text"
-                      :content="target.path || target.text"
-                      :always="Boolean(target.path && target.path !== target.text)"
                       @click="openable && openTarget($event)"
-                    />
+                    >
+                      {{ target.text }}
+                    </span>
 
                     <span v-if="readRange" class="tool-row-range">({{ readRange }})</span>
                   </span>
@@ -82,7 +81,6 @@ import { computed, inject } from "vue"
 import { ChevronRightIcon } from "@components/icons/index.js"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
 import { RollText } from "@pig/ui/roll-text"
-import { OverflowTooltip } from "@pig/ui/tooltip"
 import ToolCommandBody from "@features/transcript-view/components/tool/ToolCommandBody.vue"
 import ToolFileBody from "@features/transcript-view/components/tool/ToolFileBody.vue"
 import ToolGenericBody from "@features/transcript-view/components/tool/ToolGenericBody.vue"
