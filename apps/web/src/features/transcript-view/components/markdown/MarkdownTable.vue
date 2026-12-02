@@ -29,7 +29,7 @@
       :title="previewTitle"
       :meta="previewMeta"
     >
-      <TableRoot variant="surface" size="m" class="md-table-root is-preview"><slot /></TableRoot>
+      <TableRoot variant="ghost" size="m" class="md-table-root is-preview"><slot /></TableRoot>
     </PreviewDialog>
   </div>
 </template>
@@ -104,9 +104,9 @@ function openPreview() {
 
 <style>
 .md-table-dialog[data-slot="dialog-content"] {
-  width: min(88vw, var(--dialog-width-lg));
+  width: fit-content;
+  min-width: min(88vw, var(--dialog-width-sm));
   max-width: min(88vw, var(--dialog-width-lg));
-  height: auto;
   max-height: min(85vh, var(--dialog-height-lg));
 }
 </style>
