@@ -142,6 +142,7 @@ const share = (tokens: number) =>
   gap: var(--space-xs);
   min-inline-size: 216px;
   color: var(--fg-secondary);
+  text-align: start;
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
 }

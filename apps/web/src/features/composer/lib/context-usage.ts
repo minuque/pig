@@ -7,7 +7,9 @@ export function formatTokenCount(tokens: number): string {
   const kilo = abs / 1000
 
   if (abs < 100_000) return `${kilo.toFixed(1)}K`
-  return `${Math.round(kilo)}K`
+
+  if (abs < 999_500) return `${Math.round(kilo)}K`
+  return `${Number((abs / 1_000_000).toFixed(2))}M`
 }
 
 export function segmentShare(tokens: number, window: number): number {
