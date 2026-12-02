@@ -28,6 +28,7 @@
                       'is-placeholder': placeholder,
                       'is-settled': settled,
                       'is-working': variant === 'card' && startedAt !== undefined,
+                      'is-draft': !placeholder && foot?.draft,
                       renaming,
                     },
                   ]"
@@ -200,6 +201,7 @@ const emit = defineEmits<{
   settle: [id: string]
   unsettle: [id: string]
   archive: [id: string]
+  discardDraft: [id: string]
   sweepStart: [event: PointerEvent]
 }>()
 const { t } = useI18n()
@@ -231,6 +233,7 @@ const slotProps = computed(() => ({
 const slotEvents = {
   settle: () => emit("settle", props.session.id),
   unsettle: () => emit("unsettle", props.session.id),
+  discardDraft: () => emit("discardDraft", props.session.id),
   sweepStart: (event: PointerEvent) => emit("sweepStart", event),
 }
 
@@ -336,7 +339,7 @@ function confirmDelete() {
   background: var(--bg-selected);
 }
 
-.session-item .session-card.is-placeholder {
+.session-item .session-card:is(.is-placeholder, .is-draft) {
   background: var(--warning-subtle);
 }
 

@@ -153,6 +153,7 @@ const emit = defineEmits<{
   delete: [id: string]
   settle: [id: string]
   unsettle: [id: string]
+  discardDraft: [id: string]
   create: []
   settleMany: [ids: readonly string[]]
   unsettleMany: [ids: readonly string[]]
@@ -242,6 +243,7 @@ const sectionOn = {
   delete: (id: string) => emit("delete", id),
   settle: (id: string) => emit("settle", id),
   unsettle: (id: string) => emit("unsettle", id),
+  discardDraft: (id: string) => emit("discardDraft", id),
   archive: (id: string) => emit("archive", id),
   sweepStart: sweep.start,
   toggleSection: (key: string) => emit("toggleSection", key),

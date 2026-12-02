@@ -37,6 +37,7 @@
       @delete="deleteSession"
       @settle="onSettleOne"
       @unsettle="unsettle"
+      @discard-draft="discardDraft"
       @settle-many="onSettleMany"
       @unsettle-many="onUnsettleMany"
       @archive="onArchiveSession"
@@ -101,6 +102,7 @@ const {
   pinnedIds,
   togglePinned,
   renameSession,
+  discardDraft,
   deleteSession,
   settle,
   unsettle,

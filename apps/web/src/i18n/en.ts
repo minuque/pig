@@ -83,6 +83,7 @@ export const en: Messages = {
     done: "Done",
     failed: "Failed",
     draft: "Draft",
+    discardDraft: "Discard draft",
     stopRunningBeforeDelete: "Session is still running. Stop it before deleting.",
     noProject: "No project",
     allProjects: "All projects",

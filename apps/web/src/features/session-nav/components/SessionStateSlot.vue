@@ -12,6 +12,16 @@
     </span>
 
     <button
+      v-if="draft && !placeholder"
+      class="row-action row-discard press-scale"
+      type="button"
+      :aria-label="t('session.discardDraft')"
+      @click.prevent.stop="emit('discardDraft')"
+    >
+      <XIcon class="size-icon" />
+    </button>
+
+    <button
       v-if="!placeholder && !working"
       class="row-action press-scale"
       type="button"
@@ -35,7 +45,7 @@ import { sessionGlyph } from "@features/session-nav/lib/status-cycle.js"
 import { formatRelativeTime } from "@features/session-nav/lib/format.js"
 import { formatElapsed } from "@utils/time.js"
 import type { SidebarRowFoot, SidebarSession } from "@features/session-nav/type.js"
-import { CheckIcon, CircleDashedIcon, Undo2Icon } from "@components/icons/index.js"
+import { CheckIcon, CircleDashedIcon, Undo2Icon, XIcon } from "@components/icons/index.js"
 
 const props = defineProps<{
   session: SidebarSession
@@ -48,6 +58,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   settle: []
   unsettle: []
+  discardDraft: []
   sweepStart: [event: PointerEvent]
 }>()
 const { t } = useI18n()
@@ -55,9 +66,8 @@ const working = computed(
   () =>
     props.variant === "card" && props.startedAt !== undefined && props.foot?.state !== "waiting",
 )
-const glyphState = computed(() =>
-  sessionGlyph({ draft: Boolean(props.session.draft || props.foot?.draft) }, props.foot?.state),
-)
+const draft = computed(() => Boolean(props.session.draft || props.foot?.draft))
+const glyphState = computed(() => sessionGlyph({ draft: draft.value }, props.foot?.state))
 const timeLabel = computed(() => formatRelativeTime(props.session.updatedAt))
 const actionLabel = computed(() => (props.settled ? t("session.unsettle") : t("session.settle")))
 const tick = shallowRef(Date.now())
@@ -152,6 +162,10 @@ function onActionPointerDown(event: PointerEvent) {
   inset: auto;
   margin-inline-end: calc(var(--space-xs) * -1);
   translate: none;
+}
+
+.session-item:is(:hover, :focus-within, .is-menu-open, .is-swept) .row-discard {
+  margin-inline-end: 0;
 }
 
 .session-item:is(:hover, :focus-within, .is-menu-open, .is-swept) .session-card.slim .row-action {

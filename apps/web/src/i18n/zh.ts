@@ -79,6 +79,7 @@ export const zh = {
     done: "完成",
     failed: "异常",
     draft: "草稿",
+    discardDraft: "丢弃草稿",
     stopRunningBeforeDelete: "会话仍在运行，请先停止再删除。",
     noProject: "无项目",
     allProjects: "全部项目",

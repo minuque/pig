@@ -69,6 +69,7 @@
                     @delete="emit('delete', $event)"
                     @settle="emit('settle', $event)"
                     @unsettle="emit('unsettle', $event)"
+                    @discard-draft="emit('discardDraft', $event)"
                     @archive="emit('archive', $event)"
                     @sweep-start="emit('sweepStart', section.key, session.id, $event)"
                   />
@@ -146,6 +147,7 @@ const emit = defineEmits<{
   delete: [id: string]
   settle: [id: string]
   unsettle: [id: string]
+  discardDraft: [id: string]
   archive: [id: string]
   sweepStart: [sectionKey: string, id: string, event: PointerEvent]
   toggleSection: [key: string]

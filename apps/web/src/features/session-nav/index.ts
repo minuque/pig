@@ -311,6 +311,7 @@ function createNav(
       dropDraftSession: nav.dropDraftSession,
     }),
     renameSession: nav.renameSession,
+    discardDraft: session.discardDraft,
     deleteSession: nav.deleteSession,
     deleteSessions: nav.deleteSessions,
     archiveSessions: nav.archiveSessions,

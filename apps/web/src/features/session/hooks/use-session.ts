@@ -63,6 +63,12 @@ export function useSessionLifecycle(
       if (id !== sessionId.value && thread.draft.trim()) ids.add(id)
     return ids
   })
+
+  function discardDraft(id: string) {
+    const thread = hub.states.get(id)
+
+    if (thread) thread.draft = ""
+  }
   const snapshot = computed(() => state.value?.snapshot)
   const liveTranscript = history.liveTranscript
 
@@ -453,6 +459,7 @@ export function useSessionLifecycle(
     running,
     backgroundRunningIds,
     draftSessionIds,
+    discardDraft,
     turnPending,
     sessionPending,
     historyFailed,
