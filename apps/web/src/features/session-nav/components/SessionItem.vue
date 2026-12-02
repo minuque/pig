@@ -27,6 +27,7 @@
                       active,
                       'is-placeholder': placeholder,
                       'is-settled': settled,
+                      'is-working': variant === 'card' && startedAt !== undefined,
                       renaming,
                     },
                   ]"
@@ -399,6 +400,19 @@ function confirmDelete() {
   color: var(--fg);
 }
 
+.session-card.is-working:not(.active, [data-open]) {
+  opacity: 0.7;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.session-item:is(:hover, :focus-within) .session-card.is-working {
+  opacity: 1;
+}
+
+.session-card.is-working:not(.active, [data-open]) .title {
+  font-weight: var(--font-weight-normal);
+}
+
 .session-card.slim .title {
   flex: 1;
 }
@@ -433,6 +447,7 @@ function confirmDelete() {
 
 @media (prefers-reduced-motion: reduce) {
   .session-card,
+  .session-card.is-working:not(.active, [data-open]),
   .title {
     transition: none;
   }
