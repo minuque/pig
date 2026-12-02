@@ -31,6 +31,8 @@ const label = computed(() => {
   if (props.state === "unread") return t("session.done")
 
   if (props.state === "error") return t("session.failed")
+
+  if (props.state === "draft") return t("session.draft")
   return undefined
 })
 </script>

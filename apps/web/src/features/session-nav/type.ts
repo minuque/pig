@@ -30,6 +30,7 @@ export interface SidebarParentSession {
 
 export interface SidebarRowFoot {
   state: SidebarSessionState | undefined
+  draft?: boolean
   model: { provider: string; id: string } | undefined
   messageCount: number | undefined
   firstMessage?: string

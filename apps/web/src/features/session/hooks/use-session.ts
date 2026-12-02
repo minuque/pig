@@ -56,6 +56,13 @@ export function useSessionLifecycle(
     contextUsage: foregroundUsage,
   } = useForegroundSession(pi, sessionId, hub)
   const { backgroundRunningIds } = live
+  const draftSessionIds = computed(() => {
+    const ids = new Set<string>()
+
+    for (const [id, thread] of hub.states)
+      if (id !== sessionId.value && thread.draft.trim()) ids.add(id)
+    return ids
+  })
   const snapshot = computed(() => state.value?.snapshot)
   const liveTranscript = history.liveTranscript
 
@@ -445,6 +452,7 @@ export function useSessionLifecycle(
     phase,
     running,
     backgroundRunningIds,
+    draftSessionIds,
     turnPending,
     sessionPending,
     historyFailed,

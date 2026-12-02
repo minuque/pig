@@ -160,6 +160,7 @@ function createNav(
       feet.set(item.id, {
         ...foot,
         state: rowState(item.id),
+        ...(session.draftSessionIds.value.has(item.id) ? { draft: true } : {}),
         ...(git ? { git } : {}),
         ...(parent
           ? {
