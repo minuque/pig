@@ -223,6 +223,12 @@ export function useTranscriptFollow(getRoot: () => HTMLElement | null) {
     flipRaf = requestAnimationFrame(confirmFlip)
   }
 
+  function syncVisual() {
+    const root = getRoot()
+
+    if (root) updateVisual(root)
+  }
+
   function pinIfNeeded() {
     if (applying || !atBottom.value || pointerDown || userTookOver || navigating) return
     const root = getRoot()
@@ -483,6 +489,7 @@ export function useTranscriptFollow(getRoot: () => HTMLElement | null) {
   return {
     atBottom,
     visuallyAtBottom,
+    syncVisual,
     pinIfNeeded,
     observeGrowth,
     observePadding,

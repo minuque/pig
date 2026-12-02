@@ -220,6 +220,7 @@ function scrollerRoot(): HTMLElement | null {
 const {
   atBottom,
   visuallyAtBottom,
+  syncVisual,
   pinIfNeeded,
   observeGrowth,
   observePadding,
@@ -259,15 +260,23 @@ function onTranscriptWheel(event: WheelEvent) {
   onWheel(event)
 }
 
-function onToggleExpand(id: string, open: boolean) {
+function holdBottomOrRelease() {
+  if (visuallyAtBottom.value) {
+    scrollToLatest("auto")
+    return
+  }
+
   detachFollow()
   atBottom.value = false
+}
+
+function onToggleExpand(id: string, open: boolean) {
+  holdBottomOrRelease()
   toggleExpand(id, open)
 }
 
 function onToggleTool(rowId: string, id: string, open: boolean) {
-  detachFollow()
-  atBottom.value = false
+  holdBottomOrRelease()
 
   if (open) toggleExpand(rowId, true)
   toggleTool(id, open)
@@ -293,7 +302,10 @@ function observeSizes() {
   const padded = column.value
 
   if (!root && !body && !padded) return
-  sizeObserver = new ResizeObserver(() => pinIfNeeded())
+  sizeObserver = new ResizeObserver(() => {
+    syncVisual()
+    pinIfNeeded()
+  })
 
   if (root) sizeObserver.observe(root)
 
