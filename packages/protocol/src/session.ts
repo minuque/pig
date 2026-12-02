@@ -35,7 +35,13 @@ export type SessionTranscriptPage =
   | ({ append: TranscriptItem[] } & TranscriptPageMeta)
 
 export type ContextPreviewKey =
-  "systemPrompt" | "memory" | "skills" | "tools" | "mcpTools" | "toolResults" | "conversation"
+  | "systemPrompt"
+  | "memory"
+  | "skills"
+  | "tools"
+  | "mcpTools"
+  | "toolResults"
+  | "conversation"
 
 export interface ContextUsagePreview {
   key: ContextPreviewKey

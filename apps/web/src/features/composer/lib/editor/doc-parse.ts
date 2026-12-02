@@ -25,7 +25,8 @@ interface TaskPrefix {
 }
 
 export type ListLinePrefix =
-  TaskPrefix | { kind: "bullet" | "ordered"; indent: string; marker: string; space: string }
+  | TaskPrefix
+  | { kind: "bullet" | "ordered"; indent: string; marker: string; space: string }
 
 interface DocLine {
   list: ListLinePrefix | null

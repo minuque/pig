@@ -72,7 +72,9 @@ export class PreferencesCorruptedError extends Error {
 }
 
 type Loaded =
-  { state: "missing" } | { state: "corrupt" } | { state: "ok"; raw: Record<string, unknown> }
+  | { state: "missing" }
+  | { state: "corrupt" }
+  | { state: "ok"; raw: Record<string, unknown> }
 
 function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback

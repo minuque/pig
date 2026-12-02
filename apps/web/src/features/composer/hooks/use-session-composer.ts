@@ -36,7 +36,8 @@ export function useSessionComposer(options: SessionComposerOptions) {
   })
 
   function createModel():
-    (Pick<ComposerPreset, "model"> & { thinkingLevel: ThinkingLevel }) | undefined {
+    | (Pick<ComposerPreset, "model"> & { thinkingLevel: ThinkingLevel })
+    | undefined {
     const next = preset.value
 
     if (!next) return undefined

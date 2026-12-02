@@ -20,7 +20,8 @@ const TOOL_ROW_LABEL: Record<ToolGroupKey, (count: number) => string> = {
 }
 
 export type ToolRowLabelPart =
-  { kind: "text"; text: string } | { kind: "count"; prefix: string; count: number; suffix: string }
+  | { kind: "text"; text: string }
+  | { kind: "count"; prefix: string; count: number; suffix: string }
 
 function capitalizeFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)

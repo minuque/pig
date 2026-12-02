@@ -16,7 +16,8 @@ export interface OpenChild {
 }
 
 export type RailPane =
-  { kind: "tasks"; focus?: string | undefined } | { kind: "child"; child: OpenChild }
+  | { kind: "tasks"; focus?: string | undefined }
+  | { kind: "child"; child: OpenChild }
 
 const DOCKED_KEY = "pig.rail.docked"
 

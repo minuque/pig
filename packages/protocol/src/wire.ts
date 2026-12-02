@@ -129,7 +129,8 @@ export interface ProtocolError {
 }
 
 export type ClientMessage =
-  { type: "hello"; version: ProtocolVersion } | { type: "request"; id: string; command: Command }
+  | { type: "hello"; version: ProtocolVersion }
+  | { type: "request"; id: string; command: Command }
 
 export type ServerEvent =
   | { type: "server_snapshot"; snapshot: ServerSnapshot }

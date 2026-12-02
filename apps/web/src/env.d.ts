@@ -18,7 +18,13 @@ interface ScrollIntoViewOptions {
 declare const __PIG_VERSION__: string
 
 type DesktopUpdatePhase =
-  "idle" | "checking" | "latest" | "available" | "downloading" | "ready" | "error"
+  | "idle"
+  | "checking"
+  | "latest"
+  | "available"
+  | "downloading"
+  | "ready"
+  | "error"
 
 interface DesktopUpdateState {
   supported: boolean

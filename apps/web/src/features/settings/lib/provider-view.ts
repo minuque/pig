@@ -139,7 +139,8 @@ export interface CustomProviderDraft {
 }
 
 export type CustomProviderPayload =
-  { ok: true; payload: CustomProviderInput } | { ok: false; field: "id" | "baseUrl" }
+  | { ok: true; payload: CustomProviderInput }
+  | { ok: false; field: "id" | "baseUrl" }
 
 export function customProviderPayload(draft: CustomProviderDraft): CustomProviderPayload {
   const id = draft.id.trim()
@@ -232,10 +233,14 @@ export function parseSamplingParam(value: string): unknown {
 }
 
 export type ParamsField =
-  "maxTokens" | "contextWindow" | "compactionReserveTokens" | "compactionKeepRecentTokens"
+  | "maxTokens"
+  | "contextWindow"
+  | "compactionReserveTokens"
+  | "compactionKeepRecentTokens"
 
 export type ParamsPatchResult =
-  { ok: true; patch: ModelParamsPatch } | { ok: false; fields: ParamsField[] }
+  | { ok: true; patch: ModelParamsPatch }
+  | { ok: false; fields: ParamsField[] }
 
 export function paramsPatchFrom(form: ModelParamsFormState): ParamsPatchResult {
   const fields: ParamsField[] = []

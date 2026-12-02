@@ -35,7 +35,8 @@ export interface ReplyReference {
 export type ContextReference = SessionReference | ReplyReference
 
 export type ContextTextSegment =
-  { kind: "text"; text: string } | { kind: "reference"; reference: ContextReference }
+  | { kind: "text"; text: string }
+  | { kind: "reference"; reference: ContextReference }
 
 export interface ContextReferenceMatch {
   reference: ContextReference

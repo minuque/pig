@@ -10,7 +10,9 @@ export const MAX_COMPOSER_ATTACHMENTS = MAX_BATCH_ITEMS
 const MEGABYTE = 1024 * 1024
 
 export type SkipReason =
-  { kind: "folder" } | { kind: "count"; count: number } | { kind: "size"; size: number }
+  | { kind: "folder" }
+  | { kind: "count"; count: number }
+  | { kind: "size"; size: number }
 
 export interface SkippedFile {
   name: string

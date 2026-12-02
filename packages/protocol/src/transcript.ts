@@ -2,7 +2,12 @@ import type { ModelRef, ThinkingLevel } from "./model.js"
 import type { Task } from "./task.js"
 
 export type JsonValue =
-  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue }
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue }
 
 type TextContent = { type: "text"; text: string }
 
@@ -59,7 +64,10 @@ type AbortedAssistant = AssistantBase & {
 }
 
 export type AssistantTranscriptItem =
-  StreamingAssistant | CompleteAssistant | ErrorAssistant | AbortedAssistant
+  | StreamingAssistant
+  | CompleteAssistant
+  | ErrorAssistant
+  | AbortedAssistant
 
 interface ToolBase {
   id: string

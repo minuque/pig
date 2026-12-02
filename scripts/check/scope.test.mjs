@@ -15,7 +15,7 @@ describe("classifyTouched", () => {
     assert.equal(classifyTouched([".oxlintrc.json"]).escalate, true)
     assert.equal(classifyTouched(["stylelint.config.js"]).escalate, true)
     assert.equal(classifyTouched(["scripts/check/lint-ignores.mjs"]).escalate, true)
-    assert.equal(classifyTouched([".prettierignore"]).escalate, true)
+    assert.equal(classifyTouched([".oxfmtrc.json"]).escalate, true)
     assert.equal(classifyTouched(["package.json"]).escalate, true)
   })
 
@@ -35,7 +35,7 @@ describe("classifyTouched", () => {
     const scope = classifyTouched(["apps/web/src/gone.vue"])
     assert.deepEqual(scope.packages, ["@pig/web"])
     assert.deepEqual(scope.lintFiles, ["apps/web/src/gone.vue"])
-    assert.deepEqual(scope.prettierFiles, ["apps/web/src/gone.vue"])
+    assert.deepEqual(scope.formatFiles, ["apps/web/src/gone.vue"])
   })
 
   it("e2e 目录改动单独标记，不映射到包", () => {

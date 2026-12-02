@@ -2,7 +2,14 @@
 export type UserThemeMode = "auto" | "light" | "dark"
 
 export type UserPalette =
-  "pig" | "catppuccin" | "rose-pine" | "solarized" | "gruvbox" | "nord" | "tokyo-night" | "dracula"
+  | "pig"
+  | "catppuccin"
+  | "rose-pine"
+  | "solarized"
+  | "gruvbox"
+  | "nord"
+  | "tokyo-night"
+  | "dracula"
 
 export type UserCodeTheme =
   | "github"

@@ -1,5 +1,13 @@
 export type FileViewKind =
-  "markdown" | "image" | "video" | "audio" | "pdf" | "csv" | "svg" | "html" | "text"
+  | "markdown"
+  | "image"
+  | "video"
+  | "audio"
+  | "pdf"
+  | "csv"
+  | "svg"
+  | "html"
+  | "text"
 
 const IMAGE = /\.(png|jpe?g|gif|bmp|webp|avif)$/i
 const MARKDOWN = /\.(md|mdx|markdown)$/i

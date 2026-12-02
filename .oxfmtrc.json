@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "semi": false,
+  "htmlWhitespaceSensitivity": "ignore",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "out",
+    ".claude",
+    ".agents",
+    "docs",
+    ".tmp",
+    ".worktrees",
+    ".ryugi",
+    ".show-me",
+    ".diagram-design",
+    "packages/gateway/web",
+    "release",
+    "playwright-report",
+    "test-results",
+    "coverage",
+    ".smoke-ui",
+    ".release-install",
+    "release-artifact",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "nul",
+    "stylelint-suppressions.json"
+  ]
+}

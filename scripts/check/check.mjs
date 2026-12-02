@@ -16,8 +16,6 @@ if (since === "") {
   process.exit(1)
 }
 
-// 外部：prettier 不带 --cache 时会删默认缓存文件，与并发的 lint-staged 撞 ENOENT
-const PRETTIER_CACHE = "node_modules/.cache/prettier/check"
 const STYLELINT_CACHE = "node_modules/.cache/stylelint/cache"
 const CHECK_CONCURRENCY = 4
 // 外部：Windows 命令行上限 8191 字符，留出环境变量与引号余量
@@ -57,7 +55,7 @@ const CHECK_STEPS = [
   },
   {
     name: "format",
-    args: ["exec", "prettier", "--check", "--cache", "--cache-location", PRETTIER_CACHE, "."],
+    args: ["exec", "oxfmt", "--check", "."],
   },
   {
     name: "typecheck:e2e",
@@ -102,7 +100,7 @@ function existingTouched(files) {
   const scope = classifyTouched(files)
   const keep = (list) => list.filter((file) => existsSync(resolve(root, file)))
 
-  scope.prettierFiles = keep(scope.prettierFiles)
+  scope.formatFiles = keep(scope.formatFiles)
   scope.lintFiles = keep(scope.lintFiles)
   scope.stylelintFiles = keep(scope.stylelintFiles)
   scope.vueFiles = keep(scope.vueFiles)
@@ -119,7 +117,9 @@ async function fixTouched(scope) {
   /** @type {{ name: string, args: string[] }[]} */
   const steps = []
 
-  steps.push(...fileSteps("format", ["exec", "prettier", "--write"], scope.prettierFiles))
+  steps.push(
+    ...fileSteps("format", ["exec", "oxfmt", "--no-error-on-unmatched-pattern"], scope.formatFiles),
+  )
   steps.push(...fileSteps("oxlint", ["exec", "oxlint", "--fix"], scope.lintFiles))
   steps.push(
     ...fileSteps(
@@ -164,8 +164,8 @@ async function checkTouched(scope, files, label = "check:touched") {
   steps.push(
     ...fileSteps(
       "format",
-      ["exec", "prettier", "--check", "--cache", "--cache-location", PRETTIER_CACHE],
-      scope.prettierFiles,
+      ["exec", "oxfmt", "--check", "--no-error-on-unmatched-pattern"],
+      scope.formatFiles,
     ),
   )
   steps.push(...fileSteps("oxlint", ["exec", "oxlint"], scope.lintFiles))

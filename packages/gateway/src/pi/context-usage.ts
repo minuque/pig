@@ -29,7 +29,8 @@ interface ContextUsageSource {
   systemPrompt: string
   model: { contextWindow?: number } | undefined
   getContextUsage():
-    { tokens: number | null; contextWindow: number; percent: number | null } | undefined
+    | { tokens: number | null; contextWindow: number; percent: number | null }
+    | undefined
   getSessionStats?(): { tokens: ContextUsageTokens } | undefined
   getActiveToolNames(): string[]
   getAllTools(): Array<{

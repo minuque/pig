@@ -23,7 +23,7 @@
     "test:electron": "playwright test -c e2e/electron/playwright.config.ts",
     "test:bench": "tsx --tsconfig e2e/tsconfig.json e2e/perf/run.ts",
     "probe": "playwright test -c e2e/probe/playwright.config.ts",
-    "fix": "prettier --write . && oxlint --fix . && stylelint \"**/*.{css,vue}\" --fix",
+    "fix": "oxfmt . && oxlint --fix . && stylelint \"**/*.{css,vue}\" --fix",
     "check": "node scripts/check/check.mjs",
     "check:touched": "node scripts/check/check.mjs --touched",
     "setup:worktree": "node scripts/setup-worktree.mjs",
@@ -37,9 +37,9 @@
     "@types/node": "24.19.4",
     "husky": "9.1.7",
     "lint-staged": "17.6.3",
+    "oxfmt": "0.81.0",
     "oxlint": "1.95.0",
     "postcss-html": "2.0.1",
-    "prettier": "3.10.1",
     "stylelint": "18.1.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
@@ -47,20 +47,20 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
-      "prettier --write",
+      "oxfmt --no-error-on-unmatched-pattern",
       "oxlint --fix",
       "node scripts/check/no-comments.mjs"
     ],
     "*.vue": [
-      "prettier --write",
+      "oxfmt --no-error-on-unmatched-pattern",
       "oxlint --fix",
       "node scripts/check/no-comments.mjs",
       "stylelint --cache --cache-location node_modules/.cache/stylelint/cache --fix"
     ],
     "*.css": [
-      "prettier --write",
+      "oxfmt --no-error-on-unmatched-pattern",
       "stylelint --cache --cache-location node_modules/.cache/stylelint/cache --fix"
     ],
-    "*.{json,jsonc,html,md,yml,yaml}": "prettier --write"
+    "*.{json,jsonc,html,md,yml,yaml}": "oxfmt --no-error-on-unmatched-pattern"
   }
 }

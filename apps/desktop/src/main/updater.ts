@@ -4,7 +4,13 @@ import { app, ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from "elect
 import updaterModule from "electron-updater"
 
 export type UpdatePhase =
-  "idle" | "checking" | "latest" | "available" | "downloading" | "ready" | "error"
+  | "idle"
+  | "checking"
+  | "latest"
+  | "available"
+  | "downloading"
+  | "ready"
+  | "error"
 
 export interface UpdateState {
   supported: boolean

@@ -1,7 +1,12 @@
 import type { ThinkingLevel } from "./model.js"
 
 export type ProviderSource =
-  "stored" | "runtime" | "environment" | "fallback" | "models_json_key" | "models_json_command"
+  | "stored"
+  | "runtime"
+  | "environment"
+  | "fallback"
+  | "models_json_key"
+  | "models_json_command"
 
 export interface ModelCostView {
   input: number

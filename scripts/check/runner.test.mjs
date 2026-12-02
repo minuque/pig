@@ -5,8 +5,8 @@ import { splitCommandArgs } from "./runner.mjs"
 
 describe("splitCommandArgs", () => {
   it("文件少时保持一条命令", () => {
-    assert.deepEqual(splitCommandArgs(["exec", "prettier"], ["a.ts", "b.ts"], 100), [
-      ["exec", "prettier", "a.ts", "b.ts"],
+    assert.deepEqual(splitCommandArgs(["exec", "oxfmt"], ["a.ts", "b.ts"], 100), [
+      ["exec", "oxfmt", "a.ts", "b.ts"],
     ])
   })
 

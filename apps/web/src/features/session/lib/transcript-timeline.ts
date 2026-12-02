@@ -78,10 +78,12 @@ function sameBlock(
 
 function sameContent(
   a: readonly (
-    AssistantTranscriptItem["content"][number] | UserTranscriptItem["content"][number]
+    | AssistantTranscriptItem["content"][number]
+    | UserTranscriptItem["content"][number]
   )[],
   b: readonly (
-    AssistantTranscriptItem["content"][number] | UserTranscriptItem["content"][number]
+    | AssistantTranscriptItem["content"][number]
+    | UserTranscriptItem["content"][number]
   )[],
 ): boolean {
   return a.length === b.length && a.every((part, index) => sameBlock(part, b[index]!))

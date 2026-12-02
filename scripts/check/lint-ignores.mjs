@@ -1,12 +1,10 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-const ignoreFile = join(import.meta.dirname, "../..", ".prettierignore")
-export const lintIgnores = readFileSync(ignoreFile, "utf8")
-  .split(/\r?\n/)
-  .map((line) => line.replace(/#.*$/, "").trim())
-  .filter(Boolean)
-  .flatMap(toLintGlob)
+const configFile = join(import.meta.dirname, "../..", ".oxfmtrc.json")
+/** @type {string[]} */
+const ignorePatterns = JSON.parse(readFileSync(configFile, "utf8")).ignorePatterns
+export const lintIgnores = ignorePatterns.flatMap(toLintGlob)
 
 /** @param {string} line */
 function toLintGlob(line) {
