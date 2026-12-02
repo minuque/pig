@@ -34,8 +34,24 @@ afterEach(async () => {
 })
 
 describe("readGitDiff", () => {
-  it("没有 origin/main 时不给差异", async () => {
-    expect(await readGitDiff(dir)).toBeNull()
+  it("没有远端时只给未提交改动，不给领先落后基准", async () => {
+    await writeFile(path.join(dir, "a.txt"), "one\n")
+
+    expect(await readGitDiff(dir)).toEqual({
+      branch: "main",
+      base: null,
+      ahead: 0,
+      behind: 0,
+      files: [{ path: "a.txt", added: 0, deleted: 1, untracked: false }],
+    })
+  })
+
+  it("默认分支不叫 main 时按远端 HEAD 指向的分支比较", async () => {
+    await git("update-ref", "refs/remotes/origin/trunk", "HEAD")
+    await git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk")
+    await commit("b.txt", "new\n", "local")
+
+    expect(await readGitDiff(dir)).toMatchObject({ base: "origin/trunk", ahead: 1, behind: 0 })
   })
 
   it("合计分叉后的提交、未提交改动与未跟踪文件，并给出领先落后数", async () => {

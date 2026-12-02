@@ -84,7 +84,7 @@ export interface GitDiffFile {
 /** 工作区（含未提交改动）相对 origin/main 分叉点的差异。 */
 export interface GitDiff {
   branch: string
-  base: string
+  base: string | null
   ahead: number
   behind: number
   files: GitDiffFile[]

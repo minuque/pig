@@ -3,7 +3,7 @@
     <GitBranchIcon class="git-icon" aria-hidden="true" />
     <OverflowTooltip class="git-branch" :text="git.branch" />
 
-    <Tooltip>
+    <Tooltip v-if="git.base">
       <TooltipTrigger>
         <template #render="{ props: part }">
           <span v-bind="part" class="git-sync" tabindex="0">
