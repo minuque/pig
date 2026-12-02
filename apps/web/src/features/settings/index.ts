@@ -18,6 +18,6 @@ export {
   type WorkspacesController,
 } from "@features/settings/lib/workspaces-view.js"
 
-export { useAppUpdate } from "@features/settings/hooks/use-app-update.js"
+export { markStartupDone, useAppUpdate } from "@features/settings/hooks/use-app-update.js"
 
 export { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"

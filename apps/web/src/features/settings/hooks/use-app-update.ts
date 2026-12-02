@@ -1,11 +1,30 @@
 import { computed, shallowRef } from "vue"
 import { toastAction } from "@pig/ui/toast"
-import { useI18n } from "@i18n/index.js"
+import { t as translate, useI18n } from "@i18n/index.js"
 import { confirmIfRunning } from "@components/layout/hooks/use-close-guard.js"
 
 const state = shallowRef<DesktopUpdateState>()
 const changelogOpen = shallowRef(false)
 let started = false
+let updatedVersion: string | undefined
+let startupDone = false
+
+function announceUpdated() {
+  if (!startupDone || !updatedVersion) return
+  const version = updatedVersion
+
+  updatedVersion = undefined
+  toastAction(translate("update.updated", { version }), {
+    label: translate("update.viewNotes"),
+    icon: "open",
+    run: () => (changelogOpen.value = true),
+  })
+}
+
+export function markStartupDone() {
+  startupDone = true
+  announceUpdated()
+}
 
 export function useAppUpdate() {
   const { t } = useI18n()
@@ -18,12 +37,10 @@ export function useAppUpdate() {
       if (!initial) return
       state.value = initial
 
-      if (initial.updatedFrom)
-        toastAction(t("update.updated", { version: initial.version }), {
-          label: t("update.viewNotes"),
-          icon: "open",
-          run: () => (changelogOpen.value = true),
-        })
+      if (initial.updatedFrom) {
+        updatedVersion = initial.version
+        announceUpdated()
+      }
     })
   }
 

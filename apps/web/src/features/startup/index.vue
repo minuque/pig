@@ -3,7 +3,7 @@
     <slot />
   </div>
 
-  <StartupOverlay v-if="visible" :dismiss="settled" @finished="finish" />
+  <StartupOverlay v-if="visible" :dismiss="settled" @finished="onFinished" />
 </template>
 
 <script setup lang="ts">
@@ -15,7 +15,13 @@ const props = defineProps<{
   connect: () => Promise<unknown>
   initialize: () => Promise<unknown>
 }>()
+const emit = defineEmits<{ finished: [] }>()
 const { visible, settled, finish, start } = useStartupSequence(props)
+
+function onFinished() {
+  finish()
+  emit("finished")
+}
 
 onMounted(() => {
   void start()

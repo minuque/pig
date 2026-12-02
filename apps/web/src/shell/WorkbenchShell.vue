@@ -1,5 +1,5 @@
 <template>
-  <Startup :connect="pi.connect" :initialize="initialize">
+  <Startup :connect="pi.connect" :initialize="initialize" @finished="markStartupDone">
     <AppLayout :has-running-sessions="hasRunningSessions">
       <template #sidebar="{ onNavigate }">
         <SessionNav
@@ -75,7 +75,12 @@ import { viewShortcut } from "@features/panel-host/lib/view-shortcut.js"
 import SessionNav from "@features/session-nav/index.vue"
 import { provideNav } from "@features/session-nav/index.js"
 import { useSettingsDialog } from "@features/settings/hooks/use-settings-dialog.js"
-import { notifySystem, useAppUpdate, type ArchiveController } from "@features/settings/index.js"
+import {
+  markStartupDone,
+  notifySystem,
+  useAppUpdate,
+  type ArchiveController,
+} from "@features/settings/index.js"
 import Startup from "@features/startup/index.vue"
 import {
   createSessionHub,
