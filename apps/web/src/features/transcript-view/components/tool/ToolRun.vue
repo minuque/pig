@@ -68,7 +68,12 @@
         </span>
 
         <CollapsibleContent class="tool-run-body">
+          <div v-if="soleThought" class="thought-body">
+            <ToolOutput :text="soleThought.text" soft-wrap />
+          </div>
+
           <ToolRunCard
+            v-else
             :row="row"
             :expanded-tools="expandedTools"
             @toggle-tool="(id, value) => emit('toggleTool', id, value)"
@@ -87,11 +92,13 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/col
 import { FlowNumber } from "@pig/ui/flow-number"
 import { NumberPop } from "@pig/ui/number-pop"
 import { RollText } from "@pig/ui/roll-text"
+import ToolOutput from "@features/transcript-view/components/ToolOutput.vue"
 import ToolRunCard from "@features/transcript-view/components/tool/ToolRunCard.vue"
 import ToolThumbs from "@features/transcript-view/components/tool/ToolThumbs.vue"
 import { injectTurnStatus } from "@features/transcript-view/hooks/use-turn-status.js"
 import { toolRunImages, toolRunSummary } from "@features/transcript-view/lib/tool-run.js"
 import { formatOutputTokens } from "@features/transcript-view/lib/transcript-activity.js"
+import { thoughtStepLabel } from "@features/transcript-view/lib/transcript-row-label.js"
 import type { ToolRow as ToolRowModel } from "@features/transcript-view/type.js"
 import { formatElapsed } from "@utils/time.js"
 
@@ -116,7 +123,12 @@ const duration = computed(() => {
 const images = computed(() => toolRunImages(props.row))
 const open = computed(() => props.expanded ?? false)
 const summary = computed(() => toolRunSummary(props.row))
+const soleThought = computed(() => {
+  const [step, ...rest] = props.row.steps
+  return !status.value && !rest.length && step?.type === "thought" ? step : undefined
+})
 const settledLabel = computed(() => {
+  if (soleThought.value) return thoughtStepLabel(soleThought.value)
   const parts = summary.value.parts.map((part) =>
     part.kind === "text" ? part.text : `${part.prefix} ${part.count} ${part.suffix}`,
   )
@@ -149,6 +161,13 @@ function tokensLabel(tokens: number) {
 
 .tool-run-body {
   min-width: 0;
+}
+
+.thought-body {
+  min-width: 0;
+  padding-block-start: var(--space-sm);
+  font-size: var(--text-meta);
+  line-height: var(--text-code-line);
 }
 
 .tool-run-head {
