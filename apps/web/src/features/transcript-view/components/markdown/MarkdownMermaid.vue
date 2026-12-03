@@ -1,8 +1,8 @@
 <template>
   <div class="diagram" :data-view="view">
-    <div v-if="!drawn" class="diagram-actions">
+    <ControlBackdrop v-if="!drawn" class="diagram-actions">
       <CopyButton :text="source" :label="t('transcript.copyCode')" />
-    </div>
+    </ControlBackdrop>
 
     <!-- 外部：pele 对隐藏容器会推迟绘制 -->
     <div
@@ -39,6 +39,7 @@ import {
 } from "vue"
 import type { Mounted, RenderResult } from "pele/lazy"
 import { useI18n } from "@i18n/index.js"
+import ControlBackdrop from "@features/transcript-view/components/ControlBackdrop.vue"
 import CopyButton from "@features/transcript-view/components/CopyButton.vue"
 import { headingBefore } from "@features/transcript-view/lib/nearest-heading.js"
 import {
@@ -134,24 +135,17 @@ onBeforeUnmount(() => mounted.value?.destroy())
   min-width: 0;
 }
 
-.diagram-actions {
+.diagram .diagram-actions {
   position: absolute;
   z-index: var(--z-raise);
   top: 0;
   inset-inline-end: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
   opacity: 0;
 }
 
 .diagram:hover .diagram-actions,
 .diagram:focus-within .diagram-actions {
   opacity: 1;
-}
-
-.diagram-actions :deep(.copy-button) {
-  position: static;
 }
 
 .diagram-canvas {

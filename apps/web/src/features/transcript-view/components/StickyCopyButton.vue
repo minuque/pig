@@ -1,10 +1,11 @@
 <template>
   <div class="copy-pin">
-    <span class="copy-backdrop"><CopyButton :text="text" /></span>
+    <ControlBackdrop class="copy-backdrop"><CopyButton :text="text" /></ControlBackdrop>
   </div>
 </template>
 
 <script setup lang="ts">
+import ControlBackdrop from "@features/transcript-view/components/ControlBackdrop.vue"
 import CopyButton from "@features/transcript-view/components/CopyButton.vue"
 
 defineProps<{ text: string }>()
@@ -19,18 +20,9 @@ defineProps<{ text: string }>()
   height: 0;
 }
 
-.copy-backdrop {
+.copy-pin .copy-backdrop {
   position: absolute;
   top: calc(var(--space-2xs) - var(--space-xs));
   inset-inline-end: calc(var(--space-2xs) - var(--space-sm) - 22px);
-  display: flex;
-  border-radius: var(--radius-control);
-  background:
-    linear-gradient(var(--card-background-color), var(--card-background-color)), var(--bg);
-  white-space: normal;
-}
-
-.copy-backdrop :deep(.copy-button) {
-  position: static;
 }
 </style>

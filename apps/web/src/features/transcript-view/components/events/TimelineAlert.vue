@@ -14,7 +14,7 @@
     <CollapsibleContent>
       <div class="alert-raw">
         <pre>{{ row.message }}</pre>
-        <CopyButton class="alert-copy" :text="row.message" />
+        <ControlBackdrop class="alert-copy"><CopyButton :text="row.message" /></ControlBackdrop>
       </div>
     </CollapsibleContent>
   </Collapsible>
@@ -30,6 +30,7 @@ import {
   CircleExclamationPointIcon,
   TriangleAlertIcon,
 } from "@components/icons/index.js"
+import ControlBackdrop from "@features/transcript-view/components/ControlBackdrop.vue"
 import CopyButton from "@features/transcript-view/components/CopyButton.vue"
 import { errorSummary } from "@features/transcript-view/lib/error-summary.js"
 import type { AlertRow } from "@features/transcript-view/type.js"
@@ -120,7 +121,9 @@ const summary = computed(() => errorSummary(props.row.message))
   white-space: pre-wrap;
 }
 
-.alert-copy {
+.alert-raw .alert-copy {
+  --card-background-color: var(--bg-surface);
+
   position: absolute;
   inset-block-start: var(--space-2xs);
   inset-inline-end: var(--space-2xs);

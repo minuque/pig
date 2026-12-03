@@ -2,26 +2,28 @@
   <div ref="root" class="md-table">
     <TableRoot variant="surface" size="s" class="md-table-root"><slot /></TableRoot>
 
-    <Tooltip>
-      <TooltipTrigger>
-        <template #render="{ props: part }">
-          <IconButton
-            v-bind="part"
-            type="button"
-            size="s"
-            variant="ghost"
-            color="neutral"
-            class="md-table-zoom"
-            :aria-label="previewLabel"
-            @click.stop="openPreview"
-          >
-            <Maximize2Icon class="size-icon" />
-          </IconButton>
-        </template>
-      </TooltipTrigger>
+    <ControlBackdrop class="md-table-tools">
+      <Tooltip>
+        <TooltipTrigger>
+          <template #render="{ props: part }">
+            <IconButton
+              v-bind="part"
+              type="button"
+              size="s"
+              variant="ghost"
+              color="neutral"
+              class="md-table-zoom"
+              :aria-label="previewLabel"
+              @click.stop="openPreview"
+            >
+              <Maximize2Icon class="size-icon" />
+            </IconButton>
+          </template>
+        </TooltipTrigger>
 
-      <TooltipContent>{{ previewLabel }}</TooltipContent>
-    </Tooltip>
+        <TooltipContent>{{ previewLabel }}</TooltipContent>
+      </Tooltip>
+    </ControlBackdrop>
 
     <PreviewDialog
       v-model:open="previewOpen"
@@ -41,6 +43,7 @@ import { IconButton } from "@pig/ui/button"
 import { TableRoot } from "@pig/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 import { Maximize2Icon } from "@components/icons/index.js"
+import ControlBackdrop from "@features/transcript-view/components/ControlBackdrop.vue"
 import PreviewDialog from "@features/preview/index.vue"
 import { headingBefore } from "@features/transcript-view/lib/nearest-heading.js"
 
@@ -84,11 +87,31 @@ function openPreview() {
   max-width: none;
 }
 
-.md-table-zoom {
+.md-table-root:not(.is-preview) :deep([data-slot="table-scroll"]) {
+  max-block-size: 60vh;
+  overflow: auto;
+}
+
+.md-table-root:not(.is-preview) :deep([data-slot="table-header"] [data-slot="table-cell"]) {
+  position: sticky;
+  z-index: var(--z-raise);
+  top: 0;
+  box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--border);
+}
+
+.md-table .md-table-tools {
+  --card-background-color: var(--bg-surface);
+
   position: absolute;
   z-index: var(--z-raise);
-  top: var(--space-2xs);
-  inset-inline-end: var(--space-2xs);
+  top: var(--border-width);
+  inset-inline-end: var(--border-width);
+  padding: var(--space-2xs);
+  border-start-end-radius: calc(var(--radius-card) - var(--border-width));
+  border-end-end-radius: 0;
+}
+
+.md-table-zoom {
   color: var(--fg-secondary);
 }
 
