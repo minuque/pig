@@ -249,9 +249,9 @@ function onSelectModel(provider: string, id: string) {
 
 <style scoped>
 :global(.picker-menu) {
-  inline-size: min(320px, calc(100vw - var(--space-lg)));
-  min-inline-size: min(320px, calc(100vw - var(--space-lg)));
-  max-inline-size: min(320px, calc(100vw - var(--space-lg)));
+  inline-size: min(360px, calc(100vw - var(--space-lg)));
+  min-inline-size: min(360px, calc(100vw - var(--space-lg)));
+  max-inline-size: min(360px, calc(100vw - var(--space-lg)));
   padding: 0;
   overflow: hidden;
 }
@@ -322,7 +322,7 @@ function onSelectModel(provider: string, id: string) {
   flex: none;
   align-items: center;
   gap: var(--space-xs);
-  min-height: var(--control-md);
+  min-height: var(--control-lg);
   padding-inline: 10px;
   border-bottom: var(--border-width) solid var(--border-subtle);
 }
@@ -340,7 +340,7 @@ function onSelectModel(provider: string, id: string) {
   background: transparent;
   color: var(--fg);
   font: inherit;
-  font-size: var(--text-meta);
+  font-size: var(--text-ui);
 }
 
 .search input::placeholder {

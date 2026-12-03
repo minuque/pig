@@ -1,6 +1,6 @@
 <template>
   <div v-bind="containerProps" class="groups">
-    <div v-if="items.length" v-bind="wrapperProps">
+    <div v-if="items.length" v-bind="wrapperProps" class="rows">
       <ModelPickerRow
         v-for="row in list"
         :key="`${row.data.vendor.id}/${row.data.model.id}`"
@@ -37,7 +37,7 @@ import type { ModelPickerRow as PickerRow } from "@features/composer/lib/model-p
 import type { ComposerModel, ComposerVendor } from "@features/composer/type.js"
 import { sameModel } from "@features/session/lib/model-ref.js"
 
-const ROW_HEIGHT = 28
+const ROW_HEIGHT = 34
 const props = withDefaults(
   defineProps<{
     items: PickerRow[]
@@ -74,11 +74,16 @@ function isCurrent(provider: string, id: string): boolean {
 .groups {
   flex: 0 1 auto;
   min-height: 80px;
-  max-height: min(200px, 40vh);
+  max-height: min(240px, 40vh);
   padding: var(--space-2xs);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+}
+
+.rows {
+  display: grid;
+  gap: var(--menu-item-gap);
 }
 
 .empty {

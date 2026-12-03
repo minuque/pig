@@ -8,12 +8,13 @@
       :disabled="disabled"
       @click="emit('select')"
     >
-      <VendorMark :vendor="vendorId" :name="vendorName" :size="14" />
+      <VendorMark :vendor="vendorId" :name="vendorName" :size="16" />
       <span class="model-name">{{ vendorId }}/{{ modelName }}</span>
     </button>
 
     <IconButton
       type="button"
+      size="s"
       variant="ghost"
       color="neutral"
       class="fav"
@@ -60,9 +61,9 @@ const { t } = useI18n()
 <style scoped>
 .model-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--control-sm);
+  grid-template-columns: minmax(0, 1fr) var(--control-xs);
   align-items: center;
-  height: var(--control-sm);
+  height: var(--control-md);
   padding-inline-end: var(--space-2xs);
   border-radius: var(--radius-control);
   transition: background-color var(--duration-fast) var(--ease-out);
@@ -81,16 +82,16 @@ const { t } = useI18n()
   flex: 1 1 auto;
   min-inline-size: 0;
   gap: var(--space-xs);
-  block-size: var(--control-sm);
-  padding-inline: 6px;
+  block-size: var(--control-md);
+  padding-inline: var(--space-xs);
   padding-block: 0;
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--fg);
   font-family: inherit;
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
   text-align: start;
   cursor: pointer;
 }
