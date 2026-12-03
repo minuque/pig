@@ -86,6 +86,7 @@ const triggerText = computed(() =>
 .selector[data-button] {
   min-width: 0;
   min-inline-size: 9rem;
+  height: var(--control-sm);
   flex-shrink: 1;
   justify-content: flex-end;
   margin: 0;
