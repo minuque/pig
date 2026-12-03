@@ -376,6 +376,7 @@ onMounted(() => void props.state.loadProviders())
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-2xs) var(--space-xs);
+  margin-inline-start: calc(var(--space-xs) * -1);
   border: 0;
   border-radius: var(--radius-control);
   background: none;
