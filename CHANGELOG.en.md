@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.20
+
+### Added
+
+- Attachments dropped into the composer are inserted as a chip at the caret and can be mixed with text; files show an icon and size by extension, images keep a thumbnail; deleting the chip in the text puts the file back in the attachment bar, and removing the attachment also removes the reference
+- Commands and @ file references in a sent message now render as chips instead of plain text
+- Tables in the conversation scroll inside a capped height with the header pinned to the top and only the body scrolling sideways; the full-screen preview pins its header too
+- Context usage is folded into the "This session total" card and the composer no longer shows a context ring
+
+### Improved
+
+- Opening a session jumps immediately, and history and scroll position are cached per session, so you come back where you left
+- A batch of layout shifts is gone: skeletons, onboarding, the disconnect banner, header switching, the task panel, the file panel, the attachment bar, settings forms and the archive table no longer resize once content arrives
+- The sidebar got one selection scale: selected is a fixed `#EDEFF9` in light and `#1A2143` in dark, hover takes half of it, and the selected card gains a hairline in light mode; row action buttons are text again and sit on a fade in the card color, so long folder names no longer collide with Settle or leave a color patch
+- A list drag needs 6px of movement, so a click with a shaky hand no longer picks the card up
+- Rows in the project filter popover are 32px tall, its trailing icon buttons no longer hug the edge, and its hover tooltips that covered project names are gone
+- The toast sits centered at the top of the whole window and wraps long messages up to three lines
+- Tooltips use the same solid color as the scroll-to-bottom button; the notice about another client running the session joins the top banner row with the disconnect and archive notices
+- The accent is `#5E6AD2` again with hover and text colors derived from it; small buttons drop to 24px, and the attachment button and model picker are both 28px
+- The transcript minimap only responds along its strip and no longer sits over the text; an aborted turn is marked with a solid square like the stop button
+- Streaming tables no longer flicker as rows grow; edit diffs scroll inside the code area and the gutter no longer bleeds into the message
+- The startup screen preloads body and code fonts, so first paint no longer switches fonts
+- A separate development instance can run alongside the one you normally use
+
 ## 0.1.9
 
 ### Improved
