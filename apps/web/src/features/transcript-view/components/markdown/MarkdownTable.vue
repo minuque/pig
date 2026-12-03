@@ -1,29 +1,33 @@
 <template>
   <div ref="root" class="md-table">
-    <SplitTable size="s" class="md-table-frame"><slot /></SplitTable>
+    <SplitTable size="s" class="md-table-frame">
+      <slot />
 
-    <ControlBackdrop class="md-table-tools">
-      <Tooltip>
-        <TooltipTrigger>
-          <template #render="{ props: part }">
-            <IconButton
-              v-bind="part"
-              type="button"
-              size="s"
-              variant="ghost"
-              color="neutral"
-              class="md-table-zoom"
-              :aria-label="previewLabel"
-              @click.stop="openPreview"
-            >
-              <Maximize2Icon class="size-icon" />
-            </IconButton>
-          </template>
-        </TooltipTrigger>
+      <template #overlay>
+        <ControlBackdrop class="md-table-tools">
+          <Tooltip>
+            <TooltipTrigger>
+              <template #render="{ props: part }">
+                <IconButton
+                  v-bind="part"
+                  type="button"
+                  size="s"
+                  variant="ghost"
+                  color="neutral"
+                  class="md-table-zoom"
+                  :aria-label="previewLabel"
+                  @click.stop="openPreview"
+                >
+                  <Maximize2Icon class="size-icon" />
+                </IconButton>
+              </template>
+            </TooltipTrigger>
 
-        <TooltipContent>{{ previewLabel }}</TooltipContent>
-      </Tooltip>
-    </ControlBackdrop>
+            <TooltipContent>{{ previewLabel }}</TooltipContent>
+          </Tooltip>
+        </ControlBackdrop>
+      </template>
+    </SplitTable>
 
     <PreviewDialog
       v-model:open="previewOpen"
@@ -110,10 +114,10 @@ function openPreview() {
 
   position: absolute;
   z-index: var(--z-raise);
-  top: var(--border-width);
-  inset-inline-end: var(--border-width);
+  top: 0;
+  inset-inline-end: 0;
   padding: var(--space-2xs);
-  border-start-end-radius: calc(var(--radius-card) - var(--border-width));
+  border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
 

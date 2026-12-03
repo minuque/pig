@@ -14,6 +14,8 @@
     <TableRoot ref="body" variant="ghost" :size="size" class="split-table-body">
       <slot />
     </TableRoot>
+
+    <slot name="overlay" />
   </div>
 </template>
 
@@ -45,6 +47,7 @@ useEventListener(bodyScroller, "scroll", () => {
 
 <style scoped>
 .split-table {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
