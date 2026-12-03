@@ -23,6 +23,7 @@
 
     <SessionList
       :sections="sections"
+      :ready="snapshotReady"
       :card-foot-by-id="cardFootById"
       :pinned-ids="pinnedIds"
       :highlighted-session-id="highlightedSessionId"
@@ -100,6 +101,7 @@ const {
   collapseGroup,
   cardFootById,
   pinnedIds,
+  snapshotReady,
   togglePinned,
   renameSession,
   discardDraft,

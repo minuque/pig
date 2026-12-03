@@ -291,6 +291,7 @@ function createNav(
     reorderPinned: markers.reorderPinned,
     pinAt: markers.pinAt,
     connected: pi.connected,
+    snapshotReady: pi.snapshotReady,
     navError,
     lastCwd: cwd.lastCwd,
     activeWorkspaceId: computed(() => session.projection.value?.cwd),

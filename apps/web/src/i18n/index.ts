@@ -14,6 +14,10 @@ let wantedLocale: AppLocale = "zh-CN"
 let enLoaded = false
 let enLoad: Promise<void> | undefined
 
+export function isLocaleReady(locale: AppLocale): boolean {
+  return locale === "zh-CN" || enLoaded
+}
+
 export async function loadLocaleMessages(locale: AppLocale): Promise<void> {
   wantedLocale = locale
 

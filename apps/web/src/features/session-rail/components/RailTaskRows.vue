@@ -33,10 +33,6 @@
           <SquareIcon class="size-icon" fill="currentColor" />
         </IconButton>
       </div>
-
-      <p v-if="stopErrors?.get(task.id)" class="task-stop-error" role="alert">
-        {{ stopErrors.get(task.id) }}
-      </p>
     </template>
 
     <button
@@ -157,15 +153,9 @@ const moreCount = computed(() => props.sections.running.length - shownRunning.va
 
 .task-row-time {
   flex-shrink: 0;
+  min-inline-size: 4ch;
   color: var(--fg-secondary);
   font-variant-numeric: tabular-nums;
-}
-
-.task-stop-error {
-  margin: 0;
-  padding-inline: var(--space-2xs);
-  color: var(--danger-text);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
+  text-align: end;
 }
 </style>

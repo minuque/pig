@@ -1,6 +1,7 @@
 import { computed, inject, provide, shallowRef, type InjectionKey } from "vue"
 import { updatePreferences, userPreferences } from "@client/preferences.js"
-import { readFlag, writeFlag } from "@utils/storage.js"
+import { readFlag, readPref, writeFlag } from "@utils/storage.js"
+import { LEFT_PANEL_STATE_KEY, storedPanelWidth } from "@components/layout/hooks/use-left-panel.js"
 import { openTaskSessionKey } from "@features/transcript-view/index.js"
 import { railModeOf } from "@features/session-rail/lib/layout.js"
 import { dismissTasks, readDismissed } from "@features/session-rail/lib/task-list.js"
@@ -21,13 +22,25 @@ export type RailPane =
 
 const DOCKED_KEY = "pig.rail.docked"
 
+function initialPanelWidth(): number {
+  if (typeof window === "undefined") return 0
+  const inner = window.innerWidth
+
+  if (
+    (typeof matchMedia === "function" && matchMedia("(max-width: 900px)").matches) ||
+    readPref(LEFT_PANEL_STATE_KEY) === "offcanvas"
+  )
+    return inner
+  return Math.max(0, inner - storedPanelWidth())
+}
+
 function useSessionRailState() {
   const pane = shallowRef<RailPane>()
   let paneOwner: string | undefined
   const dismissed = shallowRef<string[]>([])
   const layout = computed(() => userPreferences.value.railLayout)
   const docked = shallowRef(readFlag(DOCKED_KEY))
-  const width = shallowRef(window.innerWidth)
+  const width = shallowRef(initialPanelWidth())
   const drawerInset = shallowRef<string>()
   const mode = computed(() => railModeOf(width.value))
   const dockedShown = computed(() => docked.value && mode.value === "docked")

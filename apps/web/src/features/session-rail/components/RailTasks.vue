@@ -86,17 +86,6 @@
               </span>
             </div>
 
-            <p v-if="stopErrors?.get(task.id)" class="rail-task-error" role="alert">
-              {{ stopErrors.get(task.id) }}
-            </p>
-
-            <p
-              v-if="task.kind === 'agent' && task.status === 'running' && task.steps.length"
-              class="rail-task-step"
-            >
-              {{ task.steps.at(-1) }}
-            </p>
-
             <Button
               v-if="task.kind === 'agent' && task.sessionId"
               class="rail-task-open"
@@ -106,6 +95,13 @@
             >
               {{ t("rail.viewTranscript") }}
             </Button>
+
+            <p
+              v-if="task.kind === 'agent' && task.status === 'running' && task.steps.length"
+              class="rail-task-step"
+            >
+              {{ task.steps.at(-1) }}
+            </p>
 
             <CollapsibleContent v-if="task.kind === 'bash'">
               <div class="rail-task-output">
@@ -362,13 +358,6 @@ button.rail-task-title:focus-visible {
 
 .rail-task-failed {
   color: var(--danger-text);
-}
-
-.rail-task-error {
-  margin: 0 var(--space-xs);
-  color: var(--danger-text);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
 }
 
 .rail-task-step {

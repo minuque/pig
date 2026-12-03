@@ -115,6 +115,15 @@
 
                         <RailGit v-else-if="id === 'git' && git" :git="git" :totals="gitTotals" />
 
+                        <div
+                          v-else-if="id === 'git' && gitLoading"
+                          class="rail-git-skeleton"
+                          aria-hidden="true"
+                        >
+                          <Skeleton class="rail-skeleton-row" />
+                          <Skeleton class="rail-skeleton-row" />
+                        </div>
+
                         <RailContext
                           v-else-if="id === 'context' && usage"
                           :usage="usage"
@@ -177,6 +186,7 @@ import { ChevronRightIcon } from "@components/icons/index.js"
 import VendorMark from "@components/icons/VendorMark.vue"
 import { Card } from "@pig/ui/card"
 import { Collapsible, CollapsibleContent } from "@pig/ui/collapsible"
+import { Skeleton } from "@pig/ui/skeleton"
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -217,7 +227,7 @@ const { t } = useI18n()
 const rail = useSessionRail()!
 const uid = useId()
 const openPath = typeof window === "undefined" ? undefined : window.pigDesktop?.openPath
-const git = useRailGit(
+const { diff: git, loading: gitLoading } = useRailGit(
   () => props.cwd,
   () => props.running,
 )
@@ -240,7 +250,7 @@ const shown = computed(() =>
   RAIL_SECTIONS.filter((id) => {
     if (rail.layout.value.hidden.includes(id)) return false
 
-    if (id === "git") return git.value !== null
+    if (id === "git") return git.value !== null || (Boolean(props.cwd) && gitLoading.value)
 
     if (id === "context") return Boolean(props.usage)
 
@@ -430,5 +440,18 @@ async function openCwd(path: string) {
   color: var(--fg-secondary);
   text-autospace: no-autospace;
   text-spacing-trim: space-all;
+}
+
+.rail-git-skeleton {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-block: var(--space-2xs);
+}
+
+.rail-skeleton-row {
+  display: block;
+  width: 100%;
+  height: calc(var(--control-sm) - var(--space-2xs));
+  border-radius: var(--radius-control);
 }
 </style>

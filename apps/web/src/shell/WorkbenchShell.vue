@@ -1,6 +1,6 @@
 <template>
   <Startup :connect="pi.connect" :initialize="initialize" @finished="markStartupDone">
-    <AppLayout :has-running-sessions="hasRunningSessions">
+    <AppLayout v-if="preferencesReady" :has-running-sessions="hasRunningSessions">
       <template #sidebar="{ onNavigate }">
         <SessionNav
           @navigate="handleSidebarNavigate($event, onNavigate)"
@@ -64,7 +64,7 @@ import { hydratePreferences, userPreferences } from "@client/preferences.js"
 import { hydratePiDisplaySettings } from "@client/pi-settings.js"
 import { hydrateSessionArchives } from "@client/session-archives.js"
 
-import { useI18n } from "@i18n/index.js"
+import { useI18n, loadLocaleMessages } from "@i18n/index.js"
 import { bindComposerPreset } from "@features/composer/index.js"
 import { useComposerQueue } from "@features/composer/hooks/use-composer-queue.js"
 import { provideSharedBuckets } from "@features/composer/hooks/use-session-buckets.js"
@@ -302,7 +302,12 @@ const preferencesReady = shallowRef(false)
 function initialize() {
   return Promise.all([
     session.initialize(),
-    hydratePreferences().then(() => (preferencesReady.value = true)),
+    hydratePreferences()
+      .then(() => loadLocaleMessages(userPreferences.value.locale))
+      .catch(() => undefined)
+      .finally(() => {
+        preferencesReady.value = true
+      }),
     hydratePiDisplaySettings(),
     hydrateSessionArchives(),
   ])

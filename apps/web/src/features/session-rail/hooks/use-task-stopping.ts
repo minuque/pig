@@ -1,5 +1,6 @@
 import { ref } from "vue"
 import { t } from "@i18n/index.js"
+import { toastStatus } from "@pig/ui/toast"
 
 export function useTaskStopping(stop: (taskId: string) => Promise<void>) {
   const stopping = ref<ReadonlySet<string>>(new Set())
@@ -21,9 +22,11 @@ export function useTaskStopping(stop: (taskId: string) => Promise<void>) {
       next.delete(taskId)
       stopping.value = next
 
+      const message = t("rail.stopFailed")
       const nextErrors = new Map(stopErrors.value)
-      nextErrors.set(taskId, t("rail.stopFailed"))
+      nextErrors.set(taskId, message)
       stopErrors.value = nextErrors
+      toastStatus(message, { tone: "error" })
     }
   }
 

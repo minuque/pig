@@ -26,6 +26,7 @@ const RECONNECT_MAX_MS = 30_000
 export function useGatewayClient() {
   const client = shallowRef<GatewayClient>()
   const serverSnapshot = shallowRef<ServerSnapshot>()
+  const snapshotReady = shallowRef(false)
   const connectionState = ref<ConnectionState>("disconnected")
   const connectionError = shallowRef<Error>()
   let unsubscribes: Unsubscribe[] = []
@@ -78,6 +79,7 @@ export function useGatewayClient() {
       }),
       next.subscribe((snapshot) => {
         serverSnapshot.value = snapshot
+        snapshotReady.value = true
       }),
       next.onPreferencesChanged(applyRemotePreferences),
       next.onSessionArchivesChanged(applyRemoteSessionArchives),
@@ -94,10 +96,12 @@ export function useGatewayClient() {
 
     try {
       serverSnapshot.value = await next.connect()
+      snapshotReady.value = true
       handshake = false
       connectionState.value = "connected"
       connectionError.value = undefined
     } catch (error) {
+      snapshotReady.value = true
       handshake = false
       connectionError.value = error instanceof Error ? error : new Error(String(error))
       throw error
@@ -137,6 +141,7 @@ export function useGatewayClient() {
     reconnecting.value = false
     reconnectFailed.value = false
     serverSnapshot.value = undefined
+    snapshotReady.value = false
     await current?.dispose()
   }
 
@@ -228,6 +233,7 @@ export function useGatewayClient() {
     reconnectFailed,
     reconnectNow,
     sessions,
+    snapshotReady,
     models,
     defaultModel,
     workspaceGit,

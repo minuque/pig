@@ -26,58 +26,64 @@
         }"
       >
         <div ref="windowEl" class="session-window" @scroll.passive="onScroll">
-          <div
-            v-if="isSidebarDrag(state)"
-            data-drag-flow
-            class="drag-label"
-            :class="{ 'is-target': state.to === 'pinned' }"
-          >
-            <span class="drag-label-text">{{ t("session.pinned") }}</span>
-            <span class="drag-label-line" aria-hidden="true"></span>
+          <div v-if="loadingInitial" class="session-skeletons" aria-hidden="true">
+            <Skeleton v-for="item in 6" :key="item" class="session-skeleton" />
           </div>
 
-          <SessionSection
-            v-bind="sectionBind(pinnedSection ?? emptyPinned, state)"
-            :class="{ 'empty-drop': (state.lists.pinned?.length ?? 0) === 0 }"
-            v-on="sectionOn"
-          />
+          <template v-else>
+            <div
+              v-if="isSidebarDrag(state)"
+              data-drag-flow
+              class="drag-label"
+              :class="{ 'is-target': state.to === 'pinned' }"
+            >
+              <span class="drag-label-text">{{ t("session.pinned") }}</span>
+              <span class="drag-label-line" aria-hidden="true"></span>
+            </div>
 
-          <div
-            v-if="isSidebarDrag(state)"
-            data-drag-flow
-            class="drag-label"
-            :class="{ 'is-target': state.to === 'active' }"
-          >
-            <span class="drag-label-text">{{ t("session.sectionInbox") }}</span>
-            <span class="drag-label-line" aria-hidden="true"></span>
-          </div>
+            <SessionSection
+              v-bind="sectionBind(pinnedSection ?? emptyPinned, state)"
+              :class="{ 'empty-drop': (state.lists.pinned?.length ?? 0) === 0 }"
+              v-on="sectionOn"
+            />
 
-          <SessionSection
-            v-if="activeSection || isSidebarDrag(state)"
-            v-bind="sectionBind(activeSection ?? emptyActive, state)"
-            class="active-section"
-            :class="{ 'empty-drop': (state.lists.active?.length ?? 0) === 0 }"
-            v-on="sectionOn"
-          />
+            <div
+              v-if="isSidebarDrag(state)"
+              data-drag-flow
+              class="drag-label"
+              :class="{ 'is-target': state.to === 'active' }"
+            >
+              <span class="drag-label-text">{{ t("session.sectionInbox") }}</span>
+              <span class="drag-label-line" aria-hidden="true"></span>
+            </div>
 
-          <EmptyState
-            v-else-if="!pinnedSection && !state.moving"
-            :title="sections.length ? t('session.inboxEmpty') : t('session.empty')"
-          >
-            <template #art><HairlineArt figure="basket" /></template>
+            <SessionSection
+              v-if="activeSection || isSidebarDrag(state)"
+              v-bind="sectionBind(activeSection ?? emptyActive, state)"
+              class="active-section"
+              :class="{ 'empty-drop': (state.lists.active?.length ?? 0) === 0 }"
+              v-on="sectionOn"
+            />
 
-            <template #actions>
-              <Button
-                variant="outline"
-                color="neutral"
-                class="new-session motion-plus"
-                @click="emit('create')"
-              >
-                <MessageCirclePlusIcon class="size-icon" />
-                {{ t("session.newSession") }}
-              </Button>
-            </template>
-          </EmptyState>
+            <EmptyState
+              v-else-if="!pinnedSection && !state.moving"
+              :title="sections.length ? t('session.inboxEmpty') : t('session.empty')"
+            >
+              <template #art><HairlineArt figure="basket" /></template>
+
+              <template #actions>
+                <Button
+                  variant="outline"
+                  color="neutral"
+                  class="new-session motion-plus"
+                  @click="emit('create')"
+                >
+                  <MessageCirclePlusIcon class="size-icon" />
+                  {{ t("session.newSession") }}
+                </Button>
+              </template>
+            </EmptyState>
+          </template>
 
           <div class="session-edge-bottom edge-veil-bottom" aria-hidden="true"></div>
         </div>
@@ -98,12 +104,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, onUpdated, shallowRef } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, shallowRef, watch } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { EmptyState } from "@pig/ui/empty-state"
 import HairlineArt from "@components/empty/HairlineArt.vue"
 import { MessageCirclePlusIcon } from "@components/icons/index.js"
 import { Button } from "@pig/ui/button"
+import { Skeleton } from "@pig/ui/skeleton"
 import {
   TransferListsRoot,
   type TransferChangeDetails,
@@ -135,15 +142,19 @@ const MESSAGE_KEYS = {
   drop: "session.dragDrop",
   cancel: "session.dragCancel",
 } as const
-const props = defineProps<{
-  sections: readonly SidebarSection[]
-  cardFootById: ReadonlyMap<string, SidebarRowFoot>
-  pinnedIds: ReadonlySet<string>
-  highlightedSessionId: string | undefined
-  expandedSections: ReadonlySet<string>
-  moreBySection: Record<string, number>
-  runningSince: Record<string, number>
-}>()
+const props = withDefaults(
+  defineProps<{
+    sections: readonly SidebarSection[]
+    cardFootById: ReadonlyMap<string, SidebarRowFoot>
+    pinnedIds: ReadonlySet<string>
+    highlightedSessionId: string | undefined
+    expandedSections: ReadonlySet<string>
+    moreBySection: Record<string, number>
+    runningSince: Record<string, number>
+    ready?: boolean
+  }>(),
+  { ready: true },
+)
 const emit = defineEmits<{
   navigate: [cwd: string | undefined]
   open: [id: string]
@@ -166,6 +177,20 @@ const emit = defineEmits<{
   collapseGroup: [key: string]
 }>()
 const { t } = useI18n()
+const hasSessions = computed(() => props.sections.some((section) => section.sessions.length > 0))
+const loadingInitial = computed(() => !props.ready && !hasSessions.value)
+const revealReady = shallowRef(false)
+
+watch(
+  () => props.ready,
+  (ready) => {
+    if (!ready || revealReady.value) return
+    void nextTick(() => {
+      revealReady.value = true
+    })
+  },
+  { flush: "post", immediate: true },
+)
 const pinnedSection = computed(() => props.sections.find((section) => section.kind === "pinned"))
 const activeSection = computed(() => props.sections.find((section) => section.kind === "active"))
 const shelfSections = computed(() =>
@@ -331,7 +356,7 @@ function sectionBind(
     cardFootById: props.cardFootById,
     pinnedIds: props.pinnedIds,
     runningSince: props.runningSince,
-    motion: !state.moving && !state.settling,
+    motion: !state.moving && !state.settling && revealReady.value,
     dragging: activeDrag,
     dropTarget: Boolean(list && activeDrag && state.to === list),
     swept: sweep.swept.value,
@@ -419,6 +444,20 @@ onUpdated(() => {
 
 .session-edge-bottom {
   background: linear-gradient(to top, var(--sidebar), transparent);
+}
+
+.session-skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-block: 2px;
+}
+
+.session-skeleton {
+  display: block;
+  width: 100%;
+  height: calc(var(--control-lg) + var(--space-lg));
+  border-radius: var(--radius-control);
 }
 
 .drag-label {
