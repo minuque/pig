@@ -42,12 +42,14 @@ test("测试连接成功显示耗时，失败显示上游原文", async ({ page,
 
   await page.locator('.provider-row[data-provider="anthropic"]').click()
   await page.getByRole("button", { name: "测试连接" }).click()
-  await expect(page.locator(".test-result")).toContainText("连接正常")
-  await expect(page.locator(".test-result")).toContainText("ms")
+  const toast = page.locator('[data-slot="toast"]')
+
+  await expect(toast).toContainText("连接正常")
+  await expect(toast).toContainText("ms")
 
   await page.locator('.provider-row[data-provider="deepseek"]').click()
   await page.getByRole("button", { name: "测试连接" }).click()
-  await expect(page.locator(".test-result")).toContainText("upstream rejected the key")
+  await expect(toast).toContainText("upstream rejected the key")
   await expect(page.getByRole("button", { name: "测试连接" })).toBeEnabled()
 })
 

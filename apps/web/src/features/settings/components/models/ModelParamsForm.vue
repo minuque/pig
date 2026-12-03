@@ -148,7 +148,16 @@
     </Collapsible>
 
     <p v-if="invalid.length" class="error">{{ t("settings.models.paramInvalid") }}</p>
-    <p v-if="error" class="error">{{ error }}</p>
+    <Banner
+      v-if="error"
+      color="danger"
+      size="s"
+      dismissible
+      class="action-error"
+      @close="error = undefined"
+    >
+      {{ error }}
+    </Banner>
 
     <div class="actions">
       <Button class="restore-params" size="s" variant="ghost" :disabled="saving" @click="restore">
@@ -165,6 +174,7 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from "vue"
 
+import { Banner } from "@pig/ui/banner"
 import { Button, IconButton } from "@pig/ui/button"
 import { toastStatus } from "@pig/ui/toast"
 import { ChevronRightIcon, TrashIcon } from "@components/icons/index.js"

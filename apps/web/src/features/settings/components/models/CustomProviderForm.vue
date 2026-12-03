@@ -100,7 +100,16 @@
       </div>
 
       <p v-if="errorField" class="error">{{ t("settings.models.required") }}</p>
-      <p v-if="actionError" class="error">{{ actionError }}</p>
+      <Banner
+        v-if="actionError"
+        color="danger"
+        size="s"
+        dismissible
+        class="action-error"
+        @close="actionError = undefined"
+      >
+        {{ actionError }}
+      </Banner>
     </section>
 
     <CustomProviderAdvanced :model-value="draft" />
@@ -185,6 +194,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@pig/ui/alert-dialog"
+import { Banner } from "@pig/ui/banner"
 import { Button } from "@pig/ui/button"
 import { toastStatus } from "@pig/ui/toast"
 import { Badge } from "@pig/ui/badge"

@@ -133,39 +133,9 @@
   margin-block-start: var(--space-sm);
 }
 
-.note {
-  margin: 0;
-  color: var(--fg-secondary);
-  font-size: var(--text-meta);
-  line-height: 1.4;
-}
-
-.note.error {
-  color: var(--danger-text);
-}
-
 .refresh-models {
   margin-inline-start: auto;
   font-weight: var(--font-weight-normal);
-}
-
-.refresh-error {
-  margin: 0 0 var(--space-xs);
-  color: var(--danger-text);
-  font-size: var(--text-meta);
-}
-
-.test-result {
-  margin: var(--space-sm) 0 0;
-  color: var(--success-text);
-  font-size: var(--text-meta);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.4;
-  min-block-size: 1lh;
-}
-
-.test-result[data-state="error"] {
-  color: var(--danger-text);
 }
 
 .btnrow {

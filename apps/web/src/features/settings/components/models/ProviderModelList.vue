@@ -1,7 +1,5 @@
 <template>
   <CardList>
-    <p v-if="error" class="list-error">{{ error }}</p>
-
     <CardRow v-for="model in models" :key="model.id" bleed class="model-card">
       <Collapsible :open="expanded === model.id" @update:open="toggle(model.id)">
         <div class="model-row">
@@ -109,7 +107,6 @@ const emit = defineEmits<{ changed: [] }>()
 const { t } = useI18n()
 const expanded = ref<string>()
 const busy = ref<string>()
-const error = ref<string>()
 const testing = reactive(new Set<string>())
 
 function toggle(modelId: string) {
@@ -140,13 +137,12 @@ async function runTest(model: ProviderModelView) {
 
 async function toggleEnabled(model: ProviderModelView, enabled: boolean) {
   busy.value = model.id
-  error.value = undefined
 
   try {
     await setModelEnabled(props.provider.id, model.id, enabled)
     emit("changed")
   } catch (cause) {
-    error.value = errorMessage(cause)
+    toastStatus(errorMessage(cause), { tone: "error" })
   } finally {
     busy.value = undefined
   }
@@ -225,12 +221,5 @@ async function toggleEnabled(model: ProviderModelView, enabled: boolean) {
 
 .chevron[data-open] {
   transform: rotate(90deg);
-}
-
-.list-error {
-  margin: 0;
-  padding: var(--space-xs) var(--space-sm);
-  color: var(--danger-text);
-  font-size: var(--text-meta);
 }
 </style>

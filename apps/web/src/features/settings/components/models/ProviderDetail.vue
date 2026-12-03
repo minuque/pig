@@ -138,8 +138,6 @@
       </Transition>
 
       <div class="actions">
-        <p v-if="actionError" class="note error">{{ actionError }}</p>
-
         <span class="btnrow">
           <Button
             v-if="canLogout"
@@ -191,14 +189,6 @@
           </Button>
         </span>
       </div>
-
-      <p
-        v-if="testing || testResult"
-        class="test-result"
-        :data-state="testResult && !testResult.ok ? 'error' : 'ok'"
-      >
-        {{ testResult?.text }}
-      </p>
     </section>
 
     <section v-if="provider.status.configured" class="detail-sec">
@@ -235,7 +225,6 @@
         </TextFieldSlot>
       </TextFieldRoot>
 
-      <p v-if="refreshError" class="refresh-error">{{ refreshError }}</p>
       <EmptyState
         v-if="!provider.models.length"
         size="row"
@@ -325,11 +314,8 @@ const editing = ref(false)
 const copied = ref(false)
 const confirmLogout = ref(false)
 const preferred = ref<AuthMethod>()
-const actionError = ref<string>()
 const testing = ref(false)
 const refreshing = ref(false)
-const refreshError = ref<string>()
-const testResult = ref<{ ok: boolean; text: string }>()
 const MODEL_SEARCH_MIN = 8
 const modelQuery = ref("")
 const visibleModels = computed(() => filterModels(props.provider.models, modelQuery.value))
@@ -407,12 +393,11 @@ const connectingKey = computed(
 async function reloadModels() {
   if (!props.refreshModels) return
   refreshing.value = true
-  refreshError.value = undefined
 
   try {
     await props.refreshModels()
   } catch (cause) {
-    refreshError.value = errorMessage(cause)
+    toastStatus(errorMessage(cause), { tone: "error" })
   } finally {
     refreshing.value = false
   }
@@ -420,16 +405,15 @@ async function reloadModels() {
 
 async function runTest() {
   testing.value = true
-  testResult.value = undefined
 
   try {
     const result = await testProvider(props.provider.id)
 
-    testResult.value = result.ok
-      ? { ok: true, text: t("settings.models.testOk", { ms: result.latencyMs ?? 0 }) }
-      : { ok: false, text: result.message ?? t("common.error") }
+    if (result.ok)
+      toastStatus(t("settings.models.testOk", { ms: result.latencyMs ?? 0 }), { tone: "success" })
+    else toastStatus(result.message ?? t("common.error"), { tone: "error" })
   } catch (cause) {
-    testResult.value = { ok: false, text: errorMessage(cause) }
+    toastStatus(errorMessage(cause), { tone: "error" })
   } finally {
     testing.value = false
   }
@@ -439,7 +423,6 @@ function toggleMethod() {
   preferred.value = method.value === "apiKey" ? "oauth" : "apiKey"
   apiKey.value = ""
   editing.value = false
-  actionError.value = undefined
   resetLogin()
 }
 
@@ -452,7 +435,6 @@ function saveKey() {
   const key = apiKey.value.trim()
 
   if (!key) return
-  actionError.value = undefined
   void startLogin("api_key", key)
 }
 
@@ -467,7 +449,7 @@ async function copyKey() {
       copied.value = false
     }, 1500)
   } catch (cause) {
-    actionError.value = errorMessage(cause)
+    toastStatus(errorMessage(cause), { tone: "error" })
   }
 }
 
@@ -476,7 +458,7 @@ async function logout() {
     await logoutProvider(props.provider.id)
     emit("changed")
   } catch (cause) {
-    actionError.value = errorMessage(cause)
+    toastStatus(errorMessage(cause), { tone: "error" })
   }
 }
 </script>

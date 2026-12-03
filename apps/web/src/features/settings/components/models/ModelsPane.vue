@@ -23,7 +23,12 @@
       />
 
       <div class="inspector">
-        <p v-if="error" class="pane-error">{{ error }}</p>
+        <Banner v-if="error" color="danger" variant="surface" size="s" class="pane-error">
+          <div class="pane-error-body">
+            <span>{{ error }}</span>
+            <RetryButton size="s" :action="refresh" />
+          </div>
+        </Banner>
 
         <CustomProviderForm v-if="creating" @saved="onCreated" @cancel="creating = false" />
 
@@ -61,6 +66,7 @@ import ProviderDetail from "@features/settings/components/models/ProviderDetail.
 import ProviderRail from "@features/settings/components/models/ProviderRail.vue"
 import { useProviders } from "@features/settings/hooks/use-providers.js"
 import { useI18n } from "@i18n/index.js"
+import { Banner } from "@pig/ui/banner"
 import { EmptyState } from "@pig/ui/empty-state"
 
 const props = defineProps<{ refreshModels?: (() => Promise<void>) | undefined }>()
@@ -152,9 +158,14 @@ async function onDeleted() {
 }
 
 .pane-error {
-  margin: var(--space-sm) 0 0;
-  color: var(--danger-text);
-  font-size: var(--text-meta);
+  margin-block-end: var(--space-sm);
+}
+
+.pane-error-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
 }
 
 @media (max-width: 720px) {

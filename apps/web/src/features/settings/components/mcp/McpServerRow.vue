@@ -129,10 +129,16 @@
         @close="loggingIn = false"
       />
 
-      <p v-if="probe?.status === 'failed' || probe?.status === 'needs-auth'" class="probe-error">
-        <TriangleAlertIcon class="size-icon-sm" />
-        <span>{{ probe.error || t(`settings.mcp.status.${state.statusOf(server)}`) }}</span>
-      </p>
+      <Banner
+        v-if="probe?.status === 'failed' || probe?.status === 'needs-auth'"
+        color="warning"
+        variant="surface"
+        size="s"
+        class="probe-error"
+      >
+        <template #icon><TriangleAlertIcon class="size-icon" /></template>
+        {{ probe.error || t(`settings.mcp.status.${state.statusOf(server)}`) }}
+      </Banner>
 
       <McpToolsTab v-if="tab === 'tools' || server.override" :state="state" :server="server" />
 
@@ -202,6 +208,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@pig/ui/alert-dialog"
+import { Banner } from "@pig/ui/banner"
 import { Badge } from "@pig/ui/badge"
 import { Button } from "@pig/ui/button"
 import { CardRow } from "@pig/ui/card"
@@ -334,14 +341,8 @@ async function onSignedIn() {
   margin-inline-start: auto;
 }
 
-.probe-error {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  margin: 0;
-  color: var(--warning-text);
+.probe-error :deep([data-slot="banner-body"]) {
   font-family: var(--font-mono);
-  font-size: var(--text-meta);
   white-space: pre-wrap;
 }
 </style>
