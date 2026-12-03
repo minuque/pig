@@ -122,8 +122,8 @@ const fileRows = computed(() => rows.value.filter((row) => !row.media))
 
 .rows {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-sm);
 }
 
 .chip-enter-active,
