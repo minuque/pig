@@ -7,7 +7,7 @@
       :aria-label="t('onboarding.modelsLoading')"
     >
       <h2 class="onboarding-pick-title" aria-hidden="true">
-        <Skeleton loading width="112px" height="14px" />
+        <Skeleton loading width="112px" height="18px" />
       </h2>
 
       <ul class="onboarding-picks" aria-hidden="true">

@@ -260,6 +260,7 @@
   flex: none;
   height: var(--space-lg);
   pointer-events: none;
+  overflow-anchor: none;
   opacity: 0;
 }
 

@@ -89,13 +89,13 @@ import {
   isTurnMarkdownCached,
   prewarmTurnMarkdown,
 } from "@features/transcript-view/lib/markdown-parse.js"
+import { estimateTurnHeight } from "@features/transcript-view/lib/shown-turns.js"
 import { isToolRow } from "@features/transcript-view/lib/transcript-rows.js"
 import type { HighlightedEntry } from "@features/transcript-view/hooks/use-transcript-jump.js"
 import { injectRowEntrance } from "@features/transcript-view/hooks/use-row-entrance.js"
 import type { TimelineTurn } from "@features/transcript-view/type.js"
 
 const HIDE_DELAY_MS = 300
-const DEFAULT_DEFERRED_HEIGHT = 480
 
 const props = defineProps<{
   turn: TimelineTurn
@@ -124,7 +124,8 @@ let mountSeq = 0
 
 const deferredStyle = computed(() => {
   if (shown.value && !settling.value) return undefined
-  const height = measuredHeight.value ?? props.heights.get(props.turn.id) ?? DEFAULT_DEFERRED_HEIGHT
+  const height =
+    measuredHeight.value ?? props.heights.get(props.turn.id) ?? estimateTurnHeight(props.turn)
   return { minBlockSize: `${height}px` }
 })
 
@@ -230,7 +231,7 @@ onBeforeUnmount(() => {
 }
 
 .turn.is-deferred {
-  min-block-size: 480px;
+  overflow-anchor: none;
 }
 
 .row {

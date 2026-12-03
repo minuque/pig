@@ -541,6 +541,7 @@ defineExpose({ showScrollToLatest, scrollToLatest })
   display: flex;
   flex-direction: column;
   max-block-size: 100cqh;
+  overflow-anchor: none;
 }
 
 .transcript {

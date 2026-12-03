@@ -304,10 +304,14 @@
 }
 
 .onboarding-pick-title {
+  display: flex;
+  align-items: center;
+  min-block-size: calc(var(--text-meta) * var(--text-meta--line-height));
   margin: 0 0 var(--space-2xs);
   color: var(--fg-muted);
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
+  line-height: var(--text-meta--line-height);
 }
 
 .onboarding-pick-row {
