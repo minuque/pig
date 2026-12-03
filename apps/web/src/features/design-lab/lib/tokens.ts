@@ -110,7 +110,32 @@ function placed(css: string): Omit<Token, "value">[] {
     }
   }
 
-  return [...seen.values()]
+  return sharedPrefixGroups([...seen.values()])
+}
+
+function sharedPrefixGroups(places: Omit<Token, "value">[]): Omit<Token, "value">[] {
+  const members = new Map<string, Omit<Token, "value">[]>()
+
+  for (const place of places)
+    if (place.layer === "component")
+      members.set(place.group, [...(members.get(place.group) ?? []), place])
+
+  for (const [group, list] of members) {
+    if (list.length < 2) continue
+    const parts = list.map((place) => place.name.slice(2).split("-"))
+    let depth = 1
+
+    while (
+      parts.every((segments) => segments.length > depth + 1 && segments[depth] === parts[0]![depth])
+    )
+      depth += 1
+
+    const shared = parts[0]!.slice(0, depth).join("-")
+
+    if (shared !== group) for (const place of list) place.group = shared
+  }
+
+  return places
 }
 
 const LENGTH = /^-?[\d.]+(px|rem|em|%|ch|vh|vw)$/
