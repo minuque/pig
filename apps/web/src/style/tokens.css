@@ -41,7 +41,6 @@
   --language-indigo: #693acf;
   --language-purple: #a631be;
   --language-pink: #d32a61;
-  --duration-peek: 640ms;
   --minimap-marker: color-mix(in srgb, var(--fg-secondary) 35%, transparent);
   --quote-border-width: 2px;
   --rail-width: 280px;
