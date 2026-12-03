@@ -68,50 +68,32 @@
           </Toggle>
 
           <span class="scope-actions">
-            <Tooltip>
-              <TooltipTrigger>
-                <template #render="{ props: part }">
-                  <IconButton
-                    v-bind="part"
-                    class="row-action"
-                    type="button"
-                    size="s"
-                    variant="ghost"
-                    color="neutral"
-                    tabindex="-1"
-                    :aria-label="t('session.projectIcon')"
-                    @click="emit('settings', group.canonicalPath)"
-                  >
-                    <SettingsIcon />
-                  </IconButton>
-                </template>
-              </TooltipTrigger>
+            <IconButton
+              class="row-action"
+              type="button"
+              size="s"
+              variant="ghost"
+              color="neutral"
+              tabindex="-1"
+              :aria-label="t('session.projectIcon')"
+              @click="emit('settings', group.canonicalPath)"
+            >
+              <SettingsIcon />
+            </IconButton>
 
-              <TooltipContent>{{ t("session.projectIcon") }}</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger>
-                <template #render="{ props: part }">
-                  <IconButton
-                    v-bind="part"
-                    class="row-action"
-                    :data-pinned="isPinned(group.canonicalPath) || undefined"
-                    type="button"
-                    size="s"
-                    variant="ghost"
-                    color="neutral"
-                    tabindex="-1"
-                    :aria-label="pinLabel(group.canonicalPath)"
-                    @click="togglePinned(group.canonicalPath)"
-                  >
-                    <PinIcon />
-                  </IconButton>
-                </template>
-              </TooltipTrigger>
-
-              <TooltipContent>{{ pinLabel(group.canonicalPath) }}</TooltipContent>
-            </Tooltip>
+            <IconButton
+              class="row-action"
+              :data-pinned="isPinned(group.canonicalPath) || undefined"
+              type="button"
+              size="s"
+              variant="ghost"
+              color="neutral"
+              tabindex="-1"
+              :aria-label="pinLabel(group.canonicalPath)"
+              @click="togglePinned(group.canonicalPath)"
+            >
+              <PinIcon />
+            </IconButton>
           </span>
         </div>
 
@@ -130,7 +112,6 @@ import { workspaceName } from "@features/session-nav/index.js"
 import { IconButton } from "@pig/ui/button"
 import { PopoverContent } from "@pig/ui/popover"
 import { Toggle, ToggleGroup } from "@pig/ui/toggle"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 import {
   CheckIcon,
   FolderIcon,
