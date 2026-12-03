@@ -245,6 +245,7 @@ function onSelect(next: string[]): void {
 
 .scope-item {
   flex: none;
+  block-size: var(--control-md);
 }
 
 .scope-item:is(:hover, :focus-within) {
