@@ -415,9 +415,20 @@ function sectionBind(
 function onScroll(): void {
   const el = windowEl.value
 
-  scrolled.value = !!el && el.scrollTop > 0
+  if (!el) {
+    scrolled.value = false
+    return
+  }
 
-  if (!el || el.scrollTop + el.clientHeight < el.scrollHeight - 240) return
+  const nextScrolled = el.scrollTop > 0
+
+  if (scrolled.value !== nextScrolled) scrolled.value = nextScrolled
+
+  const active = activeSection.value
+
+  if (!active || active.shown >= active.total) return
+
+  if (el.scrollTop + el.clientHeight < el.scrollHeight - 240) return
   revealNextPage()
 }
 
@@ -433,6 +444,9 @@ let lastSections: readonly SidebarSection[] | undefined
 onUpdated(() => {
   if (visibleSections.value === lastSections) return
   lastSections = visibleSections.value
+  const active = activeSection.value
+
+  if (!active || active.shown >= active.total) return
   const el = windowEl.value
 
   if (!el || el.scrollHeight > el.clientHeight + 4) return

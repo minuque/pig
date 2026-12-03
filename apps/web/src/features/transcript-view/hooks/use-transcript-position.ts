@@ -5,6 +5,11 @@ export interface TranscriptAnchor {
   offsetTop: number
 }
 
+export interface TranscriptPositionStore {
+  memory: Map<string, number>
+  anchors: Map<string, TranscriptAnchor>
+}
+
 export interface TranscriptPositionOptions {
   sessionId: () => string
   ready: () => boolean
@@ -15,11 +20,12 @@ export interface TranscriptPositionOptions {
   pinLatest: () => void
   skipAutoPosition?: () => boolean
   onSessionChange?: () => void
+  store?: TranscriptPositionStore
 }
 
 export function useTranscriptPosition(options: TranscriptPositionOptions) {
-  const memory = new Map<string, number>()
-  const anchors = new Map<string, TranscriptAnchor>()
+  const memory = options.store?.memory ?? new Map<string, number>()
+  const anchors = options.store?.anchors ?? new Map<string, TranscriptAnchor>()
   const pendingSession = shallowRef<string | undefined>(options.sessionId() || undefined)
 
   watch(

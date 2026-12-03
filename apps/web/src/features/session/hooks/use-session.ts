@@ -56,11 +56,28 @@ export function useSessionLifecycle(
     contextUsage: foregroundUsage,
   } = useForegroundSession(pi, sessionId, hub)
   const { backgroundRunningIds } = live
+  let prevDraftIds: ReadonlySet<string> = new Set()
   const draftSessionIds = computed(() => {
     const ids = new Set<string>()
 
-    for (const [id, thread] of hub.states)
+    for (const [id, thread] of hub.states) {
       if (id !== sessionId.value && thread.draft.trim()) ids.add(id)
+    }
+
+    if (ids.size === prevDraftIds.size) {
+      let same = true
+
+      for (const id of ids) {
+        if (!prevDraftIds.has(id)) {
+          same = false
+          break
+        }
+      }
+
+      if (same) return prevDraftIds
+    }
+
+    prevDraftIds = ids
     return ids
   })
 
@@ -113,9 +130,13 @@ export function useSessionLifecycle(
     },
     { flush: "sync", immediate: true },
   )
-  const stopRouteSync = watch(sessionId, () => {
-    if (initialized) void syncRoute()
-  })
+  const stopRouteSync = watch(
+    sessionId,
+    () => {
+      if (initialized) void syncRoute()
+    },
+    { flush: "sync" },
+  )
   const stopClientSync = watch(
     () => pi.connected.value,
     (connected) => {

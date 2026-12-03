@@ -401,13 +401,13 @@ const { dropActive, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop
   border: var(--border-width) dashed var(--accent-solid);
   border-radius: var(--radius-card);
   background: var(--bg-selected);
-  backdrop-filter: var(--glass-filter);
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
 .session-panel:is(.is-drop-active, [data-session-drop-over]) .drop-guide {
+  backdrop-filter: var(--glass-filter);
   opacity: 1;
 }
 
@@ -486,16 +486,6 @@ const { dropActive, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop
 
 .composer-bar.is-hero {
   bottom: calc(55% - var(--composer-reserve, 124px) / 2 - 2rem);
-}
-
-.session-stage :deep(.transcript-viewport) {
-  mask-image:
-    linear-gradient(
-      to top,
-      transparent calc(var(--space-sm) + env(safe-area-inset-bottom, 0px)),
-      black calc(var(--space-sm) + env(safe-area-inset-bottom, 0px) + var(--space-lg))
-    ),
-    linear-gradient(to right, transparent calc(100% - var(--space-sm)), black 0);
 }
 
 .composer-stack :deep(.prompt.is-answering) {

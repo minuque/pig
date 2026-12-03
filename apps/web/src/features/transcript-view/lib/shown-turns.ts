@@ -1,9 +1,22 @@
 import { estimateDiagramHeight } from "@features/transcript-view/lib/mermaid-runtime.js"
 import type { TimelineTurn } from "@features/transcript-view/type.js"
 
-export const EAGER_TURNS = 5
+export const EAGER_TURNS = 3
 const MAX_SESSIONS = 10
 const bySession = new Map<string, Map<string, number>>()
+
+export function eagerStartIndex(turns: readonly TimelineTurn[], budgetPx = 1200): number {
+  if (turns.length === 0) return 0
+  let index = turns.length - 1
+  let total = estimateTurnHeight(turns[index]!)
+
+  while (index > 0 && turns.length - index < EAGER_TURNS && total < budgetPx) {
+    index -= 1
+    total += estimateTurnHeight(turns[index]!)
+  }
+
+  return index
+}
 
 export function estimateTurnHeight(turn: TimelineTurn): number {
   let total = Math.max(0, turn.rows.length - 1) * 20

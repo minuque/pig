@@ -15,10 +15,13 @@ interface TranscriptSource {
   findPath(sessionId: string): Promise<string | undefined>
 }
 
+const MAX_LIGHT_CACHE = 6
+
 export type TranscriptCursor = { known?: string | undefined; after?: string | undefined }
 
 export class TranscriptReader {
   private readonly disk = new DiskTranscripts()
+  private readonly lightCache = new Map<string, { version: string; items: TranscriptItem[] }>()
 
   constructor(private readonly source: TranscriptSource) {}
 
@@ -37,12 +40,43 @@ export class TranscriptReader {
     const read = await this.disk.read(await this.path(sessionId), cursor.known)
 
     if ("unchanged" in read) return read
-    return withItems(read.items, cursor.after, sessionId, {
+
+    if (!cursor.after) {
+      const cached = this.lightCache.get(sessionId)
+
+      if (cached && cached.version === read.version) {
+        this.lightCache.delete(sessionId)
+        this.lightCache.set(sessionId, cached)
+        return {
+          items: cached.items,
+          timings: read.timings,
+          hasMore: false,
+          version: read.version,
+          externalTurn: read.unfinished,
+        }
+      }
+    }
+
+    const page = withItems(read.items, cursor.after, sessionId, {
       timings: read.timings,
       hasMore: false,
       version: read.version,
       externalTurn: read.unfinished,
     })
+
+    if ("items" in page) {
+      this.lightCache.delete(sessionId)
+      this.lightCache.set(sessionId, { version: read.version, items: page.items })
+
+      while (this.lightCache.size > MAX_LIGHT_CACHE) {
+        const oldest = this.lightCache.keys().next().value
+
+        if (oldest === undefined) break
+        this.lightCache.delete(oldest)
+      }
+    }
+
+    return page
   }
 
   async item(sessionId: string, itemId: string): Promise<TranscriptItem | undefined> {

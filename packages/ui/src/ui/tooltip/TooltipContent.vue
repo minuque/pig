@@ -1,5 +1,6 @@
 <template>
   <TooltipContentPrimitive
+    v-slot="slotProps"
     :side-offset="4"
     :collision-padding="10"
     v-bind="$attrs"
@@ -7,7 +8,7 @@
     :class="props.class"
   >
     <p data-slot="tooltip-text">
-      <slot />
+      <slot v-bind="slotProps" />
       <TooltipShortcut v-if="shortcut" data-slot="tooltip-shortcut" />
     </p>
 

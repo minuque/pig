@@ -1,4 +1,8 @@
-import type { TimelineRow, TranscriptMinimapItem } from "@features/transcript-view/type.js"
+import type {
+  TimelineRow,
+  TimelineTurn,
+  TranscriptMinimapItem,
+} from "@features/transcript-view/type.js"
 
 export const MINIMAP_MIN_ITEMS = 2
 export const MINIMAP_CONTENT_MAX_WIDTH = 920
@@ -44,6 +48,47 @@ export function deriveTranscriptMinimapItems(
   }
 
   items.reverse()
+  return items
+}
+
+const turnMinimapCache = new WeakMap<TimelineTurn, TranscriptMinimapItem | null>()
+
+function deriveTurnMinimapItem(turn: TimelineTurn): TranscriptMinimapItem | null {
+  if (turnMinimapCache.has(turn)) return turnMinimapCache.get(turn) ?? null
+  let userRowId: string | undefined
+  let userText: string | null = null
+  let assistantText: string | null = null
+
+  for (const row of turn.rows) {
+    if (row.role === "user") {
+      if (!userRowId) {
+        userRowId = row.id
+        userText = compactMinimapPreview(row.text)
+        assistantText = null
+      }
+
+      continue
+    }
+
+    if (row.role === "assistant") assistantText = compactMinimapPreview(row.text)
+  }
+
+  const item = userRowId ? { id: userRowId, userText, assistantText } : null
+  turnMinimapCache.set(turn, item)
+  return item
+}
+
+export function deriveTranscriptMinimapItemsFromTurns(
+  turns: readonly TimelineTurn[],
+): TranscriptMinimapItem[] {
+  const items: TranscriptMinimapItem[] = []
+
+  for (const turn of turns) {
+    const item = deriveTurnMinimapItem(turn)
+
+    if (item) items.push(item)
+  }
+
   return items
 }
 

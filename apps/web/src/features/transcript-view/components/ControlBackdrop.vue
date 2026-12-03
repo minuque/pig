@@ -24,8 +24,9 @@
   inset-block: 0;
   inset-inline-end: calc(100% - var(--radius-control));
   inline-size: calc(var(--space-lg) + var(--radius-control));
-  background: inherit;
-  mask-image: linear-gradient(to left, black, transparent);
+  background:
+    linear-gradient(to left, var(--card-background-color, var(--bg)), transparent),
+    linear-gradient(to left, var(--bg), transparent);
   pointer-events: none;
 }
 

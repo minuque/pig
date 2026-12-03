@@ -261,6 +261,22 @@ export function useTranscriptFollow(getRoot: () => HTMLElement | null) {
   }
 
   function observePadding(el: HTMLElement) {
+    const host = el.closest(".conversation-column")
+
+    if (host instanceof HTMLElement) {
+      let last = host.style.getPropertyValue("--composer-reserve")
+      const observer = new MutationObserver(() => {
+        const pad = host.style.getPropertyValue("--composer-reserve")
+
+        if (pad === last) return
+        last = pad
+        pinIfNeeded()
+      })
+
+      observer.observe(host, { attributes: true, attributeFilter: ["style"] })
+      return () => observer.disconnect()
+    }
+
     let last = Number.parseFloat(getComputedStyle(el).paddingBottom)
     const observer = new ResizeObserver(() => {
       const pad = Number.parseFloat(getComputedStyle(el).paddingBottom)
@@ -325,6 +341,8 @@ export function useTranscriptFollow(getRoot: () => HTMLElement | null) {
     const root = getRoot()
 
     if (!root) return
+
+    if (root.scrollTop === lastScrollTop && root.scrollHeight === lastScrollHeight) return
     const previous = lastScrollTop
 
     lastScrollTop = root.scrollTop
@@ -495,6 +513,7 @@ export function useTranscriptFollow(getRoot: () => HTMLElement | null) {
   return {
     atBottom,
     visuallyAtBottom,
+    currentScrollTop: () => lastScrollTop,
     syncVisual,
     pinIfNeeded,
     observeGrowth,

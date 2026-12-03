@@ -240,6 +240,8 @@
 }
 
 .collapsible-content {
+  display: flow-root;
+  contain: layout style;
   overflow: clip;
   overflow-clip-margin: var(--border-width);
   height: var(--collapsible-panel-height);

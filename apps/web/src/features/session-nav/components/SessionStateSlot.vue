@@ -172,9 +172,12 @@ function onActionPointerDown(event: PointerEvent) {
     ),
     var(--sidebar);
   translate: 0 -50%;
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--duration-fast) var(--ease-out);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    visibility 0s var(--duration-fast);
 }
 
 .row-actions::before {
@@ -183,8 +186,9 @@ function onActionPointerDown(event: PointerEvent) {
   inset-block: 0;
   inset-inline-end: 100%;
   inline-size: var(--space-lg);
-  background: inherit;
-  mask-image: linear-gradient(to left, black, transparent);
+  background:
+    linear-gradient(to left, var(--card-background-color, transparent), transparent),
+    linear-gradient(to left, var(--sidebar), transparent);
   pointer-events: none;
 }
 
@@ -214,8 +218,12 @@ function onActionPointerDown(event: PointerEvent) {
 
 .session-item:is(:hover, :focus-within) .row-actions,
 .row-actions:focus-within {
+  visibility: visible;
   opacity: 1;
   pointer-events: auto;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    visibility 0s;
 }
 
 .row-action:hover,
@@ -231,12 +239,17 @@ function onActionPointerDown(event: PointerEvent) {
 .session-item.is-menu-open .row-actions,
 .session-item.is-swept .row-actions {
   color: var(--fg);
+  visibility: visible;
   opacity: 1;
   pointer-events: auto;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    visibility 0s;
 }
 
 :global([data-drag-preview] .session-item .state-mark),
 :global([data-drag-preview] .session-item .row-actions) {
+  visibility: hidden;
   opacity: 0;
   pointer-events: none;
 }

@@ -1,4 +1,4 @@
-import { computed, shallowReactive, shallowRef } from "vue"
+import { computed, shallowReactive, shallowRef, type ShallowRef } from "vue"
 import type { TranscriptItem } from "@/types/common-type.js"
 import { errorMessage } from "@client/http.js"
 import { sessionTranscript } from "@client/platform.js"
@@ -8,29 +8,60 @@ import {
   projectTranscriptTimeline,
   type TimelineInput,
 } from "@features/session/lib/transcript-timeline.js"
-import { createSessionHistoryCache } from "@features/session/lib/session-history-cache.js"
+import {
+  createSessionHistoryCache,
+  SESSION_VIEW_CACHE,
+} from "@features/session/lib/session-history-cache.js"
 
 export type HistoryStore = ReturnType<typeof createHistoryStore>
 
 export function createHistoryStore() {
-  const cache = createSessionHistoryCache()
   const version = shallowRef(0)
+  const versions = new Map<string, ShallowRef<number>>()
+  const activeOwners = new Map<symbol, string>()
+  const cache = createSessionHistoryCache(SESSION_VIEW_CACHE, (evictedId) => {
+    for (const activeId of activeOwners.values()) {
+      if (activeId === evictedId) return
+    }
+
+    versions.delete(evictedId)
+  })
   const requestById = new Map<string, number>()
   const inflight = new Map<string, Promise<void>>()
   const errors = shallowReactive(new Map<string, string>())
+
+  function sessionVersion(id: string): ShallowRef<number> {
+    let ref = versions.get(id)
+
+    if (!ref) {
+      ref = shallowRef(0)
+      versions.set(id, ref)
+    }
+
+    return ref
+  }
 
   function bump() {
     version.value += 1
   }
 
-  function show(_owner: symbol, id: string | undefined) {
-    if (id) cache.touch(id)
+  function bumpSession(id: string) {
+    sessionVersion(id).value += 1
+  }
+
+  function show(owner: symbol, id: string | undefined) {
+    if (id) {
+      activeOwners.set(owner, id)
+      cache.touch(id)
+    } else {
+      activeOwners.delete(owner)
+    }
   }
 
   function overlayLive(id: string, live: readonly TranscriptItem[]) {
     if (live.length === 0) return
     cache.write(id, { heldLive: [...live] })
-    bump()
+    bumpSession(id)
   }
 
   function releaseLive(id: string) {
@@ -38,6 +69,7 @@ export function createHistoryStore() {
 
     if (!page?.heldLive.length) return
     cache.write(id, { heldLive: [], stale: true })
+    bumpSession(id)
     bump()
   }
 
@@ -46,7 +78,7 @@ export function createHistoryStore() {
 
     if (!page?.heldLive.length) return
     cache.write(id, { heldLive: [] })
-    bump()
+    bumpSession(id)
   }
 
   function loadHistory(id: string, options?: { force?: boolean }) {
@@ -87,12 +119,14 @@ export function createHistoryStore() {
           stale: false,
           failed: false,
         })
+        bumpSession(id)
         bump()
       } catch (error) {
         if (requestById.get(id) !== request) return
 
         if (!cache.isReady(id)) {
           cache.write(id, { failed: true })
+          bumpSession(id)
           bump()
         } else errors.set(id, errorMessage(error))
       }
@@ -112,7 +146,8 @@ export function createHistoryStore() {
   function timelineSource(
     id: string | undefined,
   ): Pick<TimelineInput, "persisted" | "liveOverlay"> {
-    void version.value
+    if (id) void sessionVersion(id).value
+    else void version.value
     const page = id ? cache.peek(id) : undefined
     return { persisted: page?.items ?? [], liveOverlay: page?.heldLive ?? [] }
   }
@@ -128,6 +163,7 @@ export function createHistoryStore() {
 
   return {
     version,
+    versionOf: sessionVersion,
     show,
     overlayLive,
     releaseLive,
@@ -137,11 +173,11 @@ export function createHistoryStore() {
     isFresh: (id: string) => cache.isFresh(id),
     isReady: (id: string) => cache.isReady(id),
     isFailed: (id: string) => {
-      void version.value
+      void sessionVersion(id).value
       return cache.peek(id)?.failed === true && !cache.isReady(id)
     },
     externalTurnFor: (id: string) => {
-      void version.value
+      void sessionVersion(id).value
       return cache.peek(id)?.externalTurn ?? false
     },
     timingsFor: (id: string) => cache.peek(id)?.timings ?? [],
@@ -154,7 +190,7 @@ export function createHistoryStore() {
 export function useHistoryView(store: HistoryStore) {
   const owner = Symbol("history-view")
   const activeId = shallowRef<string>()
-  const { version, transcriptFor } = store
+  const { transcriptFor } = store
 
   function setActive(id: string | undefined) {
     activeId.value = id
@@ -167,10 +203,10 @@ export function useHistoryView(store: HistoryStore) {
   })
   const historyReadyId = computed(() => {
     const id = activeId.value
-    void version.value
 
-    if (!id || !store.isReady(id)) return undefined
-    return id
+    if (!id) return undefined
+    void store.versionOf(id).value
+    return store.isReady(id) ? id : undefined
   })
   const historyFailedId = computed(() => {
     const id = activeId.value
@@ -178,10 +214,10 @@ export function useHistoryView(store: HistoryStore) {
   })
   const turnTimings = computed(() => {
     const id = activeId.value
-    void version.value
 
-    if (!id || !store.isReady(id)) return []
-    return store.timingsFor(id)
+    if (!id) return []
+    void store.versionOf(id).value
+    return store.isReady(id) ? store.timingsFor(id) : []
   })
   const externalTurn = computed(() => {
     const id = activeId.value

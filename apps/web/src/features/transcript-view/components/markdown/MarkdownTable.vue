@@ -23,7 +23,7 @@
               </template>
             </TooltipTrigger>
 
-            <TooltipContent>{{ previewLabel }}</TooltipContent>
+            <TooltipContent :aria-label="previewLabel">{{ previewLabel }}</TooltipContent>
           </Tooltip>
         </ControlBackdrop>
       </template>

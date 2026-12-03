@@ -1,8 +1,9 @@
 import { onBeforeUnmount, shallowRef, watch, type ShallowRef } from "vue"
-import type { Node } from "comark"
+import type { ComarkParseFn, Node } from "comark"
 import {
   cachedFinalNodes,
   createStreamParser,
+  parseFinalMarkdown,
   storeFinalNodes,
 } from "@features/transcript-view/lib/markdown-parse.js"
 import {
@@ -13,7 +14,7 @@ import {
 type Source = { text: () => string; streaming: () => boolean; cacheKey: () => string }
 
 export function useMarkdownNodes(source: Source): ShallowRef<Node[]> {
-  const parse = createStreamParser()
+  let streamParser: ComarkParseFn | undefined
   const nodes = shallowRef<Node[]>(cachedFinalNodes(source.cacheKey(), source.text()) ?? [])
   let reveal = source.streaming() ? createResponseReveal(source.text()) : null
   let frame = 0
@@ -28,6 +29,7 @@ export function useMarkdownNodes(source: Source): ShallowRef<Node[]> {
     const key = source.cacheKey()
     const streaming = source.streaming()
     const hit = streaming ? null : cachedFinalNodes(key, text)
+    const parse = streaming ? (streamParser ??= createStreamParser()) : parseFinalMarkdown
     const parsed = hit ?? (await parse(text, { streaming })).nodes
 
     if (disposed || id !== seq) return

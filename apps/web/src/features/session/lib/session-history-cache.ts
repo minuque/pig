@@ -1,6 +1,6 @@
 import type { TranscriptItem, TurnTiming } from "@/types/common-type.js"
 
-export const SESSION_VIEW_CACHE = 4
+export const SESSION_VIEW_CACHE = 8
 const MAX_HISTORY_CACHE_BYTES = 16 * 1024 * 1024
 
 export type SessionHistoryPage = {
@@ -35,16 +35,23 @@ function estimateItemBytes(item: TranscriptItem): number {
   return chars * 2
 }
 
-function estimatePageBytes(page: SessionHistoryPage): number {
-  const seen = new Set<TranscriptItem>()
-  let bytes = 256
+function estimateItemsBytes(list: readonly TranscriptItem[]): number {
+  let bytes = 0
 
-  for (const list of [page.items, page.disk, page.heldLive]) {
-    for (const item of list) {
-      if (seen.has(item)) continue
-      seen.add(item)
-      bytes += estimateItemBytes(item)
-    }
+  for (const item of list) bytes += estimateItemBytes(item)
+  return bytes
+}
+
+function estimatePersistedBytes(
+  items: readonly TranscriptItem[],
+  disk: readonly TranscriptItem[],
+): number {
+  if (items === disk) return estimateItemsBytes(items)
+  const seen = new Set<TranscriptItem>(items)
+  let bytes = estimateItemsBytes(items)
+
+  for (const item of disk) {
+    if (!seen.has(item)) bytes += estimateItemBytes(item)
   }
 
   return bytes
@@ -64,8 +71,14 @@ export function emptyHistoryPage(): SessionHistoryPage {
   }
 }
 
-export function createSessionHistoryCache(max = SESSION_VIEW_CACHE) {
-  const pages = new Map<string, { page: SessionHistoryPage; bytes: number }>()
+export function createSessionHistoryCache(
+  max = SESSION_VIEW_CACHE,
+  onEvict?: (id: string) => void,
+) {
+  const pages = new Map<
+    string,
+    { page: SessionHistoryPage; persistedBytes: number; liveBytes: number; bytes: number }
+  >()
   const order: string[] = []
   let totalBytes = 0
 
@@ -76,25 +89,25 @@ export function createSessionHistoryCache(max = SESSION_VIEW_CACHE) {
     order.push(id)
   }
 
+  function evictOldest() {
+    const oldest = order.shift()
+
+    if (!oldest) return false
+    const entry = pages.get(oldest)
+
+    if (entry) totalBytes -= entry.bytes
+    pages.delete(oldest)
+    onEvict?.(oldest)
+    return true
+  }
+
   function evict() {
     while (order.length > 1 && (order.length > max || totalBytes > MAX_HISTORY_CACHE_BYTES)) {
-      const oldest = order.shift()
-
-      if (!oldest) break
-      const entry = pages.get(oldest)
-
-      if (entry) totalBytes -= entry.bytes
-      pages.delete(oldest)
+      if (!evictOldest()) break
     }
 
     while (order.length > max) {
-      const oldest = order.shift()
-
-      if (!oldest) break
-      const entry = pages.get(oldest)
-
-      if (entry) totalBytes -= entry.bytes
-      pages.delete(oldest)
+      if (!evictOldest()) break
     }
   }
 
@@ -115,10 +128,16 @@ export function createSessionHistoryCache(max = SESSION_VIEW_CACHE) {
     const prevEntry = pages.get(id)
     const prev = prevEntry?.page ?? emptyHistoryPage()
     const next = { ...prev, ...patch }
-    const nextBytes = estimatePageBytes(next)
+    const persistedBytes =
+      !prevEntry || "items" in patch || "disk" in patch
+        ? estimatePersistedBytes(next.items, next.disk)
+        : prevEntry.persistedBytes
+    const liveBytes =
+      !prevEntry || "heldLive" in patch ? estimateItemsBytes(next.heldLive) : prevEntry.liveBytes
+    const nextBytes = 256 + persistedBytes + liveBytes
 
     if (prevEntry) totalBytes -= prevEntry.bytes
-    pages.set(id, { page: next, bytes: nextBytes })
+    pages.set(id, { page: next, persistedBytes, liveBytes, bytes: nextBytes })
     totalBytes += nextBytes
     touch(id)
     evict()

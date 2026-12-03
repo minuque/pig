@@ -32,8 +32,8 @@
           :row="row"
           :expanded="isExpand(row.id)"
           :expanded-tools="expandedTools"
-          @toggle-expand="emit('toggleExpand', row.id, $event)"
-          @toggle-tool="(id, open) => emit('toggleTool', row.id, id, open)"
+          @toggle-expand="rowHandlers(row.id).toggle"
+          @toggle-tool="rowHandlers(row.id).toggleTool"
         />
 
         <TaskNotice v-else-if="row.role === 'task'" :task="row.task" />
@@ -44,21 +44,21 @@
           v-else-if="row.role === 'event'"
           :row="row"
           :open="isExpand(row.id) ?? false"
-          @toggle="emit('toggleExpand', row.id, $event)"
+          @toggle="rowHandlers(row.id).toggle"
         />
 
         <TimelineAlert
           v-else-if="row.role === 'alert'"
           :row="row"
           :open="isExpand(row.id) ?? false"
-          @toggle="emit('toggleExpand', row.id, $event)"
+          @toggle="rowHandlers(row.id).toggle"
         />
 
         <ExtensionMessage
           v-else-if="row.role === 'extension'"
           :row="row"
           :open="isExpand(row.id) ?? false"
-          @toggle="emit('toggleExpand', row.id, $event)"
+          @toggle="rowHandlers(row.id).toggle"
         />
       </div>
     </template>
@@ -70,13 +70,12 @@ import {
   computed,
   nextTick,
   onBeforeUnmount,
+  onMounted,
   ref,
   shallowRef,
-  toRef,
   useTemplateRef,
   watch,
 } from "vue"
-import { useIntersectionObserver } from "@vueuse/core"
 import AssistantMessage from "@features/transcript-view/components/AssistantMessage.vue"
 import TaskNotice from "@features/transcript-view/components/TaskNotice.vue"
 import AskRecord from "@features/transcript-view/components/AskRecord.vue"
@@ -93,9 +92,8 @@ import { estimateTurnHeight } from "@features/transcript-view/lib/shown-turns.js
 import { isToolRow } from "@features/transcript-view/lib/transcript-rows.js"
 import type { HighlightedEntry } from "@features/transcript-view/hooks/use-transcript-jump.js"
 import { injectRowEntrance } from "@features/transcript-view/hooks/use-row-entrance.js"
+import { injectTurnVisibility } from "@features/transcript-view/hooks/use-turn-visibility.js"
 import type { TimelineTurn } from "@features/transcript-view/type.js"
-
-const HIDE_DELAY_MS = 300
 
 const props = defineProps<{
   turn: TimelineTurn
@@ -103,7 +101,6 @@ const props = defineProps<{
   running: boolean
   isExpand: (id: string) => boolean | undefined
   expandedTools: Map<string, boolean>
-  viewport: HTMLElement | null
   heights: Map<string, number>
   pinned: boolean
   highlightedEntry?: HighlightedEntry | null
@@ -113,14 +110,43 @@ const emit = defineEmits<{
   toggleTool: [rowId: string, id: string, open: boolean]
 }>()
 const entering = injectRowEntrance()
+const visibility = injectTurnVisibility()
 const shown = ref(props.pinned)
 const settling = ref(false)
 const measuredHeight = shallowRef<number | undefined>(props.heights.get(props.turn.id))
 const root = useTemplateRef("root")
-let hideTimer: ReturnType<typeof setTimeout> | undefined
-let intersecting = false
 let disposed = false
 let mountSeq = 0
+
+type RowHandlers = {
+  toggle: (open: boolean) => void
+  toggleTool: (id: string, open: boolean) => void
+}
+
+const handlers = new Map<string, RowHandlers>()
+
+watch(
+  () => props.turn,
+  (turn) => {
+    const active = new Set(turn.rows.map((row) => row.id))
+
+    for (const id of handlers.keys()) if (!active.has(id)) handlers.delete(id)
+  },
+)
+
+function rowHandlers(id: string): RowHandlers {
+  let entry = handlers.get(id)
+
+  if (!entry) {
+    entry = {
+      toggle: (open: boolean) => emit("toggleExpand", id, open),
+      toggleTool: (toolId: string, open: boolean) => emit("toggleTool", id, toolId, open),
+    }
+    handlers.set(id, entry)
+  }
+
+  return entry
+}
 
 const deferredStyle = computed(() => {
   if (shown.value && !settling.value) return undefined
@@ -129,12 +155,6 @@ const deferredStyle = computed(() => {
   return { minBlockSize: `${height}px` }
 })
 
-function cancelHide() {
-  if (!hideTimer) return
-  clearTimeout(hideTimer)
-  hideTimer = undefined
-}
-
 async function showTurn(force: boolean) {
   if (shown.value || disposed) return
   const seq = ++mountSeq
@@ -142,7 +162,12 @@ async function showTurn(force: boolean) {
   if (!isTurnMarkdownCached(props.turn, props.sessionId)) {
     await prewarmTurnMarkdown(props.turn, props.sessionId)
 
-    if (disposed || seq !== mountSeq || (!force && !intersecting && !props.pinned)) return
+    if (
+      disposed ||
+      seq !== mountSeq ||
+      (!force && !(root.value && visibility?.isIntersecting(root.value)) && !props.pinned)
+    )
+      return
   }
 
   settling.value = true
@@ -153,62 +178,65 @@ async function showTurn(force: boolean) {
   if (!disposed && seq === mountSeq) settling.value = false
 }
 
-function scheduleHide() {
-  mountSeq += 1
+function readHideHeight(): { skip: boolean; height?: number } {
+  const el = root.value
 
-  if (hideTimer || !shown.value || props.pinned) return
-  hideTimer = setTimeout(() => {
-    hideTimer = undefined
-    const el = root.value
+  if (!el || props.pinned || !shown.value) return { skip: true }
+  const selection = typeof window !== "undefined" ? window.getSelection() : null
 
-    if (!el || intersecting || props.pinned || !shown.value) return
-    const selection = typeof window !== "undefined" ? window.getSelection() : null
-
-    if (
-      selection &&
-      selection.rangeCount > 0 &&
-      !selection.isCollapsed &&
-      selection.containsNode(el, true)
-    )
-      return
-    const height = el.offsetHeight
-
-    if (height > 0) {
-      measuredHeight.value = height
-      props.heights.set(props.turn.id, height)
-    }
-
-    settling.value = false
-    shown.value = false
-  }, HIDE_DELAY_MS)
+  if (
+    selection &&
+    selection.rangeCount > 0 &&
+    !selection.isCollapsed &&
+    selection.containsNode(el, true)
+  )
+    return { skip: true }
+  const height = el.offsetHeight
+  return height > 0 ? { skip: false, height } : { skip: false }
 }
 
-useIntersectionObserver(
-  root,
-  ([entry]) => {
-    if (!entry) return
-    intersecting = entry.isIntersecting
+function saveHeight(height: number) {
+  if (height <= 0) return
+  measuredHeight.value = height
+  props.heights.set(props.turn.id, height)
+}
 
-    if (intersecting) {
-      cancelHide()
-      void showTurn(false)
-      return
-    }
+function commitHide(height?: number) {
+  if (props.pinned || !shown.value || disposed) return
 
-    scheduleHide()
-  },
-  { root: toRef(props, "viewport"), rootMargin: "120% 0px" },
-)
+  if (height !== undefined) saveHeight(height)
+
+  settling.value = false
+  shown.value = false
+}
+
+onMounted(() => {
+  const el = root.value
+
+  if (!el || !visibility) return
+  visibility.observe(el, {
+    isPinned: () => props.pinned,
+    isShown: () => shown.value,
+    onEnter: () => void showTurn(false),
+    readHideHeight,
+    commitHide,
+    saveHeight,
+  })
+})
 
 watch(
   () => props.pinned,
   (pinned) => {
+    const el = root.value
+
     if (!pinned) {
-      if (!intersecting) scheduleHide()
+      mountSeq += 1
+
+      if (el && !visibility?.isIntersecting(el)) visibility?.scheduleHide(el)
       return
     }
 
-    cancelHide()
+    if (el) visibility?.cancelHide(el)
     void showTurn(true)
   },
 )
@@ -216,7 +244,8 @@ watch(
 onBeforeUnmount(() => {
   disposed = true
   mountSeq += 1
-  cancelHide()
+
+  if (root.value) visibility?.unobserve(root.value)
 })
 </script>
 
@@ -224,6 +253,7 @@ onBeforeUnmount(() => {
 .turn {
   box-sizing: border-box;
   width: 100%;
+  contain: layout style;
 }
 
 .turn + .turn {

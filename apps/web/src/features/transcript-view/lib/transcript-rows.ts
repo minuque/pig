@@ -19,11 +19,7 @@ import {
   isVisibleTranscriptItem,
   transcriptImages,
 } from "@features/transcript-view/lib/transcript-format.js"
-import {
-  transcriptText,
-  userMessageParts,
-  userMessageText,
-} from "@features/session/lib/transcript-text.js"
+import { transcriptText, userMessageView } from "@features/session/lib/transcript-text.js"
 import { toolGroupKey } from "@features/transcript-view/lib/tool-summary.js"
 import {
   askRecords,
@@ -85,24 +81,24 @@ function appendTurn({
   user,
   rest,
   live,
-  timings,
+  timing,
   asks,
 }: {
   rows: TimelineRow[]
   user: UserTranscriptItem | undefined
   rest: TranscriptItem[]
   live: boolean
-  timings: readonly TurnTiming[]
+  timing: TurnTiming | undefined
   asks: AskRecords
 }) {
   const turnStart = rows.length
 
   if (user && !asks.folded.has(user.id)) {
-    const parts = userMessageParts(user)
+    const { text, parts } = userMessageView(user)
     rows.push({
       id: user.id,
       role: "user",
-      text: userMessageText(user),
+      text,
       ...(parts.some((part) => part.kind === "reference") ? { parts } : {}),
       images: transcriptImages(user),
       timestamp: user.timestamp,
@@ -110,7 +106,6 @@ function appendTurn({
   }
 
   const anchor = `tools:${user?.id ?? rest[0]?.id ?? "orphan"}`
-  const timing = timings.find((value) => value.userId === user?.id)
   let steps: ToolRowStep[] = []
   let segmentIndex = 0
   let segmentAborted = false
@@ -356,6 +351,7 @@ export function createTimelineRowsBuilder() {
     items: readonly TranscriptItem[],
     running: boolean,
     timings: readonly TurnTiming[] = [],
+    sessionId = "",
   ): TimelineRow[] {
     const rows: TimelineRow[] = []
     const asks = askRecords(items)
@@ -365,7 +361,7 @@ export function createTimelineRowsBuilder() {
     const flush = (live: boolean) => {
       if (!user && rest.length === 0) return
       const timing = user ? timingByUser.get(user.id) : undefined
-      const key = user ? `u:${user.id}` : `o:${rest[0]?.id ?? "none"}`
+      const key = `${sessionId}:${user ? `u:${user.id}` : `o:${rest[0]?.id ?? "none"}`}`
       const cached = cache.get(key)
       const asksKey = turnAsksKey(user, rest, asks)
       const reusable =
@@ -381,7 +377,7 @@ export function createTimelineRowsBuilder() {
         rows.push(...cached.rows)
       } else {
         const turnRows: TimelineRow[] = []
-        appendTurn({ rows: turnRows, user, rest, live, timings, asks })
+        appendTurn({ rows: turnRows, user, rest, live, timing, asks })
         cache.delete(key)
         cache.set(key, { user, rest, live, timing, asksKey, rows: turnRows })
         rows.push(...turnRows)

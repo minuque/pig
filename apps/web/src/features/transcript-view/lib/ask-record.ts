@@ -134,12 +134,34 @@ function askCallInputs(items: readonly TranscriptItem[]): Map<string, JsonValue>
 
 export function askRecords(items: readonly TranscriptItem[]): AskRecords {
   const records: AskRecords = { lines: new Map(), folded: new Set() }
+  let hasAsk = false
+
+  for (const item of items) {
+    if (item.role === "tool" && item.toolName === ASK_TOOL && item.status !== "running") {
+      hasAsk = true
+      break
+    }
+  }
+
+  if (!hasAsk) return records
   const callInputs = askCallInputs(items)
 
-  for (const [index, item] of items.entries()) {
+  for (let index = 0; index < items.length; index += 1) {
+    const item = items[index]!
+
     if (item.role !== "tool" || item.toolName !== ASK_TOOL || item.status === "running") continue
     const questions = askedQuestions(callInputs.get(item.toolCallId) ?? item.input)
-    const reply = items.slice(index + 1).find((next) => next.role !== "system")
+    let reply: TranscriptItem | undefined
+
+    for (let nextIndex = index + 1; nextIndex < items.length; nextIndex += 1) {
+      const next = items[nextIndex]!
+
+      if (next.role !== "system") {
+        reply = next
+        break
+      }
+    }
+
     const replied =
       reply?.role === "user" ? replyAnswers(userMessageText(reply), questions) : undefined
 
@@ -158,6 +180,7 @@ export function turnAsksKey(
   rest: readonly TranscriptItem[],
   asks: AskRecords,
 ) {
+  if (asks.lines.size === 0 && asks.folded.size === 0) return ""
   const lines = rest.flatMap((item) =>
     item.role === "tool" && asks.lines.has(item.toolCallId)
       ? [asks.lines.get(item.toolCallId)]

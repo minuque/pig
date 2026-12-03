@@ -7,15 +7,15 @@ import {
   type MaybeRefOrGetter,
   toValue,
 } from "vue"
-import type { TimelineRow } from "@features/transcript-view/type.js"
+import type { TimelineTurn, TranscriptMinimapItem } from "@features/transcript-view/type.js"
 import {
-  deriveTranscriptMinimapItems,
+  deriveTranscriptMinimapItemsFromTurns,
   resolveMinimapHitStripWidth,
   sameIdList,
 } from "@features/transcript-view/lib/transcript-minimap.js"
 
 export function useTranscriptMinimap(
-  rows: MaybeRefOrGetter<readonly TimelineRow[]>,
+  turns: MaybeRefOrGetter<readonly TimelineTurn[]>,
   layout: {
     viewport: MaybeRefOrGetter<HTMLElement | null>
     column: MaybeRefOrGetter<HTMLElement | null>
@@ -26,7 +26,15 @@ export function useTranscriptMinimap(
   const contentWidth = shallowRef(0)
   const inViewIds = shallowRef<readonly string[]>([])
   const currentId = shallowRef<string | null>(null)
-  const items = computed(() => deriveTranscriptMinimapItems(toValue(rows)))
+  let prevItems: readonly TranscriptMinimapItem[] = []
+  const items = computed(() => {
+    const next = deriveTranscriptMinimapItemsFromTurns(toValue(turns))
+
+    if (next.length === prevItems.length && next.every((item, index) => item === prevItems[index]))
+      return prevItems
+    prevItems = next
+    return next
+  })
   const hitStripWidth = computed(() =>
     resolveMinimapHitStripWidth(viewportWidth.value, contentWidth.value),
   )

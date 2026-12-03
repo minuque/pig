@@ -30,7 +30,6 @@
                   :running="running"
                   :is-expand="isExpand"
                   :expanded-tools="expandedTools"
-                  :viewport="viewport"
                   :heights="turnHeights"
                   :pinned="isTurnPinned(turn, turnIndex)"
                   :highlighted-entry="highlightedEntry"
@@ -48,18 +47,53 @@
       </div>
     </div>
 
-    <AssistantSelectionToolbar :viewport="viewport" />
+    <div class="transcript-edge-bottom" aria-hidden="true"></div>
+
+    <AssistantSelectionToolbar :viewport="isActive ? viewport : null" />
+    <Tooltip :controller="timestampTooltip">
+      <TooltipContent v-slot="{ state }" side="top">
+        {{ typeof state?.payload === "string" ? state.payload : "" }}
+      </TooltipContent>
+    </Tooltip>
     <HistoryFailed v-if="retryHistory && !readyFrame" :retry="retryHistory" />
     <SessionLoading v-else-if="!readyFrame" />
   </div>
 </template>
+
+<script lang="ts">
+import type { TranscriptPositionStore } from "@features/transcript-view/hooks/use-transcript-position.js"
+
+const POSITION_STORE_MAX = 32
+const positionStore: TranscriptPositionStore = {
+  memory: new Map(),
+  anchors: new Map(),
+}
+
+function trimPositionStore() {
+  while (positionStore.memory.size > POSITION_STORE_MAX) {
+    const oldest = positionStore.memory.keys().next().value
+
+    if (oldest === undefined) break
+    positionStore.memory.delete(oldest)
+  }
+
+  while (positionStore.anchors.size > POSITION_STORE_MAX) {
+    const oldest = positionStore.anchors.keys().next().value
+
+    if (oldest === undefined) break
+    positionStore.anchors.delete(oldest)
+  }
+}
+</script>
 
 <script setup lang="ts">
 import {
   computed,
   inject,
   nextTick,
+  onActivated,
   onBeforeUnmount,
+  onDeactivated,
   provide,
   shallowRef,
   toRef,
@@ -67,9 +101,11 @@ import {
   watch,
 } from "vue"
 import { leftPanelKey } from "@components/layout/hooks/use-left-panel.js"
+import { Tooltip, TooltipContent, createTooltipController } from "@pig/ui/tooltip"
 import { lockWidth } from "@utils/width-lock.js"
 import AssistantSelectionToolbar from "@features/transcript-view/components/AssistantSelectionToolbar.vue"
 import HistoryFailed from "@features/transcript-view/components/HistoryFailed.vue"
+import { timestampTooltipKey } from "@features/transcript-view/components/MessageTimestamp.vue"
 import SessionLoading from "@features/transcript-view/components/SessionLoading.vue"
 import TranscriptMinimap from "@features/transcript-view/components/TranscriptMinimap.vue"
 import TurnRow from "@features/transcript-view/components/TurnRow.vue"
@@ -80,6 +116,7 @@ import { useTranscriptMinimap } from "@features/transcript-view/hooks/use-transc
 import { useTranscriptPosition } from "@features/transcript-view/hooks/use-transcript-position.js"
 import { useTranscriptReveal } from "@features/transcript-view/hooks/use-transcript-edge.js"
 import { useRowEntrance } from "@features/transcript-view/hooks/use-row-entrance.js"
+import { provideTurnVisibility } from "@features/transcript-view/hooks/use-turn-visibility.js"
 import { useTurnStatus } from "@features/transcript-view/hooks/use-turn-status.js"
 import { TRANSCRIPT_SESSION_ID } from "@features/transcript-view/hooks/use-full-tool-output.js"
 import { hideThinkingBlock } from "@client/pi-settings.js"
@@ -96,7 +133,7 @@ import {
   createTimelineRowsBuilder,
   visibleTimelineRows,
 } from "@features/transcript-view/lib/transcript-rows.js"
-import { EAGER_TURNS, turnHeightsOf } from "@features/transcript-view/lib/shown-turns.js"
+import { eagerStartIndex, turnHeightsOf } from "@features/transcript-view/lib/shown-turns.js"
 import {
   isTurnMarkdownCached,
   prewarmTurnMarkdown,
@@ -138,6 +175,18 @@ const emit = defineEmits<{
 
 provide(TRANSCRIPT_SESSION_ID, toRef(props, "sessionId"))
 
+interface SessionTurnsCacheEntry {
+  transcript: readonly TranscriptItem[]
+  running: boolean
+  timings: readonly TurnTiming[] | undefined
+  hideThinking: boolean
+  allRows: TimelineRow[]
+  turns: TimelineTurn[]
+}
+
+const SESSION_TURNS_CACHE_MAX = 8
+const sessionTurnsCache = new Map<string, SessionTurnsCacheEntry>()
+
 const turns = shallowRef<TimelineTurn[]>([])
 const allRows = shallowRef<TimelineRow[]>([])
 const turnHeights = computed(() => turnHeightsOf(props.sessionId))
@@ -166,35 +215,86 @@ watch(
   () => ({
     sessionId: props.sessionId,
     transcript: props.transcript,
-    next: rowsBuilder.build(props.transcript, props.running, props.timings),
+    running: props.running,
+    timings: props.timings,
     hideThinking: hideThinkingBlock.value,
   }),
-  ({ sessionId, transcript, next, hideThinking }, prev) => {
-    allRows.value = next
-    const grouped = groupTimelineTurns(visibleTimelineRows(next, hideThinking))
+  ({ sessionId, transcript, running, timings, hideThinking }, prev) => {
+    const switched = Boolean(prev && prev.sessionId !== sessionId)
 
-    if (prev && prev.sessionId !== sessionId) {
-      turns.value = transcript === prev.transcript ? [] : grouped
+    if (switched && prev && transcript === prev.transcript && transcript.length > 0) {
+      allRows.value = []
+      turns.value = []
       return
     }
 
+    const cached = sessionId ? sessionTurnsCache.get(sessionId) : undefined
+
     if (
-      grouped.length === 0 &&
-      turns.value.length > 0 &&
-      (!prev || prev.hideThinking === hideThinking)
-    )
+      cached &&
+      cached.transcript === transcript &&
+      cached.running === running &&
+      cached.timings === timings &&
+      cached.hideThinking === hideThinking
+    ) {
+      sessionTurnsCache.delete(sessionId)
+      sessionTurnsCache.set(sessionId, cached)
+      allRows.value = cached.allRows
+      turns.value = cached.turns
       return
-    turns.value = reuseTimelineTurns(turns.value, grouped)
+    }
+
+    const next = rowsBuilder.build(transcript, running, timings, sessionId)
+    allRows.value = next
+    const grouped = groupTimelineTurns(visibleTimelineRows(next, hideThinking))
+
+    if (switched) {
+      turns.value = grouped
+    } else {
+      if (
+        grouped.length === 0 &&
+        turns.value.length > 0 &&
+        (!prev || prev.hideThinking === hideThinking)
+      )
+        return
+      turns.value = reuseTimelineTurns(turns.value, grouped)
+    }
+
+    if (sessionId && transcript.length > 0) {
+      sessionTurnsCache.delete(sessionId)
+      sessionTurnsCache.set(sessionId, {
+        transcript,
+        running,
+        timings,
+        hideThinking,
+        allRows: next,
+        turns: turns.value,
+      })
+
+      while (sessionTurnsCache.size > SESSION_TURNS_CACHE_MAX) {
+        const oldest = sessionTurnsCache.keys().next().value
+
+        if (oldest === undefined) break
+        sessionTurnsCache.delete(oldest)
+      }
+    }
   },
   { flush: "sync", immediate: true },
 )
 
+const isActive = shallowRef(true)
+let savedAtBottom = false
+let savedScrollTop: number | undefined
+
+const timestampTooltip = createTooltipController<string>()
+provide(timestampTooltipKey, timestampTooltip)
+
 useRowEntrance(() => ({ sessionId: props.sessionId, turns: turns.value, live: props.running }))
 useTurnStatus(() => ({
   rows: allRows.value,
-  phase: props.phase,
-  sending: props.sending,
-  stopping: props.stopping,
+  phase: isActive.value ? props.phase : "idle",
+  sending: isActive.value && props.sending,
+  stopping: isActive.value && props.stopping,
   startedAt: activeStartedAt.value,
   outputTokens: activeOutputTokens.value,
 }))
@@ -206,13 +306,15 @@ const column = useTemplateRef("column")
 const list = useTemplateRef("list")
 const layout = inject(leftPanelKey, undefined)
 
+const visibility = provideTurnVisibility(viewport)
+
 let unlockList: (() => void) | undefined
 
 watch(
   () => layout?.resizing.value ?? false,
   (resizing) => {
     unlockList?.()
-    unlockList = resizing ? lockWidth(list.value, "center") : undefined
+    unlockList = isActive.value && resizing ? lockWidth(list.value, "center") : undefined
   },
 )
 
@@ -223,6 +325,7 @@ function scrollerRoot(): HTMLElement | null {
 const {
   atBottom,
   visuallyAtBottom,
+  currentScrollTop,
   syncVisual,
   pinIfNeeded,
   observeGrowth,
@@ -243,6 +346,7 @@ const showScrollToLatest = computed(() =>
 )
 let sizeObserver: ResizeObserver | undefined
 let stopWatchers: (() => void)[] = []
+let stopGrowth: (() => void) | undefined
 
 const {
   items: minimapItems,
@@ -250,9 +354,11 @@ const {
   currentId: minimapCurrentId,
   hitStripWidth,
 } = useTranscriptMinimap(
-  rows,
+  turns,
   { viewport, column },
-  computed(() => rows.value.map((row) => row.id)),
+  computed(() =>
+    turns.value.flatMap((turn) => (turn.rows[0]?.role === "user" ? [turn.rows[0].id] : [])),
+  ),
 )
 
 function onTranscriptScroll() {
@@ -294,38 +400,49 @@ function selectMinimapItem(item: TranscriptMinimapItem) {
   scrollToElement(el)
 }
 
-function observeSizes() {
+function disconnectSizes() {
   sizeObserver?.disconnect()
   sizeObserver = undefined
 
   for (const stop of stopWatchers) stop()
   stopWatchers = []
+}
+
+function observeSizes() {
+  disconnectSizes()
   const root = viewport.value
   const body = list.value
   const padded = column.value
 
   if (!root && !body && !padded) return
   sizeObserver = new ResizeObserver(() => {
-    syncVisual()
-    pinIfNeeded()
+    if (atBottom.value) pinIfNeeded()
+    else syncVisual()
   })
 
   if (root) sizeObserver.observe(root)
 
-  if (body) {
-    sizeObserver.observe(body)
-    stopWatchers.push(observeGrowth(body))
-  }
+  if (body) sizeObserver.observe(body)
 
   if (!padded || padded === body) return
   stopWatchers.push(observePadding(padded))
 }
+
+watch(
+  [list, () => props.running, isActive],
+  ([body, running, active]) => {
+    stopGrowth?.()
+    stopGrowth = body && running && active ? observeGrowth(body) : undefined
+  },
+  { flush: "post", immediate: true },
+)
 
 function pinLatest() {
   scrollToLatest("auto")
   pinIfNeeded()
 }
 
+const eagerStart = computed(() => eagerStartIndex(turns.value))
 const initialWarm = shallowRef(false)
 let warmSeq = 0
 const { readyFrame } = useTranscriptReveal(computed(() => (initialWarm.value ? rows.value : [])))
@@ -345,7 +462,7 @@ watch(
       return
     }
 
-    const eager = list.slice(-(EAGER_TURNS + 2))
+    const eager = list.slice(eagerStart.value)
 
     if (eager.every((turn) => isTurnMarkdownCached(turn, sessionId))) {
       initialWarm.value = true
@@ -373,7 +490,7 @@ const { forcedTurnId, highlightedEntry, resetJump } = useTranscriptJump({
 })
 
 function isTurnPinned(turn: TimelineTurn, turnIndex: number): boolean {
-  if (turnIndex >= turns.value.length - EAGER_TURNS || forcedTurnId.value === turn.id) return true
+  if (turnIndex >= eagerStart.value || forcedTurnId.value === turn.id) return true
 
   if (props.running && turnIndex === turns.value.length - 1) return true
   const entryId = highlightedEntry.value?.entryId
@@ -400,8 +517,27 @@ function readAnchor() {
 
   if (!root || !body) return undefined
   const rootTop = root.getBoundingClientRect().top
+  const nodes = body.querySelectorAll<HTMLElement>("[data-turn-id]")
 
-  for (const node of body.querySelectorAll<HTMLElement>("[data-turn-id]")) {
+  if (nodes.length === 0) return undefined
+  let low = 0
+  let high = nodes.length - 1
+  let hit = -1
+
+  while (low <= high) {
+    const mid = (low + high) >> 1
+    const rect = nodes[mid]!.getBoundingClientRect()
+
+    if (rect.bottom > rootTop + 1) {
+      hit = mid
+      high = mid - 1
+    } else {
+      low = mid + 1
+    }
+  }
+
+  for (let index = hit < 0 ? 0 : hit; index < nodes.length; index += 1) {
+    const node = nodes[index]!
     const rect = node.getBoundingClientRect()
     const turnId = node.getAttribute("data-turn-id")
 
@@ -440,9 +576,9 @@ useTranscriptPosition({
   skipAutoPosition: () => props.jumpTarget?.sessionId === props.sessionId,
   onSessionChange: () => {
     resetJump()
-    rowsBuilder.reset()
     reset()
   },
+  store: positionStore,
 })
 
 watch(turns, (next, prev) => {
@@ -482,15 +618,56 @@ watch(turns, (next, prev) => {
 watch(
   [viewport, list, column],
   () => {
-    observeSizes()
+    if (isActive.value) observeSizes()
   },
   { flush: "post" },
 )
 
-onBeforeUnmount(() => {
-  sizeObserver?.disconnect()
+onDeactivated(() => {
+  isActive.value = false
+  savedAtBottom = atBottom.value
+  savedScrollTop = currentScrollTop()
 
-  for (const stop of stopWatchers) stop()
+  if (props.sessionId) {
+    if (savedAtBottom) {
+      positionStore.memory.delete(props.sessionId)
+      positionStore.anchors.delete(props.sessionId)
+    } else {
+      positionStore.memory.delete(props.sessionId)
+      positionStore.memory.set(props.sessionId, savedScrollTop)
+      trimPositionStore()
+    }
+  }
+
+  timestampTooltip.close()
+  unlockList?.()
+  unlockList = undefined
+  detachFollow()
+  disconnectSizes()
+  stopGrowth?.()
+  stopGrowth = undefined
+  visibility.pause()
+})
+
+onActivated(() => {
+  isActive.value = true
+  observeSizes()
+
+  if (props.jumpTarget?.sessionId !== props.sessionId) {
+    if (savedAtBottom) pinLatest()
+    else if (savedScrollTop !== undefined) restoreScrollTop(savedScrollTop)
+  }
+
+  visibility.resume()
+})
+
+onBeforeUnmount(() => {
+  disconnectSizes()
+  stopGrowth?.()
+  stopGrowth = undefined
+  unlockList?.()
+  unlockList = undefined
+  timestampTooltip.close()
 })
 
 defineExpose({ showScrollToLatest, scrollToLatest })
@@ -522,8 +699,18 @@ defineExpose({ showScrollToLatest, scrollToLatest })
   background: linear-gradient(to bottom, var(--bg), transparent);
 }
 
-.transcript-viewport:has(.code-more-menu) {
-  z-index: var(--z-overlay);
+.transcript-edge-bottom {
+  position: absolute;
+  inset-inline: 0 var(--space-sm);
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  height: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px) + var(--space-lg));
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--bg) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px)),
+    transparent
+  );
 }
 
 .transcript-frame {

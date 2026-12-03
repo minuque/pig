@@ -131,20 +131,41 @@ function sameSystemEvent(a: SystemEvent, b: SystemEvent): boolean {
   }
 }
 
-export function liveCoveredCount(
+function coveredCount(
   persisted: readonly TranscriptItem[],
   live: readonly TranscriptItem[],
+  overlay: ReadonlyMap<string, TranscriptItem>,
 ): number {
   if (persisted.length === 0 || live.length === 0) return 0
-  const overlay = new Map(live.map((item) => [item.id, item]))
-  const merged = persisted.map((item) => overlay.get(item.id) ?? item)
-  const tail = merged.filter((item) => item.role !== "system")
-  const head = live.filter((item) => item.role !== "system")
+  const tail: TranscriptItem[] = []
+
+  for (const item of persisted) {
+    const mergedItem = overlay.get(item.id) ?? item
+
+    if (mergedItem.role !== "system") tail.push(mergedItem)
+  }
+
+  const head: TranscriptItem[] = []
+
+  for (const item of live) {
+    if (item.role !== "system") head.push(item)
+  }
+
   const limit = Math.min(tail.length, head.length)
   let covered = 0
 
   for (let count = limit; count >= 1; count -= 1) {
-    if (tail.slice(-count).every((item, index) => sameTranscriptItem(item, head[index]!))) {
+    const offset = tail.length - count
+    let matched = true
+
+    for (let i = 0; i < count; i += 1) {
+      if (!sameTranscriptItem(tail[offset + i]!, head[i]!)) {
+        matched = false
+        break
+      }
+    }
+
+    if (matched) {
       covered = count
       break
     }
@@ -154,18 +175,29 @@ export function liveCoveredCount(
   return lastCovered ? live.indexOf(lastCovered) + 1 : 0
 }
 
+export function liveCoveredCount(
+  persisted: readonly TranscriptItem[],
+  live: readonly TranscriptItem[],
+): number {
+  if (persisted.length === 0 || live.length === 0) return 0
+  return coveredCount(persisted, live, new Map(live.map((item) => [item.id, item])))
+}
+
 function mergeLiveTranscript(
   persisted: readonly TranscriptItem[],
   live: readonly TranscriptItem[],
 ): TranscriptItem[] {
-  if (live.length === 0) return [...persisted]
+  if (live.length === 0) return persisted as TranscriptItem[]
 
   if (persisted.length === 0) return [...live]
 
   const overlay = new Map(live.map((item) => [item.id, item]))
-  const persistedIds = new Set(persisted.map((item) => item.id))
-  const merged = persisted.map((item) => overlay.get(item.id) ?? item)
-  const start = liveCoveredCount(persisted, live)
+  const persistedIds = new Set<string>()
+  const merged = persisted.map((item) => {
+    persistedIds.add(item.id)
+    return overlay.get(item.id) ?? item
+  })
+  const start = coveredCount(persisted, live, overlay)
   const lastNonSystem = merged.findLastIndex((item) => item.role !== "system")
   const trailingSystem = merged.slice(lastNonSystem + 1).filter((item) => item.role === "system")
   const additions: TranscriptItem[] = []

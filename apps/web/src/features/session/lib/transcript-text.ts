@@ -43,6 +43,19 @@ export function userMessageParts(item: TranscriptItem): ContextTextSegment[] {
   return splitContextText(stripContextFreeBlocks(body), references)
 }
 
+export function userMessageView(item: TranscriptItem): {
+  text: string
+  parts: ContextTextSegment[]
+} {
+  const raw = transcriptText(item)
+  const { body, references } = splitContextEnvelope(raw)
+  const clean = stripContextFreeBlocks(body)
+  return {
+    text: contextTextForDisplay(body === raw ? clean : `${clean}${raw.slice(body.length)}`),
+    parts: splitContextText(clean, references),
+  }
+}
+
 function sameContextReference(left: ContextReference, right: ContextReference): boolean {
   if (left.kind !== right.kind || left.sessionId !== right.sessionId || left.label !== right.label)
     return false

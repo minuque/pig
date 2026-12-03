@@ -1,5 +1,5 @@
 import type { Anchor } from "@ui-sdk/core"
-import type { InjectionKey } from "vue"
+import type { Component, InjectionKey } from "vue"
 
 import { prefetchPele } from "@features/transcript-view/lib/mermaid-runtime.js"
 
@@ -7,8 +7,23 @@ export { transcriptText, userMessageText } from "@features/session/lib/transcrip
 
 export { prefetchHighlighter } from "@features/transcript-view/lib/code-highlight.js"
 
+let loadedTranscriptBody: Component | null = null
+let loadingTranscriptBody: Promise<Component> | null = null
+
+export function getLoadedTranscriptBody(): Component | null {
+  return loadedTranscriptBody
+}
+
+export function loadTranscriptBody(): Promise<Component> {
+  if (loadedTranscriptBody) return Promise.resolve(loadedTranscriptBody)
+  return (loadingTranscriptBody ??=
+    import("@features/transcript-view/components/TranscriptBody.vue").then(
+      (mod) => (loadedTranscriptBody = mod.default),
+    ))
+}
+
 export function prefetchTranscriptView(): void {
-  void import("@features/transcript-view/components/TranscriptBody.vue")
+  void loadTranscriptBody()
   prefetchPele()
 }
 

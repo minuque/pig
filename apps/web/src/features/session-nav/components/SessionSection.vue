@@ -54,24 +54,41 @@
                   :is="list ? TransferItem : 'li'"
                   v-for="session in rows"
                   :key="session.id"
+                  v-memo="[
+                    session,
+                    session.id === highlightedSessionId,
+                    pinnedIds.has(session.id),
+                    section.kind,
+                    runningSince[session.id],
+                    cardFootById.get(session.id),
+                    swept.has(session.id),
+                    list,
+                  ]"
                   v-bind="list ? { value: session.id } : {}"
                   class="session-row"
                   :data-id="session.id"
                 >
                   <SessionItem
-                    v-bind="itemBind(session)"
+                    :session="session"
+                    :active="session.id === highlightedSessionId"
+                    :pinned="pinnedIds.has(session.id)"
+                    :settled="section.kind === 'settled'"
+                    :variant="section.kind === 'settled' ? 'slim' : 'card'"
+                    :started-at="runningSince[session.id]"
+                    :foot="cardFootById.get(session.id)"
+                    :placeholder="session.draft ?? false"
                     :swept="swept.has(session.id)"
-                    @navigate="emit('navigate', $event)"
-                    @open="emit('open', $event)"
-                    @prime="emit('prime', $event)"
-                    @toggle-pinned="emit('togglePinned', $event)"
-                    @rename="(id, name) => emit('rename', id, name)"
-                    @delete="emit('delete', $event)"
-                    @settle="emit('settle', $event)"
-                    @unsettle="emit('unsettle', $event)"
-                    @discard-draft="emit('discardDraft', $event)"
-                    @archive="emit('archive', $event)"
-                    @sweep-start="emit('sweepStart', section.key, session.id, $event)"
+                    @navigate="onNavigate"
+                    @open="onOpen"
+                    @prime="onPrime"
+                    @toggle-pinned="onTogglePinned"
+                    @rename="onRename"
+                    @delete="onDelete"
+                    @settle="onSettle"
+                    @unsettle="onUnsettle"
+                    @discard-draft="onDiscardDraft"
+                    @archive="onArchive"
+                    @sweep-start="sweepStartHandler(session.id)"
                   />
                 </component>
 
@@ -113,13 +130,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, watch } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
 import { TransferItem, TransferList } from "@pig/ui/transfer-lists"
 import SessionItem from "@features/session-nav/components/SessionItem.vue"
 import { ChevronDownIcon } from "@components/icons/index.js"
-import { sidebarItemProps } from "@features/session-nav/lib/session-list.js"
 import type { SidebarRowFoot, SidebarSection, SidebarSession } from "@features/session-nav/type.js"
 
 const props = defineProps<{
@@ -167,8 +183,63 @@ const showSettledHint = computed(
     props.section.kind === "settled" && props.dragging && (!open.value || rows.value.length === 0),
 )
 
-function itemBind(session: SidebarSession) {
-  return sidebarItemProps(props.section, session, props)
+const sweepHandlers = new Map<string, (event: PointerEvent) => void>()
+
+watch(rows, (list) => {
+  const active = new Set(list.map((session) => session.id))
+
+  for (const id of sweepHandlers.keys()) if (!active.has(id)) sweepHandlers.delete(id)
+})
+
+function onNavigate(cwd?: string) {
+  emit("navigate", cwd)
+}
+
+function onOpen(id: string) {
+  emit("open", id)
+}
+
+function onPrime(id: string) {
+  emit("prime", id)
+}
+
+function onTogglePinned(id: string) {
+  emit("togglePinned", id)
+}
+
+function onRename(id: string, name: string) {
+  emit("rename", id, name)
+}
+
+function onDelete(id: string) {
+  emit("delete", id)
+}
+
+function onSettle(id: string) {
+  emit("settle", id)
+}
+
+function onUnsettle(id: string) {
+  emit("unsettle", id)
+}
+
+function onDiscardDraft(id: string) {
+  emit("discardDraft", id)
+}
+
+function onArchive(id: string) {
+  emit("archive", id)
+}
+
+function sweepStartHandler(sessionId: string) {
+  let handler = sweepHandlers.get(sessionId)
+
+  if (!handler) {
+    handler = (event: PointerEvent) => emit("sweepStart", props.section.key, sessionId, event)
+    sweepHandlers.set(sessionId, handler)
+  }
+
+  return handler
 }
 </script>
 

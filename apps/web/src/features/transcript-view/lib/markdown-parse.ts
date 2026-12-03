@@ -50,7 +50,7 @@ const strictLinkify = defineComarkPlugin(() => ({
   markdownItPlugins: [endAtScriptPunctuation, svgDataImages],
 }))
 const plugins = [taskList(), linkify({ fuzzyLink: false }), strictLinkify()]
-const FINAL_CACHE_MAX = 120
+const FINAL_CACHE_MAX = 256
 const FINAL_CACHE_MAX_BYTES = 6 * 1024 * 1024
 const FINAL_ENTRY_MAX_BYTES = 2 * 1024 * 1024
 const finalCache = new Map<string, { text: string; nodes: Node[]; bytes: number }>()
@@ -60,6 +60,12 @@ const TABLE_LINE = /^ {0,3}\|/
 const TABLE_DELIMITER = /^ {0,3}\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/
 
 export function withoutPendingTableRows(text: string): string {
+  const endOffset = text.endsWith("\n") ? text.length - 1 : text.length
+
+  if (endOffset <= 0) return text
+  const lineStart = text.lastIndexOf("\n", endOffset - 1) + 1
+
+  if (!TABLE_LINE.test(text.slice(lineStart, endOffset))) return text
   const lines = text.split("\n")
 
   if (TABLE_LINE.test(lines.at(-1) ?? "")) lines.pop()
@@ -120,6 +126,10 @@ export function storeFinalNodes(key: string, text: string, nodes: Node[]): void 
 }
 
 const sharedFinalParser = createStreamParser()
+
+export function parseFinalMarkdown(text: string) {
+  return sharedFinalParser(text, { streaming: false })
+}
 
 export function isTurnMarkdownCached(turn: TimelineTurn, sessionId: string): boolean {
   for (const row of turn.rows) {

@@ -132,10 +132,32 @@ function createNav(
     { flush: "sync", immediate: true },
   )
 
+  let prevRunningIds: ReadonlySet<string> = new Set()
+  const runningIds = computed(() => {
+    const ids = new Set(session.backgroundRunningIds.value)
+    const liveId = session.sessionId.value
+
+    if (liveId && activeSessionRunning.value) ids.add(liveId)
+
+    if (ids.size === prevRunningIds.size) {
+      let same = true
+
+      for (const id of ids) {
+        if (!prevRunningIds.has(id)) {
+          same = false
+          break
+        }
+      }
+
+      if (same) return prevRunningIds
+    }
+
+    prevRunningIds = ids
+    return ids
+  })
+
   function rowState(itemId: string): SidebarSessionState | undefined {
-    const isRunning =
-      (session.sessionId.value === itemId && activeSessionRunning.value) ||
-      session.backgroundRunningIds.value.has(itemId)
+    const isRunning = runningIds.value.has(itemId)
 
     if (waitingIds.value.has(itemId)) return "waiting"
 
@@ -212,13 +234,6 @@ function createNav(
     }
 
     return feet
-  })
-  const runningIds = computed(() => {
-    const ids = new Set(session.backgroundRunningIds.value)
-    const liveId = session.sessionId.value
-
-    if (liveId && activeSessionRunning.value) ids.add(liveId)
-    return ids
   })
   const placements = computed(() => {
     const running = runningIds.value

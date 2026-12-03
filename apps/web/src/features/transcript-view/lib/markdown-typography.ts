@@ -27,9 +27,7 @@ const LANG_BLOCK_TAGS = new Set([
 ])
 const PHRASE_HEADING_TAGS = new Set(["h1", "h2", "h3"])
 const HAN_RE = /\p{Script=Han}/u
-const HAN_ALL_RE = /\p{Script=Han}/gu
 const KANA_RE = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
-const LATIN_WORD_RE = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g
 const NO_BREAK_BEFORE_RE = /^[、。，．：；！？）」』】》〉’”]/u
 const NO_BREAK_AFTER_RE = /[（「『【《〈‘“]$/u
 const enhanced = new WeakMap<ElementNode, ElementNode>()
@@ -52,12 +50,68 @@ function collectProseText(node: Node): string {
   return out
 }
 
+function isAsciiLatin(code: number): boolean {
+  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122)
+}
+
 export function detectProseLang(node: ElementNode): ProseLang | undefined {
   const text = collectProseText(node)
-  const hanCount = text.match(HAN_ALL_RE)?.length ?? 0
-  const latinWords = text.match(LATIN_WORD_RE)?.length ?? 0
+  let hanCount = 0
+  let latinWords = 0
+  let inLatinWord = false
 
-  if (KANA_RE.test(text)) return undefined
+  for (let i = 0; i < text.length;) {
+    const code = text.codePointAt(i)!
+    const step = code > 0xffff ? 2 : 1
+
+    if (code < 0x80) {
+      if (isAsciiLatin(code)) {
+        if (!inLatinWord) {
+          latinWords += 1
+          inLatinWord = true
+        }
+      } else if (
+        inLatinWord &&
+        (code === 39 || code === 45) &&
+        i + 1 < text.length &&
+        isAsciiLatin(text.charCodeAt(i + 1))
+      ) {
+        inLatinWord = true
+      } else {
+        inLatinWord = false
+      }
+
+      i += 1
+      continue
+    }
+
+    if (
+      inLatinWord &&
+      code === 0x2019 &&
+      i + 1 < text.length &&
+      isAsciiLatin(text.charCodeAt(i + 1))
+    ) {
+      i += 1
+      continue
+    }
+
+    inLatinWord = false
+
+    if (code >= 0x4e00 && code <= 0x9fff) {
+      hanCount += 1
+      i += 1
+      continue
+    }
+
+    if ((code >= 0x3041 && code <= 0x3096) || (code >= 0x30a1 && code <= 0x30fa)) return undefined
+
+    const ch = step === 2 ? text.slice(i, i + 2) : text[i]!
+
+    if (KANA_RE.test(ch)) return undefined
+
+    if (HAN_RE.test(ch)) hanCount += 1
+    i += step
+  }
 
   if (hanCount > 0 && hanCount >= latinWords) return "zh-Hans"
 

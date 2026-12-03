@@ -28,7 +28,9 @@
           </template>
         </TooltipTrigger>
 
-        <TooltipContent side="top">{{ t("transcript.minimapPrevious") }}</TooltipContent>
+        <TooltipContent side="top" :aria-label="t('transcript.minimapPrevious')">
+          {{ t("transcript.minimapPrevious") }}
+        </TooltipContent>
       </Tooltip>
 
       <ToolbarButton
@@ -66,7 +68,9 @@
           </template>
         </TooltipTrigger>
 
-        <TooltipContent side="bottom">{{ t("transcript.minimapNext") }}</TooltipContent>
+        <TooltipContent side="bottom" :aria-label="t('transcript.minimapNext')">
+          {{ t("transcript.minimapNext") }}
+        </TooltipContent>
       </Tooltip>
     </Toolbar>
 

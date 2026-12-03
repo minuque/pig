@@ -152,7 +152,6 @@ watch(expanded, async (open) => {
 const message = useTemplateRef("message")
 
 onMounted(() => {
-  measure()
   arrive("composer-send", message.value)
 })
 

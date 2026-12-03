@@ -27,7 +27,8 @@
           <CollapsibleTrigger>
             <template #render="{ props: part }">
               <button v-bind="part" type="button" class="tool-run-summary">
-                <RollText :text="labelText" :live="labelLive" />
+                <RollText v-if="status" :text="labelText" :live="labelLive" />
+                <span v-else class="tool-run-label">{{ settledLabel }}</span>
                 <template v-if="status?.count">
                   <NumberPop :value="status.count.value" />
                   {{ status.count.noun }}
@@ -60,7 +61,7 @@
             data-icon="inline"
           />
 
-          <ToolThumbs class="tool-run-thumbs" :images="images" />
+          <ToolThumbs v-if="images.length" class="tool-run-thumbs" :images="images" />
         </div>
 
         <span v-if="status" class="sr-only" role="status" aria-live="polite" aria-atomic="true">
@@ -199,6 +200,15 @@ function tokensLabel(tokens: number) {
 
 .tool-run-summary.is-static {
   cursor: default;
+}
+
+.tool-run-label {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .tool-run-summary:not(.is-static)::after {
