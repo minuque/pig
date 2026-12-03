@@ -19,7 +19,6 @@
   --raised-mix: 1.25%;
   --sidebar-mix: 2.5%;
   --ink-dark: #18191d;
-  --brand: #6982d5;
   --hue-indigo: #3e63dd;
   --hue-cyan: #00a2c7;
   --hue-green: #30a46c;
@@ -100,9 +99,9 @@
   --separator-top: inset 0 var(--border-width) 0 var(--border-subtle);
 
   /* --- 交互 --- */
-  --accent-solid: var(--brand);
-  --accent-solid-hover: color-mix(in oklab, var(--brand) 85%, black);
-  --accent-text: color-mix(in oklab, var(--brand) 75%, var(--fg-base));
+  --accent-solid: #5e6ad2;
+  --accent-solid-hover: #4c56b8;
+  --accent-text: #3a5bc7;
   --bg-hover: color-mix(in srgb, var(--accent-solid) 6%, transparent);
   --bg-selected: color-mix(in srgb, var(--accent-solid) 11%, transparent);
   --bg-muted: color-mix(in srgb, var(--fg-base) 5%, transparent);
@@ -305,8 +304,8 @@ html.dark {
   --overlay: rgba(0, 0, 0, 0.6);
 
   /* --- 交互 --- */
-  --accent-solid-hover: color-mix(in oklab, var(--brand) 88%, white);
-  --accent-text: color-mix(in oklab, var(--brand) 65%, var(--fg-base));
+  --accent-solid-hover: #6b77dc;
+  --accent-text: #9eb1ff;
   --bg-hover: color-mix(in srgb, var(--accent-solid) 10%, transparent);
   --bg-selected: color-mix(in srgb, var(--accent-solid) 20%, transparent);
   --scrollbar-color: color-mix(in oklab, var(--bg), white 12%);
