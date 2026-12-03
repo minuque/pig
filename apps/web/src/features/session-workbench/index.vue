@@ -466,7 +466,7 @@ const { dropActive, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop
 
 .idle-hero {
   position: absolute;
-  inset: 0 0 calc(55% + var(--composer-reserve) / 2 - 2rem);
+  inset: 0 0 calc(55% + var(--composer-reserve, 124px) / 2 - 2rem);
   display: grid;
   place-items: end center;
   padding-inline: var(--space-md);
@@ -487,7 +487,7 @@ const { dropActive, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop
 }
 
 .composer-bar.is-hero {
-  bottom: calc(55% - var(--composer-reserve) / 2 - 2rem);
+  bottom: calc(55% - var(--composer-reserve, 124px) / 2 - 2rem);
 }
 
 .session-stage :deep(.transcript-viewport) {

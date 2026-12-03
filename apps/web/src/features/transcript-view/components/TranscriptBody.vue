@@ -13,7 +13,6 @@
       id="transcript-panel"
       ref="viewport"
       class="transcript-viewport"
-      :class="{ 'is-following': atBottom }"
       @scroll="onTranscriptScroll"
       @wheel="onTranscriptWheel"
       @pointerdown="onPointerDown"
@@ -518,10 +517,6 @@ defineExpose({ showScrollToLatest, scrollToLatest })
   container-type: size;
   --scrollbar-thumb: var(--scrollbar-color);
   scrollbar-gutter: stable both-edges;
-}
-
-.transcript-viewport.is-following {
-  overflow-anchor: none;
 }
 
 .transcript-edge-top {

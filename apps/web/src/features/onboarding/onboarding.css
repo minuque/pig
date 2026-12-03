@@ -124,10 +124,11 @@
   display: grid;
   grid-template-columns: minmax(0, 380px) minmax(0, 700px);
   justify-content: center;
-  align-items: center;
+  align-items: start;
   gap: clamp(var(--space-2xl) * 1.5, 6vw, var(--space-2xl) * 3);
   width: 100%;
-  margin: auto;
+  margin-inline: auto;
+  margin-block: max(var(--space-2xl), calc((100svh - 620px) / 2)) auto;
 }
 
 @media (max-width: 960px) {
@@ -287,7 +288,7 @@
   align-content: start;
   gap: var(--space-lg);
   justify-self: stretch;
-  block-size: clamp(260px, calc(100svh - 360px), 520px);
+  block-size: clamp(240px, calc(100svh - 460px), 340px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;

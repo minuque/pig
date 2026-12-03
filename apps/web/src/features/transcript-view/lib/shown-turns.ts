@@ -1,4 +1,4 @@
-export const EAGER_TURNS = 3
+export const EAGER_TURNS = 5
 const MAX_SESSIONS = 10
 const bySession = new Map<string, Map<string, number>>()
 

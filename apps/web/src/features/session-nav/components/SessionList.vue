@@ -191,13 +191,21 @@ function hasPrependedArrival(
   const prevIds = new Set(prev.flatMap((section) => section.sessions.map((item) => item.id)))
 
   if (prevIds.size === 0) return false
-  return next.some(
-    (section) =>
-      (section.kind === "pinned" || section.kind === "active") &&
-      section.sessions.some(
+  return next.some((section) => {
+    if (section.kind !== "pinned" && section.kind !== "active") return false
+    const previous = prev.find((candidate) => candidate.key === section.key)
+    const firstId = previous?.sessions[0]?.id
+
+    if (!firstId) return false
+    const shiftedIndex = section.sessions.findIndex((item) => item.id === firstId)
+
+    if (shiftedIndex <= 0) return false
+    return section.sessions
+      .slice(0, shiftedIndex)
+      .some(
         (item) => !prevIds.has(item.id) && !item.draft && item.id !== props.highlightedSessionId,
-      ),
-  )
+      )
+  })
 }
 
 watch(

@@ -349,6 +349,12 @@ export function useTranscriptFollow(getRoot: () => HTMLElement | null) {
       scrollingDown: root.scrollTop > previous,
     })
 
+    if (!target && root.scrollTop < previous) {
+      stopFlip()
+      commitFlip(false)
+      return
+    }
+
     requestFlip(target)
   }
 
