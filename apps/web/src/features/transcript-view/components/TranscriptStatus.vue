@@ -34,6 +34,7 @@ import { StatusIndicator } from "@pig/ui/status-indicator"
 import { OverflowTooltip } from "@pig/ui/tooltip"
 import type { SessionActivity, SessionPhase } from "@/types/common-type.js"
 import { errorSummary } from "@features/transcript-view/lib/error-summary.js"
+import { formatElapsed } from "@utils/time.js"
 
 const props = defineProps<{
   phase: SessionPhase | undefined
@@ -73,9 +74,13 @@ const detail = computed(() => {
 })
 const label = computed(() => {
   if (retry.value) {
-    const seconds = Math.ceil((retry.value.retryAt - now.value) / 1000)
-    const values = { attempt: retry.value.attempt, max: retry.value.maxAttempts, seconds }
-    return seconds > 0
+    const remainingMs = Math.ceil((retry.value.retryAt - now.value) / 1000) * 1000
+    const values = {
+      attempt: retry.value.attempt,
+      max: retry.value.maxAttempts,
+      duration: formatElapsed(remainingMs, { showMs: false }),
+    }
+    return remainingMs > 0
       ? t("transcript.retryCountdown", values)
       : t("transcript.retryAttemptLive", values)
   }

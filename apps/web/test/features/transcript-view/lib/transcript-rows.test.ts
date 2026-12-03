@@ -171,7 +171,7 @@ describe("一轮工作 → 执行过程与最终回答", () => {
       endedAt: 6001,
     })
     const thought = work?.steps[0]
-    expect(thought?.type === "thought" && thoughtStepLabel(thought)).toBe("思考了 5 秒")
+    expect(thought?.type === "thought" && thoughtStepLabel(thought)).toBe("思考了 5s")
   })
 
   it("工具耗时取 running 占位记下的开始时刻，不把生成时间算进去", () => {

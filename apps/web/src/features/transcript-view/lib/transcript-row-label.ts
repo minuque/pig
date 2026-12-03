@@ -1,12 +1,18 @@
 import { t } from "@i18n/index.js"
+import { formatElapsed } from "@utils/time.js"
 import type { ThoughtStep, ToolGroupKey, ToolRow } from "@features/transcript-view/type.js"
 import { itemLineChange } from "@features/transcript-view/lib/tool-summary.js"
 
 export function thoughtStepLabel(step: ThoughtStep, completedAt = step.endedAt): string {
   if (step.streaming) return t("transcript.thinking")
 
-  const seconds = Math.max(1, Math.round(((completedAt ?? step.startedAt) - step.startedAt) / 1000))
-  return t("transcript.thinkingSeconds", { seconds })
+  return thoughtForLabel((completedAt ?? step.startedAt) - step.startedAt)
+}
+
+export function thoughtForLabel(elapsedMs: number): string {
+  return t("transcript.thoughtFor", {
+    duration: formatElapsed(Math.max(1000, elapsedMs), { showMs: false }),
+  })
 }
 
 const TOOL_ROW_ORDER = ["command", "edit", "write", "read", "search", "tool"] as const

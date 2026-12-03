@@ -5,6 +5,7 @@ import {
   runningToolsLabel,
   type RunningToolsLabel,
 } from "@features/transcript-view/lib/tool-run.js"
+import { thoughtForLabel } from "@features/transcript-view/lib/transcript-row-label.js"
 
 export type TurnActivity = RunningToolsLabel & { live: boolean }
 
@@ -77,8 +78,7 @@ export function turnActivity(input: {
   const finished = recentFinishedThought(turnRows)
 
   if (finished?.endedAt !== undefined && input.now - finished.endedAt < THINKING_DONE_WINDOW_MS) {
-    const seconds = Math.max(1, Math.round((finished.endedAt - finished.startedAt) / 1000))
-    return { label: t("transcript.thinkingSeconds", { seconds }), live: false }
+    return { label: thoughtForLabel(finished.endedAt - finished.startedAt), live: false }
   }
 
   return { label: t("transcript.statusWorking"), live: true }
