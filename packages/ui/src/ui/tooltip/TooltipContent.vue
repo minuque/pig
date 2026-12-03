@@ -38,14 +38,14 @@ const shortcut = inject(tooltipShortcutKey, undefined)
   box-sizing: border-box;
   padding: var(--space-2xs) var(--space-xs);
   border-radius: var(--radius-control);
-  background-color: var(--fg);
+  background-color: var(--bg-inverse);
   transform-origin: var(--transform-origin);
 }
 
 :where([data-slot="tooltip-text"]) {
   margin: 0;
   max-inline-size: min(36rem, var(--popup-available-width, 90vw));
-  color: var(--bg);
+  color: var(--fg-inverse);
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
   overflow-wrap: anywhere;
@@ -62,7 +62,7 @@ const shortcut = inject(tooltipShortcutKey, undefined)
 :where([data-slot="tooltip-arrow"]) {
   inline-size: 10px;
   block-size: 5px;
-  background-color: var(--fg);
+  background-color: var(--bg-inverse);
 }
 
 :where([data-slot="tooltip-arrow"][data-side="top"]) {

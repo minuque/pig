@@ -264,7 +264,7 @@
     rgba(255, 255, 255, 0.45) 50%,
     transparent 78%
   );
-  --tooltip-fg-muted: color-mix(in srgb, var(--bg) 70%, var(--fg));
+  --tooltip-fg-muted: color-mix(in srgb, var(--fg-inverse) 70%, var(--bg-inverse));
 }
 
 /* ------ 深色覆盖：只覆盖颜色与阴影 ------ */

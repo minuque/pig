@@ -178,7 +178,7 @@ const GROUND: Record<string, string> = {
   "--fg-inverse": "var(--bg-inverse)",
   "--tone-on-solid": "var(--tone)",
   "--slider-badge-fg": "var(--fg)",
-  "--tooltip-fg-muted": "var(--fg)",
+  "--tooltip-fg-muted": "var(--bg-inverse)",
 }
 const all = computed(() => tokens.value.filter(props.category.match))
 const filtered = computed(() => {
