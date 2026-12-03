@@ -32,9 +32,11 @@ html[data-palette] {
   --danger-solid: var(--pal-red);
   --danger-text: var(--pal-danger-text);
   --empty-art: var(--pal-empty-art);
+  --bg-selected: color-mix(in srgb, var(--accent-solid) 11%, transparent);
 }
 
 html.dark[data-palette] {
+  --bg-selected: color-mix(in srgb, var(--accent-solid) 20%, transparent);
   --danger-solid: color-mix(in oklab, var(--pal-red) 78%, black);
 }
 

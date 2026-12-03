@@ -102,8 +102,8 @@
   --accent-solid: #5e6ad2;
   --accent-solid-hover: color-mix(in oklab, var(--accent-solid) 85%, black);
   --accent-text: color-mix(in oklab, var(--accent-solid) 75%, var(--fg-base));
-  --bg-hover: color-mix(in srgb, var(--accent-solid) 6%, transparent);
-  --bg-selected: color-mix(in srgb, var(--accent-solid) 11%, transparent);
+  --bg-selected: #edeff9;
+  --bg-hover: color-mix(in srgb, var(--bg-selected) 50%, transparent);
   --bg-muted: color-mix(in srgb, var(--fg-base) 5%, transparent);
   --bg-emphasis: color-mix(in srgb, var(--fg-base) 12%, transparent);
   --link-external: oklch(48.8% 0.243 264.376);
@@ -306,8 +306,7 @@ html.dark {
   /* --- 交互 --- */
   --accent-solid-hover: color-mix(in oklab, var(--accent-solid) 88%, white);
   --accent-text: color-mix(in oklab, var(--accent-solid) 65%, var(--fg-base));
-  --bg-hover: color-mix(in srgb, var(--accent-solid) 10%, transparent);
-  --bg-selected: color-mix(in srgb, var(--accent-solid) 20%, transparent);
+  --bg-selected: #1a2143;
   --scrollbar-color: color-mix(in oklab, var(--bg), white 12%);
 
   /* --- 状态 --- */
