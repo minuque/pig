@@ -85,7 +85,7 @@ useSwipePager(root, (delta) => emit("step", delta))
   display: flex;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .pane-track {
