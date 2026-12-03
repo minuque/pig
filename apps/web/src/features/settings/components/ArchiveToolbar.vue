@@ -1,6 +1,6 @@
 <template>
   <div class="archive-toolbar">
-    <div class="toolbar-main">
+    <Card size="s" class="toolbar-main">
       <TabsRoot :model-value="tab" @update:model-value="onTabChange">
         <TabsList variant="segmented" size="m">
           <TabsTrigger value="inbox">
@@ -33,7 +33,10 @@
 
             <SelectList v-slot="{ state }">
               <SelectItem
-                v-for="item in state.items as { value: string; label: string }[]"
+                v-for="item in state.items as {
+                  value: string
+                  label: string
+                }[]"
                 :key="item.value"
                 :value="item.value"
                 :label="item.label"
@@ -68,7 +71,7 @@
           </TextFieldSlot>
         </TextFieldRoot>
       </div>
-    </div>
+    </Card>
 
     <div v-if="selectedCount > 0" class="bulk-bar">
       <span class="bulk-count tabular">
@@ -114,6 +117,7 @@
 import { computed } from "vue"
 import { SearchIcon, XIcon } from "@components/icons/index.js"
 import { Button, IconButton } from "@pig/ui/button"
+import { Card } from "@pig/ui/card"
 import {
   Select,
   SelectContent,

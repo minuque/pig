@@ -9,7 +9,7 @@
                 v-bind="trigger"
                 type="button"
                 size="m"
-                variant="ghost"
+                variant="outline"
                 color="neutral"
                 :aria-label="t('settings.skills.settingsTitle')"
               >

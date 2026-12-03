@@ -1,15 +1,11 @@
 <template>
   <section class="pane">
-    <TextFieldRoot
-      v-model="query"
-      size="m"
+    <ScopeToolbar
+      :label="t('settings.shortcuts.title')"
       :placeholder="t('settings.shortcuts.search')"
-      :aria-label="t('settings.shortcuts.search')"
-    >
-      <TextFieldSlot>
-        <SearchIcon class="size-icon" />
-      </TextFieldSlot>
-    </TextFieldRoot>
+      :query="query"
+      @update:query="query = $event"
+    />
 
     <EmptyState
       v-if="!groups.length"
@@ -20,7 +16,9 @@
     </EmptyState>
 
     <section v-for="group in groups" :key="group.id" class="group">
-      <h2 class="group-title">{{ t(`settings.shortcuts.groups.${group.id}`) }}</h2>
+      <h2 class="group-title">
+        {{ t(`settings.shortcuts.groups.${group.id}`) }}
+      </h2>
 
       <CardList>
         <CardRow
@@ -50,13 +48,12 @@
 import { computed, ref } from "vue"
 import { formatShortcut } from "@ui-sdk/vue/shortcuts"
 import HairlineArt from "@components/empty/HairlineArt.vue"
-import { SearchIcon } from "@components/icons/index.js"
+import ScopeToolbar from "@features/settings/components/ScopeToolbar.vue"
 import { shortcutAnchor, shortcutGroups } from "@features/settings/lib/shortcut-view.js"
 import { useI18n } from "@i18n/index.js"
 import { CardList, CardRow } from "@pig/ui/card"
 import { EmptyState } from "@pig/ui/empty-state"
 import { Kbd } from "@pig/ui/kbd"
-import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 
 const { t } = useI18n()
 const query = ref("")

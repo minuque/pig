@@ -1,11 +1,11 @@
 <template>
-  <div class="scope-toolbar" role="toolbar" :aria-label="label">
+  <Card size="s" class="scope-toolbar" role="toolbar" :aria-label="label">
     <TextFieldRoot
       :model-value="query"
       size="m"
       class="scope-search"
-      :placeholder="t('settings.scope.search')"
-      :aria-label="t('settings.scope.search')"
+      :placeholder="placeholder ?? t('settings.scope.search')"
+      :aria-label="placeholder ?? t('settings.scope.search')"
       @update:model-value="emit('update:query', String($event))"
     >
       <TextFieldSlot>
@@ -20,7 +20,7 @@
             v-bind="trigger"
             type="button"
             size="m"
-            variant="ghost"
+            variant="outline"
             class="scope-trigger"
             :data-filtered="scope !== 'global' ? '' : undefined"
             :aria-label="t('settings.scope.label')"
@@ -49,11 +49,11 @@
 
     <slot name="actions" />
 
-    <Button v-if="addLabel" type="button" size="m" @click="emit('add')">
+    <Button v-if="addLabel" type="button" size="m" variant="outline" @click="emit('add')">
       <PlusIcon class="size-icon" />
       {{ addLabel }}
     </Button>
-  </div>
+  </Card>
 </template>
 
 <script setup lang="ts">
@@ -62,6 +62,7 @@ import { FunnelIcon } from "@lucide/vue"
 import { PlusIcon, SearchIcon } from "@components/icons/index.js"
 import { useI18n } from "@i18n/index.js"
 import { Button } from "@pig/ui/button"
+import { Card } from "@pig/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -74,8 +75,9 @@ import { TextFieldRoot, TextFieldSlot } from "@pig/ui/text-field"
 const props = defineProps<{
   label: string
   addLabel?: string | undefined
-  scope: string
-  workspace: string | undefined
+  placeholder?: string | undefined
+  scope?: string | undefined
+  workspace?: string | undefined
   query: string
 }>()
 const emit = defineEmits<{
