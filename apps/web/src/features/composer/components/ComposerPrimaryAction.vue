@@ -140,7 +140,6 @@ function onPrimary() {
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-xs);
-  min-inline-size: calc(var(--control-md) * 2 + var(--space-xs));
 }
 
 .send {

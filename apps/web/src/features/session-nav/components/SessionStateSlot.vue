@@ -165,13 +165,10 @@ function onActionPointerDown(event: PointerEvent) {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  border-radius: var(--radius-control);
   translate: 0 -50%;
   opacity: 0;
   pointer-events: none;
-  transition:
-    opacity var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
+  transition: opacity var(--duration-fast) var(--ease-out);
 }
 
 .row-action {
@@ -200,7 +197,6 @@ function onActionPointerDown(event: PointerEvent) {
 
 .session-item:is(:hover, :focus-within) .row-actions,
 .row-actions:focus-within {
-  background: var(--bg-hover);
   opacity: 1;
   pointer-events: auto;
 }
@@ -216,9 +212,7 @@ function onActionPointerDown(event: PointerEvent) {
 }
 
 .session-item.is-menu-open .row-actions,
-.session-card.active .row-actions,
 .session-item.is-swept .row-actions {
-  background: var(--bg-selected);
   color: var(--fg);
   opacity: 1;
   pointer-events: auto;
