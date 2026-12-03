@@ -6,5 +6,6 @@
     "tsBuildInfoFile": "../node_modules/.cache/tsc-e2e.tsbuildinfo",
     "allowJs": true
   },
-  "include": ["./**/*.ts"]
+  "include": ["./**/*.ts"],
+  "exclude": ["./probe/**"]
 }
