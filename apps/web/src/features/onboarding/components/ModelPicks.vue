@@ -1,16 +1,23 @@
 <template>
   <div class="onboarding-pick">
-    <div
+    <section
       v-if="loading"
-      class="onboarding-picks"
+      class="onboarding-pick-group"
       role="status"
       :aria-label="t('onboarding.modelsLoading')"
     >
-      <span v-for="row in 4" :key="row" class="onboarding-pick-row" aria-hidden="true">
-        <Skeleton loading width="16px" height="16px" />
-        <Skeleton loading :width="`${[88, 52, 72][row % 3]}px`" height="12px" />
-      </span>
-    </div>
+      <h2 class="onboarding-pick-title" aria-hidden="true">
+        <Skeleton loading width="112px" height="14px" />
+      </h2>
+
+      <ul class="onboarding-picks" aria-hidden="true">
+        <li v-for="row in 4" :key="row" class="onboarding-pick-row">
+          <Skeleton loading width="14px" height="14px" />
+          <Skeleton loading width="16px" height="16px" />
+          <Skeleton loading :width="`${[88, 52, 72][row % 3]}px`" height="14px" />
+        </li>
+      </ul>
+    </section>
     <p v-else-if="error" class="onboarding-pick-note" role="alert">{{ error }}</p>
     <p v-else-if="!groups.length" class="onboarding-pick-note">{{ t("onboarding.modelsEmpty") }}</p>
 

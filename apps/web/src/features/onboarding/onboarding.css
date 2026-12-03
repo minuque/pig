@@ -70,14 +70,12 @@
 
 .onboarding-progress li {
   position: relative;
-  width: var(--space-xs);
+  width: var(--space-md);
   height: var(--space-xs);
   background: var(--border-strong);
   border-radius: var(--radius-pill);
   corner-shape: round;
-  transition:
-    width var(--duration-slow) var(--ease-smooth),
-    background-color var(--duration-normal) var(--ease-out);
+  transition: background-color var(--duration-normal) var(--ease-out);
 }
 
 .onboarding-progress li.is-done {
@@ -85,7 +83,6 @@
 }
 
 .onboarding-progress li[aria-current="step"] {
-  width: var(--space-lg);
   background: var(--fg);
 }
 
@@ -111,6 +108,8 @@
 .onboarding-bar-end {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  min-block-size: var(--control-md);
   min-width: 0;
 }
 
@@ -134,6 +133,8 @@
 @media (max-width: 960px) {
   .onboarding-layout {
     grid-template-columns: minmax(0, 460px);
+    align-content: start;
+    margin-block: var(--space-lg) auto;
   }
 
   .onboarding-preview {
@@ -165,6 +166,7 @@
 
 .onboarding-lead {
   max-width: 40ch;
+  min-block-size: 2lh;
   margin: 0 0 var(--space-2xl);
   color: var(--fg-secondary);
   font-size: var(--text-title);
@@ -282,11 +284,13 @@
 
 .onboarding-pick {
   display: grid;
+  align-content: start;
   gap: var(--space-lg);
   justify-self: stretch;
-  max-height: clamp(260px, calc(100vh - 360px), 520px);
+  block-size: clamp(260px, calc(100svh - 360px), 520px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   scrollbar-width: none;
 }
 
@@ -493,16 +497,26 @@
 
 .pv-incoming {
   display: grid;
-  grid-template-rows: 0fr;
+  grid-template-rows: 1fr;
   opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  pointer-events: none;
   transition:
-    grid-template-rows var(--duration-slower) var(--ease-smooth),
-    opacity var(--duration-slow) var(--ease-out);
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slower) var(--ease-smooth),
+    visibility 0s linear var(--duration-slow);
 }
 
 .pv-incoming[data-state] {
-  grid-template-rows: 1fr;
   opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slower) var(--ease-smooth),
+    visibility 0s;
 }
 
 .pv-incoming-row {
