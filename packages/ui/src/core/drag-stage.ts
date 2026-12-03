@@ -35,6 +35,8 @@ export interface FlipEntry {
   before: DOMRect
 }
 
+export const LIFT_THRESHOLD = 6
+
 export function prefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&

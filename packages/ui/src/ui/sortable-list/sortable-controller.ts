@@ -3,7 +3,6 @@ import {
   announce,
   bindDrag,
   createAutoScroll,
-  dragThreshold,
   isRTL,
   labelOf,
   reorderMessage,
@@ -28,6 +27,7 @@ import {
   type DragOrientation,
 } from "../../core/drag-physics.js"
 import {
+  LIFT_THRESHOLD,
   acquireGlobalDragging,
   applyItemMotions,
   clearItemStyles,
@@ -262,7 +262,7 @@ export function createSortableController(
     })
 
     stopDrag = bindDrag(itemEl, event, {
-      threshold: dragThreshold,
+      threshold: LIFT_THRESHOLD,
       cancelOnEscape: true,
       onStart() {
         keyboard.reset()

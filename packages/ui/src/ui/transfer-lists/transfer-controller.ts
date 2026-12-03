@@ -3,7 +3,6 @@ import {
   announce,
   bindDrag,
   createAutoScroll,
-  dragThreshold,
   labelOf,
   transferMessage,
   type PrimitiveContext,
@@ -13,6 +12,7 @@ import {
 } from "@ui-sdk/core"
 import { createFlipTracker } from "../../core/drag-flip.js"
 import {
+  LIFT_THRESHOLD,
   acquireGlobalDragging,
   createLiftedPreview,
   prefersReducedMotion,
@@ -231,7 +231,7 @@ export function createTransferController(
     })
 
     stopDrag = bindDrag(startEl, event, {
-      threshold: dragThreshold,
+      threshold: LIFT_THRESHOLD,
       cancelOnEscape: true,
       onStart() {
         cancelPendingSettle()
