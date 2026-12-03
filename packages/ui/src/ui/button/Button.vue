@@ -106,7 +106,7 @@ const tone = computed(() => props.color ?? (props.variant === "solid" ? "accent"
 }
 
 :where([data-button]:not([data-icon-button])[data-size="s"]) {
-  height: var(--control-sm);
+  height: var(--control-xs);
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
   gap: calc(var(--spacing) * 1.5);
