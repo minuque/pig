@@ -165,10 +165,27 @@ function onActionPointerDown(event: PointerEvent) {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  background:
+    linear-gradient(
+      var(--card-background-color, transparent),
+      var(--card-background-color, transparent)
+    ),
+    var(--sidebar);
   translate: 0 -50%;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.row-actions::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  inline-size: var(--space-lg);
+  background: inherit;
+  mask-image: linear-gradient(to left, black, transparent);
+  pointer-events: none;
 }
 
 .row-action {

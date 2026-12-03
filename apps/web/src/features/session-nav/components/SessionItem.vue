@@ -306,8 +306,10 @@ function confirmDelete() {
   display: flex;
   min-width: 0;
   width: 100%;
+  --card-background-color: transparent;
+
   border-radius: var(--radius-control);
-  background: transparent;
+  background: var(--card-background-color);
   color: inherit;
   text-decoration: none;
   cursor: default;
@@ -332,17 +334,17 @@ function confirmDelete() {
 }
 
 .session-item:hover :where(.session-card:not(.active, .menu-open)) {
-  background: var(--bg-hover);
+  --card-background-color: var(--bg-hover);
 }
 
 .session-card.menu-open,
 .session-card.active {
-  background: var(--bg-selected);
+  --card-background-color: var(--bg-selected);
   box-shadow: var(--shadow-selected);
 }
 
 .session-item .session-card:is(.is-placeholder, .is-draft) {
-  background: var(--warning-subtle);
+  --card-background-color: var(--warning-subtle);
 }
 
 .project-icon {
@@ -443,7 +445,7 @@ function confirmDelete() {
 }
 
 .session-item.is-swept .session-card {
-  background: var(--bg-selected);
+  --card-background-color: var(--bg-selected);
 }
 
 @media (prefers-reduced-motion: reduce) {
