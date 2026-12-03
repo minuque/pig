@@ -25,6 +25,7 @@ import { insertComposerChip, replaceComposerRange } from "@features/composer/lib
 import {
   copySelection,
   handlePromptPaste,
+  insertMarkdownAtCaret,
   insertMarkdownAtEnd,
 } from "@features/composer/lib/editor/clipboard.js"
 import { buildDocJson } from "@features/composer/lib/editor/doc-parse.js"
@@ -234,6 +235,10 @@ function insertMarkdown(text: string) {
   if (editor.value && !editor.value.isDestroyed) insertMarkdownAtEnd(editor.value, text)
 }
 
+function insertAtCaret(text: string) {
+  if (editor.value && !editor.value.isDestroyed) insertMarkdownAtCaret(editor.value, text)
+}
+
 function markdownOffset(pos: number): number {
   const instance = editor.value
   return instance ? markdownOffsetAt(instance.state.doc, pos) : 0
@@ -247,6 +252,7 @@ defineExpose({
   blur,
   insertChip,
   insertMarkdown,
+  insertAtCaret,
   insertReply: reply.insertReply,
   replyCommentOpen: reply.replyCommentOpen,
   replaceRange,

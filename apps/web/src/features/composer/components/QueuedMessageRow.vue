@@ -26,7 +26,7 @@
       </Tooltip>
 
       <div class="bubble">
-        <p v-if="item.text" class="row-text">{{ item.text }}</p>
+        <p v-if="item.text" class="row-text">{{ displayText }}</p>
 
         <div v-if="images.length" class="row-images">
           <Card v-for="image in images" :key="image.id" size="s" variant="surface" class="thumb">
@@ -101,6 +101,7 @@ import { OverflowTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@pig/u
 import type { ComposerAttachment } from "@/types/attachment-type.js"
 import { formatFileSize } from "@features/composer/lib/attachment-size.js"
 import type { QueuedPrompt } from "@features/composer/hooks/use-composer-queue.js"
+import { attachmentTokensAsNames } from "@features/composer/lib/editor/chip-tokens.js"
 import {
   ArrowUpIcon,
   FileTextIcon,
@@ -127,6 +128,7 @@ const emit = defineEmits<{
   preview: [item: ComposerAttachment]
 }>()
 const { t, locale } = useI18n()
+const displayText = computed(() => attachmentTokensAsNames(props.item.text))
 const images = computed(() => props.item.attachmentsPreview.filter((file) => file.url))
 const files = computed(() => props.item.attachmentsPreview.filter((file) => !file.url))
 const time = computed(() =>
@@ -138,7 +140,7 @@ const time = computed(() =>
 )
 const actions = computed<RowAction[]>(() => {
   const labelText =
-    props.item.text || props.item.attachmentsPreview.map((file) => file.name).join(", ")
+    displayText.value || props.item.attachmentsPreview.map((file) => file.name).join(", ")
   return [
     {
       id: "edit",

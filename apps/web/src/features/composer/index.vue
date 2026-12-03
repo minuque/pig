@@ -33,12 +33,12 @@
 
       <template #attachments>
         <AttachmentTray
-          :files="attachmentFiles"
+          :files="trayFiles"
           :error="attachmentError"
           :status="attachmentStatus"
           :progress="attachmentProgress"
           :errors="attachmentErrors"
-          @remove="attachments.remove"
+          @remove="removeAttachment"
           @retry="attachments.retryItem"
           @preview="onPreview"
           @dismiss-error="attachments.dismissError"
@@ -117,6 +117,12 @@ import type {
   StopPhase,
 } from "@features/composer/type.js"
 import { PaperclipIcon } from "@components/icons/index.js"
+import {
+  attachmentToken,
+  attachmentTokenIds,
+  withoutAttachmentToken,
+  withoutAttachmentTokens,
+} from "@features/composer/lib/editor/chip-tokens.js"
 
 const { t } = useI18n()
 const props = withDefaults(
@@ -185,6 +191,10 @@ const previewIndex = ref(0)
 const fileInput = useTemplateRef("fileInput")
 const editor = useTemplateRef("editor")
 const attachmentFiles = computed(() => props.attachments.files.value)
+const inlineIds = computed(() => attachmentTokenIds(prompt.value))
+const trayFiles = computed(() =>
+  attachmentFiles.value.filter((file) => file.url || !inlineIds.value.has(file.id)),
+)
 const previewFiles = computed(() => attachmentFiles.value.filter((file) => file.url))
 const previewImages = computed(() =>
   previewFiles.value.map((file) => ({ src: file.url, title: file.name })),
@@ -204,6 +214,22 @@ const insertReply = (request: ReplyInsertRequest) => editor.value?.insertReply(r
 const mentionDrop = useMentionDrop(insertMarkdown)
 
 defineExpose({ insertMarkdown, insertReply })
+
+props.attachments.onAdded((items) => {
+  if (props.disabled || props.answer) return
+  const hasText = withoutAttachmentTokens(prompt.value).trim().length > 0
+  const inline = items.filter((item) => !item.url || hasText)
+
+  if (inline.length) {
+    editor.value?.insertAtCaret(inline.map((item) => attachmentToken(item.id, item.name)).join(" "))
+  }
+})
+
+function removeAttachment(id: string) {
+  props.attachments.remove(id)
+
+  if (inlineIds.value.has(id)) prompt.value = withoutAttachmentToken(prompt.value, id)
+}
 
 watch(
   () => props.sessionId,

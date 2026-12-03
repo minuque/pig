@@ -1,4 +1,5 @@
 import { computed, ref, shallowRef, type Ref } from "vue"
+import { createEventHook, type EventHookOn } from "@vueuse/core"
 import { MAX_FILE_BYTES, MAX_IMAGE_BYTES } from "@pig/protocol"
 import type { ComposerAttachment, ComposerAttachmentBatch } from "@/types/attachment-type.js"
 import { errorMessage } from "@client/http.js"
@@ -42,6 +43,7 @@ export interface ComposerAttachmentsApi {
   error: Ref<string>
   addFiles(input: FileList | File[] | null | undefined): void
   addDropped(data: DataTransfer | null | undefined): void
+  onAdded: EventHookOn<[ComposerAttachment[]]>
   remove(id: string): void
   consumeForSend(): ComposerAttachmentBatch | undefined
   detach(batch: ComposerAttachmentBatch): void
@@ -104,6 +106,7 @@ export function useComposerAttachments(): ComposerAttachmentsApi {
       Object.keys(stash.uploads.value).length === 0,
   )
   const bucket = buckets.current
+  const added = createEventHook<[ComposerAttachment[]]>()
   const sources = new WeakMap<ComposerAttachmentBatch, AttachmentStash>()
   const files = computed(() => bucket().files.value)
   const error = computed(() => bucket().error.value)
@@ -125,7 +128,12 @@ export function useComposerAttachments(): ComposerAttachmentsApi {
     const current = stash.files.value
     const { picked, skipped } = selectAttachments(input ? Array.from(input) : [], current, folders)
 
-    if (picked.length) stash.files.value = [...current, ...picked.map(toAttachment)]
+    const items = picked.map(toAttachment)
+
+    if (items.length) {
+      stash.files.value = [...current, ...items]
+      void added.trigger(items)
+    }
 
     stash.error.value = skipped.length
       ? t("composer.attachmentSkipped", { list: skipped.map(skipText).join("、") })
@@ -288,6 +296,7 @@ export function useComposerAttachments(): ComposerAttachmentsApi {
     error,
     addFiles,
     addDropped,
+    onAdded: added.on,
     remove,
     consumeForSend,
     detach,

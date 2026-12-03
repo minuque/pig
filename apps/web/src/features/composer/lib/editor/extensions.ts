@@ -6,6 +6,7 @@ import {
   ComposerHorizontalRule,
 } from "@features/composer/lib/editor/blocks.js"
 import {
+  AttachmentChipNode,
   ComposerChipSelection,
   ComposerDocument,
   ComposerHistory,
@@ -36,6 +37,7 @@ export function createComposerExtensions(options: FileMentionOptions = {}): Exte
     FileMentionNode.configure(options),
     CommandChipNode,
     ContextReferenceNode,
+    AttachmentChipNode,
     ComposerChipSelection,
     ComposerMarkdownSource,
     ComposerItalic,

@@ -46,6 +46,7 @@ export {
   GlobeIcon,
   GripVerticalIcon,
   HammerIcon,
+  ImageIcon,
   InfoIcon,
   KeyboardIcon,
   KeyRoundIcon,

@@ -139,6 +139,13 @@ export function insertMarkdownAtEnd(editor: Editor, text: string): void {
   view.focus()
 }
 
+export function insertMarkdownAtCaret(editor: Editor, text: string): void {
+  const { view } = editor
+
+  insertParsed(editor, view, padChips(view, text))
+  view.focus()
+}
+
 export function pasteMarkdown(editor: Editor, view: EditorView, data: DataTransfer): boolean {
   const composerText = data.getData(COMPOSER_CLIPBOARD_MIME)
   const text = (composerText || data.getData("text/plain")).replace(/\r\n?/g, "\n")

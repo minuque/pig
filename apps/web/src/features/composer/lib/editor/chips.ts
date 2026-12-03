@@ -8,6 +8,7 @@ import { TextSelection, type EditorState } from "@tiptap/pm/state"
 import { Plugin, PluginKey } from "@tiptap/pm/state"
 import { Decoration, DecorationSet } from "@tiptap/pm/view"
 import { contextReferenceAt, formatContextReference, sessionReference } from "@pig/protocol"
+import AttachmentChipView from "@features/composer/components/AttachmentChipView.vue"
 import CommandChipView from "@features/composer/components/CommandChipView.vue"
 import ContextReferenceChipView from "@features/composer/components/ContextReferenceChipView.vue"
 import FileMentionChipView from "@features/composer/components/FileMentionChipView.vue"
@@ -167,6 +168,33 @@ export const ContextReferenceNode = Node.create({
     ]
   },
   addNodeView: () => VueNodeViewRenderer(ContextReferenceChipView),
+})
+
+export const AttachmentChipNode = Node.create({
+  name: "attachmentChip",
+  inline: true,
+  group: "inline",
+  atom: true,
+  selectable: false,
+  draggable: false,
+  addAttributes: () => ({
+    id: { default: "", parseHTML: attributeSource("data-attachment-chip"), renderHTML: () => ({}) },
+    name: {
+      default: "",
+      parseHTML: (element) => element.textContent ?? "",
+      renderHTML: () => ({}),
+    },
+  }),
+  parseHTML: () => [{ tag: "span[data-attachment-chip]" }],
+  renderHTML: ({ node, HTMLAttributes }) => [
+    "span",
+    mergeAttributes(HTMLAttributes, {
+      class: CHIP_CLASS,
+      "data-attachment-chip": String(node.attrs["id"] ?? ""),
+    }),
+    String(node.attrs["name"] ?? ""),
+  ],
+  addNodeView: () => VueNodeViewRenderer(AttachmentChipView),
 })
 
 export function createComposerChipNode(

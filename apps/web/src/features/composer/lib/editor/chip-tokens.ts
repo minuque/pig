@@ -1,5 +1,11 @@
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model"
-import { contextReferenceAt, formatContextReference, type ContextReference } from "@pig/protocol"
+import {
+  CONTEXT_LABEL_MAX,
+  contextReferenceAt,
+  formatContextReference,
+  sanitizeContextLabel,
+  type ContextReference,
+} from "@pig/protocol"
 import { basename } from "@features/composer/lib/command-menu-groups.js"
 import { BLOCK_PREFIX, mentionMarkdown } from "@features/composer/lib/composer-trigger.js"
 import { codeSpanAt } from "@features/composer/lib/editor/rich-text.js"
@@ -9,6 +15,7 @@ export type PromptSegment =
   | { type: "mention"; path: string; source: string }
   | { type: "command"; name: string; skill: boolean; source: string }
   | { type: "context"; reference: ContextReference; source: string }
+  | { type: "attachment"; id: string; name: string; source: string }
 
 export interface ChipJson {
   type: string
@@ -20,6 +27,32 @@ const PATH_TOKEN = /^[\w./\\~:+-]+$/u
 const EXTENSION = /\.[A-Za-z0-9]+$/u
 const COMMAND = /^\/([^\s/]+)(?=\s|$)/u
 const COMMAND_NAME = /^[A-Za-z0-9][\w.-]*$/u
+const ATTACHMENT = String.raw`\[([^[\]\n]{1,${CONTEXT_LABEL_MAX}})\]\(pig-attachment:([\w-]{1,64})\)`
+const ATTACHMENT_AT = new RegExp(`^${ATTACHMENT}`, "u")
+const ATTACHMENT_ALL = new RegExp(ATTACHMENT, "gu")
+const ATTACHMENT_SPACED = new RegExp(`${ATTACHMENT} ?`, "gu")
+
+export function attachmentToken(id: string, name: string): string {
+  return `[${sanitizeContextLabel(name, "attachment")}](pig-attachment:${id})`
+}
+
+export function attachmentTokenIds(text: string): Set<string> {
+  return new Set(Array.from(text.matchAll(ATTACHMENT_ALL), (match) => match[2]!))
+}
+
+export function withoutAttachmentToken(text: string, id: string): string {
+  return text.replace(ATTACHMENT_SPACED, (source, _name: string, tokenId: string) =>
+    tokenId === id ? "" : source,
+  )
+}
+
+export function withoutAttachmentTokens(text: string): string {
+  return text.replace(ATTACHMENT_ALL, "")
+}
+
+export function attachmentTokensAsNames(text: string): string {
+  return text.replace(ATTACHMENT_ALL, (_source, name: string) => name)
+}
 
 function looksLikePath(token: string): boolean {
   if (!PATH_TOKEN.test(token) || token.endsWith("/")) return false
@@ -68,6 +101,13 @@ function contextAt(text: string, start: number): PromptSegment | undefined {
   return match && { type: "context", reference: match.reference, source: match.source }
 }
 
+function attachmentAt(text: string, start: number): PromptSegment | undefined {
+  const match = ATTACHMENT_AT.exec(text.slice(start))
+  return match
+    ? { type: "attachment", id: match[2]!, name: match[1]!, source: match[0] }
+    : undefined
+}
+
 function codeSpanEnd(text: string, index: number): number {
   const span = codeSpanAt(text, index)
 
@@ -107,7 +147,7 @@ export function splitPromptSegments(text: string): PromptSegment[] {
 
     if (char === "/") token = commandAt(text, index, lineStart)
 
-    if (char === "[") token = contextAt(text, index)
+    if (char === "[") token = contextAt(text, index) ?? attachmentAt(text, index)
 
     if (!token || token.type === "text") {
       plain += char
@@ -131,6 +171,11 @@ export function chipJson(segment: Exclude<PromptSegment, { type: "text" }>): Chi
 
   if (segment.type === "context")
     return { type: "contextReference", attrs: { ...segment.reference } }
+
+  if (segment.type === "attachment") {
+    return { type: "attachmentChip", attrs: { id: segment.id, name: segment.name } }
+  }
+
   return {
     type: "commandChip",
     attrs: { name: segment.name, kind: segment.skill ? "skill" : null },
@@ -144,6 +189,10 @@ export function chipSource(node: ProseMirrorNode): string {
 
   if (node.type.name === "contextReference") {
     return formatContextReference(contextReferenceAttrs(attrs))
+  }
+
+  if (node.type.name === "attachmentChip") {
+    return attachmentToken(String(attrs["id"] ?? ""), String(attrs["name"] ?? ""))
   }
 
   if (node.type.name === "commandChip") {

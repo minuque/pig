@@ -245,12 +245,14 @@ function onComposerMousedown(e: MouseEvent) {
 }
 
 const insertMarkdown = (text: string) => field.value?.insertMarkdown(text)
+const insertAtCaret = (text: string) => field.value?.insertAtCaret(text)
 const insertReply = (request: ReplyInsertRequest) => field.value?.insertReply(request)
 const replyCommentOpen = computed(() => field.value?.replyCommentOpen ?? false)
 
 defineExpose({
   focus,
   insertMarkdown,
+  insertAtCaret,
   insertReply,
   replyCommentOpen,
   menuOpen,
