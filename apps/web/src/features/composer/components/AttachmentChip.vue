@@ -44,7 +44,7 @@
   </div>
 
   <div v-else class="file" :data-status="status">
-    <InlineChip :label="item.name" :tip="`${item.name} · ${formatFileSize(item.size)}`">
+    <InlineChip :label="item.name" :tip="item.name">
       <template #icon>
         <LanguageIcon :language="mentionLanguage(item.name)" class="file-icon" aria-hidden="true" />
       </template>
@@ -52,6 +52,7 @@
 
     <span v-if="status === 'uploading'" class="file-meta">{{ progress }}%</span>
     <span v-else-if="status === 'error'" class="file-meta file-failure">{{ failure }}</span>
+    <span v-else class="file-meta">{{ formatFileSize(item.size) }}</span>
 
     <IconButton
       v-if="status === 'error'"

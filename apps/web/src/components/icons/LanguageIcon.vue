@@ -18,6 +18,8 @@ import braces from "@pierre/vscode-icons/svgs/braces.svg?raw"
 import code from "@pierre/vscode-icons/svgs/code.svg?raw"
 import docker from "@pierre/vscode-icons/svgs/docker.svg?raw"
 import gear from "@pierre/vscode-icons/svgs/gear.svg?raw"
+import image from "@pierre/vscode-icons/svgs/image.svg?raw"
+import archive from "@pierre/vscode-icons/svgs/file-zip.svg?raw"
 import table from "@pierre/vscode-icons/svgs/file-table.svg?raw"
 import text from "@pierre/vscode-icons/svgs/file-text.svg?raw"
 import graphql from "@pierre/vscode-icons/svgs/graphql.svg?raw"
@@ -65,6 +67,8 @@ const ALIASES: [icon: string, hue: Hue, names: string[]][] = [
   [docker, "blue", ["docker", "dockerfile"]],
   [gear, "orange", ["makefile", "gnumakefile", "make", "mk", "justfile"]],
   [table, "teal", ["csv", "tsv"]],
+  [image, "purple", ["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "ico", "heic", "svg"]],
+  [archive, "yellow", ["zip", "tar", "gz", "tgz", "bz2", "xz", "7z", "rar"]],
   [text, "gray", ["text", "txt", "plaintext", "plain"]],
   [graphql, "pink", ["graphql", "gql"]],
   [c, "blue", ["c", "h", "cpp", "c++", "cc", "hpp", "csharp", "cs", "c#", "objc", "objective-c"]],

@@ -94,7 +94,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from "vue"
+import { computed, provide, ref, useTemplateRef, watch } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { IconButton } from "@pig/ui/button"
 import AttachmentTray from "@features/composer/components/AttachmentTray.vue"
@@ -118,6 +118,7 @@ import type {
   StopPhase,
 } from "@features/composer/type.js"
 import { PaperclipIcon } from "@components/icons/index.js"
+import { composerAttachmentKey } from "@features/composer/lib/editor/chip-actions.js"
 import {
   attachmentToken,
   attachmentTokenIds,
@@ -192,6 +193,7 @@ const previewIndex = ref(0)
 const fileInput = useTemplateRef("fileInput")
 const editor = useTemplateRef("editor")
 const attachmentFiles = computed(() => props.attachments.files.value)
+provide(composerAttachmentKey, (id) => attachmentFiles.value.find((file) => file.id === id))
 const inlineIds = computed(() => attachmentTokenIds(prompt.value))
 const trayFiles = computed(() =>
   attachmentFiles.value.filter((file) => file.url || !inlineIds.value.has(file.id)),
