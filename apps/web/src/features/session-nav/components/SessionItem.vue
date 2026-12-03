@@ -28,6 +28,7 @@
                       'is-placeholder': placeholder,
                       'is-settled': settled,
                       'is-working': variant === 'card' && startedAt !== undefined,
+                      'menu-open': menuOpen,
                       'is-draft': !placeholder && foot?.draft,
                       renaming,
                     },
@@ -330,11 +331,11 @@ function confirmDelete() {
   padding-inline: calc(var(--spacing) * 2.5);
 }
 
-.session-item:hover :where(.session-card:not(.active, [data-open])) {
+.session-item:hover :where(.session-card:not(.active, .menu-open)) {
   background: var(--bg-hover);
 }
 
-.session-card[data-open],
+.session-card.menu-open,
 .session-card.active {
   background: var(--bg-selected);
 }
@@ -398,12 +399,12 @@ function confirmDelete() {
 }
 
 .session-item:hover .title,
-.session-card[data-open] .title,
+.session-card.menu-open .title,
 .session-card.active .title {
   color: var(--fg);
 }
 
-.session-card.is-working:not(.active, [data-open]) {
+.session-card.is-working:not(.active, .menu-open) {
   opacity: 0.7;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
@@ -412,7 +413,7 @@ function confirmDelete() {
   opacity: 1;
 }
 
-.session-card.is-working:not(.active, [data-open]) .title {
+.session-card.is-working:not(.active, .menu-open) .title {
   font-weight: var(--font-weight-normal);
 }
 
@@ -429,7 +430,7 @@ function confirmDelete() {
   background-color: var(--bg-muted);
 }
 
-.session-item:not(:hover) .session-card.is-settled:not(.active, [data-open]) .title {
+.session-item:not(:hover) .session-card.is-settled:not(.active, .menu-open) .title {
   color: var(--fg-muted);
 }
 
@@ -450,7 +451,7 @@ function confirmDelete() {
 
 @media (prefers-reduced-motion: reduce) {
   .session-card,
-  .session-card.is-working:not(.active, [data-open]),
+  .session-card.is-working:not(.active, .menu-open),
   .title {
     transition: none;
   }
