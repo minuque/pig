@@ -12,7 +12,6 @@
         :session="session"
         :preset="preset"
         :focus-task="pendingTaskFocus"
-        @center-change="paneCenterX = $event"
         @rail-tasks-visible-change="railTasksVisible = $event"
       />
     </AppLayout>
@@ -39,15 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  defineAsyncComponent,
-  onBeforeUnmount,
-  provide,
-  shallowRef,
-  watch,
-  watchEffect,
-} from "vue"
+import { computed, defineAsyncComponent, onBeforeUnmount, provide, shallowRef, watch } from "vue"
 import { useEventListener } from "@vueuse/core"
 import { useRoute, useRouter } from "vue-router"
 import AppLayout from "@components/layout/AppLayout.vue"
@@ -56,7 +47,7 @@ import {
   pushNotification,
   resolveNotificationsForSession,
 } from "@pig/ui/notification"
-import { setToastAnchorX, Toaster } from "@pig/ui/toast"
+import { Toaster } from "@pig/ui/toast"
 
 import { useLocalWorkspaces } from "@client/local-cwd.js"
 import { useGatewayClient } from "@client/gateway-connection.js"
@@ -119,7 +110,6 @@ const routeSessionId = computed(() => {
   const raw = route.params.sessionId
   return typeof raw === "string" && raw.length > 0 ? raw : undefined
 })
-const paneCenterX = shallowRef<number>()
 const railTasksVisible = shallowRef(false)
 const pendingTaskFocus = shallowRef<{ sessionId: string; taskId: string; seq: number }>()
 let taskFocusSeq = 0
@@ -246,14 +236,6 @@ watch(session.sessionId, (id) => {
   if (id) resolveNotificationsForSession(id, (item) => !item.id.startsWith("waiting:"))
 })
 
-watchEffect(() => {
-  setToastAnchorX(
-    settingsOpen.value || paneCenterX.value === undefined
-      ? undefined
-      : `${Math.round(paneCenterX.value)}px`,
-  )
-})
-
 useWaitingNotices(waitingSessions({ ...waitingSource, includeStored: false }), {
   sessions: pi.sessions,
   shownIds: computed(() => [session.sessionId.value]),
@@ -314,7 +296,6 @@ function initialize() {
 }
 
 onBeforeUnmount(() => {
-  setToastAnchorX(undefined)
   void hub.dispose()
 })
 
