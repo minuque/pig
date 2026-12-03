@@ -293,13 +293,13 @@ function statusText(task: Task): string {
   color: var(--fg-secondary);
   font: inherit;
   font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   line-height: var(--text-body--line-height);
   text-align: start;
 }
 
 .rail-task[data-status="running"] .rail-task-title {
   color: var(--fg);
-  font-weight: var(--font-weight-medium);
 }
 
 button.rail-task-title {

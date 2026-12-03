@@ -7,7 +7,7 @@
         </span>
       </nav>
 
-      <Tooltip v-if="previewable && loaded?.content !== undefined">
+      <Tooltip v-if="previewable">
         <TooltipTrigger>
           <template #render="{ props: part }">
             <IconButton
@@ -16,6 +16,7 @@
               size="s"
               variant="ghost"
               color="neutral"
+              :disabled="loaded?.content === undefined"
               :aria-label="toggleLabel"
               @click="source = !source"
             >
@@ -264,6 +265,8 @@ watch(
 
 .file-viewer-media {
   display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
   max-inline-size: calc(100% - 2 * var(--space-md));
   max-block-size: calc(100% - 2 * var(--space-md));
   margin: auto;

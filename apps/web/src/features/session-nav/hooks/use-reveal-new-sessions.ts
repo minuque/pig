@@ -6,13 +6,20 @@ export function useRevealNewSessions(
   placements: Readonly<Ref<ReadonlyMap<string, SidebarPlacement>>>,
   expand: (section: string) => void,
   ready?: MaybeRefOrGetter<boolean>,
+  paused?: MaybeRefOrGetter<boolean>,
 ) {
   let known: ReadonlySet<string> | undefined
   const pending = new Set<string>()
+  const deferredSections = new Set<string>()
 
   watch(
-    [listed, placements, () => (ready ? toValue(ready) : true)] as const,
-    ([list, map, isReady], prev) => {
+    [
+      listed,
+      placements,
+      () => (ready ? toValue(ready) : true),
+      () => (paused ? toValue(paused) : false),
+    ] as const,
+    ([list, map, isReady, isPaused], prev) => {
       if (!isReady) return
 
       if (!known) {
@@ -32,9 +39,17 @@ export function useRevealNewSessions(
 
         if (!known.has(id)) pending.delete(id)
         else if (placement?.running || placement?.settled) {
-          expand(placement.running ? "working" : "settled")
+          const section = placement.running ? "working" : "settled"
+
+          if (isPaused) deferredSections.add(section)
+          else expand(section)
           pending.delete(id)
         }
+      }
+
+      if (!isPaused && deferredSections.size > 0) {
+        for (const section of deferredSections) expand(section)
+        deferredSections.clear()
       }
     },
     { immediate: Boolean(ready) },

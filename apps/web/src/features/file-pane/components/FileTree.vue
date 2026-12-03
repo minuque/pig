@@ -148,19 +148,23 @@ function toItems(nodes: TreeNode[]): TreeItemData[] {
   )
 }
 
+async function fetchDir(cwd: string, dir: string): Promise<TreeNode[] | null> {
+  const { entries } = await listWorkspaceDir(cwd, dir || ".")
+  return entries.map((entry) => ({
+    ...entry,
+    path: dir ? `${dir}/${entry.name}` : entry.name,
+  }))
+}
+
 async function load(dir: string) {
   const cwd = pane.cwd.value
 
   if (!cwd) return
 
   try {
-    const { entries } = await listWorkspaceDir(cwd, dir || ".")
-    const nodes = entries.map((entry) => ({
-      ...entry,
-      path: dir ? `${dir}/${entry.name}` : entry.name,
-    }))
+    const nodes = await fetchDir(cwd, dir)
 
-    if (cwd !== pane.cwd.value) return
+    if (!nodes || cwd !== pane.cwd.value) return
     listed.value = { ...listed.value, [dir]: nodes }
 
     if (!dir) rootFailed.value = false
@@ -174,7 +178,34 @@ async function refresh() {
 
   if (!cwd) return
 
-  await Promise.all(["", ...pane.expanded.value].map(load))
+  const dirs = ["", ...pane.expanded.value]
+  const results = await Promise.all(
+    dirs.map(async (dir) => {
+      try {
+        return { dir, nodes: await fetchDir(cwd, dir), failed: false }
+      } catch {
+        return { dir, nodes: null, failed: true }
+      }
+    }),
+  )
+
+  if (cwd !== pane.cwd.value) return
+
+  const next = { ...listed.value }
+  let rootErrored = rootFailed.value
+
+  for (const item of results) {
+    if (item.nodes) {
+      next[item.dir] = item.nodes
+
+      if (!item.dir) rootErrored = false
+    } else if (!item.dir && item.failed) {
+      rootErrored = true
+    }
+  }
+
+  listed.value = next
+  rootFailed.value = rootErrored
 }
 
 function onScroll(event: Event) {

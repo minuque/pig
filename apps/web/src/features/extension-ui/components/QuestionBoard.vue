@@ -96,7 +96,15 @@
       v-if="action && (!action.locked || board.board.value.source === 'ask')"
       class="board-foot"
     >
-      <Button size="s" :disabled="!action.ready" @click="board.submit">{{ action.label }}</Button>
+      <Button size="s" class="board-submit" :disabled="!action.ready" @click="board.submit">
+        <span class="board-submit-labels">
+          <span class="board-submit-ghost" aria-hidden="true">
+            {{ t("extensionUi.nextQuestion") }}
+          </span>
+          <span class="board-submit-ghost" aria-hidden="true">{{ t("extensionUi.submit") }}</span>
+          <span class="board-submit-active">{{ action.label }}</span>
+        </span>
+      </Button>
     </footer>
   </section>
 </template>
@@ -312,6 +320,26 @@ useEventListener(
 .board-foot {
   display: flex;
   justify-content: flex-end;
+}
+
+.board-submit {
+  min-inline-size: 6rem;
+}
+
+.board-submit-labels {
+  display: inline-grid;
+  place-items: center;
+}
+
+.board-submit-ghost,
+.board-submit-active {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.board-submit-ghost {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

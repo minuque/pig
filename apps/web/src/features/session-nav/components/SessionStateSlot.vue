@@ -11,28 +11,30 @@
       <span v-else class="time-label">{{ timeLabel }}</span>
     </span>
 
-    <button
-      v-if="draft && !placeholder"
-      class="row-action row-discard press-scale"
-      type="button"
-      :aria-label="t('session.discardDraft')"
-      @click.prevent.stop="emit('discardDraft')"
-    >
-      <XIcon class="size-icon" />
-    </button>
+    <span v-if="!placeholder && (!working || draft)" class="row-actions">
+      <button
+        v-if="draft && !placeholder"
+        class="row-action row-discard press-scale"
+        type="button"
+        :aria-label="t('session.discardDraft')"
+        @click.prevent.stop="emit('discardDraft')"
+      >
+        <XIcon class="size-icon" />
+      </button>
 
-    <button
-      v-if="!placeholder && !working"
-      class="row-action press-scale"
-      type="button"
-      :aria-label="actionLabel"
-      @click.prevent.stop="settled ? emit('unsettle') : emit('settle')"
-      @pointerdown.stop="onActionPointerDown"
-    >
-      <Undo2Icon v-if="settled" class="size-icon" />
-      <CheckIcon v-else class="size-icon" />
-      <span v-if="variant === 'card'" class="row-action-label">{{ actionLabel }}</span>
-    </button>
+      <button
+        v-if="!placeholder && !working"
+        class="row-action press-scale"
+        type="button"
+        :aria-label="actionLabel"
+        @click.prevent.stop="settled ? emit('unsettle') : emit('settle')"
+        @pointerdown.stop="onActionPointerDown"
+      >
+        <Undo2Icon v-if="settled" class="size-icon" />
+        <CheckIcon v-else class="size-icon" />
+        <span v-if="variant === 'card'" class="row-action-label">{{ actionLabel }}</span>
+      </button>
+    </span>
   </span>
 </template>
 
@@ -152,30 +154,27 @@ function onActionPointerDown(event: PointerEvent) {
 .session-item:is(:hover, :focus-within, .is-menu-open, .is-swept)
   .state-slot:has(.row-action)
   .state-mark {
-  position: absolute;
-  inset-inline-end: 0;
+  visibility: hidden;
   opacity: 0;
 }
 
-.session-item:is(:hover, :focus-within, .is-menu-open, .is-swept) .row-action {
-  position: relative;
-  inset: auto;
-  margin-inline-end: calc(var(--space-xs) * -1);
-  translate: none;
-}
-
-.session-item:is(:hover, :focus-within, .is-menu-open, .is-swept) .row-discard {
-  margin-inline-end: 0;
-}
-
-.session-item:is(:hover, :focus-within, .is-menu-open, .is-swept) .session-card.slim .row-action {
-  margin-inline-end: -2px;
-}
-
-.row-action {
+.row-actions {
   position: absolute;
   inset-inline-end: calc(var(--space-xs) * -1);
   top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--radius-control);
+  translate: 0 -50%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.row-action {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
@@ -188,23 +187,20 @@ function onActionPointerDown(event: PointerEvent) {
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
   white-space: nowrap;
-  translate: 0 -50%;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.session-card.slim .row-actions {
+  inset-inline-end: -2px;
 }
 
 .session-card.slim .row-action {
-  inset-inline-end: -2px;
   padding-inline: 2px;
 }
 
-.session-item:hover .row-action,
-.session-item:focus-within .row-action,
-.row-action:focus-visible,
-.session-item.is-menu-open .row-action {
+.session-item:is(:hover, :focus-within) .row-actions,
+.row-actions:focus-within {
+  background: var(--bg-hover);
   opacity: 1;
   pointer-events: auto;
 }
@@ -215,22 +211,28 @@ function onActionPointerDown(event: PointerEvent) {
 }
 
 .session-item.is-swept .state-mark {
+  visibility: hidden;
   opacity: 0;
 }
 
-.session-item.is-swept .row-action {
+.session-item.is-menu-open .row-actions,
+.session-card.active .row-actions,
+.session-item.is-swept .row-actions {
+  background: var(--bg-selected);
   color: var(--fg);
   opacity: 1;
+  pointer-events: auto;
 }
 
 :global([data-drag-preview] .session-item .state-mark),
-:global([data-drag-preview] .session-item .row-action) {
+:global([data-drag-preview] .session-item .row-actions) {
   opacity: 0;
   pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .state-mark,
+  .row-actions,
   .row-action {
     transition: none;
   }

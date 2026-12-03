@@ -110,6 +110,7 @@ function rowLanguage(name: string): string {
 }
 
 .command-body {
+  min-block-size: 56px;
   padding: var(--space-2xs);
 }
 

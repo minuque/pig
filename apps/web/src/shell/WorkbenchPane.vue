@@ -21,8 +21,13 @@ import { provideSession, type SessionContext } from "@features/session/index.js"
 import { provideSessionRail } from "@features/session-rail/index.js"
 import SessionWorkbench from "@features/session-workbench/index.vue"
 import WorkbenchHeader from "@features/session-workbench/components/WorkbenchHeader.vue"
+import FilePanelLoading from "@features/file-pane/components/FilePanelLoading.vue"
 
-const FilePanel = defineAsyncComponent(() => import("@features/file-pane/components/FilePanel.vue"))
+const FilePanel = defineAsyncComponent({
+  loader: () => import("@features/file-pane/components/FilePanel.vue"),
+  loadingComponent: FilePanelLoading,
+  delay: 0,
+})
 
 const props = defineProps<{
   session: SessionContext

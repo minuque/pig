@@ -24,6 +24,8 @@
           'is-outside': dropOut.outside.value || state.outside,
           'is-scrolled': scrolled,
         }"
+        @pointerenter="hovering = true"
+        @pointerleave="hovering = false"
       >
         <div ref="windowEl" class="session-window" @scroll.passive="onScroll">
           <div v-if="loadingInitial" class="session-skeletons" aria-hidden="true">
@@ -177,7 +179,38 @@ const emit = defineEmits<{
   collapseGroup: [key: string]
 }>()
 const { t } = useI18n()
-const hasSessions = computed(() => props.sections.some((section) => section.sessions.length > 0))
+const hovering = shallowRef(false)
+const scrolled = shallowRef(false)
+const paused = computed(() => hovering.value || scrolled.value)
+const visibleSections = shallowRef<readonly SidebarSection[]>(props.sections)
+
+function hasPrependedArrival(
+  prev: readonly SidebarSection[],
+  next: readonly SidebarSection[],
+): boolean {
+  const prevIds = new Set(prev.flatMap((section) => section.sessions.map((item) => item.id)))
+
+  if (prevIds.size === 0) return false
+  return next.some(
+    (section) =>
+      (section.kind === "pinned" || section.kind === "active") &&
+      section.sessions.some(
+        (item) => !prevIds.has(item.id) && !item.draft && item.id !== props.highlightedSessionId,
+      ),
+  )
+}
+
+watch(
+  [() => props.sections, paused] as const,
+  ([next, isPaused]) => {
+    if (!isPaused || !hasPrependedArrival(visibleSections.value, next)) visibleSections.value = next
+  },
+  { flush: "sync" },
+)
+
+const hasSessions = computed(() =>
+  visibleSections.value.some((section) => section.sessions.length > 0),
+)
 const loadingInitial = computed(() => !props.ready && !hasSessions.value)
 const revealReady = shallowRef(false)
 
@@ -191,10 +224,16 @@ watch(
   },
   { flush: "post", immediate: true },
 )
-const pinnedSection = computed(() => props.sections.find((section) => section.kind === "pinned"))
-const activeSection = computed(() => props.sections.find((section) => section.kind === "active"))
+const pinnedSection = computed(() =>
+  visibleSections.value.find((section) => section.kind === "pinned"),
+)
+const activeSection = computed(() =>
+  visibleSections.value.find((section) => section.kind === "active"),
+)
 const shelfSections = computed(() =>
-  props.sections.filter((section) => section.kind === "working" || section.kind === "settled"),
+  visibleSections.value.filter(
+    (section) => section.kind === "working" || section.kind === "settled",
+  ),
 )
 const emptyPinned = computed<SidebarSection>(() => ({
   key: "pinned",
@@ -215,27 +254,28 @@ const emptyActive = computed<SidebarSection>(() => ({
 const sessionsById = computed(
   () =>
     new Map<string, SidebarSession>(
-      props.sections.flatMap((section) => section.sessions.map((item) => [item.id, item])),
+      visibleSections.value.flatMap((section) => section.sessions.map((item) => [item.id, item])),
     ),
 )
 const kindById = computed(
   () =>
     new Map<string, SidebarSectionKind>(
-      props.sections.flatMap((section) => section.sessions.map((item) => [item.id, section.kind])),
+      visibleSections.value.flatMap((section) =>
+        section.sessions.map((item) => [item.id, section.kind]),
+      ),
     ),
 )
 const lists = computed<TransferLists>(() =>
   Object.fromEntries(
     LISTS.map((kind) => [
       kind,
-      (props.sections.find((section) => section.kind === kind)?.sessions ?? []).map(
+      (visibleSections.value.find((section) => section.kind === kind)?.sessions ?? []).map(
         (item) => item.id,
       ),
     ]),
   ),
 )
 const listEl = shallowRef<HTMLElement>()
-const scrolled = shallowRef(false)
 const windowEl = shallowRef<HTMLElement>()
 let stopGate: (() => void) | undefined
 
@@ -251,7 +291,7 @@ const dropOut = useSessionDropOut({
 })
 const sweep = useRowSweep({
   list: listEl,
-  sections: () => props.sections,
+  sections: () => visibleSections.value,
   apply: (ids, settled) => {
     if (ids.length === 0) return
 
@@ -383,8 +423,8 @@ function revealNextPage(): void {
 let lastSections: readonly SidebarSection[] | undefined
 
 onUpdated(() => {
-  if (props.sections === lastSections) return
-  lastSections = props.sections
+  if (visibleSections.value === lastSections) return
+  lastSections = visibleSections.value
   const el = windowEl.value
 
   if (!el || el.scrollHeight > el.clientHeight + 4) return

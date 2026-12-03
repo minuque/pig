@@ -413,10 +413,6 @@ function confirmDelete() {
   opacity: 1;
 }
 
-.session-card.is-working:not(.active, .menu-open) .title {
-  font-weight: var(--font-weight-normal);
-}
-
 .session-card.slim .title {
   flex: 1;
 }

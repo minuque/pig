@@ -54,13 +54,14 @@ const skeletonStyle = computed(() => ({
   cursor: default;
 }
 
-:where([data-slot="skeleton"][data-inline-skeleton]) {
+:where([data-slot="skeleton"][data-inline-skeleton]:empty) {
   line-height: 0;
 }
 
 :where([data-slot="skeleton"]:empty) {
   display: block;
-  height: var(--space-sm);
+  height: 1em;
+  min-height: var(--space-sm);
 }
 
 :where([data-slot="skeleton"]) > *,

@@ -40,15 +40,10 @@
         </header>
 
         <div ref="body" class="file-panel-body">
-          <Resizable
-            auto-save-id="pig.files.tree"
-            class="file-panel-split"
-            :controller="tree"
-            @layout-commit="onLayoutCommit"
-          >
+          <Resizable class="file-panel-split" :controller="tree" @layout-commit="onLayoutCommit">
             <ResizablePanel
               :id="TREE_ID"
-              :default-size="pane.treeShown.value ? `${TREE_DEFAULT}px` : 0"
+              :default-size="pane.treeShown.value ? `${storedTreeWidth()}px` : 0"
               :min-size="`${TREE_MIN}px`"
               collapsible
               :collapsed-size="0"
@@ -102,13 +97,16 @@ import FileTabs from "@features/file-pane/components/FileTabs.vue"
 import FileSearch from "@features/file-pane/components/FileSearch.vue"
 import FileTree from "@features/file-pane/components/FileTree.vue"
 import FileViewer from "@features/file-pane/components/FileViewer.vue"
-import { useFilePane } from "@features/file-pane/index.js"
+import {
+  TREE_MIN,
+  persistTreeWidth,
+  storedTreeWidth,
+  useFilePane,
+} from "@features/file-pane/index.js"
 import { usePanelSlide } from "@components/layout/hooks/use-panel-slide.js"
 import { lockWidth } from "@utils/width-lock.js"
 
 const TREE_ID = "files-tree"
-const TREE_DEFAULT = 240
-const TREE_MIN = 160
 const VIEWER_MIN = 200
 const { t } = useI18n()
 const pane = useFilePane()
@@ -129,6 +127,8 @@ const { resizing, onLayoutCommit } = usePanelSlide({
     const content = root?.querySelector<HTMLElement>(".file-panel-viewer")
     return panel && inner && content ? { panel, inner, content } : undefined
   },
+  onExpand: () => tree.resize(TREE_ID, `${storedTreeWidth()}px`),
+  onCommit: (layout) => persistTreeWidth(((body.value?.clientWidth ?? 0) * (layout[0] ?? 0)) / 100),
 })
 
 let unlockViewer: (() => void) | undefined

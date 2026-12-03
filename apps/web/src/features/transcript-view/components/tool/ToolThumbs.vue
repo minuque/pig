@@ -120,6 +120,10 @@ function show(i: number) {
 
 <style>
 .tool-thumb-tip[data-slot="hover-card-content"] {
+  display: grid;
+  place-items: center;
+  min-inline-size: 160px;
+  min-block-size: 120px;
   padding: 0;
   overflow: hidden;
 }
@@ -128,5 +132,7 @@ function show(i: number) {
   display: block;
   max-inline-size: 280px;
   max-block-size: 280px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
 }
 </style>

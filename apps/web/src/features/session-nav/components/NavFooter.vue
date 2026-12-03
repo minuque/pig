@@ -197,6 +197,7 @@ function toggleLocale() {
   margin-inline-start: auto;
   padding-inline-start: var(--space-md);
   color: var(--fg-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .footer-name {

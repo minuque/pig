@@ -36,7 +36,7 @@
       </div>
     </TabsList>
 
-    <DropdownMenu v-if="overflowing" :modal="false">
+    <DropdownMenu :modal="false">
       <DropdownMenuTrigger>
         <template #render="{ props: part }">
           <IconButton
@@ -45,6 +45,10 @@
             size="s"
             variant="ghost"
             color="neutral"
+            class="file-tabs-overflow"
+            :disabled="!overflowing"
+            :aria-hidden="!overflowing || undefined"
+            :tabindex="overflowing ? 0 : -1"
             :aria-label="t('files.allTabs')"
           >
             <ChevronDownIcon class="size-icon" />
@@ -56,7 +60,6 @@
         <DropdownMenuItem
           v-for="tab in state.tabs"
           :key="tab.path"
-          :class="{ 'is-preview': tab.preview }"
           @select="pane.activate(tab.path)"
         >
           {{ pathBasename(tab.path) }}
@@ -193,9 +196,13 @@ watch(
   white-space: nowrap;
 }
 
-.file-tab[data-preview] .file-tab-label,
-.is-preview {
-  font-style: italic;
+.file-tabs-overflow:disabled {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.file-tab[data-preview] .file-tab-label {
+  opacity: 0.85;
 }
 
 .file-tab-close[data-icon-button] {

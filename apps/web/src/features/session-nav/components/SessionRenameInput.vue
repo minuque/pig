@@ -35,16 +35,17 @@ onMounted(() => {
 .rename-input {
   min-width: 0;
   flex: 1;
-  height: calc(var(--control-2xs) + 1px);
-  margin-block: -2px;
+  height: var(--control-2xs);
+  margin-block: 0;
   padding: 0 var(--space-2xs);
   border: 0;
   border-radius: var(--radius-min);
   outline: none;
   background: var(--bg-muted);
   color: var(--fg);
-  font-size: var(--text-meta);
-  line-height: var(--text-meta--line-height);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--control-2xs);
   box-shadow: inset 0 0 0 1px var(--accent-solid);
 }
 </style>

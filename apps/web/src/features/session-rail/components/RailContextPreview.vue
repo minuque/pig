@@ -1,7 +1,7 @@
 <template>
   <PreviewDialog v-model:open="open" class="ctx-preview-dialog" :title="title">
     <template #actions>
-      <Tooltip v-if="!loading && !failed">
+      <Tooltip>
         <TooltipTrigger>
           <template #render="{ props: part }">
             <IconButton
@@ -10,6 +10,7 @@
               size="s"
               variant="ghost"
               color="neutral"
+              :disabled="loading || failed"
               :aria-label="toggleLabel"
               @click="source = !source"
             >

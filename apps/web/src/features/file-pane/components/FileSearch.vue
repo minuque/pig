@@ -120,34 +120,45 @@ watch([trimmed, () => pane.cwd.value], ([text, cwd], _, onCleanup) => {
 })
 
 async function run(text: string, cwd: string | undefined, signal: AbortSignal) {
-  names.value = []
-  matches.value = []
-  reasons.value = []
+  if (!text || !cwd) {
+    names.value = []
+    matches.value = []
+    reasons.value = []
+    searchFailed.value = false
+    searching.value = false
+    return
+  }
+
+  searching.value = true
   searchFailed.value = false
 
-  if (!text || !cwd) return
-  searching.value = true
+  const [filesResult, contentsResult] = await Promise.allSettled([
+    searchWorkspaceFiles(cwd, text, signal),
+    searchWorkspaceContents(cwd, text, signal),
+  ])
 
-  const files = searchWorkspaceFiles(cwd, text, signal)
-    .then((entries) => {
-      if (!signal.aborted) names.value = entries.filter((entry) => entry.kind === "file")
-    })
-    .catch(() => {
-      if (!signal.aborted) searchFailed.value = true
-    })
-  const contents = searchWorkspaceContents(cwd, text, signal)
-    .then((result) => {
-      if (signal.aborted) return
-      matches.value = result.matches
-      reasons.value = result.truncationReasons
-    })
-    .catch(() => {
-      if (!signal.aborted) searchFailed.value = true
-    })
+  if (signal.aborted) return
 
-  await Promise.all([files, contents])
+  let failed = false
 
-  if (!signal.aborted) searching.value = false
+  if (filesResult.status === "fulfilled")
+    names.value = filesResult.value.filter((entry) => entry.kind === "file")
+  else {
+    names.value = []
+    failed = true
+  }
+
+  if (contentsResult.status === "fulfilled") {
+    matches.value = contentsResult.value.matches
+    reasons.value = contentsResult.value.truncationReasons
+  } else {
+    matches.value = []
+    reasons.value = []
+    failed = true
+  }
+
+  searchFailed.value = failed
+  searching.value = false
 }
 </script>
 

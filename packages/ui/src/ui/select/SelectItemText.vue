@@ -20,7 +20,7 @@ defineOptions({ inheritAttrs: false })
 
 :where([data-slot="select-item-text"] mark) {
   background: transparent;
-  color: inherit;
-  font-weight: var(--font-weight-semibold);
+  color: var(--accent-text);
+  font-weight: inherit;
 }
 </style>

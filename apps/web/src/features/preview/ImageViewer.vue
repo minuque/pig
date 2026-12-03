@@ -85,7 +85,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from "vue"
+import { computed, reactive, watch } from "vue"
 import {
   Carousel,
   CarouselContent,
@@ -113,6 +113,13 @@ const page = computed({
   set: (value: number) => (index.value = value - 1),
 })
 let pressAt: [number, number] | undefined
+
+watch(
+  () => props.images,
+  () => {
+    for (const key of Object.keys(sizes)) delete sizes[Number(key)]
+  },
+)
 
 function measure(i: number, event: Event) {
   const img = event.target as HTMLImageElement
@@ -207,9 +214,11 @@ function closeOnTap(event: MouseEvent) {
 .viewer-caption {
   display: flex;
   flex: none;
+  align-items: center;
   justify-content: center;
   gap: var(--space-xs);
   min-inline-size: 0;
+  min-block-size: calc(var(--text-meta) * var(--text-meta--line-height) + var(--space-lg));
   margin: 0;
   padding: 0 var(--space-lg) var(--space-lg);
   color: var(--media-fg);

@@ -127,6 +127,7 @@ const { t } = useI18n()
   align-items: center;
   gap: var(--space-xs);
   min-block-size: var(--control-md);
+  overflow: hidden;
   padding-inline-start: var(--space-xs);
   background: var(--bg-muted);
   color: var(--fg-secondary);
@@ -158,13 +159,14 @@ const { t } = useI18n()
 }
 
 .progress {
-  flex: none;
-  inline-size: 40px;
-  block-size: 3px;
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  inline-size: auto;
+  block-size: 2px;
   overflow: hidden;
-  border-radius: var(--radius-pill);
-  corner-shape: round;
-  background: var(--bg-emphasis);
+  background: transparent;
+  pointer-events: none;
 }
 
 .fill {
@@ -172,16 +174,6 @@ const { t } = useI18n()
   block-size: 100%;
   background: var(--info-solid);
   transition: inline-size var(--duration-fast) linear;
-}
-
-.chip--media .progress {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline: 0;
-  inline-size: auto;
-  block-size: 2px;
-  border-radius: 0;
-  background: transparent;
 }
 
 .retry {

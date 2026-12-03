@@ -1,5 +1,5 @@
 import { computed, inject, nextTick, provide, shallowRef, watch, type InjectionKey } from "vue"
-import { readFlag, writeFlag } from "@utils/storage.js"
+import { readFlag, readNumber, writeFlag, writeNumber } from "@utils/storage.js"
 import type { SessionContext } from "@features/session/index.js"
 import type { PaneView } from "@features/panel-host/index.js"
 import { mentionMarkdown } from "@features/composer/lib/composer-trigger.js"
@@ -32,7 +32,21 @@ export interface OpenOptions {
 }
 
 const TREE_KEY = "pig.files.tree"
+const TREE_WIDTH_KEY = "pig.files.treeWidth"
+export const TREE_DEFAULT = 240
+export const TREE_MIN = 160
+export const TREE_MAX = 420
 const EXPANDED_KEY = "pig.files.expanded"
+
+export function storedTreeWidth(): number {
+  const stored = readNumber(TREE_WIDTH_KEY) ?? TREE_DEFAULT
+  return Math.min(TREE_MAX, Math.max(TREE_MIN, Math.round(stored)))
+}
+
+export function persistTreeWidth(width: number): void {
+  if (!Number.isFinite(width) || width <= 0) return
+  writeNumber(TREE_WIDTH_KEY, Math.min(TREE_MAX, Math.max(TREE_MIN, Math.round(width))))
+}
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === "string")
 
