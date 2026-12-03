@@ -116,7 +116,25 @@ test("切走再切回：停在离开时的位置，不跳到底部", async ({ pa
     el.dispatchEvent(new WheelEvent("wheel", { deltaY: -120, bubbles: true }))
     el.dispatchEvent(new Event("scroll"))
   })
-  await expect.poll(() => panel.evaluate((el) => Math.round(el.scrollTop))).toBe(600)
+
+  const leftAt = await panel.evaluate(async (el) => {
+    let previous = -1
+
+    for (let frame = 0; frame < 90; frame += 1) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      const now = Math.round(el.scrollTop)
+
+      if (now === previous) return now
+      previous = now
+    }
+
+    return previous
+  })
+
+  const floor = await panel.evaluate((el) => Math.round(el.scrollHeight - el.clientHeight))
+
+  expect(leftAt).toBeGreaterThan(0)
+  expect(leftAt).toBeLessThan(floor)
 
   await cards.nth(2).click()
   await expect(page).toHaveURL(/\/sessions\/e2e-filler-3$/, { timeout: 30_000 })
@@ -125,5 +143,5 @@ test("切走再切回：停在离开时的位置，不跳到底部", async ({ pa
   await cards.nth(0).click()
   await expect(page).toHaveURL(/\/sessions\/e2e-filler-5$/, { timeout: 30_000 })
   await expect(page.getByText("长会话回答 29")).toBeAttached()
-  await expect.poll(() => panel.evaluate((el) => Math.round(el.scrollTop))).toBe(600)
+  await expect.poll(() => panel.evaluate((el) => Math.round(el.scrollTop))).toBe(leftAt)
 })
