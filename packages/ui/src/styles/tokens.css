@@ -177,6 +177,8 @@
   --radius-pill: 9999px;
 
   /* --- 阴影 --- */
+  --shadow-selected: inset 0 0 0 var(--border-width)
+    color-mix(in srgb, var(--border) 70%, transparent);
   --shadow-popover:
     0 0 0 1px color-mix(in oklab, #0000000f, #f0f0f0 25%), 0 12px 60px rgba(0, 0, 0, 0.15),
     0 12px 32px -16px #0000001f;
@@ -270,6 +272,7 @@ html.dark {
   color-scheme: dark;
 
   /* --- 阴影 --- */
+  --shadow-selected: none;
   --shadow-popover:
     0 0 0 1px color-mix(in oklab, #ffffff2c, color-mix(in oklab, var(--bg), white 20%) 25%),
     0 12px 60px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.5);

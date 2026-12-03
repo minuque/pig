@@ -338,6 +338,7 @@ function confirmDelete() {
 .session-card.menu-open,
 .session-card.active {
   background: var(--bg-selected);
+  box-shadow: var(--shadow-selected);
 }
 
 .session-item .session-card:is(.is-placeholder, .is-draft) {
