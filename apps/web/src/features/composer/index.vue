@@ -124,7 +124,7 @@ import {
   attachmentTokenIds,
   withoutAttachmentToken,
   withoutAttachmentTokens,
-} from "@features/composer/lib/editor/chip-tokens.js"
+} from "@utils/prompt-segments.js"
 
 const { t } = useI18n()
 const props = withDefaults(

@@ -17,6 +17,11 @@
             :reference="part.reference"
           />
 
+          <TranscriptPromptChip
+            v-else-if="part.kind === 'mention' || part.kind === 'command'"
+            :part="part"
+          />
+
           <TranscriptLinkChip v-else :url="part.text" />
         </template>
       </div>
@@ -57,12 +62,18 @@ import MessageTimestamp from "@features/transcript-view/components/MessageTimest
 import TranscriptContextChip from "@features/transcript-view/components/TranscriptContextChip.vue"
 import TranscriptImages from "@features/transcript-view/components/TranscriptImages.vue"
 import TranscriptLinkChip from "@features/transcript-view/components/TranscriptLinkChip.vue"
+import TranscriptPromptChip from "@features/transcript-view/components/TranscriptPromptChip.vue"
+import { splitPromptSegments } from "@utils/prompt-segments.js"
 import TranscriptReplyCard from "@features/transcript-view/components/TranscriptReplyCard.vue"
 import { splitLinkText, type LinkTextPart } from "@features/transcript-view/lib/link-chip.js"
 import type { UserRow } from "@features/transcript-view/type.js"
 import { arrive } from "@utils/motion.js"
 
-type UserMessagePart = LinkTextPart | { kind: "reference"; reference: ContextReference }
+type UserMessagePart =
+  | LinkTextPart
+  | { kind: "reference"; reference: ContextReference }
+  | { kind: "mention"; path: string }
+  | { kind: "command"; name: string; skill: boolean }
 
 const COLLAPSED_LINES = 12
 const { t } = useI18n()
@@ -77,7 +88,7 @@ const isReplyRef = (part: UserMessagePart | undefined) =>
 const parts = computed(() => {
   const segments = props.item.parts ?? [{ kind: "text" as const, text: props.item.text }]
   const raw = segments.flatMap<UserMessagePart>((segment) =>
-    segment.kind === "text" ? splitLinkText(segment.text) : [segment],
+    segment.kind === "text" ? promptParts(segment.text) : [segment],
   )
   return raw.flatMap<UserMessagePart>((part, index) => {
     if (part.kind !== "text") return [part]
@@ -89,6 +100,19 @@ const parts = computed(() => {
     return text ? [{ kind: "text", text }] : []
   })
 })
+
+function promptParts(text: string): UserMessagePart[] {
+  return splitPromptSegments(text).flatMap<UserMessagePart>((segment) => {
+    if (segment.type === "mention") return [{ kind: "mention", path: segment.path }]
+
+    if (segment.type === "command") {
+      return [{ kind: "command", name: segment.name, skill: segment.skill }]
+    }
+
+    if (segment.type === "context") return [{ kind: "reference", reference: segment.reference }]
+    return splitLinkText(segment.type === "text" ? segment.text : segment.source)
+  })
+}
 
 function likelyOverflows(text: string): boolean {
   let newlines = 0

@@ -16,28 +16,6 @@ export type ReplyCommentDismissal =
   | { kind: "close" }
   | { kind: "keep-open" }
 
-const EXTENSIONLESS_FILES = new Set([
-  "makefile",
-  "gnumakefile",
-  "make",
-  "justfile",
-  "dockerfile",
-  "license",
-  "readme",
-  "procfile",
-  "gemfile",
-  "rakefile",
-  "brewfile",
-  "caddyfile",
-  "vagrantfile",
-  "jenkinsfile",
-  "cmakelists",
-  "changelog",
-  "authors",
-  "notice",
-  "owners",
-  "codeowners",
-])
 let citeSeq = 0
 
 export function nextCiteId(): string {
@@ -212,20 +190,4 @@ export function focusAfterReplyChip(editor: Editor, citeId: string): void {
     editor.state.tr.setSelection(TextSelection.create(doc, Math.min(doc.content.size - 1, target))),
   )
   editor.view.focus()
-}
-
-export function isDirectoryMentionPath(path: string): boolean {
-  if (!path) return false
-
-  if (path.endsWith("/")) return true
-  const base = path.split("/").filter(Boolean).pop() ?? path
-
-  if (base.includes(".")) return false
-  return !EXTENSIONLESS_FILES.has(base.toLowerCase())
-}
-
-export function mentionLanguage(path: string): string {
-  const base = path.split("/").filter(Boolean).pop() ?? path
-  const dot = base.lastIndexOf(".")
-  return (dot > 0 ? base.slice(dot + 1) : base).toLowerCase()
 }

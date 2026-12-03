@@ -91,7 +91,7 @@ import InlineChip from "@features/composer/components/InlineChip.vue"
 import type { ComposerAttachment } from "@/types/attachment-type.js"
 import { formatFileSize } from "@features/composer/lib/attachment-size.js"
 import type { AttachmentStatus } from "@features/composer/lib/attachment-upload.js"
-import { mentionLanguage } from "@features/composer/lib/editor/reply-citation.js"
+import { mentionLanguage } from "@utils/prompt-segments.js"
 
 withDefaults(
   defineProps<{

@@ -1,4 +1,4 @@
-import { splitPromptSegments } from "@features/composer/lib/editor/chip-tokens.js"
+import { splitPromptSegments } from "@utils/prompt-segments.js"
 
 export interface ListEdit {
   start: number

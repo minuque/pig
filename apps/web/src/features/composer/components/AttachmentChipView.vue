@@ -17,7 +17,7 @@ import LanguageIcon from "@components/icons/LanguageIcon.vue"
 import InlineChip from "@features/composer/components/InlineChip.vue"
 import { formatFileSize } from "@features/composer/lib/attachment-size.js"
 import { composerAttachmentKey } from "@features/composer/lib/editor/chip-actions.js"
-import { mentionLanguage } from "@features/composer/lib/editor/reply-citation.js"
+import { mentionLanguage } from "@utils/prompt-segments.js"
 
 const props = defineProps(nodeViewProps)
 const lookup = inject(composerAttachmentKey, undefined)

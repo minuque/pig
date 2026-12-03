@@ -23,10 +23,7 @@ import { FolderIcon } from "@components/icons/index.js"
 import LanguageIcon from "@components/icons/LanguageIcon.vue"
 import InlineChip from "@features/composer/components/InlineChip.vue"
 import { composerChipActionsKey } from "@features/composer/lib/editor/chip-actions.js"
-import {
-  isDirectoryMentionPath,
-  mentionLanguage,
-} from "@features/composer/lib/editor/reply-citation.js"
+import { isDirectoryMentionPath, mentionLanguage } from "@utils/prompt-segments.js"
 
 const props = defineProps(nodeViewProps)
 const actions = inject(composerChipActionsKey, undefined)

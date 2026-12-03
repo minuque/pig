@@ -1,3 +1,5 @@
+import { backtickRun, codeSpanAt, type CodeSpan } from "@utils/prompt-segments.js"
+
 export type RichTextMark = "bold" | "italic" | "strike" | "code"
 
 export interface RichTextSpan {
@@ -76,43 +78,6 @@ function literalUnderscoreRuns(text: string): Set<number> {
 
   for (const match of text.matchAll(PATH_TOKEN)) pathUnderscores(match[0], match.index, literal)
   return literal
-}
-
-export interface CodeSpan {
-  end: number
-  contentStart: number
-  contentEnd: number
-}
-
-function backtickRun(text: string, index: number): number {
-  let end = index
-
-  while (text[end] === "`") end += 1
-  return end - index
-}
-
-export function codeSpanAt(text: string, index: number): CodeSpan | null {
-  const run = backtickRun(text, index)
-  let cursor = index + run
-
-  while (cursor < text.length) {
-    const close = text.indexOf("`", cursor)
-    const lineEnd = text.indexOf("\n", cursor)
-
-    if (close === -1 || (lineEnd !== -1 && lineEnd < close)) return null
-    const length = backtickRun(text, close)
-
-    if (length === run) {
-      const content = text.slice(index + run, close)
-      const strip = content.length > 1 && /^ [\s\S]* $/.test(content) && /[^ ]/.test(content)
-      const pad = strip ? 1 : 0
-      return { end: close + run, contentStart: index + run + pad, contentEnd: close - pad }
-    }
-
-    cursor = close + length
-  }
-
-  return null
 }
 
 export function codeSpanEndingAt(

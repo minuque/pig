@@ -101,7 +101,7 @@ import { OverflowTooltip, Tooltip, TooltipContent, TooltipTrigger } from "@pig/u
 import type { ComposerAttachment } from "@/types/attachment-type.js"
 import { formatFileSize } from "@features/composer/lib/attachment-size.js"
 import type { QueuedPrompt } from "@features/composer/hooks/use-composer-queue.js"
-import { attachmentTokensAsNames } from "@features/composer/lib/editor/chip-tokens.js"
+import { attachmentTokensAsNames } from "@utils/prompt-segments.js"
 import {
   ArrowUpIcon,
   FileTextIcon,

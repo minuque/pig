@@ -4,11 +4,8 @@ import { getSchema } from "@tiptap/core"
 import { buildDocJson } from "@features/composer/lib/editor/doc-parse.js"
 import { serializeEditorDoc } from "@features/composer/lib/editor/doc-serialize.js"
 import { createComposerExtensions } from "@features/composer/lib/editor/extensions.js"
-import {
-  isDirectoryMentionPath,
-  mentionLanguage,
-  resolveReplyCommentDismissal,
-} from "@features/composer/lib/editor/reply-citation.js"
+import { resolveReplyCommentDismissal } from "@features/composer/lib/editor/reply-citation.js"
+import { isDirectoryMentionPath, mentionLanguage } from "@utils/prompt-segments.js"
 
 const schema = getSchema(createComposerExtensions())
 

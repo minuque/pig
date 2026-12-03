@@ -1,13 +1,10 @@
-import {
-  chipJson,
-  splitPromptSegments,
-  type ChipJson,
-} from "@features/composer/lib/editor/chip-tokens.js"
+import { chipJson, type ChipJson } from "@features/composer/lib/editor/chip-tokens.js"
 import {
   MARK_NESTING_ORDER,
   parseInlineMarkdown,
   type RichTextMark,
 } from "@features/composer/lib/editor/rich-text.js"
+import { splitPromptSegments } from "@utils/prompt-segments.js"
 
 export type JsonNode = Record<string, unknown>
 

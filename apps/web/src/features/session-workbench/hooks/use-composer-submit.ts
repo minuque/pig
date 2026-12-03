@@ -6,7 +6,7 @@ import { t } from "@i18n/index.js"
 import { isChangedElsewhere } from "@features/session/index.js"
 import type { ComposerAttachmentsApi } from "@features/composer/hooks/use-composer-attachments.js"
 import type { ComposerDraftApi } from "@features/composer/hooks/use-composer-draft.js"
-import { attachmentTokensAsNames } from "@features/composer/lib/editor/chip-tokens.js"
+import { attachmentTokensAsNames } from "@utils/prompt-segments.js"
 import type { ComposerQueueApi, QueuedPrompt } from "@features/composer/hooks/use-composer-queue.js"
 import type { QueueDraftPatch, StopPhase } from "@features/composer/type.js"
 

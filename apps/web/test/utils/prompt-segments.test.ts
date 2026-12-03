@@ -5,7 +5,7 @@ import {
   attachmentTokensAsNames,
   splitPromptSegments,
   withoutAttachmentToken,
-} from "@features/composer/lib/editor/chip-tokens.js"
+} from "@utils/prompt-segments.js"
 
 const prompt = `对比 ${attachmentToken("a1", "tsconfig.json")} 和 ${attachmentToken("b2", "shot.png")} 的差异`
 

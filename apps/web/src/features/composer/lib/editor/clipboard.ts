@@ -1,7 +1,6 @@
 import type { Editor, JSONContent } from "@tiptap/core"
 import { NodeSelection, TextSelection } from "@tiptap/pm/state"
 import type { EditorView } from "@tiptap/pm/view"
-import { splitPromptSegments } from "@features/composer/lib/editor/chip-tokens.js"
 import { buildTiptapContent } from "@features/composer/lib/editor/doc-parse.js"
 import { markdownOffsetAt } from "@features/composer/lib/editor/doc-offset.js"
 import {
@@ -11,6 +10,7 @@ import {
 import { MARKDOWN_SOURCE_MARK } from "@features/composer/lib/editor/rich-text.js"
 import { collapseShownMarkdownSource } from "@features/composer/lib/editor/source-ranges.js"
 import { markAsClipboardEdit } from "@features/composer/lib/editor/undo-grouping.js"
+import { splitPromptSegments } from "@utils/prompt-segments.js"
 
 export const COMPOSER_CLIPBOARD_MIME = "application/x-pig-composer"
 const NESTED = new Set(["listItem", "taskItem", "blockquote"])
