@@ -514,7 +514,6 @@ defineExpose({ showScrollToLatest, scrollToLatest })
   overscroll-behavior: contain;
   overflow-anchor: auto;
   scroll-padding-bottom: var(--composer-reserve, 0px);
-  container-type: size;
   --scrollbar-thumb: var(--scrollbar-color);
   scrollbar-gutter: stable both-edges;
 }
@@ -531,6 +530,7 @@ defineExpose({ showScrollToLatest, scrollToLatest })
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
+  min-block-size: 100%;
 }
 
 .transcript-aside {
@@ -540,7 +540,7 @@ defineExpose({ showScrollToLatest, scrollToLatest })
   grid-column: 2;
   display: flex;
   flex-direction: column;
-  max-block-size: 100cqh;
+  max-block-size: calc(100svh - var(--header-height));
   overflow-anchor: none;
 }
 
@@ -549,9 +549,9 @@ defineExpose({ showScrollToLatest, scrollToLatest })
   grid-column: 1;
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   width: 100%;
   min-width: 0;
-  min-block-size: 100cqh;
   padding-top: 48px;
   padding-bottom: calc(48px + var(--composer-reserve, 0px));
   padding-inline-start: max(var(--space-2xl), calc((100% - var(--content-width)) / 2));

@@ -1,3 +1,4 @@
+import { estimateDiagramHeight } from "@features/transcript-view/lib/mermaid-runtime.js"
 import type { TimelineTurn } from "@features/transcript-view/type.js"
 
 export const EAGER_TURNS = 5
@@ -18,9 +19,21 @@ export function estimateTurnHeight(turn: TimelineTurn): number {
       let body = 0
 
       for (const block of blocks) {
-        if (block.startsWith("```")) body += 96
-        else if (/^\|.+\|\n\|[\s:|-]+\|/m.test(block)) body += 128
-        else body += Math.max(1, Math.ceil(block.length / 44)) * 24 + 14
+        if (/^```mermaid\b/i.test(block)) {
+          const rawLines = block.split("\n")
+          const end = rawLines.at(-1)?.trim().startsWith("```") ? -1 : rawLines.length
+          body += estimateDiagramHeight(rawLines.slice(1, end).join("\n")) + 14
+        } else if (block.startsWith("```")) {
+          const rawLines = block.split("\n")
+          const closing = rawLines.at(-1)?.trim().startsWith("```") ? 2 : 1
+          const codeLines = Math.max(1, rawLines.length - closing)
+          body += 64 + Math.min(20, codeLines) * 20
+        } else if (/^\|.+\|\n\|[\s:|-]+\|/m.test(block)) {
+          const dataRows = Math.max(1, block.split("\n").length - 2)
+          body += 56 + Math.min(12, dataRows) * 40
+        } else {
+          body += Math.max(1, Math.ceil(block.length / 44)) * 24 + 14
+        }
       }
 
       total += Math.max(32, body) + (row.showTimestamp ? 32 : 0)
