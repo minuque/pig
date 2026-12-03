@@ -109,32 +109,15 @@ function openPreview() {
 
 .md-table-root :deep([data-slot="table-scroll"]) {
   overflow: auto;
-  scrollbar-width: auto;
-  scrollbar-color: auto;
+  background:
+    linear-gradient(var(--border), var(--border)) 0
+      calc(var(--table-head, 0px) - var(--border-width)) / 100% var(--border-width) no-repeat,
+    linear-gradient(var(--bg-surface), var(--bg-surface)) 0 0 / 100% var(--table-head, 0px)
+      no-repeat;
 }
 
 .md-table-root:not(.is-preview) :deep([data-slot="table-scroll"]) {
   max-block-size: 60vh;
-}
-
-.md-table-root :deep([data-slot="table-scroll"])::-webkit-scrollbar {
-  width: var(--space-sm);
-  height: var(--space-sm);
-}
-
-.md-table-root :deep([data-slot="table-scroll"])::-webkit-scrollbar-track {
-  margin-top: var(--table-head, 0);
-  background: transparent;
-}
-
-.md-table-root :deep([data-slot="table-scroll"])::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: var(--radius-pill);
-  background: var(--scrollbar-thumb) padding-box;
-}
-
-.md-table-root :deep([data-slot="table-scroll"])::-webkit-scrollbar-corner {
-  background: transparent;
 }
 
 .md-table-root :deep([data-slot="table-header"] [data-slot="table-cell"]) {
@@ -154,6 +137,8 @@ function openPreview() {
 .md-table-root.is-preview :deep([data-slot="table-scroll"]) {
   flex: 1;
   min-height: 0;
+  background: linear-gradient(var(--border), var(--border)) 0
+    calc(var(--table-head, 0px) - var(--border-width)) / 100% var(--border-width) no-repeat;
 }
 
 .md-table-root.is-preview :deep([data-slot="table-header"] [data-slot="table-cell"]) {
