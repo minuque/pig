@@ -5,7 +5,7 @@ export const MINIMAP_CONTENT_MAX_WIDTH = 920
 export const MINIMAP_HIT_STRIP_LEFT = 12
 export const MINIMAP_HIT_STRIP_MAX_WIDTH = 40
 export const MINIMAP_RAIL_PITCH = 8
-export const MINIMAP_RAIL_WIDTH = 44
+export const MINIMAP_RAIL_WIDTH = 28
 
 function compactMinimapPreview(text: string | null | undefined): string | null {
   const compact = text?.replace(/\s+/g, " ").trim() ?? ""

@@ -157,7 +157,7 @@ const anchorEl = computed<HTMLElement | null>(() => {
   if (index === null) return null
   return stage.value?.$el.querySelectorAll<HTMLElement>(".minimap-tick")[index] ?? null
 })
-const hitAreaWidth = computed(() => (props.hitStripWidth > 0 ? `${MINIMAP_RAIL_WIDTH}px` : "0px"))
+const hitAreaWidth = computed(() => `${Math.min(MINIMAP_RAIL_WIDTH, props.hitStripWidth)}px`)
 const railHeight = computed(() => resolveMinimapHeightStyle(props.items.length))
 
 function tickLabel(index: number, item: TranscriptMinimapItem): string {
@@ -221,7 +221,6 @@ function onPreviewOpenChange(open: boolean) {
   inset-inline-start: var(--space-md);
   z-index: var(--z-overlay);
   display: none;
-  width: 44px;
   transform: translateY(-50%);
 }
 
