@@ -21,6 +21,7 @@
       :editing-queue="editingQueue"
       @submit="submitIntent"
       @paste-files="attachments.addFiles"
+      @remove-attachments="removeInlineFiles"
       @open-file="emit('openFile', $event)"
       @jump-reply="emit('jumpReply', $event)"
       @cancel-queue-edit="emit('cancelQueueEdit')"
@@ -224,6 +225,14 @@ props.attachments.onAdded((items) => {
     editor.value?.insertAtCaret(inline.map((item) => attachmentToken(item.id, item.name)).join(" "))
   }
 })
+
+function removeInlineFiles(ids: string[]) {
+  const removed = new Set(ids)
+
+  for (const file of attachmentFiles.value) {
+    if (!file.url && removed.has(file.id)) props.attachments.remove(file.id)
+  }
+}
 
 function removeAttachment(id: string) {
   props.attachments.remove(id)

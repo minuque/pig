@@ -28,6 +28,7 @@ import {
   insertMarkdownAtCaret,
   insertMarkdownAtEnd,
 } from "@features/composer/lib/editor/clipboard.js"
+import { removedAttachmentIds } from "@features/composer/lib/editor/chip-tokens.js"
 import { buildDocJson } from "@features/composer/lib/editor/doc-parse.js"
 import { markdownOffsetAt } from "@features/composer/lib/editor/doc-offset.js"
 import { serializeEditorDoc } from "@features/composer/lib/editor/doc-serialize.js"
@@ -51,6 +52,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   "update:modelValue": [value: string]
+  removeAttachments: [ids: string[]]
   caret: [payload: ComposerCaret]
   keydown: [event: KeyboardEvent]
   pasteFiles: [files: File[]]
@@ -91,7 +93,15 @@ const editor = useEditor({
       },
     },
   },
-  onTransaction: ({ transaction }) => sync(transaction.docChanged),
+  onTransaction: ({ transaction }) => {
+    if (transaction.docChanged && !external) {
+      const removed = removedAttachmentIds(transaction.before, transaction.doc)
+
+      if (removed.length) emit("removeAttachments", removed)
+    }
+
+    sync(transaction.docChanged)
+  },
   onBlur: () => emit("blur"),
 })
 const triggerEditor = computed(() =>

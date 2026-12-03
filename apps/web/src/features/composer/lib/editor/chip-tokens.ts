@@ -219,6 +219,20 @@ export function contextReferenceAttrs(attrs: Record<string, unknown>): ContextRe
   }
 }
 
+function attachmentChipIds(doc: ProseMirrorNode): Set<string> {
+  const ids = new Set<string>()
+
+  doc.descendants((node) => {
+    if (node.type.name === "attachmentChip") ids.add(String(node.attrs["id"] ?? ""))
+  })
+  return ids
+}
+
+export function removedAttachmentIds(before: ProseMirrorNode, after: ProseMirrorNode): string[] {
+  const kept = attachmentChipIds(after)
+  return [...attachmentChipIds(before)].filter((id) => !kept.has(id))
+}
+
 export function isChipNode(node: ProseMirrorNode | null | undefined): boolean {
   return !!node && node.isInline && node.isAtom && !node.isText
 }

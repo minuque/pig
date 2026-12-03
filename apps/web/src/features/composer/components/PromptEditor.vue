@@ -55,6 +55,7 @@
               @caret="onCaret"
               @keydown="onEditorKeydown"
               @paste-files="emit('pasteFiles', $event)"
+              @remove-attachments="emit('removeAttachments', $event)"
               @composing="composing = $event"
               @open-file="emit('openFile', $event)"
               @jump-reply="emit('jumpReply', $event)"
@@ -155,6 +156,7 @@ const prompt = defineModel<string>("prompt", { required: true })
 const emit = defineEmits<{
   submit: []
   pasteFiles: [files: File[]]
+  removeAttachments: [ids: string[]]
   openFile: [path: string]
   jumpReply: [target: { sessionId: string; entryId: string; text?: string | undefined }]
   cancelQueueEdit: []
