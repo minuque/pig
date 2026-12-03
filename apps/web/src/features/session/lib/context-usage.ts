@@ -18,9 +18,7 @@ export interface ContextUsageSegment {
   previewable: boolean
 }
 
-export interface ContextUsageSessionTokens extends ContextUsageTokens {
-  cacheHitRate: number | null
-}
+export interface ContextUsageSessionTokens extends ContextUsageTokens {}
 
 export interface ContextUsage {
   used: number
@@ -96,18 +94,13 @@ export function projectSessionTokens(
   tokens: ContextUsageTokens | undefined,
 ): ContextUsageSessionTokens | undefined {
   if (!tokens) return undefined
-  const input = finiteTokens(tokens.input)
-  const cacheRead = finiteTokens(tokens.cacheRead)
-  const cacheWrite = finiteTokens(tokens.cacheWrite)
-  const prompt = input + cacheRead + cacheWrite
   return {
-    input,
+    input: finiteTokens(tokens.input),
     output: finiteTokens(tokens.output),
-    cacheRead,
-    cacheWrite,
+    cacheRead: finiteTokens(tokens.cacheRead),
+    cacheWrite: finiteTokens(tokens.cacheWrite),
     total: finiteTokens(tokens.total),
     cost: finiteTokens(tokens.cost),
-    cacheHitRate: prompt > 0 ? Math.round((cacheRead / prompt) * 1000) / 10 : null,
   }
 }
 

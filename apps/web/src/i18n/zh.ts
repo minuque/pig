@@ -966,7 +966,6 @@ export const zh = {
     output: "输出",
     cacheRead: "缓存读取",
     cacheWrite: "缓存写入",
-    cacheHitRate: "缓存命中率",
     cost: "费用",
     sessionTotals: "本会话累计",
     tasks: "后台任务",

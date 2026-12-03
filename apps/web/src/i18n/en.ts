@@ -994,7 +994,6 @@ export const en: Messages = {
     output: "Output",
     cacheRead: "Cache read",
     cacheWrite: "Cache write",
-    cacheHitRate: "Cache hit rate",
     cost: "Cost",
     sessionTotals: "This session",
     tasks: "Background tasks",

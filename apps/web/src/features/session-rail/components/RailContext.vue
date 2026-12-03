@@ -110,17 +110,11 @@ const metrics = computed(() => {
   const tokens = props.usage.tokens
   const count = (value: number | undefined) =>
     value === undefined ? "--" : formatTokenCount(value)
-  const rate = tokens?.cacheHitRate
   return [
     { id: "input", label: t("rail.input"), value: count(tokens?.input) },
     { id: "output", label: t("rail.output"), value: count(tokens?.output) },
     { id: "cacheRead", label: t("rail.cacheRead"), value: count(tokens?.cacheRead) },
     { id: "cacheWrite", label: t("rail.cacheWrite"), value: count(tokens?.cacheWrite) },
-    {
-      id: "cacheHitRate",
-      label: t("rail.cacheHitRate"),
-      value: rate === undefined || rate === null ? "--" : `${rate}%`,
-    },
     { id: "cost", label: t("rail.cost"), value: tokens ? formatCost(tokens.cost) : "--" },
   ]
 })
