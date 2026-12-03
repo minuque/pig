@@ -48,7 +48,7 @@
       <template #left>
         <IconButton
           type="button"
-          size="s"
+          size="m"
           variant="ghost"
           color="neutral"
           :aria-label="t('composer.addAttachment')"
