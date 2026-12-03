@@ -10,7 +10,7 @@ export const lintIgnores = ignorePatterns.flatMap(toLintGlob)
 function toLintGlob(line) {
   if (line.includes("*")) return [line]
 
-  if (line === "nul" || /\.[A-Za-z0-9]+$/.test(line)) {
+  if (line === "nul" || /\.[A-Za-z0-9]+$/.test(line.replace(/^\.+/, ""))) {
     return line.includes("/") ? [line] : [line, `**/${line}`]
   }
 
