@@ -66,11 +66,11 @@ function onKeydown(event: KeyboardEvent) {
 <style>
 [data-command-palette] {
   position: fixed;
-  inset-block: max(var(--space-md), (100dvh - 26.25rem) / 2) auto;
+  inset-block: max(var(--space-md), (100svh - 26.25rem) / 2) auto;
   inset-inline: var(--space-md);
   display: flex;
   max-width: 36rem;
-  max-height: min(26.25rem, 100dvh - 2 * var(--space-md));
+  max-height: min(26.25rem, 100svh - 2 * var(--space-md));
   min-height: 0;
   flex-direction: column;
   margin-inline: auto;

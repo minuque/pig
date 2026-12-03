@@ -125,6 +125,7 @@ function onReorder(next: string[]) {
   align-items: center;
   gap: var(--space-2xs);
   font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
 }
 
 .queue-toggle:hover {

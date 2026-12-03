@@ -223,7 +223,7 @@ watch(
   flex-direction: column;
   gap: var(--space-2xs);
   inline-size: 12rem;
-  max-block-size: 62vh;
+  max-block-size: 62svh;
   overflow: auto;
   scrollbar-color: transparent transparent;
 }

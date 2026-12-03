@@ -261,6 +261,7 @@ watch(
   min-block-size: 0;
   padding: var(--space-sm) var(--space-lg) var(--space-lg);
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .file-viewer-media {

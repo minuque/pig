@@ -158,6 +158,7 @@ function clearFinished() {
   flex: 1;
   min-block-size: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
 

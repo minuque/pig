@@ -234,8 +234,10 @@ function tokensLabel(tokens: number) {
 
 .tool-run-time {
   flex: none;
+  min-inline-size: 4ch;
   color: var(--fg-secondary);
   font-variant-numeric: tabular-nums;
+  text-align: end;
 }
 
 .added {

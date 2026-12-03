@@ -78,6 +78,7 @@ function release() {
   min-width: 0;
   max-width: 100%;
   overflow: clip;
+  font-variant-numeric: tabular-nums;
 }
 
 :where([data-slot="roll-text"][data-gliding]) {

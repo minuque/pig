@@ -10,10 +10,11 @@ import { CommandList } from "@ui-sdk/vue/command"
 
 <style>
 :where([data-slot="command-list"]) {
-  max-height: min(28rem, 70vh);
+  max-height: min(28rem, 70svh);
   min-height: 0;
   flex: 1;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   scrollbar-color: var(--scrollbar-thumb) transparent;
   scrollbar-width: thin;

@@ -27,7 +27,7 @@ const nodes = useMarkdownNodes({
 .changelog-dialog[data-slot="dialog-content"] {
   width: min(88vw, var(--dialog-width-lg));
   max-width: min(88vw, var(--dialog-width-lg));
-  height: clamp(var(--dialog-height-lg-min), 85vh, var(--dialog-height-lg));
+  height: clamp(var(--dialog-height-lg-min), 85svh, var(--dialog-height-lg));
   max-height: none;
 }
 </style>

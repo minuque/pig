@@ -134,6 +134,7 @@ const label = computed(() => {
   gap: var(--space-2xs);
   min-width: 0;
   color: var(--fg);
+  font-variant-numeric: tabular-nums;
 }
 
 .turn-status-detail {

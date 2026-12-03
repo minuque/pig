@@ -94,7 +94,7 @@ function openPreview() {
 }
 
 .md-table-frame :deep(.split-table-body [data-slot="table-scroll"]) {
-  max-height: 60vh;
+  max-height: 60svh;
 }
 
 .md-table-frame :deep([data-slot="table-cell"][data-kind="column-header"]:last-child) {
@@ -131,6 +131,6 @@ function openPreview() {
   width: fit-content;
   min-width: min(88vw, var(--dialog-width-sm));
   max-width: min(88vw, var(--dialog-width-lg));
-  max-height: min(85vh, var(--dialog-height-lg));
+  max-height: min(85svh, var(--dialog-height-lg));
 }
 </style>

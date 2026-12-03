@@ -259,7 +259,7 @@ function onSelectModel(provider: string, id: string) {
 .picker {
   display: flex;
   flex-direction: column;
-  max-height: var(--popup-available-height, 70vh);
+  max-height: var(--popup-available-height, 70svh);
 }
 
 .tabs-bar {

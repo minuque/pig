@@ -12,7 +12,7 @@ defineOptions({ inheritAttrs: false })
 
 <style>
 :where([data-slot="alert-dialog-description"]) {
-  max-height: min(24rem, 60dvh);
+  max-height: min(24rem, 60svh);
   min-height: 0;
   margin: 0;
   overflow-y: auto;

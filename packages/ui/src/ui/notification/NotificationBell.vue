@@ -171,6 +171,7 @@ function onAction(item: NotificationItem) {
   gap: var(--space-xs);
   max-block-size: 400px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
 

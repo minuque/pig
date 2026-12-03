@@ -511,7 +511,7 @@ const { dropActive, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop
   flex-direction: column;
   width: 100%;
   max-width: min(calc(var(--content-width) + var(--space-sm)), calc(100% - 2 * var(--space-md)));
-  max-block-size: calc(100dvh - var(--header-height) - 2 * var(--space-sm));
+  max-block-size: calc(100svh - var(--header-height) - 2 * var(--space-sm));
   margin-inline: auto;
   background: transparent;
   pointer-events: auto;

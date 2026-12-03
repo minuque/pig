@@ -181,7 +181,7 @@ watch(meta, (value) => emit("meta", value), { immediate: true })
   border-radius: var(--radius-control);
   background: var(--bg-surface);
   background-clip: padding-box;
-  max-block-size: 62vh;
+  max-block-size: 62svh;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-color: transparent transparent;

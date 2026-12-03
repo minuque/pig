@@ -121,7 +121,7 @@ useEventListener(window, "keydown", (event) => {
 <style scoped>
 .shell {
   position: relative;
-  height: 100vh;
+  height: 100svh;
   display: flex;
   overflow: hidden;
   background: var(--bg);
@@ -181,16 +181,12 @@ main {
 }
 
 @media (max-width: 900px) {
-  .shell {
-    height: 100dvh;
-  }
-
   .drawer {
     position: fixed;
     z-index: var(--z-drawer);
     inset-block: 0;
     inset-inline-start: 0;
-    width: min(88vw, 360px);
+    width: min(88%, 360px);
     visibility: hidden;
     transform: translateX(-105%);
     transition:

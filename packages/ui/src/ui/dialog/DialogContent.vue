@@ -77,11 +77,11 @@ const widthStyle = computed(() =>
 
 :where([data-slot="dialog-content"]) {
   position: fixed;
-  inset-block: var(--space-2xl) max(var(--space-2xl), 6vh);
+  inset-block: var(--space-2xl) max(var(--space-2xl), 6svh);
   inset-inline: var(--space-md);
   box-sizing: border-box;
   block-size: fit-content;
-  max-block-size: calc(100dvh - var(--space-2xl) - max(var(--space-2xl), 6vh));
+  max-block-size: calc(100svh - var(--space-2xl) - max(var(--space-2xl), 6svh));
   max-inline-size: var(--dialog-max-width, 600px);
   margin: auto;
   overflow: auto;

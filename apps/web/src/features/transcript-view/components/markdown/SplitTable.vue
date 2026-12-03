@@ -5,7 +5,6 @@
       variant="ghost"
       :size="size"
       class="split-table-head"
-      :class="{ 'has-gutter': gutter }"
       aria-hidden="true"
       inert
     >
@@ -19,8 +18,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, useTemplateRef, type ComponentPublicInstance } from "vue"
-import { useEventListener, useResizeObserver } from "@vueuse/core"
+import { computed, useTemplateRef, type ComponentPublicInstance } from "vue"
+import { useEventListener } from "@vueuse/core"
 import type { Size } from "@pig/ui"
 import { TableRoot } from "@pig/ui/table"
 
@@ -28,7 +27,6 @@ defineProps<{ size: Size }>()
 
 const head = useTemplateRef<ComponentPublicInstance>("head")
 const body = useTemplateRef<ComponentPublicInstance>("body")
-const gutter = shallowRef(false)
 
 function scrollerOf(table: ComponentPublicInstance | null): HTMLElement | null {
   return (
@@ -42,12 +40,6 @@ const bodyScroller = computed(() => scrollerOf(body.value))
 useEventListener(bodyScroller, "scroll", () => {
   if (headScroller.value && bodyScroller.value)
     headScroller.value.scrollLeft = bodyScroller.value.scrollLeft
-})
-
-useResizeObserver(bodyScroller, () => {
-  const scroller = bodyScroller.value
-
-  gutter.value = !!scroller && scroller.scrollHeight > scroller.clientHeight
 })
 </script>
 
@@ -70,10 +62,8 @@ useResizeObserver(bodyScroller, () => {
 }
 
 .split-table-head :deep([data-slot="table-scroll"]) {
-  overflow: hidden;
-}
-
-.split-table-head.has-gutter :deep([data-slot="table-scroll"]) {
+  overflow-x: hidden;
+  overflow-y: auto;
   scrollbar-gutter: stable;
 }
 
@@ -93,6 +83,7 @@ useResizeObserver(bodyScroller, () => {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .split-table-body

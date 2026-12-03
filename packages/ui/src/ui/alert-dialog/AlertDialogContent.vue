@@ -23,7 +23,7 @@ defineOptions({ inheritAttrs: false })
   flex-direction: column;
   box-sizing: border-box;
   block-size: fit-content;
-  max-block-size: calc(100dvh - var(--space-md) * 2);
+  max-block-size: calc(100svh - var(--space-md) * 2);
   max-inline-size: 32rem;
   min-height: 0;
   margin: auto;

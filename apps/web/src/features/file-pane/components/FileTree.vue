@@ -295,6 +295,7 @@ watch(
   min-block-size: 0;
   padding: var(--space-2xs) var(--space-xs) var(--space-sm);
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .file-tree-list {
