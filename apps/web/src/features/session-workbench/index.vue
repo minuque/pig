@@ -99,7 +99,6 @@
               :stop-phase="stopPhase"
               :session-id="sessionId"
               :cwd="composerCwd"
-              :usage="welcome ? undefined : contextUsage"
               :reload-revision="reloadRevision"
               :mention-sessions="mentionSessions"
               :send-disabled="sendDisabled"
@@ -207,7 +206,6 @@ const {
   abortSession,
   sendPrompt,
   setWelcomeHandoff,
-  contextUsage,
   welcome,
   externalTurn,
   snapshot,

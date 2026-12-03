@@ -24,8 +24,6 @@
             <span class="selector-name">{{ label }}</span>
             <RollText v-if="effortLabel" class="selector-effort" :text="effortLabel" />
           </span>
-
-          <slot name="trailing" />
         </Button>
       </template>
     </PopoverTrigger>

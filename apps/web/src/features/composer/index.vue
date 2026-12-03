@@ -69,13 +69,7 @@
           v-model:level="level"
           :catalog="catalog"
           :locked="switchLocked || disabled"
-        >
-          <template #trailing>
-            <span v-if="sessionId" class="ring-slot">
-              <ContextRing v-if="usage" :usage="usage" />
-            </span>
-          </template>
-        </ModelPicker>
+        />
       </template>
 
       <template #right>
@@ -104,7 +98,6 @@ import { useI18n } from "@i18n/index.js"
 import { IconButton } from "@pig/ui/button"
 import AttachmentTray from "@features/composer/components/AttachmentTray.vue"
 import ComposerPrimaryAction from "@features/composer/components/ComposerPrimaryAction.vue"
-import ContextRing from "@features/composer/components/ContextRing.vue"
 import ModelPicker from "@features/composer/components/ModelPicker.vue"
 import PromptEditor from "@features/composer/components/PromptEditor.vue"
 import ImageViewer from "@features/preview/ImageViewer.vue"
@@ -119,7 +112,6 @@ import type {
   ComposerModel,
   ComposerPreset,
   ComposerVendor,
-  ContextUsage,
   MentionSession,
   ReplyInsertRequest,
   StopPhase,
@@ -138,7 +130,6 @@ const props = withDefaults(
     sendDisabled?: boolean
     sessionId?: string | undefined
     cwd?: string | undefined
-    usage?: ContextUsage | undefined
     reloadRevision?: number | undefined
     mentionSessions?: ((query: string) => readonly MentionSession[]) | undefined
     answer?:
@@ -155,7 +146,6 @@ const props = withDefaults(
     sendDisabled: false,
     sessionId: undefined,
     cwd: undefined,
-    usage: undefined,
     reloadRevision: undefined,
     mentionSessions: undefined,
     answer: undefined,
@@ -291,15 +281,6 @@ watch(previewOpen, (open, previous) => {
   margin-inline: auto;
   padding: 0;
   background: transparent;
-}
-
-.ring-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  inline-size: var(--icon-lg);
-  block-size: var(--icon-lg);
 }
 
 .prompt[data-mention-over] :deep(.composer-card) {
