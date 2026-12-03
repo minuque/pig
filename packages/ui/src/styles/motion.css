@@ -157,6 +157,9 @@
   content: attr(data-text);
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   pointer-events: none;
   background-image: linear-gradient(
     90deg,
