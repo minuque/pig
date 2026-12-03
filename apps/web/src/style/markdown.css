@@ -149,6 +149,6 @@
 
 /* 外部：pierre diffs 的影子 :host 写死主题色，只能用 !important 从外层覆盖 */
 diffs-container {
-  --diffs-bg: transparent !important;
+  --diffs-bg: var(--card-background-color, transparent) !important;
   background-color: transparent !important;
 }

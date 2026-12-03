@@ -91,7 +91,7 @@ const diffOptions = computed(() => ({
   theme: codeBlockProps.value.theme,
   preferredHighlighter: "highlights" as const,
   maxHeight: "var(--transcript-tool-max)",
-  unsafeCSS: `[data-diffs-header] { display: none; }`,
+  unsafeCSS: `[data-diffs-header] { display: none; } [data-code] { max-height: var(--transcript-tool-max); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }`,
 }))
 const tokens = shallowRef<CodeTokens>([])
 const themeReady = shallowRef(
@@ -164,6 +164,8 @@ watch(
 }
 
 .edit-hunk {
+  --card-background-color: var(--bg-surface);
+
   position: relative;
   min-width: 0;
 }
@@ -179,7 +181,7 @@ watch(
 }
 
 /* 外部：内层的 overflow 是库写的行内样式，只能 !important 覆盖 */
-.edit-diff :deep(.stream-diffs-finalized .stream-diffs-shell) {
+.edit-diff :deep(.stream-diffs-shell:has(> .stream-diffs-finalized)) {
   overflow: visible !important;
   max-height: none !important;
 }
@@ -189,7 +191,6 @@ watch(
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-sm);
-  background: var(--bg-surface);
 }
 
 .edit-path {
