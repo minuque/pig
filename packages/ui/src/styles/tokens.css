@@ -246,7 +246,7 @@
   --media-control-hover: color-mix(in srgb, var(--white) 24%, var(--ink-dark));
   --float-ring: rgba(0, 0, 0, 0.1);
   --float-elevation: 0 4px 12px -4px rgba(0, 0, 0, 0.08);
-  --float-shadow: 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
+  --float-shadow: inset 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
   --menu-item-gap: calc(var(--spacing) / 2);
   --slider-grip: color-mix(in srgb, var(--fg-base) 28%, transparent);
   --slider-range-bg: var(--bg);
@@ -324,10 +324,10 @@ html.dark {
   --empty-art: #9aa4b8;
   --glass-filter: blur(16px) saturate(1.08);
   --glass-backdrop: color-mix(in srgb, var(--bg) 64%, transparent);
-  --float-ring: rgba(255, 255, 255, 0.12);
+  --float-ring: rgba(255, 255, 255, 0.05);
   --inline-code-fg: #a9c2f0;
   --float-elevation: 0 4px 12px -4px rgba(0, 0, 0, 0.32);
-  --float-shadow: 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
+  --float-shadow: inset 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
   --slider-grip: color-mix(in srgb, var(--fg-base) 32%, transparent);
   --slider-range-bg: color-mix(in srgb, var(--white) 10%, var(--bg-raised));
   --slider-track-bg: var(--sidebar);
