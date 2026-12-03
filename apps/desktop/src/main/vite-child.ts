@@ -64,7 +64,7 @@ export function spawnVite(env: { GATEWAY_TARGET: string; GATEWAY_TOKEN: string }
 
   assertPortFree(port, "Vite", "--port <端口>")
 
-  const launch = viteLaunch(["--port", String(port), "--strictPort"], {
+  const launch = viteLaunch(["--port", String(port), "--strictPort", "--bypass-lock"], {
     ...process.env,
     GATEWAY_TARGET: env.GATEWAY_TARGET,
     GATEWAY_TOKEN: env.GATEWAY_TOKEN,

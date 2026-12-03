@@ -45,16 +45,20 @@ async function main() {
   const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "apps", "web")
   const webRequire = createRequire(join(webRoot, "package.json"))
   const viteBin = join(dirname(webRequire.resolve("vite/package.json")), "bin", "vite.js")
-  const web = spawn(process.execPath, [viteBin, "--port", webPort, "--strictPort"], {
-    cwd: webRoot,
-    env: {
-      ...process.env,
-      GATEWAY_TARGET: gatewayOrigin,
-      GATEWAY_TOKEN: gateway.launchToken,
+  const web = spawn(
+    process.execPath,
+    [viteBin, "--port", webPort, "--strictPort", "--bypass-lock"],
+    {
+      cwd: webRoot,
+      env: {
+        ...process.env,
+        GATEWAY_TARGET: gatewayOrigin,
+        GATEWAY_TOKEN: gateway.launchToken,
+      },
+      stdio: "inherit",
+      detached: process.platform !== "win32",
     },
-    stdio: "inherit",
-    detached: process.platform !== "win32",
-  })
+  )
   let stopping = false
 
   // 外部：Windows 上 kill() 只杀直接子进程，pnpm 下的 vite 会变孤儿
