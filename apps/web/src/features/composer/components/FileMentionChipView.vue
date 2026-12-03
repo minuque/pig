@@ -2,7 +2,6 @@
   <NodeViewWrapper as="span" class="chip-node" contenteditable="false" spellcheck="false">
     <InlineChip
       as="button"
-      tone="info"
       :label="label"
       :tip="path"
       :data-file-mention="path"

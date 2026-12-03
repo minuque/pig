@@ -181,7 +181,6 @@ test("刚跑完的回合点引用按钮获真实条目 id，连同会话引用�
       )
       const composerSessionChip = prompt.locator('.chip[data-context-kind="session"]')
       await expect(composerSessionChip).toHaveText(REF_SESSION_B_NAME)
-      await expect(composerSessionChip).toHaveAttribute("data-tone", "success")
       await expect(composerSessionChip).not.toHaveAttribute("title")
       await expect(composerSessionChip.locator("svg")).toHaveCount(1)
 
@@ -198,7 +197,6 @@ test("刚跑完的回合点引用按钮获真实条目 id，连同会话引用�
         await expect(replyCard).toContainText(fauxReply(1))
         await expect(replyComment).toHaveText("请结合这段继续说明")
         await expect(sessionChip).toHaveText(REF_SESSION_B_NAME)
-        await expect(sessionChip).toHaveAttribute("data-tone", "success")
         await expect(sessionChip).not.toHaveAttribute("title")
         await expect(sessionChip.locator("svg")).toHaveCount(1)
         await expect(bubble).not.toContainText("<pig_context")

@@ -5,7 +5,6 @@
         <RouterLink
           v-bind="part"
           class="chip inline-chip"
-          data-tone="success"
           :to="{ name: 'session', params: { sessionId: reference.sessionId } }"
           data-context-kind="session"
           :data-session-id="reference.sessionId"

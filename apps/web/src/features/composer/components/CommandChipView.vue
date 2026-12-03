@@ -1,7 +1,6 @@
 <template>
   <NodeViewWrapper as="span" class="chip-node" contenteditable="false" spellcheck="false">
     <InlineChip
-      tone="accent"
       :label="label"
       :tip="`/${label}`"
       :data-command-chip="name"

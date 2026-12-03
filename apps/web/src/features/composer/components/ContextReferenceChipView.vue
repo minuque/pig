@@ -2,7 +2,6 @@
   <NodeViewWrapper as="span" class="chip-node" contenteditable="false" spellcheck="false">
     <InlineChip
       v-if="reference.kind === 'session'"
-      tone="success"
       :label="reference.label"
       :tip="reference.label"
       :data-context-reference="source"
@@ -20,7 +19,6 @@
             v-bind="part"
             ref="chipEl"
             class="chip inline-chip is-reply"
-            data-tone="warning"
             :data-context-reference="source"
             data-context-kind="reply"
             :data-cite-id="citeId || undefined"
@@ -125,10 +123,6 @@ function onEdit() {
 </script>
 
 <style scoped>
-.is-reply {
-  padding-inline-end: 2px;
-}
-
 .reply-chip-main {
   display: inline-flex;
   align-items: center;

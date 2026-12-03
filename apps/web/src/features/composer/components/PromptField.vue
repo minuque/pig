@@ -488,7 +488,6 @@ defineExpose({
 .editor :deep(.is-chip-selected.inline-chip),
 .editor :deep(.is-chip-selected .inline-chip) {
   background: var(--bg-selected);
-  color: var(--accent-text);
 }
 
 .editor :deep(.field)::selection,

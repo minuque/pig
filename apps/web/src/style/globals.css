@@ -157,10 +157,6 @@ p {
   align-items: center;
   gap: var(--space-2xs);
   max-width: 100%;
-  margin-inline: 1px;
-  padding: 1px var(--space-2xs);
-  border-radius: var(--radius-min);
-  background: var(--info-subtle);
   color: var(--info-text);
   font-weight: var(--font-weight-medium);
   font-size: inherit;
@@ -170,11 +166,6 @@ p {
   white-space: nowrap;
   user-select: none;
   cursor: default;
-}
-
-.inline-chip[data-tone] {
-  background: var(--tone-subtle);
-  color: var(--tone-text);
 }
 
 .inline-chip-icon {
