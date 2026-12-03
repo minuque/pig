@@ -1,10 +1,7 @@
 <template>
   <CommandItem
     :value="value"
-    v-bind="{
-      ...(label !== undefined && { label }),
-      ...(keywords && { keywords }),
-    }"
+    v-bind="{ ...(label !== undefined && { label }), ...(keywords && { keywords }) }"
     :disabled="disabled"
     @select="emit('select')"
   >
@@ -28,12 +25,7 @@
 <script setup lang="ts">
 import { CommandItem, CommandItemText } from "@ui-sdk/vue/command"
 
-defineProps<{
-  value: string
-  label?: string
-  keywords?: string[]
-  disabled?: boolean
-}>()
+defineProps<{ value: string; label?: string; keywords?: string[]; disabled?: boolean }>()
 
 const emit = defineEmits<{ select: [] }>()
 </script>

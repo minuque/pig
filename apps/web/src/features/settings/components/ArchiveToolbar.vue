@@ -33,10 +33,7 @@
 
             <SelectList v-slot="{ state }">
               <SelectItem
-                v-for="item in state.items as {
-                  value: string
-                  label: string
-                }[]"
+                v-for="item in state.items as { value: string; label: string }[]"
                 :key="item.value"
                 :value="item.value"
                 :label="item.label"

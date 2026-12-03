@@ -1,9 +1,6 @@
 <template>
   <ButtonPrimitive
-    v-bind="{
-      ...$attrs,
-      ...(props.onClick && { onClick: chainClick(props.onClick) }),
-    }"
+    v-bind="{ ...$attrs, ...(props.onClick && { onClick: chainClick(props.onClick) }) }"
     data-button
     :data-size="size"
     :data-variant="variant"

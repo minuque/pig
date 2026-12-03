@@ -16,9 +16,7 @@
     </EmptyState>
 
     <section v-for="group in groups" :key="group.id" class="group">
-      <h2 class="group-title">
-        {{ t(`settings.shortcuts.groups.${group.id}`) }}
-      </h2>
+      <h2 class="group-title">{{ t(`settings.shortcuts.groups.${group.id}`) }}</h2>
 
       <CardList>
         <CardRow
