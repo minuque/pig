@@ -16,7 +16,12 @@
           <ModelSwitch v-if="part.kind === 'model'" :from="part.from" :to="part.to" />
 
           <span v-else class="event-part">
-            <component :is="PART_ICON[part.kind]" class="size-icon" aria-hidden="true" />
+            <component
+              :is="PART_ICON[part.kind]"
+              class="size-icon"
+              :fill="part.kind === 'aborted' ? 'currentColor' : 'none'"
+              aria-hidden="true"
+            />
             <span class="event-label">{{ partLabel(part) }}</span>
 
             <OverflowTooltip
