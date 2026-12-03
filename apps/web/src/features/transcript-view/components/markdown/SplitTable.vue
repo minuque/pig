@@ -61,6 +61,10 @@ useEventListener(bodyScroller, "scroll", () => {
   line-height: inherit;
 }
 
+.split-table :deep([data-slot="table-cell"][data-kind="column-header"]) {
+  white-space: nowrap;
+}
+
 .split-table-head :deep([data-slot="table-scroll"]) {
   overflow-x: hidden;
   overflow-y: auto;
