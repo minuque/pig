@@ -32,3 +32,28 @@ describe("正文自动链接", () => {
     ])
   })
 })
+
+async function streamed(markdown: string): Promise<string> {
+  const { nodes } = await createStreamParser()(markdown, { streaming: true })
+  return JSON.stringify(nodes)
+}
+
+describe("流式中的表格", () => {
+  const table = "| 包名 | 版本 |\n| --- | --- |\n| vue | 3 |\n"
+
+  it("没写完的行先不出现，整行写完才进表格", async () => {
+    const nodes = await streamed(`${table}| vite | 8`)
+
+    expect(nodes).toContain('"vue"')
+    expect(nodes).not.toContain("vite")
+  })
+
+  it("分隔行到来前表头先不出现", async () => {
+    expect(await streamed("前言\n\n| 包名 | 版本 |\n")).not.toContain("包名")
+    expect(await streamed("前言\n\n| 包名 | 版本 |\n| --")).not.toContain("包名")
+  })
+
+  it("整行写完就立刻进表格", async () => {
+    expect(await streamed(`${table}| vite | 8 |\n`)).toContain('"vite"')
+  })
+})

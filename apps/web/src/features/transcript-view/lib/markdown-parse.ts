@@ -55,6 +55,22 @@ const FINAL_ENTRY_MAX_BYTES = 2 * 1024 * 1024
 const finalCache = new Map<string, { text: string; nodes: Node[]; bytes: number }>()
 let finalCacheBytes = 0
 
+const TABLE_LINE = /^ {0,3}\|/
+const TABLE_DELIMITER = /^ {0,3}\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/
+
+export function withoutPendingTableRows(text: string): string {
+  const lines = text.split("\n")
+
+  if (TABLE_LINE.test(lines.at(-1) ?? "")) lines.pop()
+  const end = lines.at(-1) === "" ? lines.length - 1 : lines.length
+  let start = end
+
+  while (start > 0 && TABLE_LINE.test(lines[start - 1] ?? "")) start -= 1
+
+  if (start < end && !TABLE_DELIMITER.test(lines[start + 1] ?? "")) lines.length = start
+  return lines.join("\n")
+}
+
 export function createStreamParser(): ComarkParseFn {
   const parse = createSerializedMarkdownParser({
     registerDefaultPlugins: false,
@@ -62,7 +78,8 @@ export function createStreamParser(): ComarkParseFn {
     headingIds: false,
   })
   return async (source, options) => {
-    const result = await parse(source, options)
+    const text = options?.streaming ? withoutPendingTableRows(source) : source
+    const result = await parse(text, options)
     return { ...result, nodes: enhanceMarkdownTypography(result.nodes) }
   }
 }
