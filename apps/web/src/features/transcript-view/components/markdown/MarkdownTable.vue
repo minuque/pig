@@ -1,31 +1,31 @@
 <template>
   <div ref="root" class="md-table">
-    <TableRoot ref="inlineTable" variant="surface" size="s" class="md-table-root">
-      <slot />
-    </TableRoot>
+    <div class="md-table-pin">
+      <ControlBackdrop class="md-table-tools">
+        <Tooltip>
+          <TooltipTrigger>
+            <template #render="{ props: part }">
+              <IconButton
+                v-bind="part"
+                type="button"
+                size="s"
+                variant="ghost"
+                color="neutral"
+                class="md-table-zoom"
+                :aria-label="previewLabel"
+                @click.stop="openPreview"
+              >
+                <Maximize2Icon class="size-icon" />
+              </IconButton>
+            </template>
+          </TooltipTrigger>
 
-    <ControlBackdrop class="md-table-tools">
-      <Tooltip>
-        <TooltipTrigger>
-          <template #render="{ props: part }">
-            <IconButton
-              v-bind="part"
-              type="button"
-              size="s"
-              variant="ghost"
-              color="neutral"
-              class="md-table-zoom"
-              :aria-label="previewLabel"
-              @click.stop="openPreview"
-            >
-              <Maximize2Icon class="size-icon" />
-            </IconButton>
-          </template>
-        </TooltipTrigger>
+          <TooltipContent>{{ previewLabel }}</TooltipContent>
+        </Tooltip>
+      </ControlBackdrop>
+    </div>
 
-        <TooltipContent>{{ previewLabel }}</TooltipContent>
-      </Tooltip>
-    </ControlBackdrop>
+    <TableRoot variant="surface" size="s" class="md-table-root"><slot /></TableRoot>
 
     <PreviewDialog
       v-model:open="previewOpen"
@@ -33,16 +33,13 @@
       :title="previewTitle"
       :meta="previewMeta"
     >
-      <TableRoot ref="previewTable" variant="ghost" size="m" class="md-table-root is-preview">
-        <slot />
-      </TableRoot>
+      <TableRoot variant="ghost" size="m" class="md-table-root is-preview"><slot /></TableRoot>
     </PreviewDialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, type ComponentPublicInstance } from "vue"
-import { useResizeObserver } from "@vueuse/core"
+import { computed, ref, useTemplateRef } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { IconButton } from "@pig/ui/button"
 import { TableRoot } from "@pig/ui/table"
@@ -58,21 +55,6 @@ const previewLabel = computed(() => t("transcript.tablePreview"))
 const root = useTemplateRef("root")
 const previewTitle = ref("")
 const previewMeta = ref("")
-const inlineTable = useTemplateRef<ComponentPublicInstance>("inlineTable")
-const previewTable = useTemplateRef<ComponentPublicInstance>("previewTable")
-
-function tableHead(table: ComponentPublicInstance | null): HTMLElement | null {
-  const element = table?.$el as HTMLElement | undefined
-  return element?.querySelector<HTMLElement>('[data-slot="table-header"]') ?? null
-}
-
-function reserveHead([entry]: readonly ResizeObserverEntry[]) {
-  const scroller = entry?.target.closest<HTMLElement>('[data-slot="table-scroll"]')
-  scroller?.style.setProperty("--table-head", `${entry?.borderBoxSize[0]?.blockSize ?? 0}px`)
-}
-
-useResizeObserver(() => tableHead(inlineTable.value), reserveHead)
-useResizeObserver(() => tableHead(previewTable.value), reserveHead)
 
 function openPreview() {
   const table = root.value?.querySelector("table")
@@ -107,17 +89,12 @@ function openPreview() {
   max-width: none;
 }
 
-.md-table-root :deep([data-slot="table-scroll"]) {
-  overflow: auto;
-  background:
-    linear-gradient(var(--border), var(--border)) 0
-      calc(var(--table-head, 0px) - var(--border-width)) / 100% var(--border-width) no-repeat,
-    linear-gradient(var(--bg-surface), var(--bg-surface)) 0 0 / 100% var(--table-head, 0px)
-      no-repeat;
+.md-table-root:not(.is-preview) {
+  overflow: clip;
 }
 
-.md-table-root:not(.is-preview) :deep([data-slot="table-scroll"]) {
-  max-block-size: 60vh;
+.md-table-root :deep([data-slot="table-scroll"]) {
+  overflow: auto clip;
 }
 
 .md-table-root :deep([data-slot="table-header"] [data-slot="table-cell"]) {
@@ -127,29 +104,21 @@ function openPreview() {
   box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--border);
 }
 
-.md-table-root.is-preview {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.md-table-root.is-preview :deep([data-slot="table-scroll"]) {
-  flex: 1;
-  min-height: 0;
-  background: linear-gradient(var(--border), var(--border)) 0
-    calc(var(--table-head, 0px) - var(--border-width)) / 100% var(--border-width) no-repeat;
-}
-
 .md-table-root.is-preview :deep([data-slot="table-header"] [data-slot="table-cell"]) {
   background-color: var(--bg);
 }
 
-.md-table .md-table-tools {
+.md-table-pin {
+  position: sticky;
+  z-index: calc(var(--z-raise) + 1);
+  top: 0;
+  height: 0;
+}
+
+.md-table-pin .md-table-tools {
   --card-background-color: var(--bg-surface);
 
   position: absolute;
-  z-index: var(--z-raise);
   top: var(--border-width);
   inset-inline-end: var(--border-width);
   padding: var(--space-2xs);
