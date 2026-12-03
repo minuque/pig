@@ -1,31 +1,29 @@
 <template>
   <div ref="root" class="md-table">
-    <div class="md-table-pin">
-      <ControlBackdrop class="md-table-tools">
-        <Tooltip>
-          <TooltipTrigger>
-            <template #render="{ props: part }">
-              <IconButton
-                v-bind="part"
-                type="button"
-                size="s"
-                variant="ghost"
-                color="neutral"
-                class="md-table-zoom"
-                :aria-label="previewLabel"
-                @click.stop="openPreview"
-              >
-                <Maximize2Icon class="size-icon" />
-              </IconButton>
-            </template>
-          </TooltipTrigger>
+    <SplitTable size="s" class="md-table-frame"><slot /></SplitTable>
 
-          <TooltipContent>{{ previewLabel }}</TooltipContent>
-        </Tooltip>
-      </ControlBackdrop>
-    </div>
+    <ControlBackdrop class="md-table-tools">
+      <Tooltip>
+        <TooltipTrigger>
+          <template #render="{ props: part }">
+            <IconButton
+              v-bind="part"
+              type="button"
+              size="s"
+              variant="ghost"
+              color="neutral"
+              class="md-table-zoom"
+              :aria-label="previewLabel"
+              @click.stop="openPreview"
+            >
+              <Maximize2Icon class="size-icon" />
+            </IconButton>
+          </template>
+        </TooltipTrigger>
 
-    <TableRoot variant="surface" size="s" class="md-table-root"><slot /></TableRoot>
+        <TooltipContent>{{ previewLabel }}</TooltipContent>
+      </Tooltip>
+    </ControlBackdrop>
 
     <PreviewDialog
       v-model:open="previewOpen"
@@ -33,7 +31,7 @@
       :title="previewTitle"
       :meta="previewMeta"
     >
-      <TableRoot variant="ghost" size="m" class="md-table-root is-preview"><slot /></TableRoot>
+      <SplitTable size="m" class="md-table-preview"><slot /></SplitTable>
     </PreviewDialog>
   </div>
 </template>
@@ -42,10 +40,10 @@
 import { computed, ref, useTemplateRef } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { IconButton } from "@pig/ui/button"
-import { TableRoot } from "@pig/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
 import { Maximize2Icon } from "@components/icons/index.js"
 import ControlBackdrop from "@features/transcript-view/components/ControlBackdrop.vue"
+import SplitTable from "@features/transcript-view/components/markdown/SplitTable.vue"
 import PreviewDialog from "@features/preview/index.vue"
 import { headingBefore } from "@features/transcript-view/lib/nearest-heading.js"
 
@@ -75,50 +73,39 @@ function openPreview() {
   min-width: 0;
 }
 
-.md-table-root :deep([data-slot="table-element"]) {
-  font-size: inherit;
-  line-height: inherit;
+.md-table-frame {
+  overflow: clip;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--card-surface);
 }
 
-.md-table-root :deep([data-slot="table-cell"]) {
+.md-table-frame :deep([data-slot="table-cell"]) {
   max-width: 24em;
   overflow-wrap: break-word;
 }
 
-.md-table-root.is-preview :deep([data-slot="table-cell"]) {
-  max-width: none;
+.md-table-frame :deep(.split-table-head) {
+  background-color: var(--bg-surface);
 }
 
-.md-table-root:not(.is-preview) {
-  overflow: clip;
+.md-table-frame :deep(.split-table-body [data-slot="table-scroll"]) {
+  max-height: 60vh;
 }
 
-.md-table-root :deep([data-slot="table-scroll"]) {
-  overflow: auto clip;
+.md-table-frame :deep([data-slot="table-cell"][data-kind="column-header"]:last-child) {
+  padding-inline-end: var(--control-sm);
 }
 
-.md-table-root :deep([data-slot="table-header"] [data-slot="table-cell"]) {
-  position: sticky;
-  z-index: var(--z-raise);
-  top: 0;
-  box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--border);
+.md-table-preview {
+  flex: 1;
 }
 
-.md-table-root.is-preview :deep([data-slot="table-header"] [data-slot="table-cell"]) {
-  background-color: var(--bg);
-}
-
-.md-table-pin {
-  position: sticky;
-  z-index: calc(var(--z-raise) + 1);
-  top: 0;
-  height: 0;
-}
-
-.md-table-pin .md-table-tools {
+.md-table .md-table-tools {
   --card-background-color: var(--bg-surface);
 
   position: absolute;
+  z-index: var(--z-raise);
   top: var(--border-width);
   inset-inline-end: var(--border-width);
   padding: var(--space-2xs);
@@ -132,11 +119,6 @@ function openPreview() {
 
 .md-table-zoom:hover {
   color: var(--fg);
-}
-
-.md-table-root:not(.is-preview)
-  :deep([data-slot="table-cell"][data-kind="column-header"]:last-child) {
-  padding-inline-end: var(--control-sm);
 }
 </style>
 
