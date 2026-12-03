@@ -3,14 +3,16 @@
     <div class="drag-strip"></div>
 
     <div class="startup-content">
-      <img
-        class="startup-logo"
-        src="/logo.png"
-        alt=""
-        width="112"
-        height="112"
-        fetchpriority="high"
-      />
+      <div class="startup-mark">
+        <img
+          class="startup-logo"
+          src="/logo.png"
+          alt=""
+          width="112"
+          height="112"
+          fetchpriority="high"
+        />
+      </div>
     </div>
   </div>
 </template>

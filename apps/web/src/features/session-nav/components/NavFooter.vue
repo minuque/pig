@@ -13,14 +13,17 @@
             :aria-label="t('nav.profileMenu')"
           >
             <span class="footer-logo-wrap">
-              <img
-                class="footer-logo"
-                :src="avatar"
-                width="22"
-                height="22"
-                alt=""
-                aria-hidden="true"
-              />
+              <span class="footer-peek">
+                <img
+                  class="footer-logo"
+                  :class="{ 'is-brand': !customAvatar }"
+                  :src="avatar"
+                  width="22"
+                  height="22"
+                  alt=""
+                  aria-hidden="true"
+                />
+              </span>
 
               <span v-if="pending" class="footer-dot" :aria-label="t('update.newVersion')" />
             </span>
@@ -109,7 +112,8 @@ const { t } = useI18n()
 const { isDark, toggle } = useColorScheme()
 const { locale, userName, setLocale } = useGeneralPrefs()
 const displayName = computed(() => userName.value.trim() || "Pig")
-const avatar = computed(() => userPreferences.value.userAvatar || "/icon-192.png")
+const customAvatar = computed(() => userPreferences.value.userAvatar)
+const avatar = computed(() => customAvatar.value || "/icon-192.png")
 const currentScheme = computed(() =>
   isDark.value
     ? { label: t("settings.schemeDark"), icon: MoonIcon }
@@ -188,9 +192,24 @@ function toggleLocale() {
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
-.footer-profile:hover .footer-logo,
-.footer-profile:focus-visible .footer-logo {
+.footer-peek {
+  display: block;
+  overflow: hidden;
+  border-radius: calc((var(--control-xs) - 2px) * 0.22);
+}
+
+.footer-logo.is-brand {
+  transform-origin: 30% 100%;
+}
+
+.footer-profile:hover .footer-logo:not(.is-brand),
+.footer-profile:focus-visible .footer-logo:not(.is-brand) {
   transform: scale(1.06) rotate(-3deg);
+}
+
+.footer-profile:hover .footer-logo.is-brand,
+.footer-profile:focus-visible .footer-logo.is-brand {
+  animation: brand-peek var(--duration-peek) both;
 }
 
 .profile-value {
@@ -210,6 +229,7 @@ function toggleLocale() {
   .footer-profile:hover .footer-logo,
   .footer-profile:focus-visible .footer-logo {
     transform: none;
+    animation: none;
   }
 
   .footer-dot {
