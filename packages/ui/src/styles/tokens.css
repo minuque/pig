@@ -19,6 +19,7 @@
   --raised-mix: 1.25%;
   --sidebar-mix: 2.5%;
   --ink-dark: #18191d;
+  --brand: #6982d5;
   --hue-indigo: #3e63dd;
   --hue-cyan: #00a2c7;
   --hue-green: #30a46c;
@@ -99,9 +100,9 @@
   --separator-top: inset 0 var(--border-width) 0 var(--border-subtle);
 
   /* --- 交互 --- */
-  --accent-solid: #5e6ad2;
-  --accent-solid-hover: #4c56b8;
-  --accent-text: #3a5bc7;
+  --accent-solid: var(--brand);
+  --accent-solid-hover: color-mix(in oklab, var(--brand) 85%, black);
+  --accent-text: color-mix(in oklab, var(--brand) 75%, var(--fg-base));
   --bg-hover: color-mix(in srgb, var(--accent-solid) 6%, transparent);
   --bg-selected: color-mix(in srgb, var(--accent-solid) 11%, transparent);
   --bg-muted: color-mix(in srgb, var(--fg-base) 5%, transparent);
@@ -239,7 +240,8 @@
   --glass-filter: blur(12px) saturate(1.14);
   --glass-backdrop: color-mix(in srgb, var(--bg) 60%, transparent);
   --glass-backdrop-filter: blur(4px);
-  --inline-code-fg: #3d5a99;
+  --inline-code-bg: color-mix(in oklab, var(--bg), var(--fg-base) 6%);
+  --inline-code-fg: color-mix(in oklab, var(--accent-solid) 60%, var(--fg-base));
   --media-scrim: color-mix(in srgb, var(--ink-dark) 80%, transparent);
   --media-fg: color-mix(in srgb, var(--white) 80%, transparent);
   --media-control: color-mix(in srgb, var(--white) 14%, var(--ink-dark));
@@ -303,9 +305,8 @@ html.dark {
   --overlay: rgba(0, 0, 0, 0.6);
 
   /* --- 交互 --- */
-  --accent-solid: #5e6ad2;
-  --accent-solid-hover: #6b77dc;
-  --accent-text: #9eb1ff;
+  --accent-solid-hover: color-mix(in oklab, var(--brand) 88%, white);
+  --accent-text: color-mix(in oklab, var(--brand) 65%, var(--fg-base));
   --bg-hover: color-mix(in srgb, var(--accent-solid) 10%, transparent);
   --bg-selected: color-mix(in srgb, var(--accent-solid) 20%, transparent);
   --scrollbar-color: color-mix(in oklab, var(--bg), white 12%);
@@ -325,7 +326,6 @@ html.dark {
   --glass-filter: blur(16px) saturate(1.08);
   --glass-backdrop: color-mix(in srgb, var(--bg) 64%, transparent);
   --float-ring: rgba(255, 255, 255, 0.05);
-  --inline-code-fg: #a9c2f0;
   --float-elevation: 0 4px 12px -4px rgba(0, 0, 0, 0.32);
   --float-shadow: inset 0 0 0 var(--border-width) var(--float-ring), var(--float-elevation);
   --slider-grip: color-mix(in srgb, var(--fg-base) 32%, transparent);
