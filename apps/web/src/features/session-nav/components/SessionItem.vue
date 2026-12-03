@@ -307,15 +307,15 @@ function confirmDelete() {
   min-width: 0;
   width: 100%;
   --card-background-color: transparent;
+  --card-surface:
+    linear-gradient(var(--card-background-color), var(--card-background-color)), var(--sidebar);
 
   border-radius: var(--radius-control);
-  background: var(--card-background-color);
+  background: var(--card-surface);
   color: inherit;
   text-decoration: none;
   cursor: default;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+  transition: box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .session-card.card {

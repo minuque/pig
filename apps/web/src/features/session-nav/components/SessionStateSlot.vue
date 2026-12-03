@@ -165,12 +165,7 @@ function onActionPointerDown(event: PointerEvent) {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  background:
-    linear-gradient(
-      var(--card-background-color, transparent),
-      var(--card-background-color, transparent)
-    ),
-    var(--sidebar);
+  background: var(--card-surface);
   translate: 0 -50%;
   visibility: hidden;
   opacity: 0;
@@ -186,9 +181,8 @@ function onActionPointerDown(event: PointerEvent) {
   inset-block: 0;
   inset-inline-end: 100%;
   inline-size: var(--space-lg);
-  background:
-    linear-gradient(to left, var(--card-background-color, transparent), transparent),
-    linear-gradient(to left, var(--sidebar), transparent);
+  background: var(--card-surface);
+  mask-image: linear-gradient(to left, black, transparent);
   pointer-events: none;
 }
 
