@@ -79,8 +79,6 @@
           <div class="composer-stack">
             <ScrollLatestButton :shown="showScrollToLatest" @click="scrollToLatest('smooth')" />
 
-            <ExternalTurnNotice />
-
             <QuestionBoard
               v-if="questionBoard.board.value"
               :prompt="prompt"
@@ -150,7 +148,6 @@ import { useQuestionBoard } from "@features/extension-ui/hooks/use-question-boar
 const QuestionBoard = defineAsyncComponent(
   () => import("@features/extension-ui/components/QuestionBoard.vue"),
 )
-import ExternalTurnNotice from "@features/session-workbench/components/ExternalTurnNotice.vue"
 import StartupError from "@features/session-workbench/components/StartupError.vue"
 import WorkbenchBanners from "@features/session-workbench/components/WorkbenchBanners.vue"
 import WorkbenchHero from "@features/session-workbench/components/WorkbenchHero.vue"

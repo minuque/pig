@@ -1,6 +1,8 @@
 <template>
   <div
-    v-if="reconnecting || reconnectFailed || archived || (historyError && sessionId)"
+    v-if="
+      reconnecting || reconnectFailed || archived || (historyError && sessionId) || externalTurn
+    "
     class="workbench-banners"
   >
     <Banner
@@ -47,24 +49,78 @@
         </Button>
       </div>
     </Banner>
+
+    <Banner v-if="externalTurn" class="workbench-banner" size="s">
+      <template #icon><EyeIcon /></template>
+
+      <div class="workbench-banner-row">
+        <span>{{ t("session.externalTurnNotice") }}</span>
+
+        <Button type="button" size="s" variant="secondary" @click="confirming = true">
+          {{ t("session.takeover") }}
+        </Button>
+      </div>
+    </Banner>
   </div>
+
+  <AlertDialog v-model:open="confirming">
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>{{ t("session.takeoverTitle") }}</AlertDialogTitle>
+        <AlertDialogDescription>{{ t("session.takeoverBody") }}</AlertDialogDescription>
+      </AlertDialogHeader>
+
+      <AlertDialogFooter>
+        <AlertDialogCancel>{{ t("common.cancel") }}</AlertDialogCancel>
+        <AlertDialogAction @click="confirm">{{ t("session.takeoverConfirm") }}</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { Banner } from "@pig/ui/banner"
 import { Button } from "@pig/ui/button"
+import { toastStatus } from "@pig/ui/toast"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@pig/ui/alert-dialog"
+import { EyeIcon } from "@components/icons/index.js"
+import { errorMessage } from "@client/http.js"
 import { useSession } from "@features/session/index.js"
 import { archivedSessionIds, unarchiveSessions } from "@client/session-archives.js"
-import { computed } from "vue"
 
 const { t } = useI18n()
-const { sessionId, reconnecting, reconnectFailed, reconnectNow, historyError, retryHistory } =
-  useSession()
+const {
+  sessionId,
+  reconnecting,
+  reconnectFailed,
+  reconnectNow,
+  historyError,
+  retryHistory,
+  externalTurn,
+  takeover,
+} = useSession()
 const archived = computed(() => !!sessionId.value && archivedSessionIds.value.has(sessionId.value))
+const confirming = ref(false)
 
 function restore(): void {
   if (sessionId.value) void unarchiveSessions([sessionId.value])
+}
+
+function confirm() {
+  void takeover().catch((error) => {
+    toastStatus(errorMessage(error), { tone: "error" })
+  })
 }
 </script>
 
