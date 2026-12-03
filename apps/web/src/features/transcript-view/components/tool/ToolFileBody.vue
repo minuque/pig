@@ -189,6 +189,7 @@ watch(
   align-items: center;
   gap: var(--space-xs);
   padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-sm);
+  background: var(--bg-surface);
 }
 
 .edit-path {
