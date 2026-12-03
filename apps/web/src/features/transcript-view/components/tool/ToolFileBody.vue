@@ -62,7 +62,7 @@ import {
 } from "@features/transcript-view/lib/tool-summary.js"
 import { toolCallDetail } from "@features/transcript-view/lib/transcript-format.js"
 import { toolCallTarget, toolCallVariant } from "@features/transcript-view/lib/tool-run.js"
-import { ensureCustomCodeThemes } from "@features/theme/code-themes.js"
+import { ensureCustomCodeThemes, isCustomCodeThemesReady } from "@features/theme/code-themes.js"
 import { useColorScheme } from "@features/theme/index.js"
 import type { EditDiffPreview, ToolCallView } from "@features/transcript-view/type.js"
 
@@ -94,12 +94,14 @@ const diffOptions = computed(() => ({
   unsafeCSS: `[data-diffs-header] { display: none; }`,
 }))
 const tokens = shallowRef<CodeTokens>([])
-const themeReady = shallowRef(codeBlockProps.value.theme !== "tokyo-night-light")
+const themeReady = shallowRef(
+  codeBlockProps.value.theme !== "tokyo-night-light" || isCustomCodeThemesReady(),
+)
 
 watch(
   () => codeBlockProps.value.theme,
   async (theme, _, onCleanup) => {
-    if (theme !== "tokyo-night-light") {
+    if (theme !== "tokyo-night-light" || isCustomCodeThemesReady()) {
       themeReady.value = true
       return
     }
@@ -168,7 +170,8 @@ watch(
 
 .edit-diff {
   min-width: 0;
-  font-size: var(--text-meta);
+  font-size: var(--text-code);
+  line-height: var(--text-code-line);
 }
 
 .edit-diff :deep(.stream-diffs-shell) {

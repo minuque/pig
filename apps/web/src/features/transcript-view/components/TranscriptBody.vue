@@ -21,7 +21,7 @@
       <div class="transcript-edge-top edge-veil-top" aria-hidden="true"></div>
 
       <div class="transcript-frame">
-        <div v-if="rows.length || running" ref="column" class="transcript">
+        <div v-if="rows.length ? initialWarm : running" ref="column" class="transcript">
           <div ref="list" class="transcript-list">
             <div class="timeline-rows">
               <template v-for="(turn, turnIndex) in turns" :key="turn.id">
@@ -98,6 +98,10 @@ import {
   visibleTimelineRows,
 } from "@features/transcript-view/lib/transcript-rows.js"
 import { EAGER_TURNS, turnHeightsOf } from "@features/transcript-view/lib/shown-turns.js"
+import {
+  isTurnMarkdownCached,
+  prewarmTurnMarkdown,
+} from "@features/transcript-view/lib/markdown-parse.js"
 import { turnOutputTokens } from "@features/transcript-view/lib/transcript-activity.js"
 import {
   groupTimelineTurns,
@@ -323,7 +327,40 @@ function pinLatest() {
   pinIfNeeded()
 }
 
-const { readyFrame } = useTranscriptReveal(rows)
+const initialWarm = shallowRef(false)
+let warmSeq = 0
+const { readyFrame } = useTranscriptReveal(computed(() => (initialWarm.value ? rows.value : [])))
+
+watch(
+  [() => props.sessionId, turns],
+  ([sessionId, list], prev) => {
+    if (prev && prev[0] !== sessionId) {
+      warmSeq += 1
+      initialWarm.value = false
+    }
+
+    if (initialWarm.value) return
+
+    if (list.length === 0) {
+      initialWarm.value = false
+      return
+    }
+
+    const eager = list.slice(-(EAGER_TURNS + 2))
+
+    if (eager.every((turn) => isTurnMarkdownCached(turn, sessionId))) {
+      initialWarm.value = true
+      return
+    }
+
+    const seq = ++warmSeq
+    void Promise.all(eager.map((turn) => prewarmTurnMarkdown(turn, sessionId))).then(() => {
+      if (seq === warmSeq && props.sessionId === sessionId) initialWarm.value = true
+    })
+  },
+  { flush: "sync", immediate: true },
+)
+
 const { forcedTurnId, highlightedEntry, resetJump } = useTranscriptJump({
   sessionId: () => props.sessionId,
   historyReady: () => props.historyReady,
@@ -346,11 +383,60 @@ function isTurnPinned(turn: TimelineTurn, turnIndex: number): boolean {
   )
 }
 
+function firstVisibleRow(root: HTMLElement): { el: HTMLElement; top: number } | null {
+  const rootTop = root.getBoundingClientRect().top
+
+  for (const node of root.querySelectorAll<HTMLElement>("[data-row-id]")) {
+    const rect = node.getBoundingClientRect()
+
+    if (rect.height > 0 && rect.bottom > rootTop + 1) return { el: node, top: rect.top }
+  }
+
+  return null
+}
+
+function readAnchor() {
+  const root = scrollerRoot()
+  const body = column.value
+
+  if (!root || !body) return undefined
+  const rootTop = root.getBoundingClientRect().top
+
+  for (const node of body.querySelectorAll<HTMLElement>("[data-turn-id]")) {
+    const rect = node.getBoundingClientRect()
+    const turnId = node.getAttribute("data-turn-id")
+
+    if (turnId && rect.height > 0 && rect.bottom > rootTop + 1)
+      return { turnId, offsetTop: rect.top - rootTop }
+  }
+
+  return undefined
+}
+
+function restoreAnchor(anchor: { turnId: string; offsetTop: number }): boolean {
+  const root = scrollerRoot()
+  const body = column.value
+
+  if (!root || !body) return false
+  const el = body.querySelector<HTMLElement>(`[data-turn-id="${CSS.escape(anchor.turnId)}"]`)
+
+  if (!el) return false
+  const rootTop = root.getBoundingClientRect().top
+  const top = Math.max(
+    0,
+    root.scrollTop + (el.getBoundingClientRect().top - rootTop - anchor.offsetTop),
+  )
+  restoreScrollTop(top)
+  return true
+}
+
 useTranscriptPosition({
   sessionId: () => props.sessionId,
-  ready: () => turns.value.length > 0 && list.value !== null,
+  ready: () => turns.value.length > 0 && initialWarm.value && list.value !== null,
   readScrollTop: () => scrollerRoot()?.scrollTop,
+  readAnchor,
   restore: restoreScrollTop,
+  restoreAnchor,
   pinLatest,
   skipAutoPosition: () => props.jumpTarget?.sessionId === props.sessionId,
   onSessionChange: () => {
@@ -368,13 +454,24 @@ watch(turns, (next, prev) => {
   if (historyPrepended(previous, next) && !atBottom.value) {
     const root = scrollerRoot()
     const beforeHeight = root?.scrollHeight ?? 0
+    const anchor = root ? firstVisibleRow(root) : null
 
     historyPending += 1
     void nextTick(() => {
       if (!root) return
-      const delta = root.scrollHeight - beforeHeight
 
-      if (historyPending > 0 && delta > 0) root.scrollTop += delta
+      if (historyPending > 0) {
+        if (anchor?.el.isConnected) {
+          const drift = anchor.el.getBoundingClientRect().top - anchor.top
+
+          if (Math.abs(drift) > 0.5) root.scrollTop += drift
+        } else {
+          const delta = root.scrollHeight - beforeHeight
+
+          if (delta > 0) root.scrollTop += delta
+        }
+      }
+
       historyPending -= 1
     })
     return
@@ -416,11 +513,15 @@ defineExpose({ showScrollToLatest, scrollToLatest })
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  overflow-anchor: none;
+  overflow-anchor: auto;
   scroll-padding-bottom: var(--composer-reserve, 0px);
   container-type: size;
   --scrollbar-thumb: var(--scrollbar-color);
   scrollbar-gutter: stable both-edges;
+}
+
+.transcript-viewport.is-following {
+  overflow-anchor: none;
 }
 
 .transcript-edge-top {

@@ -56,6 +56,8 @@ function show(i: number) {
 .thumb-img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
 }
 </style>

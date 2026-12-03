@@ -103,7 +103,11 @@ import { toolTasks } from "@features/transcript-view/lib/tool-tasks.js"
 import { warmToolHighlight } from "@features/transcript-view/lib/tool-highlight.js"
 import { useColorScheme } from "@features/theme/index.js"
 import { formatElapsed } from "@utils/time.js"
-import { useFullToolOutput } from "@features/transcript-view/hooks/use-full-tool-output.js"
+import {
+  prefetchFullToolOutput,
+  TRANSCRIPT_SESSION_ID,
+  useFullToolOutput,
+} from "@features/transcript-view/hooks/use-full-tool-output.js"
 import type { ToolCallView } from "@features/transcript-view/type.js"
 
 const props = defineProps<{
@@ -160,7 +164,13 @@ function openTarget(event: MouseEvent) {
 
 const images = computed(() => toolCallImages(props.call))
 const { codeBlockProps } = useColorScheme()
-const warm = () => warmToolHighlight(props.call, codeBlockProps.value.theme)
+const sessionId = inject(TRANSCRIPT_SESSION_ID, undefined)
+
+function warm() {
+  warmToolHighlight(props.call, codeBlockProps.value.theme)
+
+  if (props.call.truncated) prefetchFullToolOutput(sessionId?.value, props.call.id)
+}
 </script>
 
 <style scoped>

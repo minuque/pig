@@ -66,7 +66,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, toRef, useTemplateRef, watch } from "vue"
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  ref,
+  shallowRef,
+  toRef,
+  useTemplateRef,
+  watch,
+} from "vue"
 import { useIntersectionObserver } from "@vueuse/core"
 import AssistantMessage from "@features/transcript-view/components/AssistantMessage.vue"
 import TaskNotice from "@features/transcript-view/components/TaskNotice.vue"
@@ -76,6 +85,10 @@ import TimelineAlert from "@features/transcript-view/components/events/TimelineA
 import TimelineEvent from "@features/transcript-view/components/events/TimelineEvent.vue"
 import ToolRun from "@features/transcript-view/components/tool/ToolRun.vue"
 import UserMessage from "@features/transcript-view/components/UserMessage.vue"
+import {
+  isTurnMarkdownCached,
+  prewarmTurnMarkdown,
+} from "@features/transcript-view/lib/markdown-parse.js"
 import { isToolRow } from "@features/transcript-view/lib/transcript-rows.js"
 import type { HighlightedEntry } from "@features/transcript-view/hooks/use-transcript-jump.js"
 import { injectRowEntrance } from "@features/transcript-view/hooks/use-row-entrance.js"
@@ -101,13 +114,16 @@ const emit = defineEmits<{
 }>()
 const entering = injectRowEntrance()
 const shown = ref(props.pinned)
+const settling = ref(false)
 const measuredHeight = shallowRef<number | undefined>(props.heights.get(props.turn.id))
 const root = useTemplateRef("root")
 let hideTimer: ReturnType<typeof setTimeout> | undefined
 let intersecting = false
+let disposed = false
+let mountSeq = 0
 
 const deferredStyle = computed(() => {
-  if (shown.value) return undefined
+  if (shown.value && !settling.value) return undefined
   const height = measuredHeight.value ?? props.heights.get(props.turn.id) ?? DEFAULT_DEFERRED_HEIGHT
   return { minBlockSize: `${height}px` }
 })
@@ -118,7 +134,27 @@ function cancelHide() {
   hideTimer = undefined
 }
 
+async function showTurn(force: boolean) {
+  if (shown.value || disposed) return
+  const seq = ++mountSeq
+
+  if (!isTurnMarkdownCached(props.turn, props.sessionId)) {
+    await prewarmTurnMarkdown(props.turn, props.sessionId)
+
+    if (disposed || seq !== mountSeq || (!force && !intersecting && !props.pinned)) return
+  }
+
+  settling.value = true
+  shown.value = true
+  await nextTick()
+  await nextTick()
+
+  if (!disposed && seq === mountSeq) settling.value = false
+}
+
 function scheduleHide() {
+  mountSeq += 1
+
   if (hideTimer || !shown.value || props.pinned) return
   hideTimer = setTimeout(() => {
     hideTimer = undefined
@@ -141,6 +177,7 @@ function scheduleHide() {
       props.heights.set(props.turn.id, height)
     }
 
+    settling.value = false
     shown.value = false
   }, HIDE_DELAY_MS)
 }
@@ -153,7 +190,7 @@ useIntersectionObserver(
 
     if (intersecting) {
       cancelHide()
-      shown.value = true
+      void showTurn(false)
       return
     }
 
@@ -171,11 +208,15 @@ watch(
     }
 
     cancelHide()
-    shown.value = true
+    void showTurn(true)
   },
 )
 
-onBeforeUnmount(cancelHide)
+onBeforeUnmount(() => {
+  disposed = true
+  mountSeq += 1
+  cancelHide()
+})
 </script>
 
 <style scoped>
@@ -190,11 +231,6 @@ onBeforeUnmount(cancelHide)
 
 .turn.is-deferred {
   min-block-size: 480px;
-}
-
-.turn:not(:last-child) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 480px;
 }
 
 .row {

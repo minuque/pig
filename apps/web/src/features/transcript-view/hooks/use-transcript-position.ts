@@ -1,10 +1,17 @@
 import { shallowRef, watch } from "vue"
 
+export interface TranscriptAnchor {
+  turnId: string
+  offsetTop: number
+}
+
 export interface TranscriptPositionOptions {
   sessionId: () => string
   ready: () => boolean
   readScrollTop: () => number | undefined
+  readAnchor?: () => TranscriptAnchor | undefined
   restore: (top: number) => void
+  restoreAnchor?: (anchor: TranscriptAnchor) => boolean
   pinLatest: () => void
   skipAutoPosition?: () => boolean
   onSessionChange?: () => void
@@ -12,6 +19,7 @@ export interface TranscriptPositionOptions {
 
 export function useTranscriptPosition(options: TranscriptPositionOptions) {
   const memory = new Map<string, number>()
+  const anchors = new Map<string, TranscriptAnchor>()
   const pendingSession = shallowRef<string | undefined>(options.sessionId() || undefined)
 
   watch(
@@ -23,6 +31,10 @@ export function useTranscriptPosition(options: TranscriptPositionOptions) {
         const top = options.readScrollTop()
 
         if (top !== undefined) memory.set(prev, top)
+        const anchor = options.readAnchor?.()
+
+        if (anchor) anchors.set(prev, anchor)
+        else anchors.delete(prev)
       }
 
       if (prev) options.onSessionChange?.()
@@ -38,6 +50,9 @@ export function useTranscriptPosition(options: TranscriptPositionOptions) {
     pendingSession.value = undefined
 
     if (options.skipAutoPosition?.()) return
+    const savedAnchor = anchors.get(target)
+
+    if (savedAnchor && options.restoreAnchor?.(savedAnchor)) return
     const saved = memory.get(target)
 
     if (saved !== undefined) options.restore(saved)

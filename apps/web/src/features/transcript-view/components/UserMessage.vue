@@ -27,6 +27,7 @@
         color="neutral"
         underline="none"
         class="toggle"
+        :class="{ 'is-expanded': expanded }"
         :aria-expanded="expanded"
         @click="expanded = !expanded"
       >
@@ -143,6 +144,7 @@ useResizeObserver(body, measure)
 }
 
 .prompt {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -183,6 +185,16 @@ useResizeObserver(body, measure)
   font-size: var(--text-meta);
   line-height: 1.4;
   white-space: nowrap;
+}
+
+.toggle:not(.is-expanded) {
+  position: absolute;
+  inset-block-end: var(--space-xs);
+  inset-inline-start: var(--space-sm);
+  margin: 0;
+  padding-inline: var(--space-2xs);
+  border-radius: var(--radius-min);
+  background: var(--bg-surface);
 }
 
 .toggle:hover {

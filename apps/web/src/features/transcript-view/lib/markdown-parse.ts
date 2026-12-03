@@ -8,6 +8,7 @@ import {
 import taskList from "comark/plugins/task-list"
 import linkify from "comark/plugins/linkify"
 import { enhanceMarkdownTypography } from "@features/transcript-view/lib/markdown-typography.js"
+import type { TimelineTurn } from "@features/transcript-view/type.js"
 
 const SCRIPT_PUNCTUATION = /(?=[\u3000-\u303f\uff00-\uffef\u060c\u061b\u061f\u06d4])[\p{P}\p{S}]/u
 const endAtScriptPunctuation: MarkdownExitPlugin = (md) => {
@@ -116,4 +117,36 @@ export function storeFinalNodes(key: string, text: string, nodes: Node[]): void 
     if (oldest) finalCacheBytes -= oldest.bytes
     finalCache.delete(oldestKey)
   }
+}
+
+const sharedFinalParser = createStreamParser()
+
+export function isTurnMarkdownCached(turn: TimelineTurn, sessionId: string): boolean {
+  for (const row of turn.rows) {
+    if (row.role !== "assistant" || row.streaming || !row.text) continue
+    const key = sessionId ? `${sessionId}/${row.id}` : row.id
+
+    if (!cachedFinalNodes(key, row.text)) return false
+  }
+
+  return true
+}
+
+export async function prewarmMarkdown(key: string, text: string): Promise<void> {
+  if (!text || cachedFinalNodes(key, text)) return
+  const parsed = await sharedFinalParser(text, { streaming: false })
+  storeFinalNodes(key, text, parsed.nodes)
+}
+
+export async function prewarmTurnMarkdown(turn: TimelineTurn, sessionId: string): Promise<void> {
+  const tasks: Promise<void>[] = []
+
+  for (const row of turn.rows) {
+    if (row.role !== "assistant" || row.streaming || !row.text) continue
+    const key = sessionId ? `${sessionId}/${row.id}` : row.id
+
+    if (!cachedFinalNodes(key, row.text)) tasks.push(prewarmMarkdown(key, row.text))
+  }
+
+  if (tasks.length) await Promise.all(tasks)
 }

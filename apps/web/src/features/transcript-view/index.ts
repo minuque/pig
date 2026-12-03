@@ -1,12 +1,15 @@
 import type { Anchor } from "@ui-sdk/core"
 import type { InjectionKey } from "vue"
 
+import { prefetchPele } from "@features/transcript-view/lib/mermaid-runtime.js"
+
 export { transcriptText, userMessageText } from "@features/session/lib/transcript-text.js"
 
 export { prefetchHighlighter } from "@features/transcript-view/lib/code-highlight.js"
 
 export function prefetchTranscriptView(): void {
   void import("@features/transcript-view/components/TranscriptBody.vue")
+  prefetchPele()
 }
 
 export { latestToolTasks, taskDetail } from "@features/transcript-view/lib/tool-tasks.js"

@@ -6,11 +6,18 @@ function loadJson(url: string) {
 }
 
 let customThemesLoad: Promise<void> | undefined
+let customThemesReady = false
+
+export function isCustomCodeThemesReady(): boolean {
+  return customThemesReady
+}
 
 export function ensureCustomCodeThemes(): Promise<void> {
+  if (customThemesReady) return Promise.resolve()
   customThemesLoad ??= import("stream-diffs/pierre")
     .then(({ registerCustomTheme }) => {
       registerCustomTheme("tokyo-night-light", loadJson(tokyoNightLightZedUrl), "zed")
+      customThemesReady = true
     })
     .catch((error) => {
       customThemesLoad = undefined

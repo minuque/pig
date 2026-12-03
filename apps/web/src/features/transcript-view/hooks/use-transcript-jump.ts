@@ -1,6 +1,7 @@
 import { nextTick, onBeforeUnmount, shallowRef, watch, type Ref } from "vue"
 import type { ReplyJumpTarget } from "@features/transcript-view/index.js"
 import { resolveCitationRange } from "@features/transcript-view/lib/citation-range.js"
+import { prewarmTurnMarkdown } from "@features/transcript-view/lib/markdown-parse.js"
 import type { TimelineTurn } from "@features/transcript-view/type.js"
 
 const HIGHLIGHT_NAME = "pig-reply-jump"
@@ -124,6 +125,9 @@ export function useTranscriptJump(options: UseTranscriptJumpOptions) {
     }
 
     jumpingSeq = target.seq
+    await prewarmTurnMarkdown(match, currentSession)
+
+    if (options.jumpTarget()?.seq !== target.seq || options.sessionId() !== currentSession) return
     forcedTurnId.value = match.id
     await nextTick()
     await nextTick()

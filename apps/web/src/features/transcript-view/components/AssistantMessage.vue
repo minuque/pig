@@ -66,7 +66,7 @@ article[data-jump-highlighted="block"] {
 }
 
 .md-pending {
-  min-height: calc(var(--text-body) * 1.625);
+  min-height: calc(var(--text-body) * 1.7);
 }
 
 .message-stamp {

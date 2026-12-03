@@ -10,6 +10,10 @@ export function loadPele(): Promise<Pele> {
   return peleLoad
 }
 
+export function prefetchPele(): void {
+  void loadPele().catch(() => undefined)
+}
+
 export async function loadDiagramType(pele: Pele, type: DiagramType): Promise<boolean> {
   let load = typeLoads.get(type)
 
@@ -75,4 +79,45 @@ export function storeDiagram(source: string, result: RenderResult) {
     if (oldest) renderedBytes -= oldest.bytes
     rendered.delete(oldestKey)
   }
+}
+
+const MAX_HEIGHTS = 120
+const heightCache = new Map<string, number>()
+
+export function cachedDiagramHeight(source: string): number | undefined {
+  const hit = heightCache.get(source)
+
+  if (hit !== undefined) {
+    heightCache.delete(source)
+    heightCache.set(source, hit)
+  }
+
+  return hit
+}
+
+export function storeDiagramHeight(source: string, height: number): void {
+  if (!(height > 0)) return
+  heightCache.delete(source)
+  heightCache.set(source, height)
+
+  while (heightCache.size > MAX_HEIGHTS) {
+    const oldest = heightCache.keys().next().value
+
+    if (oldest === undefined) break
+    heightCache.delete(oldest)
+  }
+}
+
+export function estimateDiagramHeight(source: string): number {
+  const trimmed = source.trim()
+  const lines = trimmed.split(/\r?\n/).filter((line) => line.trim().length > 0)
+  const first = lines[0] ?? ""
+
+  if (
+    /^(?:flowchart|graph)\s+(?:LR|RL)\b/i.test(first) &&
+    lines.length <= 5 &&
+    !/\bsubgraph\b/i.test(trimmed)
+  )
+    return 64
+  return 160
 }
