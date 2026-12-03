@@ -108,6 +108,10 @@ const copyText = computed(() => (props.code ? props.lines.join("\n") : props.tex
   font-size: var(--text-code);
 }
 
+.tool-output.is-code {
+  --card-background-color: var(--bg-surface);
+}
+
 .tool-output-card {
   margin-top: var(--space-2xs);
 }
