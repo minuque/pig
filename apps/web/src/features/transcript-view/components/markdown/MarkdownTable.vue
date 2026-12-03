@@ -1,6 +1,8 @@
 <template>
   <div ref="root" class="md-table">
-    <TableRoot variant="surface" size="s" class="md-table-root"><slot /></TableRoot>
+    <TableRoot ref="inlineTable" variant="surface" size="s" class="md-table-root">
+      <slot />
+    </TableRoot>
 
     <ControlBackdrop class="md-table-tools">
       <Tooltip>
@@ -31,13 +33,16 @@
       :title="previewTitle"
       :meta="previewMeta"
     >
-      <TableRoot variant="ghost" size="m" class="md-table-root is-preview"><slot /></TableRoot>
+      <TableRoot ref="previewTable" variant="ghost" size="m" class="md-table-root is-preview">
+        <slot />
+      </TableRoot>
     </PreviewDialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue"
+import { computed, ref, useTemplateRef, type ComponentPublicInstance } from "vue"
+import { useResizeObserver } from "@vueuse/core"
 import { useI18n } from "@i18n/index.js"
 import { IconButton } from "@pig/ui/button"
 import { TableRoot } from "@pig/ui/table"
@@ -53,6 +58,21 @@ const previewLabel = computed(() => t("transcript.tablePreview"))
 const root = useTemplateRef("root")
 const previewTitle = ref("")
 const previewMeta = ref("")
+const inlineTable = useTemplateRef<ComponentPublicInstance>("inlineTable")
+const previewTable = useTemplateRef<ComponentPublicInstance>("previewTable")
+
+function tableHead(table: ComponentPublicInstance | null): HTMLElement | null {
+  const element = table?.$el as HTMLElement | undefined
+  return element?.querySelector<HTMLElement>('[data-slot="table-header"]') ?? null
+}
+
+function reserveHead([entry]: readonly ResizeObserverEntry[]) {
+  const scroller = entry?.target.closest<HTMLElement>('[data-slot="table-scroll"]')
+  scroller?.style.setProperty("--table-head", `${entry?.borderBoxSize[0]?.blockSize ?? 0}px`)
+}
+
+useResizeObserver(() => tableHead(inlineTable.value), reserveHead)
+useResizeObserver(() => tableHead(previewTable.value), reserveHead)
 
 function openPreview() {
   const table = root.value?.querySelector("table")
@@ -87,16 +107,57 @@ function openPreview() {
   max-width: none;
 }
 
-.md-table-root:not(.is-preview) :deep([data-slot="table-scroll"]) {
-  max-block-size: 60vh;
+.md-table-root :deep([data-slot="table-scroll"]) {
   overflow: auto;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
 }
 
-.md-table-root:not(.is-preview) :deep([data-slot="table-header"] [data-slot="table-cell"]) {
+.md-table-root:not(.is-preview) :deep([data-slot="table-scroll"]) {
+  max-block-size: 60vh;
+}
+
+.md-table-root :deep([data-slot="table-scroll"])::-webkit-scrollbar {
+  width: var(--space-sm);
+  height: var(--space-sm);
+}
+
+.md-table-root :deep([data-slot="table-scroll"])::-webkit-scrollbar-track {
+  margin-top: var(--table-head, 0);
+  background: transparent;
+}
+
+.md-table-root :deep([data-slot="table-scroll"])::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--scrollbar-thumb) padding-box;
+}
+
+.md-table-root :deep([data-slot="table-scroll"])::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.md-table-root :deep([data-slot="table-header"] [data-slot="table-cell"]) {
   position: sticky;
   z-index: var(--z-raise);
   top: 0;
   box-shadow: inset 0 calc(-1 * var(--border-width)) 0 var(--border);
+}
+
+.md-table-root.is-preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.md-table-root.is-preview :deep([data-slot="table-scroll"]) {
+  flex: 1;
+  min-height: 0;
+}
+
+.md-table-root.is-preview :deep([data-slot="table-header"] [data-slot="table-cell"]) {
+  background-color: var(--bg);
 }
 
 .md-table .md-table-tools {
