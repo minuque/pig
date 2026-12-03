@@ -70,42 +70,44 @@
       </div>
     </Card>
 
-    <div v-if="selectedCount > 0" class="bulk-bar">
-      <span class="bulk-count tabular">
-        {{ t("settings.archive.selectedCount", { count: selectedCount }) }}
-      </span>
+    <div class="toolbar-row">
+      <div v-if="selectedCount > 0" class="bulk-bar">
+        <span class="bulk-count tabular">
+          {{ t("settings.archive.selectedCount", { count: selectedCount }) }}
+        </span>
 
-      <div class="bulk-actions">
-        <Button size="s" variant="solid" @click="emit('batchPrimary')">
-          {{
-            tab === "inbox"
-              ? t("settings.archive.batchArchive")
-              : t("settings.archive.batchUnarchive")
-          }}
-        </Button>
+        <div class="bulk-actions">
+          <Button size="s" variant="solid" @click="emit('batchPrimary')">
+            {{
+              tab === "inbox"
+                ? t("settings.archive.batchArchive")
+                : t("settings.archive.batchUnarchive")
+            }}
+          </Button>
 
-        <Button size="s" variant="outline" color="danger" @click="emit('batchDelete')">
-          {{ t("settings.archive.batchDelete") }}
-        </Button>
+          <Button size="s" variant="outline" color="danger" @click="emit('batchDelete')">
+            {{ t("settings.archive.batchDelete") }}
+          </Button>
 
-        <Button size="s" variant="ghost" @click="emit('clearSelection')">
-          {{ t("settings.archive.clearSelection") }}
+          <Button size="s" variant="ghost" @click="emit('clearSelection')">
+            {{ t("settings.archive.clearSelection") }}
+          </Button>
+        </div>
+      </div>
+
+      <div v-else-if="tab === 'inbox' && quickRules.length > 0" class="quick-rules">
+        <Button
+          v-for="item in quickRules"
+          :key="item.rule"
+          variant="outline"
+          size="s"
+          class="quick-chip"
+          :data-active="item.active ? '' : undefined"
+          @click="emit('toggleQuickRule', item.rule)"
+        >
+          {{ item.label }}
         </Button>
       </div>
-    </div>
-
-    <div v-else-if="tab === 'inbox' && quickRules.length > 0" class="quick-rules">
-      <Button
-        v-for="item in quickRules"
-        :key="item.rule"
-        variant="outline"
-        size="s"
-        class="quick-chip"
-        :data-active="item.active ? '' : undefined"
-        @click="emit('toggleQuickRule', item.rule)"
-      >
-        {{ item.label }}
-      </Button>
     </div>
   </div>
 </template>
@@ -201,9 +203,17 @@ function clearQuery(): void {
 }
 
 .tab-count {
+  min-inline-size: 2ch;
   margin-inline-start: var(--space-2xs);
   color: var(--fg-muted);
   font-size: var(--text-meta);
+  text-align: end;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control-md);
 }
 
 .toolbar-filters {

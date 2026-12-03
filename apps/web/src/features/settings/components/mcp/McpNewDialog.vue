@@ -1,6 +1,6 @@
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="new-dialog" max-width="min(88vw, 36rem)">
+    <DialogContent class="new-dialog" align="start" max-width="min(88vw, 36rem)">
       <DialogTitle>{{ t("settings.mcp.newServer") }}</DialogTitle>
 
       <McpServerForm

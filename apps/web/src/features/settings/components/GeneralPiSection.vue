@@ -26,7 +26,7 @@
             @blur="commitProxy"
             @keydown.enter="commitProxy"
           />
-          <p v-if="proxyError" class="field-error">{{ proxyError }}</p>
+          <p class="desc field-error" role="status" aria-live="polite">{{ proxyError ?? "" }}</p>
         </div>
       </CardRow>
     </CardList>

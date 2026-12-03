@@ -46,10 +46,12 @@ defineExpose({ revealRow })
 <style scoped>
 .font-scroller {
   flex: 1 1 auto;
+  block-size: 100%;
   min-block-size: 0;
   padding: var(--space-2xs);
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .font-rows {

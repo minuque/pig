@@ -3,12 +3,13 @@
     <DialogContent
       v-if="file"
       class="asset-dialog"
+      align="start"
       max-width="min(88vw, 48rem)"
       initial-focus="content"
     >
       <div class="asset-head">
         <DialogTitle class="asset-title">{{ file }}</DialogTitle>
-        <DialogDescription v-if="meta" class="asset-meta">{{ meta }}</DialogDescription>
+        <DialogDescription class="asset-meta">{{ meta }}</DialogDescription>
       </div>
 
       <FileTextView
@@ -62,6 +63,7 @@ const open = computed({
 }
 
 .asset-meta {
+  min-block-size: calc(var(--text-meta) * var(--text-meta--line-height));
   margin: 0;
   color: var(--fg-secondary);
   font-size: var(--text-meta);

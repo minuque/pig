@@ -5,10 +5,10 @@
       {{ phase === "error" ? message : t("settings.mcp.loginWaiting") }}
     </p>
 
-    <p v-if="phase === 'running' && progress" class="login-note">{{ progress }}</p>
+    <p class="login-note">{{ phase === "running" && progress ? progress : "" }}</p>
 
     <div class="login-actions">
-      <Link v-if="url" :href="url" target="_blank" rel="noopener noreferrer">
+      <Link v-if="url" class="login-link" :href="url" target="_blank" rel="noopener noreferrer">
         {{ t("settings.mcp.openAuth") }}
       </Link>
 
@@ -91,6 +91,7 @@ onBeforeUnmount(() => controller.abort())
 }
 
 .login-note {
+  min-block-size: calc(var(--text-meta) * var(--text-meta--line-height));
   margin: 0;
   color: var(--fg-secondary);
   font-size: var(--text-meta);
@@ -99,7 +100,11 @@ onBeforeUnmount(() => controller.abort())
 .login-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--space-sm);
+}
+
+.login-link {
+  margin-inline-end: auto;
 }
 </style>

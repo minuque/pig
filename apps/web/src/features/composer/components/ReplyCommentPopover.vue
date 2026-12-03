@@ -32,7 +32,7 @@
           @keydown="onInputKeydown"
         />
 
-        <p role="status" aria-live="polite" class="reply-error" :hidden="!tooLong">
+        <p role="status" aria-live="polite" class="reply-error">
           {{ tooLong ? t("composer.replyCommentTooLong", { max: REPLY_COMMENT_MAX }) : "" }}
         </p>
 
@@ -231,6 +231,7 @@ function onOpenChange(nextOpen: boolean, details: ChangeDetails<PopoverOpenChang
 }
 
 .reply-error {
+  min-block-size: calc(var(--text-meta) * var(--text-meta--line-height));
   margin: 0;
   color: var(--danger-text);
   font-size: var(--text-meta);

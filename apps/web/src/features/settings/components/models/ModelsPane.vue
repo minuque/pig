@@ -1,8 +1,22 @@
 <template>
   <section class="pane">
-    <p v-if="loading && !providers.length" class="pane-state">
-      {{ t("settings.models.loading") }}
-    </p>
+    <div
+      v-if="loading && !providers.length"
+      class="split"
+      aria-busy="true"
+      :aria-label="t('settings.models.loading')"
+    >
+      <div class="rail-skeleton" aria-hidden="true">
+        <Skeleton loading width="100%" height="2rem" />
+        <Skeleton v-for="n in 6" :key="n" loading width="100%" height="2.25rem" />
+      </div>
+
+      <div class="inspector-skeleton" aria-hidden="true">
+        <Skeleton loading width="10rem" height="2rem" />
+        <Skeleton loading width="100%" height="5rem" />
+        <Skeleton loading width="100%" height="10rem" />
+      </div>
+    </div>
 
     <EmptyState
       v-else-if="error && !providers.length"
@@ -23,12 +37,14 @@
       />
 
       <div class="inspector">
-        <Banner v-if="error" color="danger" variant="surface" size="s" class="pane-error">
-          <div class="pane-error-body">
-            <span>{{ error }}</span>
-            <RetryButton size="s" :action="refresh" />
-          </div>
-        </Banner>
+        <div v-if="error" class="pane-banners">
+          <Banner color="danger" variant="surface" size="s" class="pane-error">
+            <div class="pane-error-body">
+              <span>{{ error }}</span>
+              <RetryButton size="s" :action="refresh" />
+            </div>
+          </Banner>
+        </div>
 
         <CustomProviderForm v-if="creating" @saved="onCreated" @cancel="creating = false" />
 
@@ -68,6 +84,7 @@ import { useProviders } from "@features/settings/hooks/use-providers.js"
 import { useI18n } from "@i18n/index.js"
 import { Banner } from "@pig/ui/banner"
 import { EmptyState } from "@pig/ui/empty-state"
+import { Skeleton } from "@pig/ui/skeleton"
 
 const props = defineProps<{ refreshModels?: (() => Promise<void>) | undefined }>()
 const { providers, compactionDefaults, loading, error, selected, select, refresh, refreshCatalog } =
@@ -134,6 +151,7 @@ async function onDeleted() {
 }
 
 .inspector {
+  position: relative;
   display: flex;
   min-height: 0;
   flex-direction: column;
@@ -149,16 +167,25 @@ async function onDeleted() {
   scrollbar-color: var(--scrollbar-color) transparent;
 }
 
-.pane-state {
-  margin: 0;
-  padding-block: var(--space-xl);
-  color: var(--fg-secondary);
-  font-size: var(--text-meta);
-  text-align: center;
+.rail-skeleton,
+.inspector-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.pane-banners {
+  position: absolute;
+  inset-block-start: var(--space-xs);
+  inset-inline: 0 var(--space-2xs);
+  z-index: var(--z-sticky);
+  pointer-events: none;
 }
 
 .pane-error {
-  margin-block-end: var(--space-sm);
+  margin: 0;
+  pointer-events: auto;
+  box-shadow: var(--float-shadow);
 }
 
 .pane-error-body {

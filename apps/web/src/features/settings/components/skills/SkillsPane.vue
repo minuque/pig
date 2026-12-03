@@ -24,9 +24,11 @@
       <template #actions><RetryButton :action="state.refresh" /></template>
     </EmptyState>
 
-    <Banner v-else-if="state.error.value && !expanded" color="danger" size="s">
-      {{ state.error.value }}
-    </Banner>
+    <div v-else-if="state.error.value && !expanded" class="pane-banners">
+      <Banner class="pane-banner" color="danger" size="s">
+        {{ state.error.value }}
+      </Banner>
+    </div>
 
     <section v-for="group in groups" :key="group.dir" class="skill-group">
       <h3 class="group-path">{{ group.dir }}</h3>
@@ -231,11 +233,28 @@ onUnmounted(() => {
 
 <style scoped>
 .pane {
+  position: relative;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
   gap: var(--space-lg);
   padding-block-end: var(--space-md);
+}
+
+.pane-banners {
+  position: absolute;
+  inset-block-start: var(--space-xs);
+  inset-inline: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  pointer-events: none;
+}
+
+.pane-banner {
+  pointer-events: auto;
+  box-shadow: var(--float-shadow);
 }
 
 .skill-group {

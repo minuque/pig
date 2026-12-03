@@ -1,6 +1,6 @@
 <template>
-  <div class="file-text">
-    <div v-if="loading" class="asset-state">
+  <div class="file-text" :data-loading="loading || undefined">
+    <div v-if="loading && !asset" class="asset-state">
       <Spinner size="s" :label="t('settings.skills.assetLoading')" />
       <span>{{ t("settings.skills.assetLoading") }}</span>
     </div>
@@ -102,11 +102,11 @@ watch(
   async ([, file]) => {
     const id = ++seq
 
-    asset.value = undefined
     loadError.value = undefined
-    tokens.value = []
 
     if (!file) {
+      asset.value = undefined
+      tokens.value = []
       loading.value = false
       return
     }
@@ -169,6 +169,10 @@ watch(meta, (value) => emit("meta", value), { immediate: true })
   align-items: center;
   gap: var(--space-xs);
   padding-block: var(--space-md);
+}
+
+.file-text[data-loading] :is(.asset-markdown, .asset-code) {
+  opacity: 0.65;
 }
 
 .asset-markdown,

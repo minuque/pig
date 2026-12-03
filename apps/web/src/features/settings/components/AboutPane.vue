@@ -14,7 +14,11 @@
                 <Badge color="neutral">Beta</Badge>
               </div>
 
-              <p v-if="status" class="desc" :data-error="phase === 'error' || undefined">
+              <p
+                v-if="supported || status"
+                class="desc about-status"
+                :data-error="phase === 'error' || undefined"
+              >
                 {{ status }}
               </p>
             </div>
@@ -24,6 +28,7 @@
             v-if="supported"
             type="button"
             size="m"
+            class="update-action"
             :variant="phase === 'ready' ? 'solid' : 'secondary'"
             :color="phase === 'ready' ? 'accent' : 'neutral'"
             :disabled="busy"
@@ -164,6 +169,15 @@ function act() {
 
 .desc[data-error] {
   color: var(--danger-text);
+}
+
+.about-status {
+  min-block-size: 1lh;
+}
+
+.update-action {
+  min-inline-size: 8.5rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .links {

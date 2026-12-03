@@ -449,6 +449,9 @@ const codeSizeLabel = computed(() => `${codeSize.value}px`)
 .font-list {
   display: flex;
   flex-direction: column;
+  inline-size: 16rem;
+  max-inline-size: var(--popup-available-width, 100%);
+  block-size: min(240px, 40svh);
   padding: 0;
 }
 </style>

@@ -208,8 +208,6 @@
       </CollapsibleContent>
     </Collapsible>
 
-    <Banner v-if="saveError" color="danger" variant="surface" size="s">{{ saveError }}</Banner>
-
     <div class="form-footer">
       <Button type="button" size="s" variant="outline" @click="emit('cancel')">
         {{ t("common.cancel") }}
@@ -225,6 +223,8 @@
         {{ t("common.save") }}
       </Button>
     </div>
+
+    <Banner v-if="saveError" color="danger" variant="surface" size="s">{{ saveError }}</Banner>
   </form>
 </template>
 

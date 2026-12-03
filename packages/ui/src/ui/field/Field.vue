@@ -36,6 +36,7 @@ defineOptions({ inheritAttrs: false })
 }
 
 :where([data-slot="field-error"]) {
+  min-block-size: calc(var(--text-meta) * var(--text-meta--line-height));
   margin: 0;
   color: var(--danger-text);
   font-size: var(--text-meta);

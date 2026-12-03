@@ -1,6 +1,6 @@
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="new-dialog">
+    <DialogContent class="new-dialog" align="start">
       <DialogTitle>{{ t("settings.skills.newSkillTitle") }}</DialogTitle>
 
       <form class="new-form" @submit.prevent="submit">
@@ -29,10 +29,6 @@
 
         <p class="form-note">{{ t("settings.skills.writeTo", { path: target }) }}</p>
 
-        <Banner v-if="createError" color="danger" variant="surface" size="s">
-          {{ createError }}
-        </Banner>
-
         <div class="form-footer">
           <DialogClose>
             <template #render="{ props: part }">
@@ -51,6 +47,10 @@
             {{ t("settings.skills.create") }}
           </Button>
         </div>
+
+        <Banner v-if="createError" color="danger" variant="surface" size="s">
+          {{ createError }}
+        </Banner>
       </form>
     </DialogContent>
   </Dialog>

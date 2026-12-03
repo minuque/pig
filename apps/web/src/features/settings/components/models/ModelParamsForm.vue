@@ -147,7 +147,18 @@
       </CollapsibleContent>
     </Collapsible>
 
+    <div class="actions">
+      <Button class="restore-params" size="s" variant="ghost" :disabled="saving" @click="restore">
+        {{ t("settings.models.restoreDefaults") }}
+      </Button>
+
+      <Button size="s" :loading="saving" @click="save">
+        {{ t("settings.models.saveParams") }}
+      </Button>
+    </div>
+
     <p v-if="invalid.length" class="error">{{ t("settings.models.paramInvalid") }}</p>
+
     <Banner
       v-if="error"
       color="danger"
@@ -158,16 +169,6 @@
     >
       {{ error }}
     </Banner>
-
-    <div class="actions">
-      <Button class="restore-params" size="s" variant="ghost" :disabled="saving" @click="restore">
-        {{ t("settings.models.restoreDefaults") }}
-      </Button>
-
-      <Button size="s" :loading="saving" @click="save">
-        {{ t("settings.models.saveParams") }}
-      </Button>
-    </div>
   </div>
 </template>
 

@@ -67,10 +67,10 @@
 
         <div class="panel-actions">
           <Button
-            v-if="server.enabled"
             type="button"
             size="s"
             variant="outline"
+            :disabled="!server.enabled"
             :loading="state.probing.value"
             @click="state.probe()"
           >
@@ -332,6 +332,7 @@ async function onSignedIn() {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs);
+  min-block-size: var(--control-sm);
 }
 
 .panel-actions {

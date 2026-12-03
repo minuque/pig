@@ -170,6 +170,7 @@ watch(
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  container-type: inline-size;
   overflow: hidden;
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-card);
@@ -202,6 +203,26 @@ watch(
   font-size: var(--text-meta);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
+}
+
+.table-head-row > [role="columnheader"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (max-width: 560px) {
+  .table-grid {
+    grid-template-columns: 2rem minmax(0, 1fr) 4.25rem;
+  }
+
+  .table-grid > :nth-child(3),
+  .table-grid > :nth-child(4),
+  .table-grid > :nth-child(5),
+  .table-grid > :nth-child(6) {
+    display: none;
+  }
 }
 
 .table-body {

@@ -22,7 +22,7 @@
         @blur="emit('commit')"
         @keydown.enter="emit('commit')"
       />
-      <p v-if="error" class="field-error">{{ error }}</p>
+      <p class="field-error" role="status" aria-live="polite">{{ error ?? "" }}</p>
     </div>
   </CardRow>
 </template>

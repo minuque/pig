@@ -11,7 +11,7 @@
       @add="creating = true"
     >
       <template #actions>
-        <Tooltip v-if="state.view.value?.servers.length">
+        <Tooltip>
           <TooltipTrigger>
             <template #render="{ props: part }">
               <IconButton
@@ -20,6 +20,7 @@
                 size="m"
                 variant="outline"
                 color="neutral"
+                :disabled="!state.view.value?.servers.length"
                 :loading="state.probing.value"
                 :aria-label="t('settings.mcp.probeAll')"
                 @click="state.probe()"
@@ -63,19 +64,28 @@
       <template #actions><RetryButton :action="state.refresh" /></template>
     </EmptyState>
 
-    <Banner
-      v-else-if="state.error.value"
-      color="danger"
-      size="s"
-      dismissible
-      @close="state.error.value = undefined"
-    >
-      {{ state.error.value }}
-    </Banner>
+    <div v-if="(state.error.value && state.view.value) || state.note.value" class="pane-banners">
+      <Banner
+        v-if="state.error.value && state.view.value"
+        class="pane-banner"
+        color="danger"
+        size="s"
+        dismissible
+        @close="state.error.value = undefined"
+      >
+        {{ state.error.value }}
+      </Banner>
 
-    <Banner v-if="state.note.value" color="warning" variant="surface" size="s">
-      {{ state.note.value }}
-    </Banner>
+      <Banner
+        v-if="state.note.value"
+        class="pane-banner"
+        color="warning"
+        variant="surface"
+        size="s"
+      >
+        {{ state.note.value }}
+      </Banner>
+    </div>
 
     <section v-if="servers.length || invalid.length" class="mcp-group">
       <h3 class="group-path">{{ state.view.value?.file }}</h3>
@@ -251,11 +261,28 @@ onUnmounted(() => {
 
 <style scoped>
 .pane {
+  position: relative;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
   gap: var(--space-lg);
   padding-block-end: var(--space-md);
+}
+
+.pane-banners {
+  position: absolute;
+  inset-block-start: var(--space-xs);
+  inset-inline: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  pointer-events: none;
+}
+
+.pane-banner {
+  pointer-events: auto;
+  box-shadow: var(--float-shadow);
 }
 
 .mcp-group {

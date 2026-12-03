@@ -29,7 +29,7 @@
       </label>
     </div>
 
-    <p v-if="errorText" class="field-error">{{ errorText }}</p>
+    <p class="field-error" role="status" aria-live="polite">{{ errorText ?? "" }}</p>
   </CardRow>
 </template>
 

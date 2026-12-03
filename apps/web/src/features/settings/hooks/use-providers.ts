@@ -20,7 +20,7 @@ export function useProviders() {
     reserveTokens: 16_384,
     keepRecentTokens: 20_000,
   })
-  const loading = ref(false)
+  const loading = ref(true)
   const error = ref<string>()
   const selectedId = ref<string>()
   const selected = computed(() => providers.value.find((item) => item.id === selectedId.value))

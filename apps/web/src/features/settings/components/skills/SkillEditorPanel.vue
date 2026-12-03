@@ -32,6 +32,91 @@
       </Button>
     </div>
 
+    <template v-if="loaded">
+      <form v-if="tab === 'edit' && !readonly" class="editor-form" @submit.prevent="save">
+        <Field>
+          <FieldLabel>{{ t("settings.skills.name") }}</FieldLabel>
+          <TextFieldRoot v-model="doc.name" size="s" class="mono" placeholder="my-skill" />
+        </Field>
+
+        <Field>
+          <div class="label-row">
+            <FieldLabel>{{ t("settings.skills.whenToUse") }}</FieldLabel>
+            <SettingTip :text="t('settings.skills.whenToUseTip')" />
+          </div>
+
+          <Textarea
+            v-model="doc.description"
+            size="s"
+            rows="2"
+            auto-resize
+            class="when-input"
+            :invalid="check.error === 'description'"
+          />
+        </Field>
+
+        <div class="switch-row">
+          <span class="label-row">
+            {{ t("settings.skills.disableModelInvocation") }}
+            <SettingTip :text="t('settings.skills.manualOnlyTip')" />
+          </span>
+
+          <Switch
+            v-model="doc.disableModelInvocation"
+            size="s"
+            :aria-label="t('settings.skills.disableModelInvocation')"
+          />
+        </div>
+
+        <Field>
+          <FieldLabel>{{ t("settings.skills.markdownBody") }}</FieldLabel>
+
+          <Textarea
+            v-model="doc.body"
+            size="s"
+            class="skill-source"
+            spellcheck="false"
+            :invalid="Boolean(invalid)"
+          />
+        </Field>
+
+        <div class="editor-footer">
+          <Button type="button" size="s" variant="outline" :disabled="!dirty" @click="discard">
+            {{ t("settings.skills.discard") }}
+          </Button>
+
+          <Button
+            type="submit"
+            size="s"
+            variant="secondary"
+            color="accent"
+            :disabled="!dirty || Boolean(check.error)"
+            :loading="saving"
+          >
+            {{ t("common.save") }}
+          </Button>
+        </div>
+
+        <p v-if="check.error" class="source-error">{{ t(errorKey) }}</p>
+
+        <div v-else-if="invalid" class="source-error">
+          {{ t("settings.skills.yamlInvalid") }}
+          <pre class="source-reason">{{ invalid }}</pre>
+        </div>
+
+        <p v-else-if="check.warning" class="source-warning">
+          {{ t("settings.skills.nameWarning") }}
+        </p>
+      </form>
+
+      <SkillPreview v-else :state="state" :path="path" :body="doc.body" :files="files" />
+    </template>
+
+    <div v-else class="editor-skeleton" aria-hidden="true">
+      <Skeleton loading width="100%" height="2.25rem" />
+      <Skeleton loading width="100%" height="14rem" />
+    </div>
+
     <Banner
       v-if="readError || state.error.value"
       color="danger"
@@ -41,82 +126,6 @@
     >
       {{ readError || state.error.value }}
     </Banner>
-
-    <form v-if="tab === 'edit' && !readonly" class="editor-form" @submit.prevent="save">
-      <Field>
-        <FieldLabel>{{ t("settings.skills.name") }}</FieldLabel>
-        <TextFieldRoot v-model="doc.name" size="s" class="mono" placeholder="my-skill" />
-      </Field>
-
-      <Field>
-        <div class="label-row">
-          <FieldLabel>{{ t("settings.skills.whenToUse") }}</FieldLabel>
-          <SettingTip :text="t('settings.skills.whenToUseTip')" />
-        </div>
-
-        <Textarea
-          v-model="doc.description"
-          size="s"
-          rows="2"
-          auto-resize
-          class="when-input"
-          :invalid="check.error === 'description'"
-        />
-      </Field>
-
-      <div class="switch-row">
-        <span class="label-row">
-          {{ t("settings.skills.disableModelInvocation") }}
-          <SettingTip :text="t('settings.skills.manualOnlyTip')" />
-        </span>
-
-        <Switch
-          v-model="doc.disableModelInvocation"
-          size="s"
-          :aria-label="t('settings.skills.disableModelInvocation')"
-        />
-      </div>
-
-      <Field>
-        <FieldLabel>{{ t("settings.skills.markdownBody") }}</FieldLabel>
-
-        <Textarea
-          v-model="doc.body"
-          size="s"
-          class="skill-source"
-          spellcheck="false"
-          :invalid="Boolean(invalid)"
-        />
-      </Field>
-
-      <p v-if="check.error" class="source-error">{{ t(errorKey) }}</p>
-
-      <div v-else-if="invalid" class="source-error">
-        {{ t("settings.skills.yamlInvalid") }}
-        <pre class="source-reason">{{ invalid }}</pre>
-      </div>
-
-      <p v-else-if="check.warning" class="source-warning">{{ t("settings.skills.nameWarning") }}</p>
-
-      <div class="editor-footer">
-        <Button type="button" size="s" variant="outline" :disabled="!dirty" @click="discard">
-          {{ t("settings.skills.discard") }}
-        </Button>
-
-        <Button
-          type="submit"
-          size="s"
-          variant="secondary"
-          color="accent"
-          :disabled="!dirty || Boolean(check.error)"
-          :loading="saving"
-        >
-          {{ t("common.save") }}
-        </Button>
-      </div>
-    </form>
-
-    <SkillPreview v-else :state="state" :path="path" :body="doc.body" :files="files" />
 
     <AlertDialog v-model:open="confirming">
       <AlertDialogContent>
@@ -169,6 +178,7 @@ import {
 import { Banner } from "@pig/ui/banner"
 import { Button } from "@pig/ui/button"
 import { Field, FieldLabel } from "@pig/ui/field"
+import { Skeleton } from "@pig/ui/skeleton"
 import { Switch } from "@pig/ui/switch"
 import { TabsList, TabsRoot, TabsTrigger } from "@pig/ui/tabs"
 import { TextFieldRoot } from "@pig/ui/text-field"
@@ -191,6 +201,7 @@ const saving = ref(false)
 const confirming = ref(false)
 const invalid = ref<string>()
 const readError = ref<string>()
+const loaded = ref(false)
 const assembled = computed(() => serializeSkillDocument(doc.value))
 const baseline = computed(() => serializeSkillDocument(parseSkillDocument(savedRaw.value)))
 const dirty = computed(() => assembled.value !== baseline.value)
@@ -213,6 +224,8 @@ onMounted(async () => {
     files.value = file.files
   } catch (cause) {
     readError.value = errorMessage(cause)
+  } finally {
+    loaded.value = true
   }
 })
 
@@ -256,7 +269,8 @@ async function remove() {
 
 <style scoped>
 .skill-editor,
-.editor-form {
+.editor-form,
+.editor-skeleton {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);

@@ -1,6 +1,6 @@
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="import-dialog">
+    <DialogContent class="import-dialog" align="start">
       <span class="import-head">
         <DialogTitle>{{ t("settings.mcp.importJson") }}</DialogTitle>
         <SettingTip :text="t('settings.mcp.import.hint')" />
@@ -33,8 +33,6 @@
         </li>
       </ul>
 
-      <p v-for="message in errors" :key="message" class="import-error">{{ message }}</p>
-
       <div class="import-footer">
         <DialogClose>
           <template #render="{ props: part }">
@@ -52,6 +50,8 @@
           }}
         </Button>
       </div>
+
+      <p v-for="message in errors" :key="message" class="import-error">{{ message }}</p>
     </DialogContent>
   </Dialog>
 </template>

@@ -98,18 +98,6 @@
           />
         </Field>
       </div>
-
-      <p v-if="errorField" class="error">{{ t("settings.models.required") }}</p>
-      <Banner
-        v-if="actionError"
-        color="danger"
-        size="s"
-        dismissible
-        class="action-error"
-        @close="actionError = undefined"
-      >
-        {{ actionError }}
-      </Banner>
     </section>
 
     <CustomProviderAdvanced :model-value="draft" />
@@ -156,6 +144,19 @@
 
       <Button size="s" :loading="saving" @click="save">{{ t("common.save") }}</Button>
     </div>
+
+    <p v-if="errorField" class="error">{{ t("settings.models.required") }}</p>
+
+    <Banner
+      v-if="actionError"
+      color="danger"
+      size="s"
+      dismissible
+      class="action-error"
+      @close="actionError = undefined"
+    >
+      {{ actionError }}
+    </Banner>
 
     <AlertDialog v-model:open="confirmDelete">
       <AlertDialogContent class="delete-dialog">

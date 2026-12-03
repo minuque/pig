@@ -127,16 +127,6 @@
         </CardRow>
       </CardList>
 
-      <Transition name="panel-reveal">
-        <ProviderLoginPanel
-          v-if="loginState.phase !== 'idle'"
-          :state="loginState"
-          :kind="loginKind"
-          @answer="answerLogin"
-          @cancel="resetLogin"
-        />
-      </Transition>
-
       <div class="actions">
         <span class="btnrow">
           <Button
@@ -189,6 +179,16 @@
           </Button>
         </span>
       </div>
+
+      <Transition name="panel-reveal">
+        <ProviderLoginPanel
+          v-if="loginState.phase !== 'idle'"
+          :state="loginState"
+          :kind="loginKind"
+          @answer="answerLogin"
+          @cancel="resetLogin"
+        />
+      </Transition>
     </section>
 
     <section v-if="provider.status.configured" class="detail-sec">
