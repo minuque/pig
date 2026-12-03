@@ -280,11 +280,9 @@ function warm() {
 
 .tool-row-time {
   flex: none;
-  min-inline-size: 4ch;
   color: var(--fg-secondary);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
-  text-align: end;
 }
 
 .tool-row-range {

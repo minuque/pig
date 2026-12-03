@@ -1,7 +1,7 @@
 <template>
   <div v-if="!row.steps.length" class="tool-run tool-run-status">
     <div class="tool-run-head" data-testid="turn-status">
-      <span class="tool-run-summary is-static" :class="{ 'is-live': Boolean(status) }">
+      <span class="tool-run-summary is-static">
         <RollText :text="labelText" :live="labelLive" />
         <template v-if="status?.count">
           <NumberPop :value="status.count.value" />
@@ -26,12 +26,7 @@
         <div class="tool-run-head" :data-testid="status ? 'turn-status' : undefined">
           <CollapsibleTrigger>
             <template #render="{ props: part }">
-              <button
-                v-bind="part"
-                type="button"
-                class="tool-run-summary"
-                :class="{ 'is-live': Boolean(status) }"
-              >
+              <button v-bind="part" type="button" class="tool-run-summary">
                 <RollText v-if="status" :text="labelText" :live="labelLive" />
                 <span v-else class="tool-run-label">{{ settledLabel }}</span>
                 <template v-if="status?.count">
@@ -251,11 +246,6 @@ function tokensLabel(tokens: number) {
   flex: none;
   color: var(--fg-secondary);
   font-variant-numeric: tabular-nums;
-}
-
-.tool-run-summary.is-live .tool-run-time {
-  min-inline-size: 4ch;
-  text-align: end;
 }
 
 .added {
