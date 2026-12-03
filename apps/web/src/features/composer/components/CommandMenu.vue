@@ -139,6 +139,10 @@ function rowLanguage(name: string): string {
   transition: background var(--duration-fast) var(--ease-out);
 }
 
+.command-row + .command-row {
+  margin-top: var(--menu-item-gap);
+}
+
 .command-row[data-highlighted] {
   background: var(--bg-hover);
 }

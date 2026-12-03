@@ -132,7 +132,8 @@
   padding: var(--space-2xs);
 }
 
-:where([data-menu-viewport]) > * + * {
+:where([data-menu-viewport]) > * + *,
+:where([data-menu-item]) + :where([data-menu-item]) {
   margin-block-start: var(--menu-item-gap);
 }
 

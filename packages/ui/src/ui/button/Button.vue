@@ -1,6 +1,9 @@
 <template>
   <ButtonPrimitive
-    v-bind="{ ...$attrs, ...(props.onClick && { onClick: chainClick(props.onClick) }) }"
+    v-bind="{
+      ...$attrs,
+      ...(props.onClick && { onClick: chainClick(props.onClick) }),
+    }"
     data-button
     :data-size="size"
     :data-variant="variant"
@@ -107,7 +110,7 @@ const tone = computed(() => props.color ?? (props.variant === "solid" ? "accent"
   font-size: var(--text-meta);
   line-height: var(--text-meta--line-height);
   gap: calc(var(--spacing) * 1.5);
-  padding-inline: calc(var(--spacing) * 2.5 - var(--border-width));
+  padding-inline: calc(var(--spacing) * 2 - var(--border-width));
 }
 
 :where([data-button]:not([data-icon-button])[data-size="m"]) {

@@ -102,7 +102,7 @@
   --accent-solid: #5e6ad2;
   --accent-solid-hover: #4c56b8;
   --accent-text: #3a5bc7;
-  --bg-hover: color-mix(in srgb, var(--fg-base) 6%, transparent);
+  --bg-hover: color-mix(in srgb, var(--accent-solid) 6%, transparent);
   --bg-selected: color-mix(in srgb, var(--accent-solid) 11%, transparent);
   --bg-muted: color-mix(in srgb, var(--fg-base) 5%, transparent);
   --bg-emphasis: color-mix(in srgb, var(--fg-base) 12%, transparent);
@@ -306,7 +306,7 @@ html.dark {
   --accent-solid: #5e6ad2;
   --accent-solid-hover: #6b77dc;
   --accent-text: #9eb1ff;
-  --bg-hover: color-mix(in srgb, var(--white) 6%, transparent);
+  --bg-hover: color-mix(in srgb, var(--accent-solid) 10%, transparent);
   --bg-selected: color-mix(in srgb, var(--accent-solid) 20%, transparent);
   --scrollbar-color: color-mix(in oklab, var(--bg), white 12%);
 
