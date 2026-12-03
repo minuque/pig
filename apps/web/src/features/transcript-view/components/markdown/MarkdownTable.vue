@@ -89,6 +89,10 @@ function openPreview() {
   background-color: var(--bg-surface);
 }
 
+.md-table-frame :deep(.split-table-head [data-slot="table-cell"]) {
+  border-block-end: 0;
+}
+
 .md-table-frame :deep(.split-table-body [data-slot="table-scroll"]) {
   max-height: 60vh;
 }
