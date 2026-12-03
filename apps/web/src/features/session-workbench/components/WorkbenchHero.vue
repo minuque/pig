@@ -103,6 +103,7 @@ const suffix = computed(() => t(workspaceId.value ? "hero.askSuffix" : "hero.pic
   align-items: center;
   justify-content: center;
   min-width: 0;
+  min-block-size: 4.5rem;
 }
 
 .hero-title {

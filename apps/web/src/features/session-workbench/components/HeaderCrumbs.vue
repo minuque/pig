@@ -19,22 +19,22 @@
       <li v-if="cwdLabel" class="crumb-separator" aria-hidden="true">/</li>
 
       <li class="crumb-current">
-        <span ref="sizer" class="crumb-title crumb-sizer" aria-hidden="true">
-          {{ sizerText }}
-        </span>
+        <span class="crumb-field">
+          <span class="crumb-title crumb-sizer" aria-hidden="true">{{ sizerText }}</span>
 
-        <input
-          ref="titleInput"
-          v-model="draft"
-          class="crumb-title crumb-input"
-          :style="{ width: titleWidth }"
-          :aria-label="t('session.rename')"
-          spellcheck="false"
-          @focus="onFocus"
-          @keydown.enter.prevent="commit"
-          @keydown.escape.prevent="cancel"
-          @blur="commit"
-        />
+          <input
+            ref="titleInput"
+            v-model="draft"
+            size="1"
+            class="crumb-title crumb-input"
+            :aria-label="t('session.rename')"
+            spellcheck="false"
+            @focus="onFocus"
+            @keydown.enter.prevent="commit"
+            @keydown.escape.prevent="cancel"
+            @blur="commit"
+          />
+        </span>
 
         <DropdownMenu v-if="currentId" :modal="false">
           <DropdownMenuTrigger>
@@ -80,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from "vue"
+import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from "vue"
 import { useI18n } from "@i18n/index.js"
 import {
   DropdownMenu,
@@ -119,39 +119,20 @@ const isPinned = computed(() => (currentId.value ? pinnedIds.value.has(currentId
 const title = computed(() => {
   if (!sessionId.value) return ""
   const meta = listedSessions.value.find((session) => session.id === sessionId.value)
-  return meta ? sessionTitle(meta) : projection.value?.name?.trim() || untitledSession()
+
+  if (meta) return sessionTitle(meta)
+
+  if (!projection.value) return ""
+  return projection.value.name?.trim() || untitledSession()
 })
 const cwdLabel = computed(() => (sessionCwd.value ? workspaceName(sessionCwd.value) : ""))
 const titleInput = useTemplateRef("titleInput")
 const draft = ref("")
 const dirty = shallowRef(false)
 const deleteOpen = shallowRef(false)
-const sizer = useTemplateRef("sizer")
-const sizerWidth = ref(0)
 const sizerText = computed(() =>
   draft.value || title.value ? `${draft.value || title.value} ` : "",
 )
-const titleWidth = computed(() => (sizerWidth.value > 0 ? `${sizerWidth.value}px` : undefined))
-const measureSizer = () => {
-  sizerWidth.value = sizer.value?.getBoundingClientRect().width ?? 0
-}
-let sizerObserver: ResizeObserver | undefined
-
-watch(
-  sizer,
-  (el) => {
-    sizerObserver?.disconnect()
-    sizerObserver = undefined
-    sizerWidth.value = el?.getBoundingClientRect().width ?? 0
-
-    if (!el || typeof ResizeObserver === "undefined") return
-    sizerObserver = new ResizeObserver(measureSizer)
-    sizerObserver.observe(el)
-  },
-  { flush: "post" },
-)
-
-onBeforeUnmount(() => sizerObserver?.disconnect())
 
 watch(
   title,
@@ -285,8 +266,17 @@ function confirmDelete(): void {
   white-space: nowrap;
 }
 
+.crumb-field {
+  display: inline-grid;
+  grid-template-columns: minmax(0, auto);
+  align-items: center;
+  flex: 0 1 auto;
+  max-width: min(30em, 100%);
+  min-width: 0;
+}
+
 .crumb-sizer {
-  position: absolute;
+  grid-area: 1 / 1;
   visibility: hidden;
   width: auto;
   height: auto;
@@ -296,8 +286,8 @@ function confirmDelete(): void {
 }
 
 .crumb-input {
-  flex: 0 1 auto;
-  max-width: min(30em, 100%);
+  grid-area: 1 / 1;
+  width: 100%;
   min-width: 0;
   border-radius: var(--radius-control);
   outline: none;

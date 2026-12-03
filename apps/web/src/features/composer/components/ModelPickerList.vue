@@ -73,8 +73,9 @@ function isCurrent(provider: string, id: string): boolean {
 <style scoped>
 .groups {
   flex: 0 1 auto;
+  block-size: min(240px, 40svh);
   min-height: 80px;
-  max-height: min(240px, 40vh);
+  max-height: min(240px, 40svh);
   padding: var(--space-2xs);
   overflow-y: auto;
   overscroll-behavior: contain;

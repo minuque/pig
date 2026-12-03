@@ -28,7 +28,7 @@
   --chart-conversation: var(--hue-orange);
   --chart-other: #bbbbbb;
   --composer-field-max: 208px;
-  --composer-reserve: 7rem;
+  --composer-reserve: 7.75rem;
   /* 外部：色相取自 @pierre/vscode-icons 调色板，浅色 600 档、深色 400 档 */
   --language-gray: #6c6c71;
   --language-red: #d52c36;

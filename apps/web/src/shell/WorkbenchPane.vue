@@ -1,9 +1,6 @@
 <template>
   <section ref="root" class="workbench-pane">
-    <WorkbenchHeader
-      :class="{ 'is-overlay': session.welcome.value }"
-      :rail="!session.welcome.value"
-    />
+    <WorkbenchHeader :rail="!session.welcome.value" />
 
     <PaneBody :current="host.view.value" @step="host.stepView">
       <template #chat><SessionWorkbench /></template>

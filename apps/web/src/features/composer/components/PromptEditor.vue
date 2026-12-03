@@ -303,6 +303,9 @@ defineExpose({
 
 .field-wrap {
   position: relative;
+  min-height: 2lh;
+  font-size: var(--text-body);
+  line-height: 1.625;
 }
 
 .field-placeholder {

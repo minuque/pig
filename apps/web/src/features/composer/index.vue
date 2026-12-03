@@ -71,7 +71,9 @@
           :locked="switchLocked || disabled"
         >
           <template #trailing>
-            <ContextRing v-if="usage" :usage="usage" />
+            <span v-if="sessionId" class="ring-slot">
+              <ContextRing v-if="usage" :usage="usage" />
+            </span>
           </template>
         </ModelPicker>
       </template>
@@ -289,6 +291,15 @@ watch(previewOpen, (open, previous) => {
   margin-inline: auto;
   padding: 0;
   background: transparent;
+}
+
+.ring-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
 }
 
 .prompt[data-mention-over] :deep(.composer-card) {

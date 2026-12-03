@@ -11,12 +11,14 @@
           :disabled="disabled"
           :aria-label="t('composer.selectModel', { model: triggerText })"
         >
-          <VendorMark
-            v-if="current.vendor"
-            :vendor="current.vendor.id"
-            :name="current.vendor.name"
-            :size="16"
-          />
+          <span class="selector-icon" aria-hidden="true">
+            <VendorMark
+              v-if="current.vendor"
+              :vendor="current.vendor.id"
+              :name="current.vendor.name"
+              :size="16"
+            />
+          </span>
 
           <span class="selector-labels">
             <span class="selector-name">{{ label }}</span>
@@ -85,11 +87,29 @@ const triggerText = computed(() =>
 <style scoped>
 .selector[data-button] {
   min-width: 0;
+  min-inline-size: 9rem;
   flex-shrink: 1;
+  justify-content: flex-end;
   margin: 0;
   gap: var(--space-xs);
   color: var(--fg);
   font-size: var(--text-body);
+}
+
+@container (max-width: 360px) {
+  .selector[data-button] {
+    min-inline-size: 0;
+    justify-content: flex-start;
+  }
+}
+
+.selector-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
 }
 
 .selector[data-button]:not(:disabled):hover {

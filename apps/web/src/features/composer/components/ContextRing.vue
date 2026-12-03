@@ -11,6 +11,8 @@
           <svg
             class="context-ring"
             :data-severity="severity"
+            width="16"
+            height="16"
             viewBox="0 0 16 16"
             aria-hidden="true"
           >
@@ -248,7 +250,9 @@ const share = (tokens: number) =>
 }
 
 .legend-share {
+  min-inline-size: 5ch;
   color: var(--fg-muted);
+  text-align: end;
 }
 
 .legend-tokens {

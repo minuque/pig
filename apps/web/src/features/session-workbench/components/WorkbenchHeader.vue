@@ -29,9 +29,9 @@
     <ViewIsland v-if="rail && sessionId" />
 
     <span class="header-end">
-      <NotificationBell />
-
       <RailToggle v-if="rail" />
+
+      <NotificationBell />
     </span>
   </header>
 </template>
@@ -73,17 +73,16 @@ const { sessionId } = useSession()
   color: var(--fg);
 }
 
-.workbench-header.is-overlay {
-  position: absolute;
-  inset: 0 0 auto;
-}
-
 .header-toggle {
   overflow: hidden;
   transition:
     width var(--duration-normal) var(--ease-out),
     margin var(--duration-normal) var(--ease-out),
     opacity var(--duration-fast) var(--ease-out);
+}
+
+.header-toggle :deep(svg) {
+  flex: none;
 }
 
 .header-toggle.is-stowed {

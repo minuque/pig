@@ -3,12 +3,13 @@
     {{ waitingAnnouncement }}
   </span>
 
-  <span class="view-island" :style="{ inlineSize: `${slotWidth}px` }">
+  <span class="view-island">
     <span
       class="island"
+      :class="{ 'is-measured': islandReady }"
       data-island
       :data-face="face"
-      :style="{ inlineSize: `${size.width}px`, blockSize: `${size.height}px` }"
+      :style="islandStyle"
       @pointerenter="hovered = true"
       @pointerleave="hovered = false"
       @focusin="focused = true"
@@ -172,11 +173,25 @@ const size = computed(() => {
   const active = sizes[face.value]
   return { width: active.width.value, height: active.height.value }
 })
-const slotWidth = shallowRef(0)
+const islandStyle = computed(() =>
+  size.value.width > 0 && size.value.height > 0
+    ? { inlineSize: `${size.value.width}px`, blockSize: `${size.value.height}px` }
+    : undefined,
+)
+const islandReady = shallowRef(false)
 
-watch(size, (next) => {
-  if (face.value !== "waiting") slotWidth.value = next.width
-})
+watch(
+  islandStyle,
+  (style) => {
+    if (!style || islandReady.value) return
+    if (typeof requestAnimationFrame === "function")
+      requestAnimationFrame(() => {
+        islandReady.value = true
+      })
+    else islandReady.value = true
+  },
+  { flush: "post", immediate: true },
+)
 
 function backToChat() {
   host.showView("chat")
@@ -212,8 +227,8 @@ function show(view: string | null) {
   position: relative;
   display: block;
   justify-self: center;
+  inline-size: 72px;
   block-size: var(--control-md);
-  transition: inline-size var(--duration-slow) var(--ease-spring);
 }
 
 .island {
@@ -221,12 +236,17 @@ function show(view: string | null) {
   inset-block-start: 0;
   inset-inline-start: 50%;
   z-index: var(--z-overlay);
+  inline-size: 72px;
+  block-size: var(--control-md);
   overflow: hidden;
   translate: -50% 0;
   border-radius: var(--radius-pill);
   corner-shape: round;
   background-color: var(--bg-surface);
   box-shadow: inset 0 0 0 var(--border-width) var(--border-subtle);
+}
+
+.island.is-measured {
   transition:
     inline-size var(--duration-slow) var(--ease-spring),
     block-size var(--duration-slow) var(--ease-spring),
@@ -269,9 +289,11 @@ function show(view: string | null) {
 }
 
 .island-meta {
+  min-inline-size: 3ch;
   color: var(--fg-muted);
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .island-tab-list {
@@ -378,8 +400,8 @@ function show(view: string | null) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .view-island,
   .island,
+  .island.is-measured,
   .island-face,
   .island-indicator,
   .island-alert-enter-active,
