@@ -192,8 +192,12 @@
         </span>
       </div>
 
-      <p v-if="testResult" class="test-result" :data-state="testResult.ok ? 'ok' : 'error'">
-        {{ testResult.text }}
+      <p
+        v-if="testing || testResult"
+        class="test-result"
+        :data-state="testResult && !testResult.ok ? 'error' : 'ok'"
+      >
+        {{ testResult?.text }}
       </p>
     </section>
 

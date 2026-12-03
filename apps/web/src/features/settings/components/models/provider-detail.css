@@ -161,6 +161,7 @@
   font-size: var(--text-meta);
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
+  min-block-size: 1lh;
 }
 
 .test-result[data-state="error"] {
