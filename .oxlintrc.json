@@ -15,6 +15,70 @@
   },
   "overrides": [
     {
+      "files": ["apps/web/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../*", "!../**/*.md?raw"],
+                "message": "apps/web 用 @/、@features/ 等别名，不写 ../。"
+              },
+              {
+                "group": ["@features/*"],
+                "message": "跨模块引用写到具体文件，如 @features/<module>/index.js。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/features/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../*", "!../**/*.md?raw"],
+                "message": "apps/web 用 @/、@features/ 等别名，不写 ../。"
+              },
+              {
+                "group": ["@features/*"],
+                "message": "跨模块引用写到具体文件，如 @features/<module>/index.js。"
+              },
+              {
+                "group": ["@features/session-workbench/**"],
+                "message": "session-workbench 是主视图，只由 shell 与 router 引用。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/features/session-workbench/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../*", "!../**/*.md?raw"],
+                "message": "apps/web 用 @/、@features/ 等别名，不写 ../。"
+              },
+              {
+                "group": ["@features/*"],
+                "message": "跨模块引用写到具体文件，如 @features/<module>/index.js。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/web/src/features/session/**"],
       "rules": {
         "no-restricted-imports": [
@@ -22,7 +86,15 @@
           {
             "patterns": [
               {
-                "group": ["@features/*", "!@features/session", "!@features/session/**"],
+                "group": ["../*", "!../**/*.md?raw"],
+                "message": "apps/web 用 @/、@features/ 等别名，不写 ../。"
+              },
+              {
+                "group": ["@features/*"],
+                "message": "跨模块引用写到具体文件，如 @features/<module>/index.js。"
+              },
+              {
+                "group": ["@features/**", "!@features/session/**"],
                 "message": "features/session 是状态层，不引用别的 feature。"
               }
             ]
@@ -40,6 +112,22 @@
               {
                 "regex": "^(@/|@(features|client|router|components|style|i18n|utils)/|@vueuse/|.*apps/web)",
                 "message": "packages/ui 是独立可复用设计系统包，禁止依赖应用路径或应用工具库。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/extensions/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@pig/gateway", "@pig/gateway/**", "@earendil-works/pi-coding-agent/**"],
+                "message": "内置扩展只用 pi 的公开 Extension API，不引 gateway 或 SDK 内部路径。"
               }
             ]
           }

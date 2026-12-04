@@ -76,6 +76,7 @@ const CHECK_STEPS = [
   { name: "oxlint", args: ["exec", "oxlint", "."] },
   { name: "no-comments", args: ["exec", "node", "scripts/check/no-comments.mjs"] },
   { name: "css-tokens", args: ["exec", "node", "scripts/check/css-tokens.mjs"] },
+  { name: "repo-rules", args: ["exec", "node", "scripts/check/repo-rules.mjs"] },
 ]
 
 function gitNames(args) {
@@ -159,7 +160,7 @@ async function checkTouched(scope, files, label = "check:touched") {
     return
   }
 
-  const steps = []
+  const steps = [{ name: "repo-rules", args: ["exec", "node", "scripts/check/repo-rules.mjs"] }]
 
   steps.push(
     ...fileSteps(
@@ -213,11 +214,6 @@ async function checkTouched(scope, files, label = "check:touched") {
   for (const id of scope.packages) {
     steps.push({ name: `typecheck:${id}`, args: ["--filter", id, "typecheck"] })
     steps.push({ name: `test:${id}`, args: ["--filter", id, "test"] })
-  }
-
-  if (steps.length === 0) {
-    console.log(`${label}: ${files.length} 个文件无需脚本/测试/lint`)
-    return
   }
 
   console.log(`${label}: ${files.length} files → ${steps.map((step) => step.name).join(", ")}`)

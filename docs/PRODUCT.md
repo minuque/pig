@@ -26,26 +26,18 @@ web
 - 界面默认简体中文，可切英文。
 - 按工作目录把会话分成项目，跨项目来回切是常态。
 
-## Capabilities and Constraints
+## Constraints
 
-- 会话：新建、置顶、重命名、删除；按日期或工作目录分组；按最近更新或创建时间排序；侧栏标出运行中、未读、草稿。
-- 工作台：流式 transcript、思考区块、diff 渲染、待发队列、附件（有单文件大小与数量上限）、停止当前 turn。
-- 模型：供应商连接（API Key 或 OAuth 订阅登录）、自定义 provider 与模型写入 `models.json`、思考强度与采样参数、连接测试、用量查看。
-- 设置：外观（浅色 / 深色 / 跟随系统、精选配色预设、界面与代码字体及字号、对话宽度、欢迎页背景）、语言、系统通知与完成提示音、skills、extensions。
-- 已知缺口（尚未实现）：thinking 精确时长、streaming 期间的实时 token 计数。
-- 数据契约在 `pi-protocol` schema 与 gateway：界面拿不到的事实先补协议与 gateway，不在前端造数据。
+- 界面拿不到的事实先补 `@pig/protocol` 与 gateway，不在前端造数据。
 
 ## Brand Commitments
 
-- 名称 `pig`，logo 与应用图标在 `apps/web/public/`。
-- MIT 许可。
-- 定位叙述以本文为准，设计规则见 `docs/DESIGN.md`，架构边界与运行配置见 `docs/CODEBASE.md`。
+- 名称 `pig`，MIT 许可。
 - 界面文案以中文为主，英文为对等翻译；改动文案要两边同时成立。
 
 ## Evidence on Hand
 
-- 真实素材：`apps/web/public/logo.png` 及应用图标。
-- 真实素材：仓库内的 README、`docs/` 说明与界面文案本身就是产品说明来源。
+- 产品说明的来源只有 README、`docs/` 与界面文案本身。
 - 没有用户评价、客户案例、基准数据、定价页。后续工作不得编造这些内容。
 
 ## Product Principles

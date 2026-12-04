@@ -180,11 +180,12 @@ watch(
   --scrollbar-thumb: var(--bg-emphasis);
 }
 
-/* 外部：内层的 overflow 是库写的行内样式，只能 !important 覆盖 */
+/* stylelint-disable declaration-no-important -- 外部：内层的 overflow 是库写的行内样式，只能 !important 覆盖 */
 .edit-diff :deep(.stream-diffs-shell:has(> .stream-diffs-finalized)) {
   overflow: visible !important;
   max-height: none !important;
 }
+/* stylelint-enable declaration-no-important */
 
 .edit-header {
   display: flex;

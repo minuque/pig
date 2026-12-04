@@ -273,14 +273,6 @@ onBeforeUnmount(() => {
   margin-block-start: 20px;
 }
 
-@keyframes lift-in {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-    scale: 0.97;
-  }
-}
-
 .row[data-enter="lift"] {
   transform-origin: bottom right;
   animation: lift-in var(--duration-normal) var(--ease-out) backwards;

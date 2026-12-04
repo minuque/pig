@@ -50,6 +50,11 @@ export default {
       },
     ])({
       "color-no-hex": true,
+      "declaration-no-important": true,
+      "at-rule-disallowed-list": [
+        ["keyframes"],
+        { message: "@keyframes 写进 style/motion.css，组件只引用动画名" },
+      ],
       "property-disallowed-list": [
         [
           "/^--(?!card-(?:surface|padding|border-radius|background-color)$|dialog-max-width$|scrollbar-thumb$)/",

@@ -1,6 +1,6 @@
 # Design System: pig 工作台
 
-只记偏好与规则。token 取值、组件外观与整页效果以 design-lab（`/design`）为准，本文不抄数值。新规则须用户提出或确认，每条不超过两行，先合并已有条目。design-lab 业务场景只维护整页 demo（`features/design-lab/demos/FullPageDemo.vue`），新场景加进它的 fixture。
+只记偏好与规则。token 取值、组件外观与整页效果以 design-lab（`/design`）为准，本文不抄数值；stylelint、`css-tokens` 与组件类型已拦下的写法不在这里重复。新规则须用户提出或确认，每条不超过两行，先合并已有条目。design-lab 业务场景只维护整页 demo（`features/design-lab/demos/FullPageDemo.vue`），新场景加进它的 fixture。
 
 ## 偏好
 
@@ -10,13 +10,9 @@
 
 ## Token 与样式写法
 
-- `packages/ui/src/styles/tokens.css`（设计系统）与 `apps/web/src/style/tokens.css`（应用）分三层：原色阶 → 语义层（`fg`、`bg`、`border`、`accent`、状态 `-text` / `-subtle`）→ 组件层（以组件名开头）。组件只读后两层，能用语义档就不进组件层。
-- 新 token 写进对应分区注释下，`/design` 按这些注释分组。
-- 基础件用平铺、最小的 `:where([data-slot=…])` 写默认外观，颜色经 `data-tone` 读 `--tone-*`。
-- 业务微调写 SFC scoped 样式，选择器带 data 属性压过 `:where()`；不用 `!important`，模板里不堆工具类。
-- SFC 不声明 `--*`，不写裸 hex / rgb / `color-mix`，不写非零 `z-index`；动画只用 `motion.css` 的类与 `@keyframes`。缺档先补 token 再写组件。
-- 不加同值或纯别名 token，直接读目标（指向原色阶或运行时覆写的除外，`css-tokens` 检查）；表面由 `--bg` 按派生比例算。
-  动效时长只取 `fast` / `normal` / `slow` / `slower`，曲线只取 `out` / `in-out` / `spring` / `smooth`；循环动画可写字面周期。
+- token 分三层：原色阶 → 语义层（`fg`、`bg`、`border`、`accent`、状态 `-text` / `-subtle`）→ 组件层（以组件名开头）。组件只读后两层，能用语义档就不进组件层；缺档先补 token 再写组件。
+- 新 token 写进对应分区注释下，`/design` 按这些注释分组。表面由 `--bg` 按派生比例算。
+- 基础件用平铺、最小的 `:where([data-slot=…])` 写默认外观，颜色经 `data-tone` 读 `--tone-*`；业务微调写 SFC scoped 样式，选择器带 data 属性压过 `:where()`，模板里不堆工具类。
 - 尺寸不写死：高度、行高、间距读 `--control-*`、`--space-*`、`--text-*`，图标读 `--icon-*`。
 
 ## 规则
@@ -27,13 +23,12 @@
 4. **不卡片套卡片。** 卡片里分组用标题加分割线；分行卡片用 `CardList` + `CardRow`。
 5. **圆角同心。** 内边距小于外层圆角时，内层 = 外层 − 内边距，取整到 4px，不低于 `--radius-min`；内边距不小于外层圆角时内层用自身圆角。同层同圆角。对话框内边距 `--space-md`。
    连续圆角由全局 `corner-shape: superellipse(1.25)` 提供，药丸、圆形写 `corner-shape: round`。
-6. **规范只有一套。** 业务组件用基础件时不补外观（圆形、描边、阴影、毛玻璃），尺寸只取组件自带的 `s` / `m`。
+6. **规范只有一套。** 业务组件用基础件时不补外观（圆形、描边、阴影、毛玻璃）。
    Why：补出来的外观让同一种控件在不同地方长得不一样。
 7. **能用产品表达的，不加文案。** tooltip 只补图标说不了的信息：快捷键、状态、路径，不复述名字，也不重复可见文字。
 
 ## 颜色
 
-- 基础件 `color` 取 `accent` / `neutral` / `info` / `success` / `warning` / `danger`，项目图标与首字母徽章另可取 7 个标识色。
 - 悬停、按下不另定色，叠 `--bg-hover` / `--bg-emphasis`。分割线只用 `--border-subtle`。
 - 发送键强调色实心，停止键 `--danger-solid`；不可用时换 `--bg-emphasis` 底配 `--fg-secondary`，不降透明度。
 - 默认不加脉冲，`StatusIndicator` 需要引起注意时才开 `pulse`。
