@@ -45,6 +45,13 @@
       <TriggerMenuEmpty v-slot="{ state }" class="command-status">
         {{ state.loading ? t("composer.commandLoading") : emptyText(state.query) }}
       </TriggerMenuEmpty>
+
+      <div class="command-skeleton" aria-hidden="true">
+        <div v-for="width in SKELETON_WIDTHS" :key="width" class="command-row">
+          <Skeleton class="command-icon" />
+          <Skeleton :width="width" height="var(--text-meta)" />
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -68,6 +75,7 @@ import {
   ZapIcon,
   MessageSquareIcon,
 } from "@components/icons/index.js"
+import { Skeleton } from "@pig/ui/skeleton"
 import LanguageIcon from "@components/icons/LanguageIcon.vue"
 import type { CommandMenuRow } from "@features/composer/type.js"
 
@@ -78,6 +86,8 @@ const KIND_ICONS: Record<string, Component> = {
   directory: FolderIcon,
   session: MessageSquareIcon,
 }
+
+const SKELETON_WIDTHS = ["36%", "52%", "28%", "44%", "60%", "32%", "48%", "40%"]
 
 defineProps<{
   rows: ReadonlyMap<string, CommandMenuRow>
@@ -184,6 +194,23 @@ function rowLanguage(name: string): string {
 
 .command-status[data-empty] {
   padding: var(--space-xs) var(--space-sm);
+}
+
+.command-skeleton {
+  display: none;
+}
+
+.command-status[data-loading] + .command-skeleton {
+  display: block;
+}
+
+.command-body:has([data-slot="trigger-menu-item"]) .command-skeleton {
+  display: none;
+}
+
+.command-skeleton .command-row {
+  block-size: calc(var(--text-body) * var(--text-body--line-height) + 2 * var(--space-2xs));
+  cursor: default;
 }
 
 @media (prefers-reduced-motion: reduce) {

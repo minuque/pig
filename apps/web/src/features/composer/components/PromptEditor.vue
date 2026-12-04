@@ -276,6 +276,12 @@ defineExpose({
   font-size: var(--text-body);
 }
 
+.command-menu:has([data-slot="trigger-menu-empty"][data-loading]):not(
+    :has([data-slot="trigger-menu-item"])
+  ) {
+  block-size: min(280px, var(--available-height));
+}
+
 .composer-plates {
   position: relative;
   margin-inline: var(--space-md);
