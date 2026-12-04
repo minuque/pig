@@ -10,6 +10,7 @@ export function useRowEntrance(
 ) {
   const seen = new Set<string>()
   const enteredAt = new Map<string, number>()
+  let entered = false
 
   watch(
     source,
@@ -27,9 +28,14 @@ export function useRowEntrance(
           if (seen.has(row.id)) continue
           seen.add(row.id)
 
-          if (animate && turn === lastTurn) enteredAt.set(row.id, performance.now())
+          if (animate && turn === lastTurn) {
+            enteredAt.set(row.id, performance.now())
+            entered = true
+          }
         }
       }
+
+      if (entered) requestAnimationFrame(() => requestAnimationFrame(() => (entered = false)))
     },
     { flush: "sync", immediate: true },
   )
@@ -43,6 +49,14 @@ export function useRowEntrance(
     enteredAt.delete(rowId)
     return false
   })
+
+  return {
+    takeEntered() {
+      const value = entered
+      entered = false
+      return value
+    },
+  }
 }
 
 export function injectRowEntrance() {

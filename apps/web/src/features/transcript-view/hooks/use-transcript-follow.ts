@@ -21,7 +21,10 @@ function userScrollBehavior(): TranscriptScrollBehavior {
   return prefersReducedMotion() ? "auto" : "smooth"
 }
 
-export function useTranscriptFollow(getRoot: () => HTMLElement | null) {
+export function useTranscriptFollow(
+  getRoot: () => HTMLElement | null,
+  options: { onPin?: (delta: number) => void } = {},
+) {
   const atBottom = shallowRef(false)
   const visuallyAtBottom = shallowRef(false)
   let applying = false
@@ -79,7 +82,10 @@ export function useTranscriptFollow(getRoot: () => HTMLElement | null) {
     const floor = transcriptFloorTop(root.scrollHeight, root.clientHeight)
 
     if (Math.abs(root.scrollTop - floor) > 0.5) {
+      const from = root.scrollTop
       writeScrollTop(root, floor)
+
+      if (root.scrollTop > from) options.onPin?.(root.scrollTop - from)
     } else {
       lastScrollTop = root.scrollTop
       lastWritten = root.scrollTop

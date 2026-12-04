@@ -102,6 +102,7 @@ import {
 } from "vue"
 import { leftPanelKey } from "@components/layout/hooks/use-left-panel.js"
 import { Tooltip, TooltipContent, createTooltipController } from "@pig/ui/tooltip"
+import { durationOf, easingOf, prefersReducedMotion } from "@utils/motion.js"
 import { lockWidth } from "@utils/width-lock.js"
 import AssistantSelectionToolbar from "@features/transcript-view/components/AssistantSelectionToolbar.vue"
 import HistoryFailed from "@features/transcript-view/components/HistoryFailed.vue"
@@ -321,7 +322,11 @@ let savedScrollTop: number | undefined
 const timestampTooltip = createTooltipController<string>()
 provide(timestampTooltipKey, timestampTooltip)
 
-useRowEntrance(() => ({ sessionId: props.sessionId, turns: turns.value, live: props.running }))
+const entrance = useRowEntrance(() => ({
+  sessionId: props.sessionId,
+  turns: turns.value,
+  live: props.running,
+}))
 useTurnStatus(() => ({
   rows: allRows.value,
   phase: isActive.value ? props.phase : "idle",
@@ -371,7 +376,7 @@ const {
   scrollToElement,
   scrollToRange,
   restoreScrollTop,
-} = useTranscriptFollow(scrollerRoot)
+} = useTranscriptFollow(scrollerRoot, { onPin: glideList })
 let historyPending = 0
 const showScrollToLatest = computed(() =>
   shouldShowScrollToLatest(props.transcript.length, visuallyAtBottom.value),
@@ -392,6 +397,24 @@ const {
     turns.value.flatMap((turn) => (turn.rows[0]?.role === "user" ? [turn.rows[0].id] : [])),
   ),
 )
+
+let listGlide: Animation | undefined
+
+function glideList(delta: number) {
+  const body = list.value
+
+  if (!body || !entrance.takeEntered() || prefersReducedMotion()) return
+  const carried = listGlide ? new DOMMatrix(getComputedStyle(body).transform).m42 : 0
+  listGlide?.cancel()
+  const glide = body.animate(
+    [{ transform: `translateY(${carried + delta}px)` }, { transform: "none" }],
+    { duration: durationOf("--duration-slow"), easing: easingOf("--ease-out") },
+  )
+  listGlide = glide
+  glide.onfinish = () => {
+    listGlide = undefined
+  }
+}
 
 function onTranscriptScroll() {
   onScroll()
@@ -772,6 +795,7 @@ defineExpose({ showScrollToLatest, scrollToLatest })
   width: 100%;
   min-width: 0;
   padding-top: 48px;
+  overflow-y: clip;
   padding-bottom: calc(48px + var(--composer-reserve, 0px));
   padding-inline-start: max(var(--space-2xl), calc((100% - var(--content-width)) / 2));
   padding-inline-end: max(var(--space-2xl), calc((100% - var(--content-width)) / 2));
