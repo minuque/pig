@@ -490,6 +490,17 @@ const { dropActive, onDragEnter, onDragOver, onDragLeave, onDrop } = useFileDrop
   box-shadow: 0 0 0 var(--border-width) var(--accent-solid);
 }
 
+.composer-stack > .question-board {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  z-index: var(--z-raise);
+  max-block-size: calc(
+    100svh - var(--header-height) - var(--composer-reserve, 124px) - 2 * var(--space-sm)
+  );
+  overflow-y: auto;
+}
+
 .composer-stack {
   position: relative;
   display: flex;
