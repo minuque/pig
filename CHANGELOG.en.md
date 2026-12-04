@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.21
+
+### Added
+
+- Attachments in a sent message now render as chips; sending only images no longer shows the image caption
+- When a new message arrives, the whole list glides up instead of jumping to the bottom in one frame
+
+### Improved
+
+- Toasts are centered with the top-bar view switch, and the expand button no longer shifts right after the sidebar collapses; long text stays on one line with an ellipsis
+- The Q&A panel floats above the composer, so the transcript no longer moves up when it appears
+- The command palette has a fixed 280px height and fills it with a skeleton on first load, so it no longer jumps when results arrive
+- Added/removed line counts roll when they change
+- Shimmer text truncates to the container width, so no half character is left at the cut
+- The read-tool code card gets its surface color
+- Elapsed time no longer reserves extra width, leaving no gap between Thinking and the seconds
+
 ## 0.1.20
 
 ### Added
