@@ -228,9 +228,8 @@ watch(
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--toast-pill-height);
+  block-size: var(--toast-pill-height);
   max-inline-size: min(var(--toast-max-width), calc(100vw - 2 * var(--space-md)));
-  padding-block: var(--space-2xs);
   padding-inline: var(--space-xs);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-dialog);
@@ -347,14 +346,12 @@ watch(
 }
 
 :where([data-slot="toast-title"]) {
-  display: -webkit-box;
   min-inline-size: 0;
   overflow: hidden;
   padding-inline-end: var(--space-2xs);
   font-weight: var(--font-weight-medium);
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 :where([data-slot="toast"] [data-toast-action]) {
