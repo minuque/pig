@@ -70,5 +70,9 @@ export async function runTurn(page: Page, origin: string) {
     await clearStamps(page)
   }
 
+  const idle = { ...snapshot, phase: "idle" as const, revision: snapshot.revision + 1 }
+  bridge.send({ type: "event", event: { type: "session_snapshot", snapshot: idle } })
+  await expect(page.locator("button.send")).toBeVisible({ timeout: WORKBENCH_TIMEOUT_MS })
+
   return { firstTokenMs, streamKeepUpMs: Math.max(...lags) }
 }
