@@ -1,6 +1,6 @@
 <template>
   <section ref="root" class="workbench-pane">
-    <WorkbenchHeader :rail="!session.welcome.value" />
+    <WorkbenchHeader ref="header" :rail="!session.welcome.value" />
 
     <PaneBody :current="host.view.value" @step="host.stepView">
       <template #chat><SessionWorkbench /></template>
@@ -40,6 +40,7 @@ const emit = defineEmits<{
 }>()
 const host = usePanelHost()
 const root = useTemplateRef("root")
+const header = useTemplateRef("header")
 
 function measureRect() {
   const rect = root.value?.getBoundingClientRect()
@@ -48,7 +49,11 @@ function measureRect() {
   rail.setDrawerInset(
     `${rect.top}px ${window.innerWidth - rect.right}px ${window.innerHeight - rect.bottom}px ${rect.left}px`,
   )
-  emit("centerChange", rect.left + rect.width / 2)
+  const bar: HTMLElement | undefined = header.value?.$el
+  const style = bar && getComputedStyle(bar)
+  const start = rect.left + (style ? parseFloat(style.paddingLeft) : 0)
+  const end = rect.right - (style ? parseFloat(style.paddingRight) : 0)
+  emit("centerChange", (start + end) / 2)
 }
 
 useResizeObserver(root, measureRect)

@@ -81,6 +81,10 @@ const { sessionId } = useSession()
     opacity var(--duration-fast) var(--ease-out);
 }
 
+.header-toggle:not(.is-stowed) {
+  margin-inline-start: calc(var(--space-xs) - var(--space-sm));
+}
+
 .header-toggle :deep(svg) {
   flex: none;
 }
