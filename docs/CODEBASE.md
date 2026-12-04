@@ -5,7 +5,9 @@
 ## apps/web
 
 - 组合根是 `shell/WorkbenchShell.vue`；子树只用 `useSession()` / `useNav()`，视图里不写创建、发送、重命名等领域规则。`features/session` 要知道输入卡的选择时，由 composer 经 `setPresetPort` 注册进来。
+- feature 目录：有视图的以 `index.vue` 为入口，`index.ts` 是模块对外的组合入口（provide / use 与跨模块共享的状态）；`components/` 放视图，`hooks/` 放 composable，`lib/` 放不绑定组件的逻辑，可按子领域再分目录；`type.ts` 放本模块多处用或给别的模块用的类型。
 - 一个 feature 只做一件领域事，新领域先归既有模块，边界不清再拆。
+- 不属于某个 feature 的共用类型放 `types/xxx-type.ts`。`client/` 自己的类型留在 `client/`：`client/` 引用 `types/`，反过来转出会成环。
 
 ## 测试
 
