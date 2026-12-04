@@ -20,7 +20,7 @@
 import { computed, ref } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { Card } from "@pig/ui/card"
-import ImageViewer from "@features/preview/ImageViewer.vue"
+import ImageViewer from "@features/preview/components/ImageViewer.vue"
 import { transcriptImageSrc } from "@features/transcript-view/lib/transcript-format.js"
 import type { TranscriptImage } from "@features/transcript-view/type.js"
 

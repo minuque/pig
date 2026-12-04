@@ -8,12 +8,7 @@ import type {
   TriggerMenuSelectDetails,
 } from "@pig/ui/trigger-menu"
 import type { ComposerCommand } from "@/types/common-type.js"
-import type {
-  ChipInsert,
-  CommandMenuGroup,
-  CommandMenuRow,
-  MentionSession,
-} from "@features/composer/type.js"
+import type { ChipInsert, CommandMenuGroup, CommandMenuRow } from "@features/composer/type.js"
 import { composerTriggerAt } from "@features/composer/lib/composer-trigger.js"
 import {
   BUILTIN_PREFIX,
@@ -22,6 +17,7 @@ import {
   buildCommandGroups,
   chipForRow,
 } from "@features/composer/lib/command-menu-groups.js"
+import type { MentionSession } from "@/types/composer-type.js"
 
 export interface CommandMenuOptions {
   prompt: Ref<string>

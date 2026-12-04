@@ -1,4 +1,5 @@
-import { finiteTokens, type ContextUsage } from "@features/session/lib/context-usage.js"
+import { finiteTokens } from "@features/session/lib/context-usage.js"
+import type { ContextUsage } from "@/types/context-usage-type.js"
 
 export function formatTokenCount(tokens: number): string {
   const abs = finiteTokens(tokens)

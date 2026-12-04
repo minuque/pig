@@ -100,7 +100,6 @@ import {
 } from "@features/transcript-view/lib/tool-summary.js"
 import { openFileKey } from "@features/transcript-view/index.js"
 import { toolTasks } from "@features/transcript-view/lib/tool-tasks.js"
-import { warmToolHighlight } from "@features/transcript-view/lib/tool-highlight.js"
 import { useColorScheme } from "@features/theme/index.js"
 import { formatElapsed } from "@utils/time.js"
 import {
@@ -109,6 +108,32 @@ import {
   useFullToolOutput,
 } from "@features/transcript-view/hooks/use-full-tool-output.js"
 import type { ToolCallView } from "@features/transcript-view/type.js"
+import {
+  highlightCodeTokens,
+  isHighlightable,
+} from "@features/transcript-view/lib/code-highlight.js"
+import { ensureCustomCodeThemes } from "@features/theme/lib/code-themes.js"
+import { toolCommand } from "@features/transcript-view/lib/transcript-format.js"
+
+type CodeTheme = Parameters<typeof highlightCodeTokens>[2]
+
+function warmToolHighlight(call: ToolCallView, codeTheme: CodeTheme): void {
+  if (codeTheme === "tokyo-night-light") void ensureCustomCodeThemes().catch(() => {})
+  const variant = toolCallVariant(call)
+
+  if (variant === "command") {
+    const command = toolCommand(call.input)
+
+    if (command) void highlightCodeTokens(command, "bash", codeTheme).catch(() => {})
+    return
+  }
+
+  if (variant !== "read" || call.isError || call.running) return
+  const { code, language } = readToolPreview(call.input, call.outputText)
+
+  if (isHighlightable(code, language))
+    void highlightCodeTokens(code, language, codeTheme).catch(() => {})
+}
 
 const props = defineProps<{
   call: ToolCallView

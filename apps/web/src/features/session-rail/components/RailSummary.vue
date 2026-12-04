@@ -199,7 +199,6 @@ import {
 import { Link } from "@pig/ui/link"
 import { toastStatus } from "@pig/ui/toast"
 import { OverflowTooltip } from "@pig/ui/tooltip"
-import type { ContextUsage } from "@features/composer/type.js"
 import { contextSeverity } from "@features/composer/lib/context-usage.js"
 import { workspaceName } from "@features/session-nav/index.js"
 import RailContext from "@features/session-rail/components/RailContext.vue"
@@ -209,6 +208,7 @@ import { useSessionRail } from "@features/session-rail/index.js"
 import { useRailGit } from "@features/session-rail/hooks/use-rail-git.js"
 import { RAIL_SECTIONS, type RailSectionId } from "@features/session-rail/lib/sections.js"
 import type { TaskSections } from "@features/session-rail/lib/task-list.js"
+import type { ContextUsage } from "@/types/context-usage-type.js"
 
 const props = defineProps<{
   cwd: string | undefined

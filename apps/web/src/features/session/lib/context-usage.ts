@@ -1,33 +1,6 @@
 import type { ContextUsageEstimate, ContextUsageTokens } from "@/types/common-type.js"
+import type { ContextUsage, ContextUsageSessionTokens } from "@/types/context-usage-type.js"
 import { t } from "@i18n/index.js"
-
-export interface ContextUsageSegment {
-  id:
-    | "systemPrompt"
-    | "memory"
-    | "skills"
-    | "tools"
-    | "mcpTools"
-    | "toolResults"
-    | "conversation"
-    | "other"
-    | "idle"
-  label: string
-  tokens: number
-  color: string
-  previewable: boolean
-}
-
-export interface ContextUsageSessionTokens extends ContextUsageTokens {}
-
-export interface ContextUsage {
-  used: number
-  window: number
-  percent: number
-  mcpToolCount: number
-  tokens?: ContextUsageSessionTokens | undefined
-  segments: ContextUsageSegment[]
-}
 
 export function finiteTokens(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : 0

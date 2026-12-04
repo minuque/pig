@@ -62,7 +62,7 @@ import {
 } from "@features/transcript-view/lib/tool-summary.js"
 import { toolCallDetail } from "@features/transcript-view/lib/transcript-format.js"
 import { toolCallTarget, toolCallVariant } from "@features/transcript-view/lib/tool-run.js"
-import { ensureCustomCodeThemes, isCustomCodeThemesReady } from "@features/theme/code-themes.js"
+import { ensureCustomCodeThemes, isCustomCodeThemesReady } from "@features/theme/lib/code-themes.js"
 import { useColorScheme } from "@features/theme/index.js"
 import type { EditDiffPreview, ToolCallView } from "@features/transcript-view/type.js"
 

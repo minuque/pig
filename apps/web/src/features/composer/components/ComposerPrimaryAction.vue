@@ -64,7 +64,6 @@ import { computed, type Component } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { IconButton } from "@pig/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@pig/ui/tooltip"
-import type { StopPhase } from "@features/composer/type.js"
 import {
   ArrowUpIcon,
   CheckIcon,
@@ -72,6 +71,7 @@ import {
   LoaderIcon,
   SquareIcon,
 } from "@components/icons/index.js"
+import type { StopPhase } from "@/types/composer-type.js"
 
 type PrimaryMode = "save" | "stopping" | "stop" | "steer" | "queue" | "send"
 

@@ -1,10 +1,6 @@
 import type { ComposerCommand, FileSearchEntry } from "@/types/common-type.js"
-import type {
-  ChipInsert,
-  CommandMenuGroup,
-  CommandMenuRow,
-  MentionSession,
-} from "@features/composer/type.js"
+import type { ChipInsert, CommandMenuGroup, CommandMenuRow } from "@features/composer/type.js"
+import type { MentionSession } from "@/types/composer-type.js"
 
 export const DIR_PREFIX = "dir:"
 export const FILE_PREFIX = "file:"

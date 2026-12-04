@@ -43,11 +43,31 @@ import { computed, shallowRef, watch } from "vue"
 import { useIntervalFn } from "@vueuse/core"
 import { useI18n } from "@i18n/index.js"
 import SessionStateIcon from "@features/session-nav/components/SessionStateIcon.vue"
-import { sessionGlyph } from "@features/session-nav/lib/status-cycle.js"
 import { formatRelativeTime } from "@features/session-nav/lib/format.js"
 import { formatElapsed } from "@utils/time.js"
-import type { SidebarRowFoot, SidebarSession } from "@features/session-nav/type.js"
+import type {
+  SidebarRowFoot,
+  SidebarSession,
+  SidebarSessionState,
+  SidebarStateGlyph,
+} from "@features/session-nav/type.js"
 import { CheckIcon, CircleDashedIcon, Undo2Icon, XIcon } from "@components/icons/index.js"
+
+function sessionGlyph(
+  session: Pick<SidebarSession, "draft">,
+  state: SidebarSessionState | undefined,
+): SidebarStateGlyph | undefined {
+  if (state === "waiting") return "waiting"
+
+  if (state === "running") return "running"
+
+  if (state === "unread") return "unread"
+
+  if (session.draft) return "draft"
+
+  if (state === "error") return "error"
+  return undefined
+}
 
 const props = defineProps<{
   session: SidebarSession

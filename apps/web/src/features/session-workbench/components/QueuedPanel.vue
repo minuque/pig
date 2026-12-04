@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import { ref, shallowRef } from "vue"
 import { QueuedMessages } from "@features/composer/index.js"
-import ImageViewer, { type PreviewImage } from "@features/preview/ImageViewer.vue"
+import ImageViewer, { type PreviewImage } from "@features/preview/components/ImageViewer.vue"
 import type { ComposerAttachment } from "@/types/attachment-type.js"
 import type { ComposerQueueApi, QueuedPrompt } from "@features/composer/hooks/use-composer-queue.js"
 

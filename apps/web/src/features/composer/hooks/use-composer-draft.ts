@@ -1,10 +1,10 @@
 import { computed, ref, type ComputedRef, type Ref, type WritableComputedRef } from "vue"
-import type { QueueDraftPatch } from "@features/composer/type.js"
 import { createPromptHistory, type PromptHistory } from "@features/composer/lib/prompt-history.js"
 import {
   useSessionBuckets,
   type SharedBuckets,
 } from "@features/composer/hooks/use-session-buckets.js"
+import type { QueueDraftPatch } from "@/types/composer-type.js"
 
 interface DraftStash {
   text: Ref<string>

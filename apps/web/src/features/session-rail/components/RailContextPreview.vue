@@ -49,7 +49,7 @@ import FileCode from "@features/file-pane/components/FileCode.vue"
 import PreviewDialog from "@features/preview/index.vue"
 import MarkdownContent from "@features/transcript-view/components/markdown/MarkdownContent.vue"
 import { useMarkdownNodes } from "@features/transcript-view/hooks/use-markdown-nodes.js"
-import type { ContextUsageSegment } from "@features/composer/type.js"
+import type { ContextUsageSegment } from "@/types/context-usage-type.js"
 
 const props = defineProps<{ sessionId: string; segment: ContextUsageSegment }>()
 const open = defineModel<boolean>("open", { default: false })

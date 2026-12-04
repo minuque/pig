@@ -1,10 +1,10 @@
 import { computed, shallowRef, type ComputedRef, type ShallowRef } from "vue"
 import type { ComposerAttachment, ComposerAttachmentBatch } from "@/types/attachment-type.js"
-import type { QueueDraftPatch } from "@features/composer/type.js"
 import {
   useSessionBuckets,
   type SharedBuckets,
 } from "@features/composer/hooks/use-session-buckets.js"
+import type { QueueDraftPatch } from "@/types/composer-type.js"
 
 export interface QueuedPrompt {
   id: string

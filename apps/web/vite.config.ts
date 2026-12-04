@@ -61,7 +61,7 @@ const COMARK_UNUSED_PLUGINS = new Set([
 
 function readBuiltinCodeThemes(): Set<string> {
   const source = readFileSync(
-    new URL("./src/features/theme/code-themes.ts", import.meta.url),
+    new URL("./src/features/theme/lib/code-themes.ts", import.meta.url),
     "utf8",
   )
   const themes = new Set<string>()

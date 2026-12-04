@@ -95,8 +95,8 @@ import {
   formatTokenCount,
   segmentShare,
 } from "@features/composer/lib/context-usage.js"
-import type { ContextUsage, ContextUsageSegment } from "@features/composer/type.js"
 import { ChevronRightIcon } from "@components/icons/index.js"
+import type { ContextUsage, ContextUsageSegment } from "@/types/context-usage-type.js"
 
 const RailContextPreview = defineAsyncComponent(
   () => import("@features/session-rail/components/RailContextPreview.vue"),

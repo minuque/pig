@@ -101,7 +101,7 @@ import AttachmentTray from "@features/composer/components/AttachmentTray.vue"
 import ComposerPrimaryAction from "@features/composer/components/ComposerPrimaryAction.vue"
 import ModelPicker from "@features/composer/components/ModelPicker.vue"
 import PromptEditor from "@features/composer/components/PromptEditor.vue"
-import ImageViewer from "@features/preview/ImageViewer.vue"
+import ImageViewer from "@features/preview/components/ImageViewer.vue"
 import type { ComposerAttachment } from "@/types/attachment-type.js"
 import { useComposerAbortHotkey } from "@features/composer/hooks/use-composer-abort-hotkey.js"
 import { useMentionDrop } from "@features/composer/hooks/use-mention-drop.js"
@@ -113,9 +113,7 @@ import type {
   ComposerModel,
   ComposerPreset,
   ComposerVendor,
-  MentionSession,
   ReplyInsertRequest,
-  StopPhase,
 } from "@features/composer/type.js"
 import { PaperclipIcon } from "@components/icons/index.js"
 import { composerAttachmentKey } from "@features/composer/lib/editor/chip-actions.js"
@@ -125,6 +123,7 @@ import {
   withoutAttachmentToken,
   withoutAttachmentTokens,
 } from "@utils/prompt-segments.js"
+import type { MentionSession, StopPhase } from "@/types/composer-type.js"
 
 const { t } = useI18n()
 const props = withDefaults(

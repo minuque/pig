@@ -3,7 +3,7 @@ import { updatePreferences, userPreferences } from "@client/preferences.js"
 import type { ColorScheme } from "@pig/ui/theme"
 import type { UserCodeTheme, UserPalette } from "@/types/common-type.js"
 import { useIsDark, useThemeMode } from "@utils/theme-mode.js"
-import { codeBlockTheme, type CodeBlockTheme } from "./code-themes.js"
+import { codeBlockTheme, type CodeBlockTheme } from "./lib/code-themes.js"
 
 type Theme = {
   isDark: ComputedRef<boolean>

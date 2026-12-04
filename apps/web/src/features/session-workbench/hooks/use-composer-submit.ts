@@ -8,7 +8,7 @@ import type { ComposerAttachmentsApi } from "@features/composer/hooks/use-compos
 import type { ComposerDraftApi } from "@features/composer/hooks/use-composer-draft.js"
 import { attachmentTokensAsNames } from "@utils/prompt-segments.js"
 import type { ComposerQueueApi, QueuedPrompt } from "@features/composer/hooks/use-composer-queue.js"
-import type { QueueDraftPatch, StopPhase } from "@features/composer/type.js"
+import type { QueueDraftPatch, StopPhase } from "@/types/composer-type.js"
 
 interface ComposerSubmitDeps {
   sessionId(): string | undefined

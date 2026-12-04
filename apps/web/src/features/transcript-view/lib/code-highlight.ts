@@ -1,6 +1,6 @@
 import type { Directive } from "vue"
 import { useColorScheme } from "@features/theme/index.js"
-import { ensureCustomCodeThemes, type CodeBlockTheme } from "@features/theme/code-themes.js"
+import { ensureCustomCodeThemes, type CodeBlockTheme } from "@features/theme/lib/code-themes.js"
 
 const preferredHighlighter = "highlights" as const
 

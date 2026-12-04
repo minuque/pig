@@ -114,9 +114,13 @@ import {
   ContextMenuTrigger,
 } from "@pig/ui/context-menu"
 import { COMPOSER_MENTION_MIME, mentionMarkdown } from "@features/composer/lib/composer-trigger.js"
-import { ancestors } from "@features/file-pane/lib/tree.js"
 import { useFilePane } from "@features/file-pane/index.js"
 import type { DirectoryEntry } from "@/types/common-type.js"
+
+function ancestors(path: string): string[] {
+  const parts = path.split("/").slice(0, -1)
+  return parts.map((_, index) => parts.slice(0, index + 1).join("/"))
+}
 
 type TreeNode = DirectoryEntry & { path: string }
 

@@ -3,13 +3,20 @@ import { updatePreferences, userPreferences } from "@client/preferences.js"
 import { readFlag, readPref, writeFlag } from "@utils/storage.js"
 import { LEFT_PANEL_STATE_KEY, storedPanelWidth } from "@components/layout/hooks/use-left-panel.js"
 import { openTaskSessionKey } from "@features/transcript-view/index.js"
-import { railModeOf } from "@features/session-rail/lib/layout.js"
 import { dismissTasks, readDismissed } from "@features/session-rail/lib/task-list.js"
 import {
   RAIL_SECTIONS,
   type RailLayout,
   type RailSectionId,
 } from "@features/session-rail/lib/sections.js"
+
+const RAIL_DOCKED_MIN = 1112
+
+type RailMode = "docked" | "popover"
+
+function railModeOf(width: number): RailMode {
+  return width >= RAIL_DOCKED_MIN ? "docked" : "popover"
+}
 
 export interface OpenChild {
   sessionId: string

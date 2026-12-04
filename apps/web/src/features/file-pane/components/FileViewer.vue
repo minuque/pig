@@ -113,10 +113,40 @@ import FileCode from "@features/file-pane/components/FileCode.vue"
 import FileHtml from "@features/file-pane/components/FileHtml.vue"
 import FileNotice from "@features/file-pane/components/FileNotice.vue"
 import FileTable from "@features/file-pane/components/FileTable.vue"
-import { fileViewKind } from "@features/file-pane/lib/file-kind.js"
 import { locateLines } from "@features/file-pane/lib/paths.js"
 import { useFilePane } from "@features/file-pane/index.js"
 import type { FileTextResponse } from "@/types/common-type.js"
+
+type FileViewKind =
+  | "markdown"
+  | "image"
+  | "video"
+  | "audio"
+  | "pdf"
+  | "csv"
+  | "svg"
+  | "html"
+  | "text"
+
+const IMAGE = /\.(png|jpe?g|gif|bmp|webp|avif)$/i
+const MARKDOWN = /\.(md|mdx|markdown)$/i
+
+function fileViewKind(path: string): FileViewKind {
+  if (IMAGE.test(path)) return "image"
+
+  if (/\.(mp4|webm|mov|m4v|ogv)$/i.test(path)) return "video"
+
+  if (/\.(mp3|m4a|aac|wav|flac|opus|ogg|oga)$/i.test(path)) return "audio"
+
+  if (/\.pdf$/i.test(path)) return "pdf"
+
+  if (/\.svg$/i.test(path)) return "svg"
+
+  if (/\.html?$/i.test(path)) return "html"
+
+  if (/\.(csv|tsv)$/i.test(path)) return "csv"
+  return MARKDOWN.test(path) ? "markdown" : "text"
+}
 
 const MEDIA = new Set(["image", "video", "audio", "pdf"])
 const props = defineProps<{ path: string }>()

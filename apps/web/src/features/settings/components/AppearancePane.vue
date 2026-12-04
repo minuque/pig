@@ -305,8 +305,7 @@ import { useI18n } from "@i18n/index.js"
 import { CODE_THEMES, DEFAULT_PREFERENCES as DEFAULTS, PALETTES } from "@client/preferences.js"
 import type { UserCodeTheme, UserPalette } from "@/types/common-type.js"
 import { useColorScheme } from "@features/theme/index.js"
-import { CODE_THEME_OPTIONS } from "@features/theme/code-themes.js"
-import { PALETTE_LABELS } from "@features/theme/palettes.js"
+import { CODE_THEME_OPTIONS } from "@features/theme/lib/code-themes.js"
 import {
   CODE_SIZES,
   CONTRAST_RANGE,
@@ -407,6 +406,17 @@ const widths = computed<{ id: ChatWidth; label: string }[]>(() => [
   { id: "full", label: t("settings.chatWidthFull") },
 ])
 type ThemeItem = { value: string; label: string }
+
+const PALETTE_LABELS = {
+  pig: "pig",
+  catppuccin: "Catppuccin",
+  "rose-pine": "Rosé Pine",
+  solarized: "Solarized",
+  gruvbox: "Gruvbox",
+  nord: "Nord",
+  "tokyo-night": "Tokyo Night",
+  dracula: "Dracula",
+} as const satisfies Record<UserPalette, string>
 
 const paletteItems: ThemeItem[] = PALETTES.map((id) => ({ value: id, label: PALETTE_LABELS[id] }))
 const codeThemeItems: ThemeItem[] = CODE_THEMES.map((id) => ({

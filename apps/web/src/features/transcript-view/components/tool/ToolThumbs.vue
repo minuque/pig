@@ -45,7 +45,7 @@ import { computed, ref } from "vue"
 import { useI18n } from "@i18n/index.js"
 import { Card } from "@pig/ui/card"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@pig/ui/hover-card"
-import ImageViewer, { type PreviewImage } from "@features/preview/ImageViewer.vue"
+import ImageViewer, { type PreviewImage } from "@features/preview/components/ImageViewer.vue"
 
 const MAX = 3
 const props = defineProps<{ images: readonly PreviewImage[] }>()

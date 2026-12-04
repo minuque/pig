@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync, statSync } from "node:fs"
-import { dirname, resolve } from "node:path"
+import { dirname, posix, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 
 const MAX_LINES = 1000
@@ -70,6 +70,120 @@ export function auditRepo({ files, read, isDir }) {
   for (const file of files) {
     if (/^apps\/web\/src\/types\/[^/]+\.ts$/.test(file) && !file.endsWith("-type.ts"))
       problems.push(`${file}: types/ 下的文件按业务命名为 xxx-type.ts`)
+  }
+
+  problems.push(...auditFeatures({ files, read }))
+  return problems
+}
+
+const WEB = "apps/web"
+const FEATURES = `${WEB}/src/features/`
+const FEATURE_ROOT_ENTRIES = new Set([
+  "index.vue",
+  "index.ts",
+  "type.ts",
+  "components",
+  "hooks",
+  "lib",
+])
+const FEATURE_ROOT_EXTRA = { "design-lab": new Set(["demos"]) }
+const TYPE_SHARING_FEATURES = new Set(["design-lab"])
+const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(?\s*)"([^"]+)"/g
+const REEXPORT_SPEC = /\bexport\s+(?:type\s+)?(?:\*|\{[^}]*\})\s*from\s*"([^"]+)"/g
+
+function webAliases(read) {
+  const paths = JSON.parse(read(`${WEB}/tsconfig.json`)).compilerOptions?.paths ?? {}
+
+  return Object.entries(paths)
+    .filter(([key]) => key.endsWith("/*"))
+    .map(([key, [target]]) => [key.slice(0, -1), posix.join(WEB, target.slice(0, -1))])
+}
+
+function resolveSpec(spec, from, aliases) {
+  const bare = spec.split("?")[0]
+  let target
+
+  if (bare.startsWith(".")) target = posix.join(posix.dirname(from), bare)
+  else {
+    const alias = aliases.find(([prefix]) => bare.startsWith(prefix))
+
+    if (!alias) return undefined
+    target = alias[1] + bare.slice(alias[0].length)
+  }
+
+  return target.replace(/\.js$/, ".ts")
+}
+
+function featureOf(file) {
+  return file.startsWith(FEATURES) ? file.slice(FEATURES.length).split("/")[0] : undefined
+}
+
+/**
+ * @param {{ files: string[], read: (file: string) => string }} repo
+ * @returns {string[]}
+ */
+export function auditFeatures({ files, read }) {
+  const problems = []
+  const sources = files.filter(
+    (file) => /^apps\/web\/(src|test)\//.test(file) && /\.(?:ts|vue)$/.test(file),
+  )
+  const aliases = files.includes(`${WEB}/tsconfig.json`) ? webAliases(read) : []
+  const importers = new Map()
+
+  for (const file of sources) {
+    const code = read(file)
+    const reexported = new Set(
+      [...code.matchAll(REEXPORT_SPEC)].map((m) => resolveSpec(m[1], file, aliases)),
+    )
+
+    for (const match of code.matchAll(IMPORT_SPEC)) {
+      const target = resolveSpec(match[1], file, aliases)
+
+      if (!target) continue
+      const list = importers.get(target) ?? []
+      list.push({ file, reexport: reexported.has(target) })
+      importers.set(target, list)
+    }
+  }
+
+  for (const file of files) {
+    const feature = featureOf(file)
+
+    if (!feature) continue
+    const entry = file.slice(FEATURES.length + feature.length + 1).split("/")[0]
+
+    if (!FEATURE_ROOT_ENTRIES.has(entry) && !FEATURE_ROOT_EXTRA[feature]?.has(entry))
+      problems.push(
+        `${file}: feature 根目录只放 index.vue、index.ts、type.ts 与 components/、hooks/、lib/`,
+      )
+
+    const users = importers.get(file) ?? []
+
+    if (entry === "lib" && file.endsWith(".ts")) {
+      const libPrefix = `${FEATURES}${feature}/lib/`
+      const prod = new Set(users.filter((u) => u.file.startsWith(`${WEB}/src/`)).map((u) => u.file))
+      const kept =
+        prod.size >= 2 ||
+        users.some(
+          (u) => u.reexport || u.file.startsWith(`${WEB}/test/`) || u.file.startsWith(libPrefix),
+        )
+
+      if (!kept)
+        problems.push(
+          `${file}: lib/ 只放多处消费、有单测或被同模块 lib 引用的逻辑；单点消费放回调用处`,
+        )
+    }
+
+    if (file === `${FEATURES}${feature}/type.ts`) {
+      for (const user of users) {
+        const from = featureOf(user.file)
+
+        if (user.file.startsWith(`${WEB}/test/`) || from === feature) continue
+
+        if (from && TYPE_SHARING_FEATURES.has(from)) continue
+        problems.push(`${user.file}: 引用了 ${file}；跨模块共用的类型放 types/xxx-type.ts`)
+      }
+    }
   }
 
   return problems

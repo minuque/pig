@@ -137,7 +137,8 @@ import {
 import { TriggerMenu, TriggerMenuContent, createTriggerMenuController } from "@pig/ui/trigger-menu"
 import CommandMenu from "@features/composer/components/CommandMenu.vue"
 import PromptField from "@features/composer/components/PromptField.vue"
-import type { ComposerCaret, MentionSession, ReplyInsertRequest } from "@features/composer/type.js"
+import type { ComposerCaret, ReplyInsertRequest } from "@features/composer/type.js"
+import type { MentionSession } from "@/types/composer-type.js"
 
 const props = defineProps<{
   placeholder?: string | undefined

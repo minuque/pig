@@ -1,6 +1,6 @@
 import type { Anchor } from "@ui-sdk/core"
 import type { Component } from "vue"
-import type { ComposerAttachment, ComposerAttachmentBatch } from "@/types/attachment-type.js"
+import type { ComposerAttachment } from "@/types/attachment-type.js"
 
 export interface ComposerModelInfo {
   id: string
@@ -60,12 +60,6 @@ export interface ChipInsert {
 
 export type CommandMenuRowKind = "skill" | "template" | "builtin" | "file" | "directory" | "session"
 
-export interface MentionSession {
-  id: string
-  title: string
-  project?: string | undefined
-}
-
 export interface CommandMenuRow {
   id: string
   title: string
@@ -81,20 +75,12 @@ export interface CommandMenuGroup {
   rows: CommandMenuRow[]
 }
 
-export type StopPhase = "idle" | "pending" | "timedOut" | "landed"
-
 export type ComposerActionMode = "send" | "queue" | "steer" | "stop" | "save-edit"
 
 export interface ComposerDraftSnapshot {
   text: string
   chips: ComposerChip[]
   attachments?: ComposerAttachment[] | undefined
-}
-
-export interface QueueDraftPatch {
-  id: string
-  text: string
-  attachments?: ComposerAttachmentBatch | undefined
 }
 
 export interface ReplyInsertRequest {
@@ -104,9 +90,3 @@ export interface ReplyInsertRequest {
   anchor: Anchor
   range?: Range | undefined
 }
-
-export type {
-  ContextUsage,
-  ContextUsageSegment,
-  ContextUsageSessionTokens,
-} from "@features/session/lib/context-usage.js"
