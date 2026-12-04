@@ -1,5 +1,6 @@
 import type { ContextTextSegment } from "@pig/protocol"
 import type { ModelRef, Task, ThinkingLevel, TurnTiming } from "@/types/common-type.js"
+import type { AttachedFile } from "@features/session/lib/transcript-text.js"
 
 export type TranscriptImage = { data: string; mimeType: string }
 
@@ -8,6 +9,7 @@ export type UserRow = {
   role: "user"
   text: string
   parts?: readonly ContextTextSegment[]
+  attachments?: readonly AttachedFile[]
   images: TranscriptImage[]
   timestamp: number
 }

@@ -94,12 +94,13 @@ function appendTurn({
   const turnStart = rows.length
 
   if (user && !asks.folded.has(user.id)) {
-    const { text, parts } = userMessageView(user)
+    const { text, parts, attachments } = userMessageView(user)
     rows.push({
       id: user.id,
       role: "user",
       text,
       ...(parts.some((part) => part.kind === "reference") ? { parts } : {}),
+      ...(attachments.length ? { attachments } : {}),
       images: transcriptImages(user),
       timestamp: user.timestamp,
     })

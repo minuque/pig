@@ -6,7 +6,11 @@ import {
   sessionReference,
 } from "@pig/protocol"
 import type { TranscriptItem } from "@/types/common-type.js"
-import { userMessageParts, userMessageText } from "@features/session/lib/transcript-text.js"
+import {
+  userMessageParts,
+  userMessageText,
+  userMessageView,
+} from "@features/session/lib/transcript-text.js"
 
 function item(partial: Partial<TranscriptItem> & { role: TranscriptItem["role"] }): TranscriptItem {
   return {
@@ -35,6 +39,28 @@ describe("userMessageText", () => {
     expect(
       userMessageText(user(`@a.ts 看下附件\n\n${attached}\n\n<file name="a.ts">\nx\n</file>`)),
     ).toBe("@a.ts 看下附件")
+  })
+
+  it("只发图片时剥掉附件块和 Pi 追加的图片说明，不留正文", () => {
+    const raw = [
+      "<attached_files>\n- image.png — image/png — 3\n</attached_files>",
+      "[Image converted from image/webp to image/png.]\n[Image: original 2723x1736, displayed at 1568x1000. Multiply coordinates by 1.74 to map to original image.]",
+    ].join("\n\n")
+
+    expect(userMessageView(user(raw))).toMatchObject({
+      text: "",
+      attachments: [{ name: "image.png" }],
+    })
+  })
+
+  it("附件块里的文件名和路径交给正文渲染 chip", () => {
+    const raw =
+      "1. image.png 2. note.md\n\n<attached_files>\n- image.png — image/png — 3\n- note.md — text/markdown — 1 — G:\\x\\note.md\n</attached_files>"
+
+    expect(userMessageView(user(raw))).toMatchObject({
+      text: "1. image.png 2. note.md",
+      attachments: [{ name: "image.png" }, { name: "note.md", path: "G:\\x\\note.md" }],
+    })
   })
 
   it("无 @ 引用的原文原样返回", () => {

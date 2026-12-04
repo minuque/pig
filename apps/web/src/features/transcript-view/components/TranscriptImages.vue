@@ -49,7 +49,6 @@ function show(i: number) {
   --card-background-color: var(--bg);
 
   width: 30%;
-  border: 0;
   cursor: zoom-in;
 }
 

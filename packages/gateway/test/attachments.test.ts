@@ -251,7 +251,7 @@ describe("composePrompt", () => {
     expect(composePrompt("你好", [])).toEqual({ text: "你好", images: [] })
   })
 
-  it("非图片追加 <attached_files> 块，图片转 ImageContent 且不进块", () => {
+  it("附件按顺序列进 <attached_files> 块，图片转 ImageContent 且只列名称不带路径", () => {
     const path = join(tmpdir(), "pig-attachments", "b1", "abcd1234-报告 v2.pdf")
     const composed = composePrompt("看这两个文件", [
       file("报告 v2.pdf", 12, path),
@@ -273,12 +273,13 @@ describe("composePrompt", () => {
         "",
         "<attached_files>",
         `- 报告 v2.pdf — application/pdf — 12 — ${path}`,
+        "- 图.png — image/png — 3",
         "</attached_files>",
       ].join("\n"),
     )
   })
 
-  it("只有图片时不加文本块", () => {
+  it("只有图片时块里也列出图片名", () => {
     const composed = composePrompt("看图", [
       {
         kind: "image",
@@ -291,7 +292,9 @@ describe("composePrompt", () => {
       },
     ])
 
-    expect(composed.text).toBe("看图")
+    expect(composed.text).toBe(
+      ["看图", "", "<attached_files>", "- 图.png — image/png — 3", "</attached_files>"].join("\n"),
+    )
     expect(composed.images).toHaveLength(1)
   })
 

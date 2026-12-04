@@ -214,21 +214,21 @@ export function composePrompt(
   staged: readonly StagedAttachment[],
 ): { text: string; images: PromptImage[] } {
   const images: PromptImage[] = []
-  const files: StagedFile[] = []
+  const lines: string[] = []
 
   for (const item of staged) {
+    const head = `- ${item.name} — ${item.mimeType} — ${item.size}`
+
     if (item.kind === "image") {
       images.push({ type: "image", data: item.data.toString("base64"), mimeType: item.mimeType })
+      lines.push(head)
     } else {
-      files.push(item)
+      lines.push(`${head} — ${item.path}`)
     }
   }
 
-  if (!files.length) return { text, images }
+  if (!lines.length) return { text, images }
 
-  const lines = files.map(
-    (file) => `- ${file.name} — ${file.mimeType} — ${file.size} — ${file.path}`,
-  )
   const block = `<attached_files>\n${lines.join("\n")}\n</attached_files>`
   return { text: text ? `${text}\n\n${block}` : block, images }
 }

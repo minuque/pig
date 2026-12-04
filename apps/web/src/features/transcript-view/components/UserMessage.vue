@@ -18,7 +18,9 @@
           />
 
           <TranscriptPromptChip
-            v-else-if="part.kind === 'mention' || part.kind === 'command'"
+            v-else-if="
+              part.kind === 'mention' || part.kind === 'command' || part.kind === 'attachment'
+            "
             :part="part"
           />
 
@@ -65,6 +67,10 @@ import TranscriptLinkChip from "@features/transcript-view/components/TranscriptL
 import TranscriptPromptChip from "@features/transcript-view/components/TranscriptPromptChip.vue"
 import { splitPromptSegments } from "@utils/prompt-segments.js"
 import TranscriptReplyCard from "@features/transcript-view/components/TranscriptReplyCard.vue"
+import {
+  splitAttachmentNames,
+  splitAttachmentNotes,
+} from "@features/transcript-view/lib/attachment-note.js"
 import { splitLinkText, type LinkTextPart } from "@features/transcript-view/lib/link-chip.js"
 import type { UserRow } from "@features/transcript-view/type.js"
 import { arrive } from "@utils/motion.js"
@@ -74,6 +80,7 @@ type UserMessagePart =
   | { kind: "reference"; reference: ContextReference }
   | { kind: "mention"; path: string }
   | { kind: "command"; name: string; skill: boolean }
+  | { kind: "attachment"; name: string; path?: string }
 
 const COLLAPSED_LINES = 12
 const { t } = useI18n()
@@ -102,6 +109,16 @@ const parts = computed(() => {
 })
 
 function promptParts(text: string): UserMessagePart[] {
+  return splitAttachmentNotes(text).flatMap((note) =>
+    note.kind === "attachment"
+      ? [note]
+      : splitAttachmentNames(note.text, props.item.attachments ?? []).flatMap((part) =>
+          part.kind === "attachment" ? [part] : segmentParts(part.text),
+        ),
+  )
+}
+
+function segmentParts(text: string): UserMessagePart[] {
   return splitPromptSegments(text).flatMap<UserMessagePart>((segment) => {
     if (segment.type === "mention") return [{ kind: "mention", path: segment.path }]
 
