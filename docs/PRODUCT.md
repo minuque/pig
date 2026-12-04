@@ -20,7 +20,7 @@ web
 
 ## Operating Context
 
-- 桌面优先。Electron 外壳，界面是同一套 Web 实现。Windows 自画标题栏与窗口按钮；macOS 保留原生红绿灯；Linux 保留原生边框与窗口管理器行为。Windows 用 acrylic 材质。
+- 桌面优先。Electron 外壳，界面是同一套 Web 实现。
 - 所有状态留在本机：会话、`~/.pi/agent/auth.json` 凭据、`models.json`、skills 与 extensions 与 pi CLI 共用，换到 GUI 不用重新配置。
 - 前端经 `@pig/gateway` 连 Pi agent，不走云端；浏览器模式的用途是开发与自托管，不是主发布形态。
 - 界面默认简体中文，可切英文。

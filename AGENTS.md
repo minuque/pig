@@ -13,4 +13,4 @@
 ## 约束
 
 - 已有依赖能表达就复用，不自写组件和行为，不引入功能重复的依赖；依赖缺陷不打本地补丁。
-- 用 ui-sdk 先走 ui-sdk skill；没有 skill 时读 `node_modules/@ui-sdk/vue/docs/llms.txt`。
+- 用 ui-sdk 先走 ui-sdk skill；没有 skill 时读 `apps/web/node_modules/@ui-sdk/vue/docs/llms.txt`。
