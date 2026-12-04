@@ -35,6 +35,7 @@ const props = defineProps<{
   focusTask?: { sessionId: string; taskId: string; seq: number } | undefined
 }>()
 const emit = defineEmits<{
+  centerChange: [centerX: number]
   railTasksVisibleChange: [visible: boolean]
 }>()
 const host = usePanelHost()
@@ -47,6 +48,7 @@ function measureRect() {
   rail.setDrawerInset(
     `${rect.top}px ${window.innerWidth - rect.right}px ${window.innerHeight - rect.bottom}px ${rect.left}px`,
   )
+  emit("centerChange", rect.left + rect.width / 2)
 }
 
 useResizeObserver(root, measureRect)

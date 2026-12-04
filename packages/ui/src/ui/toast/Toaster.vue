@@ -7,6 +7,7 @@
     ref="layer"
     data-slot="toast-region"
     data-persistent-overlay
+    :style="toastAnchorX ? { '--toast-anchor-x': toastAnchorX } : undefined"
     :aria-label="labels.notifications"
   >
     <Transition
@@ -128,6 +129,7 @@ import {
   dismissToast,
   pauseToast,
   resumeToast,
+  toastAnchorX,
   toastAnnouncement,
   toastDurationMs,
   toastRemainingMs,
@@ -208,10 +210,10 @@ watch(
 :where([data-slot="toast-region"]) {
   position: fixed;
   inset-block-start: var(--feedback-top);
+  inset-inline-start: var(--toast-anchor-x);
+  inset-inline-end: auto;
   inset-block-end: auto;
-  inset-inline: 0;
-  display: flex;
-  justify-content: center;
+  transform: translateX(-50%);
   margin: 0;
   padding: 0;
   border: 0;

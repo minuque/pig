@@ -67,6 +67,11 @@ export const toastRemainingMs = shallowRef(0)
 export const toastPaused = shallowRef(false)
 export const toastAnnouncement = shallowRef("")
 export const toastDurationMs = computed(() => activeToast.value?.durationMs ?? 0)
+export const toastAnchorX = shallowRef<string>()
+
+export function setToastAnchorX(x: string | undefined): void {
+  toastAnchorX.value = x
+}
 
 function clearTimers() {
   if (expireTimer !== undefined) {

@@ -4,7 +4,7 @@
       <SessionNav @navigate="onNavigate()" @settings="settingsOpen = true" />
     </template>
 
-    <WorkbenchPane :session="session" :preset="preset" />
+    <WorkbenchPane :session="session" :preset="preset" @center-change="paneCenterX = $event" />
   </AppLayout>
 
   <SettingsDialog v-model:open="settingsOpen" :archive="nav" :workspaces="nav" />
@@ -33,6 +33,7 @@ import {
   ref,
   shallowRef,
   toValue,
+  watchEffect,
   type MaybeRefOrGetter,
 } from "vue"
 import { onBeforeRouteLeave, RouterLink } from "vue-router"
@@ -40,7 +41,7 @@ import { ArrowLeftIcon } from "@components/icons/index.js"
 import { Button } from "@pig/ui/button"
 import AppLayout from "@components/layout/AppLayout.vue"
 import { NotificationStack, pushNotification, resetNotifications } from "@pig/ui/notification"
-import { Toaster, dismissToast, toastStatus } from "@pig/ui/toast"
+import { Toaster, dismissToast, setToastAnchorX, toastStatus } from "@pig/ui/toast"
 import { provideSharedBuckets } from "@features/composer/hooks/use-session-buckets.js"
 import { useComposerQueue } from "@features/composer/hooks/use-composer-queue.js"
 import { provideExtensionUi } from "@features/extension-ui/index.js"
@@ -736,7 +737,16 @@ function createPageNav(session: SessionContext): NavContext {
 const session = createPageSession()
 const preset = createPagePreset()
 const settingsOpen = ref(false)
+const paneCenterX = shallowRef<number>()
 const buckets = provideSharedBuckets()
+
+watchEffect(() => {
+  setToastAnchorX(
+    settingsOpen.value || paneCenterX.value === undefined
+      ? undefined
+      : `${Math.round(paneCenterX.value)}px`,
+  )
+})
 
 provide(transcriptModelsKey, ref(PAGE_MODELS))
 
@@ -781,6 +791,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  setToastAnchorX(undefined)
   dismissToast()
   resetNotifications()
 })

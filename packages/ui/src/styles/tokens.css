@@ -217,6 +217,7 @@
 
   /* --- 布局 --- */
   --feedback-top: 56px;
+  --toast-anchor-x: 50vw;
   --notification-width: 344px;
   --dialog-width-sm: 420px;
   --dialog-width-lg: 80rem;
