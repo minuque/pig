@@ -210,6 +210,10 @@ export function writeDiffPreview(input: unknown): EditDiffPreview | null {
   }
 }
 
+export const formatAddedLines = (count: number) => `+${count}`
+
+export const formatRemovedLines = (count: number) => `-${count}`
+
 export function itemLineChange(
   toolName: string,
   input: unknown,

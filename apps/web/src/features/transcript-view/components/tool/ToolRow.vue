@@ -39,8 +39,12 @@
                 </RollText>
 
                 <span v-if="lineChange.added || lineChange.removed" class="tool-row-counts">
-                  <span v-if="lineChange.added" class="added">+{{ lineChange.added }}</span>
-                  <span v-if="lineChange.removed" class="removed">-{{ lineChange.removed }}</span>
+                  <span v-if="lineChange.added" class="added">
+                    <FlowNumber :value="lineChange.added" :format="formatAddedLines" />
+                  </span>
+                  <span v-if="lineChange.removed" class="removed">
+                    <FlowNumber :value="lineChange.removed" :format="formatRemovedLines" />
+                  </span>
                 </span>
               </button>
             </template>
@@ -80,6 +84,7 @@
 import { computed, inject } from "vue"
 import { ChevronRightIcon } from "@components/icons/index.js"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@pig/ui/collapsible"
+import { FlowNumber } from "@pig/ui/flow-number"
 import { RollText } from "@pig/ui/roll-text"
 import ToolCommandBody from "@features/transcript-view/components/tool/ToolCommandBody.vue"
 import ToolFileBody from "@features/transcript-view/components/tool/ToolFileBody.vue"
@@ -95,6 +100,8 @@ import {
 } from "@features/transcript-view/lib/tool-run.js"
 import {
   editDiffPreview,
+  formatAddedLines,
+  formatRemovedLines,
   itemLineChange,
   readToolPreview,
 } from "@features/transcript-view/lib/tool-summary.js"

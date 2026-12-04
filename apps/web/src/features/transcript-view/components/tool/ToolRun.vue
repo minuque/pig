@@ -44,11 +44,11 @@
                   class="tool-run-counts"
                 >
                   <span v-if="summary.lineChange.added" class="added">
-                    +{{ summary.lineChange.added }}
+                    <FlowNumber :value="summary.lineChange.added" :format="formatAddedLines" />
                   </span>
 
                   <span v-if="summary.lineChange.removed" class="removed">
-                    -{{ summary.lineChange.removed }}
+                    <FlowNumber :value="summary.lineChange.removed" :format="formatRemovedLines" />
                   </span>
                 </span>
               </button>
@@ -98,6 +98,7 @@ import ToolRunCard from "@features/transcript-view/components/tool/ToolRunCard.v
 import ToolThumbs from "@features/transcript-view/components/tool/ToolThumbs.vue"
 import { injectTurnStatus } from "@features/transcript-view/hooks/use-turn-status.js"
 import { toolRunImages, toolRunSummary } from "@features/transcript-view/lib/tool-run.js"
+import { formatAddedLines, formatRemovedLines } from "@features/transcript-view/lib/tool-summary.js"
 import { formatOutputTokens } from "@features/transcript-view/lib/transcript-activity.js"
 import { thoughtStepLabel } from "@features/transcript-view/lib/transcript-row-label.js"
 import type { ToolRow as ToolRowModel } from "@features/transcript-view/type.js"
